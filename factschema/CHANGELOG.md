@@ -32,6 +32,7 @@ claimed for it.
 
 ### Added
 
+- `vulnerability.affected_product` gains optional version-range fields (`version_start_including`, `version_start_excluding`, `version_end_including`, `version_end_excluding`, eshu-hq/eshu#11098).
 - `fixturepack/payloads/source_terms_golden.json` gains a `vulncheck_nvdpp` row
   (eshu-hq/eshu#10720, collector#103): license
   `LicenseRef-VulnCheck-NVDPP-Terms` and a one-line attribution. The attribution
