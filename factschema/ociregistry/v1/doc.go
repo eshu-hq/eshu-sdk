@@ -55,7 +55,9 @@
 // closed, so bounded collector incompleteness is not mistaken for authoritative
 // demotion. KnownWarningCodes publishes the closed schema-v1 warning
 // vocabulary; the collector rejects codes outside it, and the reducer gives
-// every known code an explicit retirement disposition.
+// every known code an explicit retirement disposition. Repository-list
+// truncation (repository_list_truncated) marks registry or organization
+// discovery whose repository list exceeded the configured collection window.
 //
 // The reducer and projector decode only the latest struct for each kind.
 // Version shims for an older schema major live in the parent factschema

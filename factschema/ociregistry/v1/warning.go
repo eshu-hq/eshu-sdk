@@ -22,6 +22,10 @@ const (
 	// WarningCodeMissingManifestDigest marks manifest responses without a
 	// usable header or computable body digest.
 	WarningCodeMissingManifestDigest = "missing_manifest_digest"
+	// WarningCodeRepositoryListTruncated marks registry or organization
+	// discovery whose repository list exceeded the configured collection
+	// window.
+	WarningCodeRepositoryListTruncated = "repository_list_truncated"
 )
 
 // KnownWarningCodes returns the complete schema-v1 warning-code vocabulary.
@@ -34,6 +38,7 @@ func KnownWarningCodes() []string {
 		WarningCodeConfigBlobOversized,
 		WarningCodeTagListTruncated,
 		WarningCodeMissingManifestDigest,
+		WarningCodeRepositoryListTruncated,
 	}
 }
 
@@ -46,7 +51,8 @@ func IsKnownWarningCode(code string) bool {
 		WarningCodeConfigBlobUnavailable,
 		WarningCodeConfigBlobOversized,
 		WarningCodeTagListTruncated,
-		WarningCodeMissingManifestDigest:
+		WarningCodeMissingManifestDigest,
+		WarningCodeRepositoryListTruncated:
 		return true
 	default:
 		return false
@@ -61,8 +67,11 @@ func IsKnownWarningCode(code string) bool {
 // previously canonical image reference. Active config-blob, tag-list, and
 // missing-manifest warnings hold the affected reference set; missing-manifest
 // is repository-wide because the payload carries no scanned-reference field.
-// Malformed active warnings fail retirement closed so bounded collector
-// incompleteness is not mistaken for authoritative demotion.
+// Repository-list truncation (repository_list_truncated) marks bounded
+// registry or organization discovery whose repository list exceeded the
+// configured collection window. Malformed active warnings fail retirement
+// closed so bounded collector incompleteness is not mistaken for authoritative
+// demotion.
 //
 // The required field is WarningCode: the collector emitter fails closed on a
 // blank warning code (warning.go rejects it before the envelope is built), so
