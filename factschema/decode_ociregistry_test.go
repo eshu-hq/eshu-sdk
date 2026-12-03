@@ -17,7 +17,7 @@ func TestOCIRegistryWarningRepositoryListTruncatedRoundTrip(t *testing.T) {
 	warningKey := ociregistryv1.WarningCodeRepositoryListTruncated
 	severity := "warning"
 	message := "repository list exceeded configured collection window"
-	repositoryID := "oci-registry://warnings"
+	repositoryID := "oci-registry://ghcr.io/example-org"
 	provider := "ghcr"
 	registry := "ghcr.io"
 	instanceID := "collector-oci-1"
@@ -31,7 +31,7 @@ func TestOCIRegistryWarningRepositoryListTruncatedRoundTrip(t *testing.T) {
 		Provider:            &provider,
 		Registry:            &registry,
 		CollectorInstanceID: &instanceID,
-		CorrelationAnchors:  []string{"registry:ghcr.io"},
+		CorrelationAnchors:  []string{"oci-registry://ghcr.io/example-org"},
 	}
 
 	payload, err := EncodeOCIRegistryWarning(original)
@@ -66,7 +66,7 @@ func TestOCIRegistryWarningRepositoryListTruncatedFromLiteralJSON(t *testing.T) 
 		"warning_key": "repository_list_truncated",
 		"severity": "warning",
 		"registry": "ghcr.io",
-		"repository_id": "oci-registry://warnings"
+		"repository_id": "oci-registry://ghcr.io/example-org"
 	}`
 	var payload map[string]any
 	if err := json.Unmarshal([]byte(document), &payload); err != nil {

@@ -82,25 +82,28 @@ stay a valid decode, not a dead-letter.
 
 `oci_registry.warning` (`Warning`) is decoded by the container-image-identity
 reducer before it retires a previously canonical image reference. Active
-`config_blob_unavailable`, `tag_list_truncated`, and
-`missing_manifest_digest` warnings declare a bounded collector-incompleteness
+`config_blob_unavailable`, `tag_list_truncated`, `missing_manifest_digest`, and
+`repository_list_truncated` warnings declare a bounded collector-incompleteness
 condition. The retirement planner holds affected config digests and tag
 references; `missing_manifest_digest` conservatively holds the repository
-because the payload has no scanned-reference field. A malformed active warning
-fails the retirement pass closed instead of treating unknown completeness as
-an authoritative demotion. For these three safety codes, optional wire fields
-become required consumer targets: all require a concrete repository identity,
-and `config_blob_unavailable` also requires a lowercase sha256 digest. Missing,
-malformed, or registry-wide placeholder targets fail closed. The typed decode
-keeps that accuracy gate on the versioned payload contract.
+because the payload has no scanned-reference field, and
+`repository_list_truncated` holds tag retirements matching its concrete
+registry/organization scope prefix. A malformed active warning fails the
+retirement pass closed instead of treating unknown completeness as an
+authoritative demotion. For these four safety codes, optional wire fields
+become required consumer targets: the first three require a concrete repository
+identity, `config_blob_unavailable` also requires a lowercase sha256 digest,
+and `repository_list_truncated` requires a concrete registry/organization
+`RepositoryID` prefix. Missing, malformed, or registry-wide placeholder
+(`oci-registry://warnings`) targets fail closed. The typed decode keeps that
+accuracy gate on the versioned payload contract.
 
 The schema-v1 warning vocabulary is closed and published by
-`KnownWarningCodes`. `repository_list_truncated` marks registry or organization
-discovery whose repository list exceeded the configured collection window. The
-remaining codes (`unsupported_referrers_api`, `computed_manifest_digest`, and
-`config_blob_oversized`) are explicit non-retirement warnings. Collectors reject
-unknown codes, and retirement fails closed if an unknown active warning reaches
-the consumer during a rolling upgrade.
+`KnownWarningCodes`. The remaining three codes (`unsupported_referrers_api`,
+`computed_manifest_digest`, and `config_blob_oversized`) are explicit
+non-retirement warnings. Collectors reject unknown codes, and retirement fails
+closed if an unknown active warning reaches an un-upgraded consumer during a
+rolling upgrade.
 
 ## Changing a struct
 

@@ -64,14 +64,13 @@ func IsKnownWarningCode(code string) bool {
 // docs/internal/design/contract-system-v1.md).
 //
 // The container-image-identity reducer consumes this payload before retiring a
-// previously canonical image reference. Active config-blob, tag-list, and
-// missing-manifest warnings hold the affected reference set; missing-manifest
-// is repository-wide because the payload carries no scanned-reference field.
-// Repository-list truncation (repository_list_truncated) marks bounded
-// registry or organization discovery whose repository list exceeded the
-// configured collection window. Malformed active warnings fail retirement
-// closed so bounded collector incompleteness is not mistaken for authoritative
-// demotion.
+// previously canonical image reference. Active config-blob, tag-list,
+// missing-manifest, and repository-list-truncated warnings hold the affected
+// reference set; missing-manifest is repository-wide because the payload
+// carries no scanned-reference field, and repository_list_truncated holds tag
+// retirements matching its concrete registry/organization scope prefix.
+// Malformed active warnings fail retirement closed so bounded collector
+// incompleteness is not mistaken for authoritative demotion.
 //
 // The required field is WarningCode: the collector emitter fails closed on a
 // blank warning code (warning.go rejects it before the envelope is built), so
@@ -79,9 +78,12 @@ func IsKnownWarningCode(code string) bool {
 // (defaults to WarningCode) and always emitted, but is not separately validated
 // by the emitter, so it stays optional. A retirement consumer applies stricter
 // code-specific targeting: config_blob_unavailable requires a concrete
-// RepositoryID and sha256 Digest, while tag_list_truncated and
-// missing_manifest_digest require a concrete RepositoryID. Missing, malformed,
-// or registry-wide placeholder targets fail retirement closed.
+// RepositoryID and sha256 Digest, tag_list_truncated and
+// missing_manifest_digest require a concrete RepositoryID, and
+// repository_list_truncated requires a concrete registry/organization
+// RepositoryID prefix (never the "oci-registry://warnings" placeholder).
+// Missing, malformed, or registry-wide placeholder targets fail retirement
+// closed.
 type Warning struct {
 	// WarningCode is the bounded warning code the collector classified.
 	// Required — the emitter fails closed on a blank code.
