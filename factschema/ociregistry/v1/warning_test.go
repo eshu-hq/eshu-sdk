@@ -18,10 +18,17 @@ func TestKnownWarningCodesMatchesPredicateAndReturnsCopy(t *testing.T) {
 		WarningCodeConfigBlobOversized,
 		WarningCodeTagListTruncated,
 		WarningCodeMissingManifestDigest,
+		WarningCodeRepositoryListTruncated,
 	}
 	got := KnownWarningCodes()
 	if !slices.Equal(got, want) {
 		t.Fatalf("KnownWarningCodes() = %v, want %v", got, want)
+	}
+	if WarningCodeRepositoryListTruncated != "repository_list_truncated" {
+		t.Fatalf("WarningCodeRepositoryListTruncated = %q, want %q", WarningCodeRepositoryListTruncated, "repository_list_truncated")
+	}
+	if !IsKnownWarningCode("repository_list_truncated") {
+		t.Fatal(`IsKnownWarningCode("repository_list_truncated") = false, want true`)
 	}
 	for _, warningCode := range got {
 		if !IsKnownWarningCode(warningCode) {

@@ -46,12 +46,16 @@
 //
 // The container-image-identity reducer decodes oci_registry.warning before
 // retiring a previously canonical image reference. Active
-// config_blob_unavailable, tag_list_truncated, and missing_manifest_digest
-// warnings hold the affected reference set; missing_manifest_digest is
-// repository-wide because the typed payload carries no scanned-reference
-// field. These codes require a concrete repository target at the consumer, and
-// config_blob_unavailable also requires a lowercase sha256 digest. A malformed,
-// incomplete, or registry-wide placeholder warning fails the retirement pass
+// config_blob_unavailable, tag_list_truncated, missing_manifest_digest, and
+// repository_list_truncated warnings hold the affected reference set;
+// missing_manifest_digest is repository-wide because the typed payload carries
+// no scanned-reference field, and repository_list_truncated holds tag
+// retirements matching its concrete registry/organization scope prefix. These
+// four safety codes require a concrete target at the consumer (repository
+// identity for the first three, registry/organization prefix for
+// repository_list_truncated), and config_blob_unavailable also requires a
+// lowercase sha256 digest. A malformed, incomplete, or registry-wide
+// placeholder ("oci-registry://warnings") warning fails the retirement pass
 // closed, so bounded collector incompleteness is not mistaken for authoritative
 // demotion. KnownWarningCodes publishes the closed schema-v1 warning
 // vocabulary; the collector rejects codes outside it, and the reducer gives
