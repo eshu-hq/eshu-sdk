@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
-if [ -f .pre-commit-config.yaml ] && command -v pre-commit >/dev/null 2>&1; then
-	exec pre-commit run --hook-stage pre-push
+if [ ! -f .pre-commit-config.yaml ]; then
+	printf '%s\n' 'pre-push hook: warning: .pre-commit-config.yaml not found; proof-gate did not run' >&2
+	exit 0
 fi
+if ! command -v pre-commit >/dev/null 2>&1; then
+	printf '%s\n' 'pre-push hook: warning: pre-commit not found in PATH; proof-gate did not run' >&2
+	exit 0
+fi
+exec pre-commit run --hook-stage pre-push
