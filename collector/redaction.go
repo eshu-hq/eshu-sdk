@@ -68,35 +68,71 @@ var redactionSafePayloadKeys = map[string]struct{}{
 	// "token" is a false positive (eshu-hq/eshu-sdk#71). Value-bound to
 	// plain Go bool or untyped nil; see redactionSafeValue.
 	"bearer_token_authentication_enabled": {},
+	// http_tokens carries the AWS EC2/Terraform aws_launch_template
+	// metadata_options.http_tokens IMDSv2 mode enum ("required" or
+	// "optional"), never a credential, so "token" is a false positive
+	// (eshu-hq/eshu#12317). Value-bound to exact plain Go string
+	// "required"/"optional" or untyped nil; see redactionSafeValue.
+	"http_tokens": {},
+	// imds_http_tokens carries the AWS EC2 launch-template IMDSv2 mode enum
+	// ("required" or "optional"; see
+	// factschema/aws/v1.ResourceEC2LaunchTemplateAttributes.IMDSHTTPTokens),
+	// never a credential, so "token" is a false positive
+	// (eshu-hq/eshu#12317). Value-bound to exact plain Go string
+	// "required"/"optional" or untyped nil; see redactionSafeValue.
+	"imds_http_tokens": {},
 }
 
 // redactionValueBoundKeys is the subset of redactionSafePayloadKeys whose
 // carve-out is value-bound: these keys admit only plain Go bool (or untyped
 // nil) because any other type under such a name could be a credential.
-// Every entry here must also appear in redactionSafePayloadKeys; the
-// drift-pinning test below enforces the two collections stay in sync so a
-// future bool entry added only to the map cannot fail open.
+// Every entry here must also appear in redactionSafePayloadKeys and must not
+// overlap redactionIMDSModeBoundKeys; the drift-pinning test enforces these
+// collections stay in sync so a future bool entry cannot fail open.
 var redactionValueBoundKeys = map[string]struct{}{
 	"env_from_secret":                     {},
 	"bearer_token_authentication_enabled": {},
 }
 
+// redactionIMDSModeBoundKeys is the subset of redactionSafePayloadKeys whose
+// carve-out is value-bound to the AWS IMDSv2 mode enum: these keys admit only
+// exact plain Go string "required" or "optional" (or untyped nil) because any
+// other string or type under such a name could be a credential. Every entry
+// here must also appear in redactionSafePayloadKeys and must not overlap
+// redactionValueBoundKeys; the drift-pinning test enforces these collections
+// stay in sync so a future entry cannot fail open.
+var redactionIMDSModeBoundKeys = map[string]struct{}{
+	"http_tokens":      {},
+	"imds_http_tokens": {},
+}
+
 // redactionSafeValue reports whether value falls inside an allowlisted key's
 // carve-out. Most allowlisted keys admit any value; keys in
-// redactionValueBoundKeys admit only plain Go bool (or untyped nil) —
-// any other type there could be a credential. Non-allowlisted keys are never
-// safe.
+// redactionValueBoundKeys admit only plain Go bool (or untyped nil), and keys
+// in redactionIMDSModeBoundKeys admit only exact plain Go string "required" or
+// "optional" (or untyped nil) — any other value there could be a credential.
+// Non-allowlisted keys are never safe.
 func redactionSafeValue(key string, value any) bool {
 	if _, safe := redactionSafePayloadKeys[key]; !safe {
 		return false
 	}
-	if _, bound := redactionValueBoundKeys[key]; !bound {
-		return true
+	if _, bound := redactionValueBoundKeys[key]; bound {
+		switch value.(type) {
+		case bool, nil:
+			return true
+		default:
+			return false
+		}
 	}
-	switch value.(type) {
-	case bool, nil:
-		return true
-	default:
-		return false
+	if _, bound := redactionIMDSModeBoundKeys[key]; bound {
+		switch typed := value.(type) {
+		case nil:
+			return true
+		case string:
+			return typed == "required" || typed == "optional"
+		default:
+			return false
+		}
 	}
+	return true
 }
