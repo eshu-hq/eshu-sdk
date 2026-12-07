@@ -63,17 +63,23 @@ var redactionSafePayloadKeys = map[string]struct{}{
 	// token_policy_name_fingerprints holds HMAC redaction markers over
 	// Vault policy names, never the names themselves.
 	"token_policy_name_fingerprints": {},
+	// bearer_token_authentication_enabled is a bool recording only WHETHER
+	// bearer-token authentication is enabled, never a credential, so
+	// "token" is a false positive (eshu-hq/eshu-sdk#71). Value-bound to
+	// JSON bool/null; see redactionSafeValue.
+	"bearer_token_authentication_enabled": {},
 }
 
 // redactionSafeValue reports whether value falls inside an allowlisted key's
-// carve-out. Most allowlisted keys admit any value; env_from_secret admits
-// only JSON booleans (or null) — any other type there could be a credential.
-// Non-allowlisted keys are never safe.
+// carve-out. Most allowlisted keys admit any value; env_from_secret and
+// bearer_token_authentication_enabled admit only JSON booleans (or null) —
+// any other type there could be a credential. Non-allowlisted keys are never
+// safe.
 func redactionSafeValue(key string, value any) bool {
 	if _, safe := redactionSafePayloadKeys[key]; !safe {
 		return false
 	}
-	if key != "env_from_secret" {
+	if key != "env_from_secret" && key != "bearer_token_authentication_enabled" {
 		return true
 	}
 	switch value.(type) {

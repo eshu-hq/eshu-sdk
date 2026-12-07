@@ -111,3 +111,17 @@ func TestValidateShareSafeKeysWrapsValidatePayloadKeys(t *testing.T) {
 		})
 	}
 }
+
+// TestIsSensitiveKeyNameExemptsBearerTokenAuthenticationEnabled locks the
+// key-only half of the #71 contract: the name predicate reports the new
+// allowlisted flag as non-sensitive, exactly as it does for the value-bound
+// env_from_secret key (which is likewise, and deliberately, absent from the
+// agreement table above because the walks reject non-bool values under it
+// while the name-only predicate has no value context).
+func TestIsSensitiveKeyNameExemptsBearerTokenAuthenticationEnabled(t *testing.T) {
+	t.Parallel()
+
+	if IsSensitiveKeyName("bearer_token_authentication_enabled") {
+		t.Fatal(`IsSensitiveKeyName("bearer_token_authentication_enabled") = true, want false (allowlisted exact name)`)
+	}
+}

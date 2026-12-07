@@ -152,3 +152,66 @@ func TestValidatePayloadKeysAllowlistDoesNotWeakenGenericDetection(t *testing.T)
 		})
 	}
 }
+
+// TestValidatePayloadKeysAllowsBearerTokenAuthenticationEnabledBool proves the
+// allowlist carve-out for the bool bearer_token_authentication_enabled flag:
+// a JSON boolean recording only WHETHER bearer-token authentication is
+// enabled — never a credential — passes validatePayload instead of being
+// rejected on the "token" substring (eshu-hq/eshu-sdk#71; production case
+// eshu-collector-aws-cloud homed a CloudWatch Logs row with this bool
+// attribute and every claim carrying a log group failed the envelope
+// self-check). It mirrors the env_from_secret bool precedent and the #8869
+// token_ttl_seconds pattern: an exact-name allowlist entry value-bound to
+// bool/null, not a generic _enabled suffix carve-out and not a regex
+// weakening.
+func TestValidatePayloadKeysAllowsBearerTokenAuthenticationEnabledBool(t *testing.T) {
+	t.Parallel()
+
+	for _, value := range []any{true, false, nil} {
+		payload := map[string]any{"bearer_token_authentication_enabled": value}
+		if err := validatePayload(payload); err != nil {
+			t.Fatalf("validatePayload(bearer_token_authentication_enabled=%v) error = %v, want nil", value, err)
+		}
+		if err := ValidateShareSafeKeys(payload); err != nil {
+			t.Fatalf("ValidateShareSafeKeys(bearer_token_authentication_enabled=%v) error = %v, want nil", value, err)
+		}
+		fact := Fact{Kind: "aws_cloudwatch_log_group", SchemaVersion: "1.0.0", Payload: payload}
+		if err := validateFactPayload(fact); err != nil {
+			t.Fatalf("validateFactPayload(bearer_token_authentication_enabled=%v) error = %v, want nil", value, err)
+		}
+	}
+
+	// The carve-out is value-bound: a credential-shaped string or number
+	// under the same key must keep failing closed through every gate.
+	for _, value := range []any{"shhh", "Bearer abc123", 1, 0} {
+		payload := map[string]any{"bearer_token_authentication_enabled": value}
+		if err := validatePayload(payload); err == nil {
+			t.Fatalf("validatePayload(bearer_token_authentication_enabled=%v) error = nil, want a sensitive-key rejection", value)
+		}
+		if err := ValidateShareSafeKeys(payload); err == nil {
+			t.Fatalf("ValidateShareSafeKeys(bearer_token_authentication_enabled=%v) error = nil, want a sensitive-key rejection", value)
+		}
+		fact := Fact{Kind: "aws_cloudwatch_log_group", SchemaVersion: "1.0.0", Payload: payload}
+		if err := validateFactPayload(fact); err == nil {
+			t.Fatalf("validateFactPayload(bearer_token_authentication_enabled=%v) error = nil, want a sensitive-key rejection", value)
+		}
+	}
+}
+
+// TestValidatePayloadKeysBearerTokenAllowlistStaysNarrow proves the new
+// entry does not widen into a generic _enabled suffix carve-out: unlisted
+// protected variants — the bare bearer_token key, plain token, and an
+// unrelated secret-suffixed _enabled flag — still fail closed.
+func TestValidatePayloadKeysBearerTokenAllowlistStaysNarrow(t *testing.T) {
+	t.Parallel()
+
+	for _, key := range []string{"bearer_token", "access_token", "token", "my_secret_enabled"} {
+		payload := map[string]any{key: "shhh"}
+		if err := validatePayload(payload); err == nil {
+			t.Fatalf("validatePayload(%q) error = nil, want a sensitive-key rejection", key)
+		}
+		if err := ValidateShareSafeKeys(payload); err == nil {
+			t.Fatalf("ValidateShareSafeKeys(%q) error = nil, want a sensitive-key rejection", key)
+		}
+	}
+}
