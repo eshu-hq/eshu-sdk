@@ -11,8 +11,9 @@ import "testing"
 // Every case here is duplicated against validatePayload so a future edit to
 // the unexported walk and a future edit to the exported wrapper cannot
 // silently diverge without failing this test. One deliberate divergence
-// remains: env_from_secret is value-bound in the walks (bool/null admitted,
-// other types rejected; see redactionSafeValue) while the name predicate
+// remains: env_from_secret is value-bound in the walks (plain Go bool/untyped
+// nil admitted, other types rejected; see redactionSafeValue) while the name
+// predicate
 // stays key-only per its documented no-value-context contract, so it still
 // reports that key as non-sensitive.
 func TestIsSensitiveKeyNameAgreesWithValidatePayloadKeys(t *testing.T) {
@@ -109,5 +110,103 @@ func TestValidateShareSafeKeysWrapsValidatePayloadKeys(t *testing.T) {
 				t.Fatalf("ValidateShareSafeKeys(%+v) error = %v, wantErr %v", tt.doc, err, tt.wantErr)
 			}
 		})
+	}
+}
+
+// TestIsSensitiveKeyNameExemptsBearerTokenAuthenticationEnabled locks the
+// key-only half of the #71 contract: the name predicate reports the new
+// allowlisted flag as non-sensitive, exactly as it does for the value-bound
+// env_from_secret key (which is likewise, and deliberately, absent from the
+// agreement table above because the walks reject non-bool values under it
+// while the name-only predicate has no value context).
+func TestIsSensitiveKeyNameExemptsBearerTokenAuthenticationEnabled(t *testing.T) {
+	t.Parallel()
+
+	if IsSensitiveKeyName("bearer_token_authentication_enabled") {
+		t.Fatal(`IsSensitiveKeyName("bearer_token_authentication_enabled") = true, want false (allowlisted exact name)`)
+	}
+}
+
+// TestRedactionSafePayloadKeysClassificationPinned pins every key in
+// redactionSafePayloadKeys to its value classification: value-bound keys
+// admit only plain Go bool or untyped nil (a string under the same key stays
+// rejected), while value-unbound keys admit strings per current behavior.
+// The table must enumerate the map exactly — a key added to either collection
+// without updating the other fails here instead of failing open (a new bool
+// entry added only to redactionSafePayloadKeys would admit a credential
+// string) or silently narrowing an existing key. A final loop walks the
+// bound map itself, so a key added only to redactionValueBoundKeys (present
+// in neither the table nor redactionSafePayloadKeys) fails here too.
+func TestRedactionSafePayloadKeysClassificationPinned(t *testing.T) {
+	t.Parallel()
+
+	// valueBound reports whether the key's carve-out is value-bound
+	// (bool/null only) as opposed to admitting any value.
+	classification := map[string]bool{
+		"token_policy_join_keys":              false,
+		"token_count":                         false,
+		"env_from_secret":                     true,
+		"token_ttl_seconds":                   false,
+		"token_policy_count":                  false,
+		"token_policy_name_fingerprints":      false,
+		"bearer_token_authentication_enabled": true,
+	}
+
+	if len(classification) != len(redactionSafePayloadKeys) {
+		t.Fatalf("classification table has %d entries, redactionSafePayloadKeys has %d: update the table with the map",
+			len(classification), len(redactionSafePayloadKeys))
+	}
+	for key := range redactionSafePayloadKeys {
+		wantBound, ok := classification[key]
+		if !ok {
+			t.Fatalf("redactionSafePayloadKeys key %q is missing from the classification table: pin its value-bound status", key)
+		}
+		if _, bound := redactionValueBoundKeys[key]; bound != wantBound {
+			t.Fatalf("redactionValueBoundKeys membership for %q = %v, want %v: keep it in sync with the classification table", key, bound, wantBound)
+		}
+	}
+	for key, wantBound := range classification {
+		if _, ok := redactionSafePayloadKeys[key]; !ok {
+			t.Fatalf("classification table key %q is not in redactionSafePayloadKeys: remove it or add the allowlist entry", key)
+		}
+		if wantBound {
+			if _, ok := redactionValueBoundKeys[key]; !ok {
+				t.Fatalf("classification table marks %q value-bound but it is missing from redactionValueBoundKeys: add it or the carve-out fails open", key)
+			}
+		}
+	}
+	for key := range redactionValueBoundKeys {
+		if _, ok := redactionSafePayloadKeys[key]; !ok {
+			t.Fatalf("redactionValueBoundKeys key %q is missing from redactionSafePayloadKeys: a bound-only entry has no allowlist carve-out to bind", key)
+		}
+		if _, ok := classification[key]; !ok {
+			t.Fatalf("redactionValueBoundKeys key %q is missing from the classification table: pin its value-bound status", key)
+		}
+	}
+
+	for key, wantBound := range classification {
+		if wantBound {
+			for _, value := range []any{true, false, nil} {
+				if !redactionSafeValue(key, value) {
+					t.Fatalf("redactionSafeValue(%q, %v) = false, want true (value-bound keys admit plain Go bool/untyped nil)", key, value)
+				}
+			}
+			if redactionSafeValue(key, "shhh") {
+				t.Fatalf("redactionSafeValue(%q, %q) = true, want false (value-bound keys reject strings)", key, "shhh")
+			}
+			if err := validatePayload(map[string]any{key: "shhh"}); err == nil {
+				t.Fatalf("validatePayload({%q: %q}) error = nil, want a sensitive-key rejection", key, "shhh")
+			}
+			if err := ValidateShareSafeKeys(map[string]any{key: "shhh"}); err == nil {
+				t.Fatalf("ValidateShareSafeKeys({%q: %q}) error = nil, want a sensitive-key rejection", key, "shhh")
+			}
+			continue
+		}
+		if !redactionSafeValue(key, "shhh") {
+			t.Fatalf("redactionSafeValue(%q, %q) = false, want true (value-unbound keys admit strings per current behavior)", key, "shhh")
+		}
+		if err := validatePayload(map[string]any{key: "shhh"}); err != nil {
+			t.Fatalf("validatePayload({%q: %q}) error = %v, want nil (value-unbound keys admit strings per current behavior)", key, "shhh", err)
+		}
 	}
 }

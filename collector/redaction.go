@@ -50,8 +50,8 @@ var redactionSafePayloadKeys = map[string]struct{}{
 	"token_count": {},
 	// env_from_secret is a bool recording only WHETHER container env references
 	// secrets (SecretKeyRef != nil; values never read), so "secret" is a
-	// false positive (eshu-hq/eshu#9327). Value-bound to JSON bool/null;
-	// see redactionSafeValue.
+	// false positive (eshu-hq/eshu#9327). Value-bound to plain Go bool or
+	// untyped nil; see redactionSafeValue.
 	"env_from_secret": {},
 	// token_ttl_seconds is an integer Vault role TTL duration in seconds,
 	// not a credential (eshu-hq/eshu#8869: vault_auth_role emission went
@@ -63,17 +63,34 @@ var redactionSafePayloadKeys = map[string]struct{}{
 	// token_policy_name_fingerprints holds HMAC redaction markers over
 	// Vault policy names, never the names themselves.
 	"token_policy_name_fingerprints": {},
+	// bearer_token_authentication_enabled is a bool recording only WHETHER
+	// bearer-token authentication is enabled, never a credential, so
+	// "token" is a false positive (eshu-hq/eshu-sdk#71). Value-bound to
+	// plain Go bool or untyped nil; see redactionSafeValue.
+	"bearer_token_authentication_enabled": {},
+}
+
+// redactionValueBoundKeys is the subset of redactionSafePayloadKeys whose
+// carve-out is value-bound: these keys admit only plain Go bool (or untyped
+// nil) because any other type under such a name could be a credential.
+// Every entry here must also appear in redactionSafePayloadKeys; the
+// drift-pinning test below enforces the two collections stay in sync so a
+// future bool entry added only to the map cannot fail open.
+var redactionValueBoundKeys = map[string]struct{}{
+	"env_from_secret":                     {},
+	"bearer_token_authentication_enabled": {},
 }
 
 // redactionSafeValue reports whether value falls inside an allowlisted key's
-// carve-out. Most allowlisted keys admit any value; env_from_secret admits
-// only JSON booleans (or null) — any other type there could be a credential.
-// Non-allowlisted keys are never safe.
+// carve-out. Most allowlisted keys admit any value; keys in
+// redactionValueBoundKeys admit only plain Go bool (or untyped nil) —
+// any other type there could be a credential. Non-allowlisted keys are never
+// safe.
 func redactionSafeValue(key string, value any) bool {
 	if _, safe := redactionSafePayloadKeys[key]; !safe {
 		return false
 	}
-	if key != "env_from_secret" {
+	if _, bound := redactionValueBoundKeys[key]; !bound {
 		return true
 	}
 	switch value.(type) {
