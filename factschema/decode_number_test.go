@@ -109,7 +109,7 @@ func TestNumberPreservingIntegerGrammarAndRange(t *testing.T) {
 		{"-2147483649", 0, false},
 	} {
 		got, err := jsonNumberToInt32(json.Number(tc.input))
-		if (err == nil) != tc.ok || (tc.ok && got != tc.want) {
+		if (err == nil) != tc.ok || got != tc.want {
 			t.Fatalf("int32 %s = %d, %v", tc.input, got, err)
 		}
 	}
