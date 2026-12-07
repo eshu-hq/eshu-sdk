@@ -335,7 +335,7 @@ func run() error {
 		}
 
 		dest := filepath.Join(moduleRoot, "schema", target.name)
-		if err := os.WriteFile(dest, raw, 0o644); err != nil {
+		if err := os.WriteFile(dest, raw, 0o644); err != nil { // #nosec G306 -- outputs are public checked-in JSON Schema source artifacts that must stay world-readable like every other repo file
 			return fmt.Errorf("schemagen: write %s: %w", dest, err)
 		}
 	}
@@ -365,7 +365,7 @@ func moduleRootDir() (string, error) {
 
 	for {
 		goMod := filepath.Join(dir, "go.mod")
-		if raw, readErr := os.ReadFile(goMod); readErr == nil {
+		if raw, readErr := os.ReadFile(goMod); readErr == nil { // #nosec G304 -- path is Join(cwd-anchored ancestor dir, constant "go.mod") walked from os.Getwd, never from external input
 			if declaresModule(raw, modulePath) {
 				return dir, nil
 			}
