@@ -11,8 +11,9 @@ import "testing"
 // Every case here is duplicated against validatePayload so a future edit to
 // the unexported walk and a future edit to the exported wrapper cannot
 // silently diverge without failing this test. One deliberate divergence
-// remains: env_from_secret is value-bound in the walks (bool/null admitted,
-// other types rejected; see redactionSafeValue) while the name predicate
+// remains: env_from_secret is value-bound in the walks (plain Go bool/untyped
+// nil admitted, other types rejected; see redactionSafeValue) while the name
+// predicate
 // stays key-only per its documented no-value-context contract, so it still
 // reports that key as non-sensitive.
 func TestIsSensitiveKeyNameAgreesWithValidatePayloadKeys(t *testing.T) {
@@ -128,12 +129,14 @@ func TestIsSensitiveKeyNameExemptsBearerTokenAuthenticationEnabled(t *testing.T)
 
 // TestRedactionSafePayloadKeysClassificationPinned pins every key in
 // redactionSafePayloadKeys to its value classification: value-bound keys
-// admit only JSON bool/null (a string under the same key stays rejected),
-// while value-unbound keys admit strings per current behavior. The table
-// must enumerate the map exactly — a key added to either collection without
-// updating the other fails here instead of failing open (a new bool entry
-// added only to redactionSafePayloadKeys would admit a credential string)
-// or silently narrowing an existing key.
+// admit only plain Go bool or untyped nil (a string under the same key stays
+// rejected), while value-unbound keys admit strings per current behavior.
+// The table must enumerate the map exactly — a key added to either collection
+// without updating the other fails here instead of failing open (a new bool
+// entry added only to redactionSafePayloadKeys would admit a credential
+// string) or silently narrowing an existing key. A final loop walks the
+// bound map itself, so a key added only to redactionValueBoundKeys (present
+// in neither the table nor redactionSafePayloadKeys) fails here too.
 func TestRedactionSafePayloadKeysClassificationPinned(t *testing.T) {
 	t.Parallel()
 
@@ -172,12 +175,20 @@ func TestRedactionSafePayloadKeysClassificationPinned(t *testing.T) {
 			}
 		}
 	}
+	for key := range redactionValueBoundKeys {
+		if _, ok := redactionSafePayloadKeys[key]; !ok {
+			t.Fatalf("redactionValueBoundKeys key %q is missing from redactionSafePayloadKeys: a bound-only entry has no allowlist carve-out to bind", key)
+		}
+		if _, ok := classification[key]; !ok {
+			t.Fatalf("redactionValueBoundKeys key %q is missing from the classification table: pin its value-bound status", key)
+		}
+	}
 
 	for key, wantBound := range classification {
 		if wantBound {
 			for _, value := range []any{true, false, nil} {
 				if !redactionSafeValue(key, value) {
-					t.Fatalf("redactionSafeValue(%q, %v) = false, want true (value-bound keys admit bool/null)", key, value)
+					t.Fatalf("redactionSafeValue(%q, %v) = false, want true (value-bound keys admit plain Go bool/untyped nil)", key, value)
 				}
 			}
 			if redactionSafeValue(key, "shhh") {
