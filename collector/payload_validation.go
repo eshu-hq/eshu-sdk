@@ -124,8 +124,9 @@ func validAzureTagMarker(value string) bool {
 
 // rejectSensitivePayloadKey fails closed on sensitive-looking keys unless the
 // value falls inside the key's allowlist carve-out (see redactionSafeValue):
-// env_from_secret admits only JSON booleans (or null), so a credential
-// string under that name is still rejected here and in validatePayloadKeys.
+// env_from_secret and bearer_token_authentication_enabled admit only plain
+// Go bool (or untyped nil), so a credential string under either name is
+// still rejected here and in validatePayloadKeys.
 func rejectSensitivePayloadKey(key string, value any, path string) error {
 	if sensitiveQueryPattern.MatchString(key) && !redactionSafeValue(key, value) {
 		return fmt.Errorf("sensitive-looking key %q must be redacted before emission", path)

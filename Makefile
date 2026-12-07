@@ -90,8 +90,11 @@ shape:
 actionlint:
 	actionlint -no-color .github/workflows/*.yml
 
-# Advisory until the backlog is triaged and measured: records SARIF, never
-# fails the local run, mirroring the CI gosec lane.
+# Advisory: issue #88 triaged all 4 findings as #nosec suppressions with proof; the G115
+# site additionally gained an explicit early return making the pre-existing zero-on-error
+# contract visible (no behaviour change; annotation still required to silence the rule).
+# Stays non-blocking: unpinned dev scanner, no CI lane consumes the SARIF (records SARIF,
+# never fails the local run).
 gosec:
 	cd collector && GOWORK=off gosec -fmt sarif -out ../gosec-collector.sarif ./... || true
 	cd factschema && GOWORK=off gosec -fmt sarif -out ../gosec-factschema.sarif ./... || true

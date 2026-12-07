@@ -326,6 +326,18 @@ func run() error {
 		// emits it from the version-pin files; no reducer or query consumer
 		// exists yet.
 		{name: "runtime_declaration.version.v1.schema.json", generate: schemagen.RuntimeDeclarationVersionSchema},
+		// The cloudflare family (eshu-hq/eshu#12301): eight underscore-separated
+		// fact kinds covering Cloudflare zones, DNS records, WAF rulesets, edge
+		// rules, Zero Trust tunnels, Access apps, Logpush jobs, and collection
+		// warnings (metadata and fingerprints only—never secrets or raw payloads).
+		{name: "cloudflare_zone.v1.schema.json", generate: schemagen.CloudflareZoneSchema},
+		{name: "cloudflare_dns_record.v1.schema.json", generate: schemagen.CloudflareDNSRecordSchema},
+		{name: "cloudflare_waf_ruleset.v1.schema.json", generate: schemagen.CloudflareWAFRulesetSchema},
+		{name: "cloudflare_edge_rule.v1.schema.json", generate: schemagen.CloudflareEdgeRuleSchema},
+		{name: "cloudflare_zero_trust_tunnel.v1.schema.json", generate: schemagen.CloudflareZeroTrustTunnelSchema},
+		{name: "cloudflare_access_app.v1.schema.json", generate: schemagen.CloudflareAccessAppSchema},
+		{name: "cloudflare_logpush_job.v1.schema.json", generate: schemagen.CloudflareLogpushJobSchema},
+		{name: "cloudflare_collection_warning.v1.schema.json", generate: schemagen.CloudflareCollectionWarningSchema},
 	}
 
 	for _, target := range targets {
@@ -335,7 +347,7 @@ func run() error {
 		}
 
 		dest := filepath.Join(moduleRoot, "schema", target.name)
-		if err := os.WriteFile(dest, raw, 0o644); err != nil {
+		if err := os.WriteFile(dest, raw, 0o644); err != nil { // #nosec G306 -- outputs are public checked-in JSON Schema source artifacts that must stay world-readable like every other repo file
 			return fmt.Errorf("schemagen: write %s: %w", dest, err)
 		}
 	}
@@ -365,7 +377,7 @@ func moduleRootDir() (string, error) {
 
 	for {
 		goMod := filepath.Join(dir, "go.mod")
-		if raw, readErr := os.ReadFile(goMod); readErr == nil {
+		if raw, readErr := os.ReadFile(goMod); readErr == nil { // #nosec G304 -- path is Join(cwd-anchored ancestor dir, constant "go.mod") walked from os.Getwd, never from external input
 			if declaresModule(raw, modulePath) {
 				return dir, nil
 			}

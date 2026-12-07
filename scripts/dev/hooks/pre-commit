@@ -2,3 +2,10 @@
 set -euo pipefail
 git diff --cached --check
 make file-cap
+if [ -f .pre-commit-config.yaml ]; then
+	if command -v pre-commit >/dev/null 2>&1; then
+		exec pre-commit run --hook-stage pre-commit
+	else
+		printf '%s\n' 'pre-commit hook: warning: pre-commit not found in PATH; install pre-commit to run .pre-commit-config.yaml hygiene hooks' >&2
+	fi
+fi

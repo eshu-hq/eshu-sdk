@@ -32,6 +32,36 @@ claimed for it.
 
 ### Added
 
+- `cloudflare/v1` additive minor factschema family (eshu-hq/eshu#12301, part of
+  eshu-hq/eshu#12316): eight typed payload contracts (`cloudflare_zone`,
+  `cloudflare_dns_record`, `cloudflare_waf_ruleset`, `cloudflare_edge_rule`,
+  `cloudflare_zero_trust_tunnel`, `cloudflare_access_app`,
+  `cloudflare_logpush_job`, `cloudflare_collection_warning`), `DecodeCloudflare*`
+  / `EncodeCloudflare*` seams, direct `map[string]int32` coercion in the map
+  decoder (`anyToInt32Map`), canonical + `fixturepack` JSON Schemas, and 16
+  valid/invalid fixture payloads with zero secret, credential, raw-expression,
+  or raw-log-body fields. No schema-version or stable-key change for existing
+  kinds.
+- `aws/v1` gains 17 additive attack-surface `ResourceType*` constants (using
+  the existing prefix-free convention: `ResourceTypeAutoScalingGroup` through
+  `ResourceTypeRoute53HostedZone`, including `ResourceTypeVPCRouteTable` =
+  `aws_vpc_route_table`), canonical `WarningKind*` and `ErrorClass*` constants
+  for `aws_warning`, and 10 typed nested-attribute shapes + `Decode*` accessors
+  staged contract-first for Epic `eshu-hq/eshu#12317` (ahead of `#12304` live
+  collector loaders and `#12305` core reducers; no core reducer reads them yet),
+  aligned with live/core AWS scanner keys (`type`/`security_groups` on ELBv2
+  load balancers, `subnet_ids` on ASG, `advanced_security_enabled`/
+  `node_to_node_encryption_on` on OpenSearch, `logging_enabled` on CloudTrail)
+  and sharing `factschema/internal/jsonnum` for exact `json.Number` integer
+  decoding. All existing v1 JSON schemas remain unchanged.
+- `terraformstate/v1` expands `DriftAllowlistFor` with explicit non-secret leaf
+  dot-paths (never whole composite blocks or `tags`) for `aws_autoscaling_group`,
+  `aws_launch_template`, `aws_lb`, `aws_lb_target_group`, `aws_lb_listener_rule`,
+  `aws_wafv2_web_acl`, `aws_opensearch_domain`, and `data.aws_lb_target_group`,
+  omitting secret-bearing fields/sub-blocks (`user_data`, `master_user_options`,
+  `authenticate_oidc`, `saml_options`, `jwt_options`; eshu-hq/eshu#12317,
+  #12307).
+- `vulnerability.affected_product` gains optional version-range fields (`version_start_including`, `version_start_excluding`, `version_end_including`, `version_end_excluding`, eshu-hq/eshu#11098).
 - `fixturepack/payloads/source_terms_golden.json` gains a `vulncheck_nvdpp` row
   (eshu-hq/eshu#10720, collector#103): license
   `LicenseRef-VulnCheck-NVDPP-Terms` and a one-line attribution. The attribution
@@ -409,90 +439,6 @@ properties. Schema file digests (SHA-256) at this source:
   nil fields stay off the wire. A value of the wrong JSON type now fails the
   decode and quarantines the fact as `input_invalid`.
 
-## [0.1.0-rc.12] - 2026-10-31
-
-This tag is published. The `release` workflow ([run 41250267912](https://github.com/eshu-hq/eshu-sdk/actions/runs/41250267912))
-verified commit `7bfa7868926d0af0f0aae3a616889199790b126e` and ran its public-proxy proof; the run
-concluded success. The public proxy lists the version and reports that commit
-as its origin.
-It carries two additive changes, both optional fields on existing kinds, so the
-module bump is a minor step within the 0.1 line (the release candidate counter
-moves from rc.11 to rc.12). No required field, existing field, stable key, or
-wire format changes in either; the two generated schemas only gain optional
-properties. Schema file digests (SHA-256) at this source:
-`schema/vulnerability.cve.v1.schema.json` `71fd533a311e6d029853c35b08e03f9007b3e5623c238e23f95e90523c7f2c03`,
-`schema/vulnerability.affected_product.v1.schema.json` `76956466c7de1cb783dd49927efde78066a6e0a3c36f9a363e548da7bc8e4450`.
-
-### Added
-
-- `vulnerability.cve` gains two optional fields, `status` and `replaced_by`
-  (issue #9695, additive minor). `status` is the source-reported lifecycle
-  status: the NVD collector writes the CVE API 2.0 `vulnStatus` verbatim, and
-  the OSV collector writes `withdrawn` on a record whose `withdrawn` timestamp
-  is set. A reducer compares it case-insensitively and treats only `rejected`
-  and `withdrawn` as the source retracting the advisory; any other value, new
-  or unknown, retracts nothing. `replaced_by` lists the CVE ids a source names
-  as the replacement, in source order. It is filled only from structured source
-  data (the CVE Record Format `cnaRejectedContainer.replacedBy`); the NVD API 2.0 and
-  OSV formats have no such field, so their collectors never write it. A fact
-  without either key decodes as before. A value of the wrong JSON type (a
-  number for `status`, a string for `replaced_by`) now fails the decode and
-  quarantines the fact as `input_invalid`, where the extra key used to be
-  ignored; the collectors always emit a string and a string array. Ships in the
-  same tag as the `vulnerability.affected_product` flags below.
-
-- `vulnerability.affected_product` gains four optional fields the NVD
-  collector already emitted: `source_configuration_operator`,
-  `source_configuration_negate`, `source_node_operator`, and
-  `source_node_negate` (issue #9696, additive minor). A nil negate flag means
-  an older fact that did not carry it. Facts carry no node id, so a reducer can
-  use the negate flags only to refuse an affected result; it cannot rebuild AND
-  groups from the operators. A flag of the wrong JSON type (for example the
-  string `"true"`) now fails the decode and quarantines the fact as
-  `input_invalid`, where the extra key used to be ignored; the NVD collector
-  always emits a bool and a string. Ships in the same tag as the
-  `vulnerability.cve` status fields above.
-
-## [0.1.0-rc.11] - 2026-10-31
-
-This tag is published; it does not qualify a core consumer or deployed pair. The
-`release` workflow ([run 41231620015](https://github.com/eshu-hq/eshu-sdk/actions/runs/41231620015)) verified commit
-`d966966bbbda6b2253ab56c857050cbf64f58b8b`, created the tag
-`factschema/v0.1.0-rc.11` at it on 2026-10-31, and ran its public-proxy proof;
-the run concluded success. The public proxy lists the version and reports that
-commit as its origin.
-
-### Added
-
-- Fixture-pack payload `payloads/osv_severity_golden.json` and the accessor
-  `fixturepack.OSVSeverityGolden()`: twelve synthetic OSV records and the
-  `cvss_vector` and `severity_label` a conforming OSV collector writes on
-  `vulnerability.cve` for each. Core and the extracted collector replay the same
-  file, so they read one OSV severity rule instead of two copies. The validator
-  derives every expected field from its record. This is additive: no schema
-  file, stable key, or wire format changes, and `vulnerability.cve` v1 already
-  declares both fields. Ported from core eshu-hq/eshu#9692.
-
-## [0.1.0-rc.10] - 2026-10-28
-
-This tag is published and proxy-verified; it does not qualify a core consumer
-or deployed pair. See the
-[RC10 public-consumer proof](../docs/evidence/factschema-v0.1.0-rc.10.md).
-
-### Added
-
-- `vulnerability.source_snapshot` gains an optional `coverage_descriptor` for
-  NVD: a versioned, normalized record of the explicit CVE set (trimmed, upper
-  case, deduplicated, sorted), query mode and window, configured endpoint set,
-  and endpoint actually used. Older snapshots remain valid source observations
-  but cannot certify zero advisory coverage. Optional `collector_instance_id`
-  and `result_count` fields now declare fields the core SQL readiness reader
-  already uses. Additive optional fields are a minor change: `required` stays
-  `source` and `complete`, and no stable key changes. Ported from core
-  eshu-hq/eshu#9435 (core eshu-hq/eshu#9227); the canonical schema and the
-  fixture-pack copy were regenerated in lockstep and match the core in-tree
-  schema byte for byte.
-
 ## Older entries
 
-Entries from `0.1.0-rc.9` back to `0.1.0` are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
+Entries from `0.1.0-rc.12` back to `0.1.0` are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
