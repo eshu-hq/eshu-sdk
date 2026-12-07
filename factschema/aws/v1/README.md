@@ -50,17 +50,21 @@ attack-surface resource types such as `ResourceTypeAutoScalingGroup`,
 `ResourceTypeGuardDutyDetector`, `ResourceTypeELBv2*`, and
 `ResourceTypeRoute53HostedZone`); canonical `WarningKind*` and `ErrorClass*`
 vocabulary constants for `aws_warning` in `warning_codes.go`; and typed nested
-attribute shapes + `Decode*` accessors in `attribute_shapes.go`,
-`attribute_shapes_attack_surface.go`, and
-`attribute_shapes_attack_surface_security.go`. See each symbol's godoc comment
+attribute shapes + `Decode*` accessors across `attribute_shapes*.go` (active
+reducer-consumed shapes in `attribute_shapes.go`,
+`attribute_shapes_relationship.go`, and `attribute_shapes_running_image.go`;
+staged attack-surface shapes in `attribute_shapes_attack_surface.go` and
+`attribute_shapes_attack_surface_security.go`). See each symbol's godoc comment
 for its full field list; the required/optional split below is the contract most
 callers need first.
 
 ## Dependencies
 
-Standalone: this package imports only Go standard library packages
-(`encoding/json`, `fmt`, `math`, `strconv`, `strings`). It carries no
-dependency on `go/internal/...` — see the module `AGENTS.md` for the rule.
+Standalone within `github.com/eshu-hq/eshu-sdk/factschema`: non-test files in
+this package import only Go standard library packages (`encoding/json`, `fmt`,
+`math`, `strings`, `time`) plus the module-internal `factschema/internal/jsonnum`
+helper. It carries no dependency on `go/internal/...` — see the module
+`AGENTS.md` for the rule.
 
 ## Required vs. optional fields, per struct
 
@@ -123,29 +127,39 @@ level deep under a single `"attributes"` object
 service-specific field lands at `Attributes["attributes"][key]`, not
 `Attributes[key]` directly.
 
-**A bounded subset of that nested pass-through is typed** in
-`attribute_shapes.go` (issue #4631) plus `attribute_shapes_attack_surface.go`
-and `attribute_shapes_attack_surface_security.go` (eshu-hq/eshu#12317, #12304):
-the resource_type/relationship_type-keyed shapes a reducer consumer actually
-reads today (EC2 volume `encrypted`/`attachments`, KMS key `key_manager`, IAM
-instance-profile `role_arns`, EC2 instance `ami_id`, CloudWatch alarm
-`dimensions`, X-Ray sampling-rule `service_name`, plus the 10 attack-surface
-shapes: `DecodeResourceEC2LaunchTemplateAttributes`,
-`DecodeResourceELBv2LoadBalancerAttributes`,
-`DecodeRelationshipELBv2TargetGroupTargetsInstanceAttributes`,
-`DecodeResourceAutoScalingGroupAttributes`,
-`DecodeResourceRoute53HostedZoneAttributes`,
-`DecodeResourceWAFv2WebACLAttributes`,
-`DecodeResourceOpenSearchDomainAttributes`,
-`DecodeResourceVPCFlowLogAttributes`,
-`DecodeResourceCloudTrailTrailAttributes`, and
-`DecodeResourceGuardDutyDetectorAttributes`), plus the two
-resource-type-agnostic workload/service-anchor shapes
-(`ResourceAnchorAttributes` for the top-level
-`workload_id`/`workload_ids`/`service_name`/`service_names`/`environment`
-tags, `ResourceNestedAnchorAttributes` for the nested `service_name`/
-`service_names` a small allow-listed set of resource types publish). Each
-shape has a validating `Decode<Resource|Relationship><Shape>` accessor; a
+**A bounded subset of that nested pass-through is typed** across two distinct
+catalogs:
+
+- **Currently read by core reducers** (`attribute_shapes.go`,
+  `attribute_shapes_relationship.go`, and `attribute_shapes_running_image.go`;
+  issues #4631 and #5450): resource_type/relationship_type-keyed shapes (EC2
+  volume `encrypted`/`attachments`, KMS key `key_manager`, IAM instance-profile
+  `role_arns`, EC2 instance `ami_id`, ECS task `containers`, Lambda function
+  `image_uri`/`resolved_image_uri`, CloudWatch alarm `dimensions`, X-Ray
+  sampling-rule `service_name`, and `lambda_function_uses_image`
+  `package_type`/`resolved_image_uri`), plus the two resource-type-agnostic
+  workload/service-anchor shapes (`ResourceAnchorAttributes` for the top-level
+  `workload_id`/`workload_ids`/`service_name`/`service_names`/`environment`
+  tags, `ResourceNestedAnchorAttributes` for the nested `service_name`/
+  `service_names` a small allow-listed set of resource types publish).
+- **Staged contract-first for Epic `eshu-hq/eshu#12317`**
+  (`attribute_shapes_attack_surface.go` and
+  `attribute_shapes_attack_surface_security.go`): 10 attack-surface shapes
+  (`DecodeResourceEC2LaunchTemplateAttributes`,
+  `DecodeResourceELBv2LoadBalancerAttributes`,
+  `DecodeRelationshipELBv2TargetGroupTargetsInstanceAttributes`,
+  `DecodeResourceAutoScalingGroupAttributes`,
+  `DecodeResourceRoute53HostedZoneAttributes`,
+  `DecodeResourceWAFv2WebACLAttributes`,
+  `DecodeResourceOpenSearchDomainAttributes`,
+  `DecodeResourceVPCFlowLogAttributes`,
+  `DecodeResourceCloudTrailTrailAttributes`, and
+  `DecodeResourceGuardDutyDetectorAttributes`). No core reducer reads these 10
+  shapes yet; they are staged ahead of `#12304` (live `eshu-collector-aws-cloud`
+  loaders) and `#12305` (core reducers), whose Wave 1 PRs import this
+  `eshu-sdk/factschema` revision sequentially.
+
+Each shape has a validating `Decode<Resource|Relationship><Shape>` accessor; a
 consumer calls that instead of reading `Attributes["attributes"][key]` (or,
 for the anchor shapes, `Attributes[key]`) directly, and MUST route a non-nil
 error — a present-but-wrong-JSON-typed value — through the same
@@ -212,8 +226,9 @@ emission path — see the module `README.md`'s no-observability-change note.
 ## Gotchas / invariants
 
 - Attributes nesting: reach a TYPED service-specific field through its
-  `Decode<Resource|Relationship><Shape>` accessor in `attribute_shapes.go`
-  (issue #4631); reach an UNTYPED one through the reducer's own
+  `Decode<Resource|Relationship><Shape>` accessor in `attribute_shapes*.go`
+  (issues #4631, #5450, and staged attack-surface shapes for #12317); reach an
+  UNTYPED one through the reducer's own
   `payloadAttributes(resource.Attributes)["key"]` map lookup, never
   `Attributes["key"]` directly — see "The Attributes pass-through boundary"
   above.

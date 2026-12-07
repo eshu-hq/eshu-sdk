@@ -47,10 +47,13 @@ claimed for it.
   `ResourceTypeRoute53HostedZone`, including `ResourceTypeVPCRouteTable` =
   `aws_vpc_route_table`), canonical `WarningKind*` and `ErrorClass*` constants
   for `aws_warning`, and 10 typed nested-attribute shapes + `Decode*` accessors
+  staged contract-first for Epic `eshu-hq/eshu#12317` (ahead of `#12304` live
+  collector loaders and `#12305` core reducers; no core reducer reads them yet),
   aligned with live/core AWS scanner keys (`type`/`security_groups` on ELBv2
   load balancers, `subnet_ids` on ASG, `advanced_security_enabled`/
-  `node_to_node_encryption_on` on OpenSearch, `logging_enabled` on CloudTrail;
-  eshu-hq/eshu#12317, #12304). All existing v1 JSON schemas remain unchanged.
+  `node_to_node_encryption_on` on OpenSearch, `logging_enabled` on CloudTrail)
+  and sharing `factschema/internal/jsonnum` for exact `json.Number` integer
+  decoding. All existing v1 JSON schemas remain unchanged.
 - `terraformstate/v1` expands `DriftAllowlistFor` with explicit non-secret leaf
   dot-paths (never whole composite blocks or `tags`) for `aws_autoscaling_group`,
   `aws_launch_template`, `aws_lb`, `aws_lb_target_group`, `aws_lb_listener_rule`,

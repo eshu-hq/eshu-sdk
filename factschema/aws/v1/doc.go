@@ -29,34 +29,46 @@
 // (payload["attributes"] = {"engine": ..., "role_arns": ...}), so a service
 // field lands at Attributes["attributes"][key], not directly on Attributes.
 //
-// attribute_shapes.go, attribute_shapes_attack_surface.go, and
-// attribute_shapes_attack_surface_security.go type the BOUNDED SUBSET of that
-// pass-through a consumer actually reads today (issue #4631; attack-surface
-// expansion in eshu-hq/eshu#12317, #12304): resource_type/relationship_type-
-// keyed structs (ResourceEC2VolumeAttributes, ResourceKMSKeyAttributes,
+// Typed nested-attribute shapes cover two bounded catalogs:
+//
+// 1. Shapes currently read by core reducers (attribute_shapes.go,
+// attribute_shapes_relationship.go, attribute_shapes_running_image.go; issues
+// #4631 and #5450): resource_type/relationship_type-keyed structs
+// (ResourceEC2VolumeAttributes, ResourceKMSKeyAttributes,
 // ResourceIAMInstanceProfileAttributes, ResourceEC2InstanceAttributes,
+// ResourceECSTaskAttributes, ResourceLambdaFunctionImageAttributes,
 // RelationshipCloudWatchAlarmObservesMetricAttributes,
-// RelationshipXRaySamplingRuleMatchesServiceAttributes, plus the 10 attack-
-// surface shapes ResourceEC2LaunchTemplateAttributes,
-// ResourceELBv2LoadBalancerAttributes,
+// RelationshipXRaySamplingRuleMatchesServiceAttributes, and
+// RelationshipLambdaFunctionUsesImageAttributes) plus two
+// resource-type-agnostic anchor shapes (ResourceAnchorAttributes,
+// ResourceNestedAnchorAttributes) for the workload/service-anchor tags a
+// resource of any type may carry.
+//
+// 2. Ten attack-surface shapes staged contract-first for Epic
+// eshu-hq/eshu#12317 (attribute_shapes_attack_surface.go and
+// attribute_shapes_attack_surface_security.go):
+// ResourceEC2LaunchTemplateAttributes, ResourceELBv2LoadBalancerAttributes,
 // RelationshipELBv2TargetGroupTargetsInstanceAttributes,
 // ResourceAutoScalingGroupAttributes, ResourceRoute53HostedZoneAttributes,
 // ResourceWAFv2WebACLAttributes, ResourceOpenSearchDomainAttributes,
 // ResourceVPCFlowLogAttributes, ResourceCloudTrailTrailAttributes, and
-// ResourceGuardDutyDetectorAttributes) plus two resource-type-agnostic anchor
-// shapes (ResourceAnchorAttributes, ResourceNestedAnchorAttributes) for the
-// workload/service-anchor tags a resource of any type may carry. Each has a
-// validating Decode* accessor (DecodeResourceEC2VolumeAttributes,
+// ResourceGuardDutyDetectorAttributes. No core reducer reads these 10 shapes
+// yet; they are staged ahead of #12304 (live eshu-collector-aws-cloud loaders)
+// and #12305 (core reducers), whose Wave 1 PRs import this
+// eshu-sdk/factschema revision sequentially.
+//
+// Each shape has a validating Decode* accessor
+// (DecodeResourceEC2VolumeAttributes,
 // DecodeResourceEC2LaunchTemplateAttributes, …) that a reducer consumer calls
 // on the already-decoded Resource/Relationship instead of reading
 // Attributes["attributes"][key] (or, for the anchor shapes, Attributes[key])
 // directly. A present-but-wrong-JSON-typed value returns a classified
 // *AttributeShapeError the caller MUST route through the same input_invalid
 // dead-letter path a missing required identity field already uses — never
-// substitute a silently coerced or zero value. This is a deliberately bounded
-// catalog, not a general per-resource-type schema: the remaining ~470+ AWS
-// resource types and their service-specific fields stay untyped in Attributes
-// exactly as before.
+// substitute a silently coerced or zero value. Both catalogs remain
+// deliberately bounded, not a general per-resource-type schema: the remaining
+// ~470+ AWS resource types and their service-specific fields stay untyped in
+// Attributes exactly as before.
 //
 // Canonical vocabulary constants also live here: resource_types.go defines the
 // shared AWS ResourceType* constants (including attack-surface resource types

@@ -114,12 +114,13 @@ func TestDriftAllowlistContent(t *testing.T) {
 		},
 		"aws_wafv2_web_acl": {
 			"arn",
-			"default_action.allow",
-			"default_action.block",
+			"capacity",
+			"description",
 			"id",
 			"name",
 			"scope",
 			"visibility_config.cloudwatch_metrics_enabled",
+			"visibility_config.metric_name",
 			"visibility_config.sampled_requests_enabled",
 		},
 		"aws_opensearch_domain": {
@@ -195,6 +196,9 @@ func TestDriftAllowlistExcludesSecretKeys(t *testing.T) {
 	forbiddenExactCompositeBlocks := map[string]struct{}{
 		"advanced_security_options": {},
 		"action":                    {},
+		"default_action":            {},
+		"default_action.allow":      {},
+		"default_action.block":      {},
 		"master_user_options":       {},
 		"authenticate_oidc":         {},
 		"saml_options":              {},

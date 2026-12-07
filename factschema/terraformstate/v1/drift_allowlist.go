@@ -24,7 +24,7 @@ import "sort"
 //     refs, Launch Template image/IMDS/instance-profile/SG metadata)
 //   - load balancing & edge security (ALB/NLB access_logs/scheme/subnets/SGs,
 //     target groups including data.aws_lb_target_group, listener rule action
-//     routing and host/path conditions, WAFv2 web ACL default action/visibility)
+//     routing and host/path conditions, WAFv2 web ACL identity/capacity/visibility)
 //   - database & search engines (RDS engine/version/class, OpenSearch domain
 //     endpoint/encryption/VPC/FGAC flags)
 //   - IAM policy identity (assume_role_policy, policy, policy_arn)
@@ -143,12 +143,13 @@ var driftAttributeAllowlist = map[string][]string{
 	},
 	"aws_wafv2_web_acl": {
 		"arn",
-		"default_action.allow",
-		"default_action.block",
+		"capacity",
+		"description",
 		"id",
 		"name",
 		"scope",
 		"visibility_config.cloudwatch_metrics_enabled",
+		"visibility_config.metric_name",
 		"visibility_config.sampled_requests_enabled",
 	},
 	"aws_opensearch_domain": {
