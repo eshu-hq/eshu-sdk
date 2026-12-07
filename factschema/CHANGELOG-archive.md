@@ -3,7 +3,27 @@
 Older entries of the `github.com/eshu-hq/eshu-sdk/factschema` changelog, moved here so
 [CHANGELOG.md](CHANGELOG.md) stays under the repository file cap. The format and
 versioning policy are the ones stated in CHANGELOG.md. Entries run newest first, from
-`0.1.0-rc.10` back to `0.1.0`.
+`0.1.0-rc.11` back to `0.1.0`.
+
+## [0.1.0-rc.11] - 2026-10-31
+
+This tag is published; it does not qualify a core consumer or deployed pair. The
+`release` workflow ([run 41231620015](https://github.com/eshu-hq/eshu-sdk/actions/runs/41231620015)) verified commit
+`d966966bbbda6b2253ab56c857050cbf64f58b8b`, created the tag
+`factschema/v0.1.0-rc.11` at it on 2026-10-31, and ran its public-proxy proof;
+the run concluded success. The public proxy lists the version and reports that
+commit as its origin.
+
+### Added
+
+- Fixture-pack payload `payloads/osv_severity_golden.json` and the accessor
+  `fixturepack.OSVSeverityGolden()`: twelve synthetic OSV records and the
+  `cvss_vector` and `severity_label` a conforming OSV collector writes on
+  `vulnerability.cve` for each. Core and the extracted collector replay the same
+  file, so they read one OSV severity rule instead of two copies. The validator
+  derives every expected field from its record. This is additive: no schema
+  file, stable key, or wire format changes, and `vulnerability.cve` v1 already
+  declares both fields. Ported from core eshu-hq/eshu#9692.
 
 ## [0.1.0-rc.10] - 2026-10-28
 

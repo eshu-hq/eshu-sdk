@@ -42,6 +42,25 @@ claimed for it.
   valid/invalid fixture payloads with zero secret, credential, raw-expression,
   or raw-log-body fields. No schema-version or stable-key change for existing
   kinds.
+- `aws/v1` gains 17 additive attack-surface resource type constants (`aws_autoscaling_group`,
+  `aws_ec2_launch_template`, `aws_wafv2_web_acl`, `aws_opensearch_domain`,
+  `aws_vpc_flow_log`, `aws_vpc_endpoint`, `aws_vpc_peering_connection`,
+  `aws_ec2_transit_gateway`, `aws_ec2_transit_gateway_attachment`,
+  `aws_ec2_route_table`, `aws_cloudtrail_trail`, `aws_guardduty_detector`,
+  `aws_elbv2_load_balancer`, `aws_elbv2_listener`, `aws_elbv2_rule`,
+  `aws_elbv2_target_group`, `aws_route53_hosted_zone`), canonical `WarningKind*`
+  and `ErrorClass*` constants for `aws_warning`, and 10 typed nested-attribute
+  shapes + `Decode*` accessors (Launch Template, ELBv2 Load Balancer, ELBv2
+  target-group-to-instance relationship, Auto Scaling Group, WAFv2 Web ACL,
+  OpenSearch Domain, VPC Flow Log, CloudTrail Trail, GuardDuty Detector, and
+  Route 53 Hosted Zone VPC associations; eshu-hq/eshu#12317, #12304). All
+  existing v1 JSON schemas remain unchanged.
+- `terraformstate/v1` expands `DriftAllowlistFor` with non-secret metadata/config
+  keys for `aws_autoscaling_group`, `aws_launch_template`, `aws_lb`,
+  `aws_lb_target_group`, `aws_lb_listener_rule`, `aws_wafv2_web_acl`,
+  `aws_opensearch_domain`, and `data.aws_lb_target_group`, excluding secret
+  attributes such as `user_data` and `master_user_options`/`master_user_password`
+  (eshu-hq/eshu#12317, #12307).
 - `vulnerability.affected_product` gains optional version-range fields (`version_start_including`, `version_start_excluding`, `version_end_including`, `version_end_excluding`, eshu-hq/eshu#11098).
 - `fixturepack/payloads/source_terms_golden.json` gains a `vulncheck_nvdpp` row
   (eshu-hq/eshu#10720, collector#103): license
@@ -464,26 +483,6 @@ properties. Schema file digests (SHA-256) at this source:
   always emits a bool and a string. Ships in the same tag as the
   `vulnerability.cve` status fields above.
 
-## [0.1.0-rc.11] - 2026-10-31
-
-This tag is published; it does not qualify a core consumer or deployed pair. The
-`release` workflow ([run 41231620015](https://github.com/eshu-hq/eshu-sdk/actions/runs/41231620015)) verified commit
-`d966966bbbda6b2253ab56c857050cbf64f58b8b`, created the tag
-`factschema/v0.1.0-rc.11` at it on 2026-10-31, and ran its public-proxy proof;
-the run concluded success. The public proxy lists the version and reports that
-commit as its origin.
-
-### Added
-
-- Fixture-pack payload `payloads/osv_severity_golden.json` and the accessor
-  `fixturepack.OSVSeverityGolden()`: twelve synthetic OSV records and the
-  `cvss_vector` and `severity_label` a conforming OSV collector writes on
-  `vulnerability.cve` for each. Core and the extracted collector replay the same
-  file, so they read one OSV severity rule instead of two copies. The validator
-  derives every expected field from its record. This is additive: no schema
-  file, stable key, or wire format changes, and `vulnerability.cve` v1 already
-  declares both fields. Ported from core eshu-hq/eshu#9692.
-
 ## Older entries
 
-Entries from `0.1.0-rc.10` back to `0.1.0` are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
+Entries from `0.1.0-rc.11` back to `0.1.0` are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
