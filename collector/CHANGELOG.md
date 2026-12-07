@@ -28,6 +28,14 @@ Tags for the new module use the Go subdirectory-module format after separate rel
 
 ### Fixed
 
+- Payload validation admits the redaction-safe `http_tokens` and
+  `imds_http_tokens` AWS IMDSv2 configuration enum keys as exact plain Go
+  string `"required"` or `"optional"` (or untyped nil) on Terraform state
+  `aws_launch_template` (`metadata_options.http_tokens`) and AWS
+  `aws_ec2_launch_template` (`attributes.imds_http_tokens`) payloads
+  (eshu-hq/eshu#12317): these fields record only the IMDSv2 token-requirement
+  mode and never carry a credential. Any other string or Go type under either
+  key is still rejected.
 - Payload validation admits the redaction-safe `bearer_token_authentication_enabled`
   flag as a plain Go bool (or untyped nil) on `aws_cloudwatch_log_group`
   payloads (eshu-hq/eshu-sdk#71): the flag records only whether bearer-token
