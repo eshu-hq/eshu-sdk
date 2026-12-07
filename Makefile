@@ -90,8 +90,9 @@ shape:
 actionlint:
 	actionlint -no-color .github/workflows/*.yml
 
-# Advisory: the backlog is triaged (issue #88 dispositioned all 4 findings via
-# #nosec with proof). It stays non-blocking because the scanner is unpinned
+# Advisory: the backlog is triaged (issue #88: 3 findings suppressed via
+# #nosec with proof, G115 fixed with a code guard plus an annotated suppression
+# of the proven-lossless conversion). It stays non-blocking because the scanner is unpinned
 # (gosec reports a dev build; findings drift with the Go toolchain) and no CI
 # lane consumes these SARIF files: records SARIF, never fails the local run.
 gosec:

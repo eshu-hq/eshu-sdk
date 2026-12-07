@@ -89,8 +89,7 @@ func jsonNumberToInt32(raw any) (int32, error) {
 		if err != nil {
 			return 0, err
 		}
-		// #nosec G115 -- parseJSONInteger with bitSize 32 succeeds only when strconv.ParseInt accepted the value as int32, so this conversion is lossless; errors return 0 above.
-		return int32(value), nil
+		return int32(value), nil // #nosec G115 -- parseJSONInteger with bitSize 32 succeeds only when strconv.ParseInt accepted the value as int32, so this conversion is lossless; errors return 0 above.
 	case float64:
 		if math.Trunc(n) != n {
 			return 0, fmt.Errorf("want integer, got non-integral number %v", n)
