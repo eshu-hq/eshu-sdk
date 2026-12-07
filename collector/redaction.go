@@ -70,16 +70,27 @@ var redactionSafePayloadKeys = map[string]struct{}{
 	"bearer_token_authentication_enabled": {},
 }
 
+// redactionValueBoundKeys is the subset of redactionSafePayloadKeys whose
+// carve-out is value-bound: these keys admit only JSON booleans (or null)
+// because any other type under such a name could be a credential. Every
+// entry here must also appear in redactionSafePayloadKeys; the drift-pinning
+// test below enforces the two collections stay in sync so a future bool
+// entry added only to the map cannot fail open.
+var redactionValueBoundKeys = map[string]struct{}{
+	"env_from_secret":                     {},
+	"bearer_token_authentication_enabled": {},
+}
+
 // redactionSafeValue reports whether value falls inside an allowlisted key's
-// carve-out. Most allowlisted keys admit any value; env_from_secret and
-// bearer_token_authentication_enabled admit only JSON booleans (or null) —
+// carve-out. Most allowlisted keys admit any value; keys in
+// redactionValueBoundKeys admit only JSON booleans (or null) —
 // any other type there could be a credential. Non-allowlisted keys are never
 // safe.
 func redactionSafeValue(key string, value any) bool {
 	if _, safe := redactionSafePayloadKeys[key]; !safe {
 		return false
 	}
-	if key != "env_from_secret" && key != "bearer_token_authentication_enabled" {
+	if _, bound := redactionValueBoundKeys[key]; !bound {
 		return true
 	}
 	switch value.(type) {

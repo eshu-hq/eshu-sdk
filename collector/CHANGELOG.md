@@ -26,6 +26,13 @@ Tags for the new module use the Go subdirectory-module format after separate rel
 
 ## [Unreleased]
 
+### Fixed
+
+- Payload validation admits the redaction-safe `bearer_token_authentication_enabled`
+  boolean on `aws_cloudwatch_log_group` payloads (eshu-hq/eshu-sdk#71): the flag
+  records only whether bearer-token authentication is enabled and never
+  carries a credential. Non-boolean values under that key are still rejected.
+
 ## [0.2.0-rc.4] - Prepared (unpublished)
 
 This candidate source is not tagged. Publishing it needs a separate release

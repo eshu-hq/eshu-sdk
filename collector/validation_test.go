@@ -160,10 +160,10 @@ func TestValidatePayloadKeysAllowlistDoesNotWeakenGenericDetection(t *testing.T)
 // rejected on the "token" substring (eshu-hq/eshu-sdk#71; production case
 // eshu-collector-aws-cloud homed a CloudWatch Logs row with this bool
 // attribute and every claim carrying a log group failed the envelope
-// self-check). It mirrors the env_from_secret bool precedent and the #8869
-// token_ttl_seconds pattern: an exact-name allowlist entry value-bound to
-// bool/null, not a generic _enabled suffix carve-out and not a regex
-// weakening.
+// self-check). It mirrors two exact-name precedents: env_from_secret, the
+// value-bound bool/null carve-out, and #8869 token_ttl_seconds, the
+// exact-name (value-unbound) precedent. Like both, it is not a generic
+// _enabled suffix carve-out and not a regex weakening.
 func TestValidatePayloadKeysAllowsBearerTokenAuthenticationEnabledBool(t *testing.T) {
 	t.Parallel()
 
