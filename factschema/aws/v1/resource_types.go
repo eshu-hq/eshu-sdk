@@ -61,38 +61,38 @@ const (
 	// ResourceTypeLambdaFunction identifies a Lambda function.
 	ResourceTypeLambdaFunction = "aws_lambda_function"
 
-	// ResourceTypeAWSAutoScalingGroup identifies an EC2 Auto Scaling group.
-	ResourceTypeAWSAutoScalingGroup = "aws_autoscaling_group"
-	// ResourceTypeAWSEC2LaunchTemplate identifies an EC2 launch template.
-	ResourceTypeAWSEC2LaunchTemplate = "aws_ec2_launch_template"
-	// ResourceTypeAWSWAFv2WebACL identifies an AWS WAFv2 web ACL.
-	ResourceTypeAWSWAFv2WebACL = "aws_wafv2_web_acl"
-	// ResourceTypeAWSOpenSearchDomain identifies an Amazon OpenSearch Service domain.
-	ResourceTypeAWSOpenSearchDomain = "aws_opensearch_domain"
-	// ResourceTypeAWSVPCFlowLog identifies a VPC flow log.
-	ResourceTypeAWSVPCFlowLog = "aws_vpc_flow_log"
-	// ResourceTypeAWSVPCEndpoint identifies a VPC endpoint.
-	ResourceTypeAWSVPCEndpoint = "aws_vpc_endpoint"
-	// ResourceTypeAWSVPCPeeringConnection identifies a VPC peering connection.
-	ResourceTypeAWSVPCPeeringConnection = "aws_vpc_peering_connection"
-	// ResourceTypeAWSEC2TransitGateway identifies an EC2 Transit Gateway.
-	ResourceTypeAWSEC2TransitGateway = "aws_ec2_transit_gateway"
-	// ResourceTypeAWSEC2TransitGatewayAttachment identifies an EC2 Transit Gateway attachment.
-	ResourceTypeAWSEC2TransitGatewayAttachment = "aws_ec2_transit_gateway_attachment"
-	// ResourceTypeAWSEC2RouteTable identifies an EC2 VPC route table.
-	ResourceTypeAWSEC2RouteTable = "aws_ec2_route_table"
-	// ResourceTypeAWSCloudTrailTrail identifies a CloudTrail trail.
-	ResourceTypeAWSCloudTrailTrail = "aws_cloudtrail_trail"
-	// ResourceTypeAWSGuardDutyDetector identifies a GuardDuty detector.
-	ResourceTypeAWSGuardDutyDetector = "aws_guardduty_detector"
-	// ResourceTypeAWSELBv2LoadBalancer identifies an ELBv2 load balancer (ALB/NLB/GWLB).
-	ResourceTypeAWSELBv2LoadBalancer = "aws_elbv2_load_balancer"
-	// ResourceTypeAWSELBv2Listener identifies an ELBv2 listener.
-	ResourceTypeAWSELBv2Listener = "aws_elbv2_listener"
-	// ResourceTypeAWSELBv2Rule identifies an ELBv2 listener rule.
-	ResourceTypeAWSELBv2Rule = "aws_elbv2_rule"
-	// ResourceTypeAWSELBv2TargetGroup identifies an ELBv2 target group.
-	ResourceTypeAWSELBv2TargetGroup = "aws_elbv2_target_group"
-	// ResourceTypeAWSRoute53HostedZone identifies a Route 53 hosted zone.
-	ResourceTypeAWSRoute53HostedZone = "aws_route53_hosted_zone"
+	// ResourceTypeAutoScalingGroup identifies an EC2 Auto Scaling group.
+	ResourceTypeAutoScalingGroup = "aws_autoscaling_group"
+	// ResourceTypeEC2LaunchTemplate identifies an EC2 launch template.
+	ResourceTypeEC2LaunchTemplate = "aws_ec2_launch_template"
+	// ResourceTypeWAFv2WebACL identifies an AWS WAFv2 web ACL.
+	ResourceTypeWAFv2WebACL = "aws_wafv2_web_acl"
+	// ResourceTypeOpenSearchDomain identifies an Amazon OpenSearch Service domain.
+	ResourceTypeOpenSearchDomain = "aws_opensearch_domain"
+	// ResourceTypeVPCFlowLog identifies a VPC flow log.
+	ResourceTypeVPCFlowLog = "aws_vpc_flow_log"
+	// ResourceTypeVPCEndpoint identifies a VPC endpoint.
+	ResourceTypeVPCEndpoint = "aws_vpc_endpoint"
+	// ResourceTypeVPCPeeringConnection identifies a VPC peering connection.
+	ResourceTypeVPCPeeringConnection = "aws_vpc_peering_connection"
+	// ResourceTypeEC2TransitGateway identifies an EC2 Transit Gateway.
+	ResourceTypeEC2TransitGateway = "aws_ec2_transit_gateway"
+	// ResourceTypeEC2TransitGatewayAttachment identifies an EC2 Transit Gateway attachment.
+	ResourceTypeEC2TransitGatewayAttachment = "aws_ec2_transit_gateway_attachment"
+	// ResourceTypeVPCRouteTable identifies a VPC route table.
+	ResourceTypeVPCRouteTable = "aws_vpc_route_table"
+	// ResourceTypeCloudTrailTrail identifies a CloudTrail trail.
+	ResourceTypeCloudTrailTrail = "aws_cloudtrail_trail"
+	// ResourceTypeGuardDutyDetector identifies a GuardDuty detector.
+	ResourceTypeGuardDutyDetector = "aws_guardduty_detector"
+	// ResourceTypeELBv2LoadBalancer identifies an ELBv2 load balancer (ALB/NLB/GWLB).
+	ResourceTypeELBv2LoadBalancer = "aws_elbv2_load_balancer"
+	// ResourceTypeELBv2Listener identifies an ELBv2 listener.
+	ResourceTypeELBv2Listener = "aws_elbv2_listener"
+	// ResourceTypeELBv2Rule identifies an ELBv2 listener rule.
+	ResourceTypeELBv2Rule = "aws_elbv2_rule"
+	// ResourceTypeELBv2TargetGroup identifies an ELBv2 target group.
+	ResourceTypeELBv2TargetGroup = "aws_elbv2_target_group"
+	// ResourceTypeRoute53HostedZone identifies a Route 53 hosted zone.
+	ResourceTypeRoute53HostedZone = "aws_route53_hosted_zone"
 )

@@ -7,11 +7,14 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"strconv"
 )
 
 // attributeInt64 reads attrs[key] as an optional *int64. An absent or nil
 // value decodes as nil with no error; a present value that is not an exact
-// integer within int64 range is a decode failure named by field.
+// integer within int64 range is a decode failure named by field. json.Number
+// parsing mirrors factschema's exact JSON number grammar and bounded error
+// messages (never echoing arbitrary-length tokens verbatim).
 func attributeInt64(attrs map[string]any, field, key string) (*int64, error) {
 	value, ok := attrs[key]
 	if !ok || value == nil {
@@ -31,20 +34,152 @@ func attributeInt64(attrs map[string]any, field, key string) (*int64, error) {
 		if math.IsNaN(n) || math.IsInf(n, 0) || math.Trunc(n) != n {
 			return nil, newAttributeShapeError(field, fmt.Sprintf("want integer, got %v", n))
 		}
+		// math.MaxInt64 rounds up to 2^63 in float64, so >= rejects 2^63 while
+		// math.MinInt64 (-2^63) is exact and accepted.
 		if n < math.MinInt64 || n >= math.MaxInt64 {
 			return nil, newAttributeShapeError(field, fmt.Sprintf("integer %v out of int64 range", n))
 		}
 		v := int64(n)
 		return &v, nil
 	case json.Number:
-		v, err := n.Int64()
+		v, err := parseJSONInt64(string(n))
 		if err != nil {
-			return nil, newAttributeShapeError(field, fmt.Sprintf("want integer, got %q", n))
+			return nil, newAttributeShapeError(field, err.Error())
 		}
 		return &v, nil
 	default:
 		return nil, newAttributeShapeError(field, fmt.Sprintf("want integer, got %T", value))
 	}
+}
+
+type jsonNumberShape struct {
+	mantissaEnd int
+	fracDigits  int
+	exponent    int
+}
+
+func scanJSONNumber(s string) (jsonNumberShape, bool) {
+	var shape jsonNumberShape
+	i := 0
+	if i < len(s) && s[i] == '-' {
+		i++
+	}
+	if i == len(s) {
+		return shape, false
+	}
+	if s[i] == '0' {
+		i++
+	} else if s[i] >= '1' && s[i] <= '9' {
+		for i < len(s) && s[i] >= '0' && s[i] <= '9' {
+			i++
+		}
+	} else {
+		return shape, false
+	}
+	if i < len(s) && s[i] == '.' {
+		i++
+		start := i
+		for i < len(s) && s[i] >= '0' && s[i] <= '9' {
+			i++
+		}
+		if i == start {
+			return shape, false
+		}
+		shape.fracDigits = i - start
+	}
+	shape.mantissaEnd = i
+	if i < len(s) && (s[i] == 'e' || s[i] == 'E') {
+		i++
+		negative := false
+		if i < len(s) && (s[i] == '+' || s[i] == '-') {
+			negative = s[i] == '-'
+			i++
+		}
+		start := i
+		limit := len(s)
+		if limit <= math.MaxInt-20 {
+			limit += 20
+		}
+		for i < len(s) && s[i] >= '0' && s[i] <= '9' {
+			digit := int(s[i] - '0')
+			if shape.exponent < limit {
+				if shape.exponent > (limit-digit)/10 {
+					shape.exponent = limit
+				} else {
+					shape.exponent = shape.exponent*10 + digit
+				}
+			}
+			i++
+		}
+		if i == start {
+			return shape, false
+		}
+		if negative {
+			shape.exponent = -shape.exponent
+		}
+	}
+	return shape, i == len(s)
+}
+
+func parseJSONInt64(s string) (int64, error) {
+	shape, ok := scanJSONNumber(s)
+	if !ok {
+		return 0, fmt.Errorf("invalid JSON number")
+	}
+	first, last, digits := -1, -1, 0
+	for i := 0; i < shape.mantissaEnd; i++ {
+		if s[i] < '0' || s[i] > '9' {
+			continue
+		}
+		if s[i] != '0' {
+			if first < 0 {
+				first = digits
+			}
+			last = digits
+		}
+		digits++
+	}
+	if first < 0 {
+		return 0, nil
+	}
+	shift := -math.MaxInt
+	if shape.exponent >= -math.MaxInt+shape.fracDigits {
+		shift = shape.exponent - shape.fracDigits
+	}
+	trailing := digits - 1 - last
+	if shift < -trailing {
+		return 0, fmt.Errorf("non-integral JSON number")
+	}
+	significant := last - first + 1
+	if significant > 19 || shift > 19-significant-trailing {
+		return 0, fmt.Errorf("JSON number out of int64 range")
+	}
+	zeros := trailing + shift
+	var buf [21]byte
+	pos := 0
+	if s[0] == '-' {
+		buf[pos] = '-'
+		pos++
+	}
+	for i, digit := 0, 0; i < shape.mantissaEnd; i++ {
+		if s[i] < '0' || s[i] > '9' {
+			continue
+		}
+		if digit >= first && digit <= last {
+			buf[pos] = s[i]
+			pos++
+		}
+		digit++
+	}
+	for i := 0; i < zeros; i++ {
+		buf[pos] = '0'
+		pos++
+	}
+	value, err := strconv.ParseInt(string(buf[:pos]), 10, 64)
+	if err != nil {
+		return 0, fmt.Errorf("JSON number out of int64 range")
+	}
+	return value, nil
 }
 
 // ResourceEC2LaunchTemplateAttributes is the typed shape of the nested
@@ -128,7 +263,7 @@ func DecodeResourceELBv2LoadBalancerAttributes(resource Resource) (ResourceELBv2
 	if err != nil {
 		return ResourceELBv2LoadBalancerAttributes{}, err
 	}
-	lbType, err := attributeString(nested, "attributes.load_balancer_type", "load_balancer_type")
+	lbType, err := attributeString(nested, "attributes.type", "type")
 	if err != nil {
 		return ResourceELBv2LoadBalancerAttributes{}, err
 	}
@@ -140,7 +275,7 @@ func DecodeResourceELBv2LoadBalancerAttributes(resource Resource) (ResourceELBv2
 	if err != nil {
 		return ResourceELBv2LoadBalancerAttributes{}, err
 	}
-	sgIDs, err := attributeStringSlice(nested, "attributes.security_group_ids", "security_group_ids")
+	sgIDs, err := attributeStringSlice(nested, "attributes.security_groups", "security_groups")
 	if err != nil {
 		return ResourceELBv2LoadBalancerAttributes{}, err
 	}
@@ -205,7 +340,7 @@ func DecodeRelationshipELBv2TargetGroupTargetsInstanceAttributes(rel Relationshi
 // Attributes["attributes"] fields read off an aws_autoscaling_group
 // aws_resource fact.
 type ResourceAutoScalingGroupAttributes struct {
-	VPCZoneIdentifiers    []string
+	SubnetIDs             []string
 	TargetGroupARNs       []string
 	LaunchTemplateID      string
 	LaunchTemplateVersion string
@@ -220,7 +355,7 @@ type ResourceAutoScalingGroupAttributes struct {
 // aws_autoscaling_group aws_resource Resource.
 func DecodeResourceAutoScalingGroupAttributes(resource Resource) (ResourceAutoScalingGroupAttributes, error) {
 	nested := nestedAttributes(resource.Attributes)
-	vpcZones, err := attributeStringSlice(nested, "attributes.vpc_zone_identifiers", "vpc_zone_identifiers")
+	subnetIDs, err := attributeStringSlice(nested, "attributes.subnet_ids", "subnet_ids")
 	if err != nil {
 		return ResourceAutoScalingGroupAttributes{}, err
 	}
@@ -253,7 +388,7 @@ func DecodeResourceAutoScalingGroupAttributes(resource Resource) (ResourceAutoSc
 		return ResourceAutoScalingGroupAttributes{}, err
 	}
 	return ResourceAutoScalingGroupAttributes{
-		VPCZoneIdentifiers:    vpcZones,
+		SubnetIDs:             subnetIDs,
 		TargetGroupARNs:       tgARNs,
 		LaunchTemplateID:      ltID,
 		LaunchTemplateVersion: ltVersion,

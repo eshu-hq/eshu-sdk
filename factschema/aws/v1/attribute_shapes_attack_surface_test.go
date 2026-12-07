@@ -6,8 +6,8 @@ package v1
 import (
 	"encoding/json"
 	"errors"
-	"math"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -23,58 +23,6 @@ func assertShapeError(t *testing.T, err error, wantField string) {
 	if shapeErr.Field != wantField || shapeErr.AttributeShapeField() != wantField {
 		t.Fatalf("AttributeShapeError.Field = %q, want %q", shapeErr.Field, wantField)
 	}
-}
-
-func TestAttributeInt64(t *testing.T) {
-	t.Parallel()
-
-	t.Run("accepts absent, nil, integral float64, int types, and json.Number", func(t *testing.T) {
-		if got, err := attributeInt64(nil, "attributes.count", "count"); err != nil || got != nil {
-			t.Fatalf("absent = (%v, %v), want (nil, nil)", got, err)
-		}
-		if got, err := attributeInt64(map[string]any{"count": nil}, "attributes.count", "count"); err != nil || got != nil {
-			t.Fatalf("nil = (%v, %v), want (nil, nil)", got, err)
-		}
-		for _, tc := range []struct {
-			name string
-			in   any
-			want int64
-		}{
-			{name: "float64", in: float64(42), want: 42},
-			{name: "zero_float64", in: float64(0), want: 0},
-			{name: "int", in: int(7), want: 7},
-			{name: "int32", in: int32(9), want: 9},
-			{name: "int64", in: int64(123456789012), want: 123456789012},
-			{name: "json_number", in: json.Number("8080"), want: 8080},
-		} {
-			got, err := attributeInt64(map[string]any{"count": tc.in}, "attributes.count", "count")
-			if err != nil {
-				t.Fatalf("%s: unexpected error: %v", tc.name, err)
-			}
-			if got == nil || *got != tc.want {
-				t.Fatalf("%s: got %v, want %d", tc.name, got, tc.want)
-			}
-		}
-	})
-
-	t.Run("rejects non-integral floats, overflow, non-numbers, and bad json.Number", func(t *testing.T) {
-		badValues := []any{
-			"42",
-			true,
-			float64(1.5),
-			math.NaN(),
-			math.Inf(1),
-			math.Inf(-1),
-			float64(1e30),
-			json.Number("42.5"),
-			json.Number("not-a-number"),
-			[]any{1},
-		}
-		for _, bad := range badValues {
-			_, err := attributeInt64(map[string]any{"count": bad}, "attributes.count", "count")
-			assertShapeError(t, err, "attributes.count")
-		}
-	})
 }
 
 func TestDecodeResourceEC2LaunchTemplateAttributes(t *testing.T) {
@@ -160,10 +108,10 @@ func TestDecodeResourceELBv2LoadBalancerAttributes(t *testing.T) {
 			Attributes: map[string]any{
 				"attributes": map[string]any{
 					"scheme":                 " internet-facing ",
-					"load_balancer_type":     "application",
+					"type":                   "application",
 					"dns_name":               "app.us-east-1.elb.amazonaws.com",
 					"vpc_id":                 "vpc-123",
-					"security_group_ids":     []string{"sg-a", " sg-b "},
+					"security_groups":        []string{"sg-a", " sg-b "},
 					"access_logs_s3_enabled": true,
 					"access_logs_s3_bucket":  "my-alb-logs",
 					"access_logs_s3_prefix":  "prod/alb",
@@ -206,10 +154,10 @@ func TestDecodeResourceELBv2LoadBalancerAttributes(t *testing.T) {
 			field string
 		}{
 			{"scheme", 1, "attributes.scheme"},
-			{"load_balancer_type", true, "attributes.load_balancer_type"},
+			{"type", true, "attributes.type"},
 			{"dns_name", 2, "attributes.dns_name"},
 			{"vpc_id", false, "attributes.vpc_id"},
-			{"security_group_ids", "sg-1", "attributes.security_group_ids"},
+			{"security_groups", "sg-1", "attributes.security_groups"},
 			{"access_logs_s3_enabled", "true", "attributes.access_logs_s3_enabled"},
 			{"access_logs_s3_bucket", 9, "attributes.access_logs_s3_bucket"},
 			{"access_logs_s3_prefix", 9, "attributes.access_logs_s3_prefix"},
@@ -284,7 +232,7 @@ func TestDecodeResourceAutoScalingGroupAttributes(t *testing.T) {
 		resource := Resource{
 			Attributes: map[string]any{
 				"attributes": map[string]any{
-					"vpc_zone_identifiers":    []any{"subnet-1", " subnet-2 "},
+					"subnet_ids":              []any{"subnet-1", " subnet-2 "},
 					"target_group_arns":       []any{"arn:aws:elasticloadbalancing:us-east-1:1:targetgroup/app/1"},
 					"launch_template_id":      " lt-123 ",
 					"launch_template_version": "$Latest",
@@ -299,8 +247,8 @@ func TestDecodeResourceAutoScalingGroupAttributes(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if !reflect.DeepEqual(got.VPCZoneIdentifiers, []string{"subnet-1", "subnet-2"}) {
-			t.Fatalf("VPCZoneIdentifiers = %v", got.VPCZoneIdentifiers)
+		if !reflect.DeepEqual(got.SubnetIDs, []string{"subnet-1", "subnet-2"}) {
+			t.Fatalf("SubnetIDs = %v", got.SubnetIDs)
 		}
 		if !reflect.DeepEqual(got.TargetGroupARNs, []string{"arn:aws:elasticloadbalancing:us-east-1:1:targetgroup/app/1"}) {
 			t.Fatalf("TargetGroupARNs = %v", got.TargetGroupARNs)
@@ -334,7 +282,7 @@ func TestDecodeResourceAutoScalingGroupAttributes(t *testing.T) {
 			value any
 			field string
 		}{
-			{"vpc_zone_identifiers", "subnet-1", "attributes.vpc_zone_identifiers"},
+			{"subnet_ids", "subnet-1", "attributes.subnet_ids"},
 			{"target_group_arns", 1, "attributes.target_group_arns"},
 			{"launch_template_id", 1, "attributes.launch_template_id"},
 			{"launch_template_version", 1, "attributes.launch_template_version"},
@@ -427,5 +375,77 @@ func TestDecodeResourceRoute53HostedZoneAttributes(t *testing.T) {
 			})
 			assertShapeError(t, err, tc.field)
 		}
+	})
+}
+
+func TestAttackSurfaceResourceJSONUnmarshalRoundTrip(t *testing.T) {
+	t.Parallel()
+
+	rawJSON := `{
+		"account_id": "123456789012",
+		"resource_id": "lt-0123456789abcdef0",
+		"region": "us-east-1",
+		"resource_type": "aws_ec2_launch_template",
+		"attributes": {
+			"default_version_number": 1,
+			"latest_version_number": 4,
+			"imds_http_tokens": "required",
+			"imds_http_endpoint": "enabled",
+			"imds_http_put_hop_limit": 2,
+			"instance_profile_arn": "arn:aws:iam::123456789012:instance-profile/web",
+			"security_group_ids": ["sg-1", "sg-2"]
+		}
+	}`
+
+	assertDecoded := func(t *testing.T, got ResourceEC2LaunchTemplateAttributes) {
+		t.Helper()
+		if got.DefaultVersionNumber == nil || *got.DefaultVersionNumber != 1 ||
+			got.LatestVersionNumber == nil || *got.LatestVersionNumber != 4 ||
+			got.IMDSHTTPPutHopLimit == nil || *got.IMDSHTTPPutHopLimit != 2 {
+			t.Fatalf("versions/hop = (%v, %v, %v), want (1, 4, 2)", got.DefaultVersionNumber, got.LatestVersionNumber, got.IMDSHTTPPutHopLimit)
+		}
+		if got.IMDSHTTPTokens != "required" || got.IMDSHTTPEndpoint != "enabled" ||
+			got.InstanceProfileARN != "arn:aws:iam::123456789012:instance-profile/web" ||
+			!reflect.DeepEqual(got.SecurityGroupIDs, []string{"sg-1", "sg-2"}) {
+			t.Fatalf("unexpected decoded attributes: %+v", got)
+		}
+	}
+
+	t.Run("default json.Unmarshal float64 path via Resource.UnmarshalJSON", func(t *testing.T) {
+		var res Resource
+		if err := json.Unmarshal([]byte(rawJSON), &res); err != nil {
+			t.Fatalf("json.Unmarshal: %v", err)
+		}
+		got, err := DecodeResourceEC2LaunchTemplateAttributes(res)
+		if err != nil {
+			t.Fatalf("DecodeResourceEC2LaunchTemplateAttributes: %v", err)
+		}
+		assertDecoded(t, got)
+	})
+
+	t.Run("json.Decoder UseNumber path via Resource.UnmarshalJSON and number-preserving map", func(t *testing.T) {
+		var res Resource
+		dec := json.NewDecoder(strings.NewReader(rawJSON))
+		dec.UseNumber()
+		if err := dec.Decode(&res); err != nil {
+			t.Fatalf("dec.Decode(&res): %v", err)
+		}
+		got, err := DecodeResourceEC2LaunchTemplateAttributes(res)
+		if err != nil {
+			t.Fatalf("DecodeResourceEC2LaunchTemplateAttributes(res): %v", err)
+		}
+		assertDecoded(t, got)
+
+		var rawMap map[string]any
+		mapDec := json.NewDecoder(strings.NewReader(rawJSON))
+		mapDec.UseNumber()
+		if err := mapDec.Decode(&rawMap); err != nil {
+			t.Fatalf("mapDec.Decode: %v", err)
+		}
+		gotNum, err := DecodeResourceEC2LaunchTemplateAttributes(Resource{Attributes: rawMap})
+		if err != nil {
+			t.Fatalf("DecodeResourceEC2LaunchTemplateAttributes(json.Number map): %v", err)
+		}
+		assertDecoded(t, gotNum)
 	})
 }

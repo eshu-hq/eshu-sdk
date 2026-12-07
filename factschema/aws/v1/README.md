@@ -39,15 +39,28 @@ outside this module.
 
 `Resource`, `Relationship`, `DNSRecord`, `ImageReference`,
 `SecurityGroupRule`, `Warning`, `EC2InstancePosture`, `RDSInstancePosture`,
-`S3BucketPosture`, `S3ExternalPrincipalGrant`, and their nested helper structs.
-See each struct's godoc comment for its full field list; the required/optional
-split below is the contract most callers need first.
+`S3BucketPosture`, `S3ExternalPrincipalGrant`, and their nested helper structs;
+canonical `ResourceType*` constants in `resource_types.go` (including the 17
+attack-surface resource types such as `ResourceTypeAutoScalingGroup`,
+`ResourceTypeEC2LaunchTemplate`, `ResourceTypeWAFv2WebACL`,
+`ResourceTypeOpenSearchDomain`, `ResourceTypeVPCFlowLog`,
+`ResourceTypeVPCEndpoint`, `ResourceTypeVPCPeeringConnection`,
+`ResourceTypeEC2TransitGateway`, `ResourceTypeEC2TransitGatewayAttachment`,
+`ResourceTypeVPCRouteTable`, `ResourceTypeCloudTrailTrail`,
+`ResourceTypeGuardDutyDetector`, `ResourceTypeELBv2*`, and
+`ResourceTypeRoute53HostedZone`); canonical `WarningKind*` and `ErrorClass*`
+vocabulary constants for `aws_warning` in `warning_codes.go`; and typed nested
+attribute shapes + `Decode*` accessors in `attribute_shapes.go`,
+`attribute_shapes_attack_surface.go`, and
+`attribute_shapes_attack_surface_security.go`. See each symbol's godoc comment
+for its full field list; the required/optional split below is the contract most
+callers need first.
 
 ## Dependencies
 
-Standalone: this package imports only `encoding/json` from the standard
-library. It carries no dependency on `go/internal/...` — see the module
-`AGENTS.md` for the rule.
+Standalone: this package imports only Go standard library packages
+(`encoding/json`, `fmt`, `math`, `strconv`, `strings`). It carries no
+dependency on `go/internal/...` — see the module `AGENTS.md` for the rule.
 
 ## Required vs. optional fields, per struct
 
@@ -111,12 +124,24 @@ service-specific field lands at `Attributes["attributes"][key]`, not
 `Attributes[key]` directly.
 
 **A bounded subset of that nested pass-through is typed** in
-`attribute_shapes.go` (issue #4631): the resource_type/relationship_type-keyed
-shapes a reducer consumer actually reads today (EC2 volume
-`encrypted`/`attachments`, KMS key `key_manager`, IAM instance-profile
-`role_arns`, CloudWatch alarm `dimensions`, X-Ray sampling-rule
-`service_name`), plus the two resource-type-agnostic workload/service-anchor
-shapes (`ResourceAnchorAttributes` for the top-level
+`attribute_shapes.go` (issue #4631) plus `attribute_shapes_attack_surface.go`
+and `attribute_shapes_attack_surface_security.go` (eshu-hq/eshu#12317, #12304):
+the resource_type/relationship_type-keyed shapes a reducer consumer actually
+reads today (EC2 volume `encrypted`/`attachments`, KMS key `key_manager`, IAM
+instance-profile `role_arns`, EC2 instance `ami_id`, CloudWatch alarm
+`dimensions`, X-Ray sampling-rule `service_name`, plus the 10 attack-surface
+shapes: `DecodeResourceEC2LaunchTemplateAttributes`,
+`DecodeResourceELBv2LoadBalancerAttributes`,
+`DecodeRelationshipELBv2TargetGroupTargetsInstanceAttributes`,
+`DecodeResourceAutoScalingGroupAttributes`,
+`DecodeResourceRoute53HostedZoneAttributes`,
+`DecodeResourceWAFv2WebACLAttributes`,
+`DecodeResourceOpenSearchDomainAttributes`,
+`DecodeResourceVPCFlowLogAttributes`,
+`DecodeResourceCloudTrailTrailAttributes`, and
+`DecodeResourceGuardDutyDetectorAttributes`), plus the two
+resource-type-agnostic workload/service-anchor shapes
+(`ResourceAnchorAttributes` for the top-level
 `workload_id`/`workload_ids`/`service_name`/`service_names`/`environment`
 tags, `ResourceNestedAnchorAttributes` for the nested `service_name`/
 `service_names` a small allow-listed set of resource types publish). Each

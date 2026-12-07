@@ -120,7 +120,7 @@ func DecodeResourceOpenSearchDomainAttributes(resource Resource) (ResourceOpenSe
 	if err != nil {
 		return ResourceOpenSearchDomainAttributes{}, err
 	}
-	fgacEnabled, err := attributeBool(nested, "attributes.fine_grained_access_control_enabled", "fine_grained_access_control_enabled")
+	fgacEnabled, err := attributeBool(nested, "attributes.advanced_security_enabled", "advanced_security_enabled")
 	if err != nil {
 		return ResourceOpenSearchDomainAttributes{}, err
 	}
@@ -128,7 +128,7 @@ func DecodeResourceOpenSearchDomainAttributes(resource Resource) (ResourceOpenSe
 	if err != nil {
 		return ResourceOpenSearchDomainAttributes{}, err
 	}
-	nodeToNode, err := attributeBool(nested, "attributes.node_to_node_encryption_enabled", "node_to_node_encryption_enabled")
+	nodeToNode, err := attributeBool(nested, "attributes.node_to_node_encryption_on", "node_to_node_encryption_on")
 	if err != nil {
 		return ResourceOpenSearchDomainAttributes{}, err
 	}
@@ -247,7 +247,7 @@ func DecodeResourceCloudTrailTrailAttributes(resource Resource) (ResourceCloudTr
 	if err != nil {
 		return ResourceCloudTrailTrailAttributes{}, err
 	}
-	isLogging, err := attributeBool(nested, "attributes.is_logging", "is_logging")
+	isLogging, err := attributeBool(nested, "attributes.logging_enabled", "logging_enabled")
 	if err != nil {
 		return ResourceCloudTrailTrailAttributes{}, err
 	}

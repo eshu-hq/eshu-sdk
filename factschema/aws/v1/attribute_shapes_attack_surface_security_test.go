@@ -96,16 +96,16 @@ func TestDecodeResourceOpenSearchDomainAttributes(t *testing.T) {
 		resource := Resource{
 			Attributes: map[string]any{
 				"attributes": map[string]any{
-					"engine_version":                      " OpenSearch_2.11 ",
-					"vpc_id":                              "vpc-1",
-					"subnet_ids":                          []any{"subnet-1", "subnet-2"},
-					"security_group_ids":                  []any{"sg-1"},
-					"endpoint_type":                       "vpc",
-					"fine_grained_access_control_enabled": true,
-					"enforce_https":                       true,
-					"node_to_node_encryption_enabled":     true,
-					"encryption_at_rest_enabled":          true,
-					"public_access_possible":              false,
+					"engine_version":             " OpenSearch_2.11 ",
+					"vpc_id":                     "vpc-1",
+					"subnet_ids":                 []any{"subnet-1", "subnet-2"},
+					"security_group_ids":         []any{"sg-1"},
+					"endpoint_type":              "vpc",
+					"advanced_security_enabled":  true,
+					"enforce_https":              true,
+					"node_to_node_encryption_on": true,
+					"encryption_at_rest_enabled": true,
+					"public_access_possible":     false,
 				},
 			},
 		}
@@ -150,9 +150,9 @@ func TestDecodeResourceOpenSearchDomainAttributes(t *testing.T) {
 			{"subnet_ids", "subnet-1", "attributes.subnet_ids"},
 			{"security_group_ids", 7, "attributes.security_group_ids"},
 			{"endpoint_type", true, "attributes.endpoint_type"},
-			{"fine_grained_access_control_enabled", "true", "attributes.fine_grained_access_control_enabled"},
+			{"advanced_security_enabled", "true", "attributes.advanced_security_enabled"},
 			{"enforce_https", 1, "attributes.enforce_https"},
-			{"node_to_node_encryption_enabled", "true", "attributes.node_to_node_encryption_enabled"},
+			{"node_to_node_encryption_on", "true", "attributes.node_to_node_encryption_on"},
 			{"encryption_at_rest_enabled", "true", "attributes.encryption_at_rest_enabled"},
 			{"public_access_possible", "false", "attributes.public_access_possible"},
 		}
@@ -238,7 +238,7 @@ func TestDecodeResourceCloudTrailTrailAttributes(t *testing.T) {
 					"s3_bucket_name":                "org-cloudtrail",
 					"s3_key_prefix":                 "AWSLogs",
 					"cloudwatch_logs_log_group_arn": "arn:aws:logs:us-east-1:1:log-group:cloudtrail:*",
-					"is_logging":                    true,
+					"logging_enabled":               true,
 				},
 			},
 		}
@@ -279,7 +279,7 @@ func TestDecodeResourceCloudTrailTrailAttributes(t *testing.T) {
 			{"s3_bucket_name", true, "attributes.s3_bucket_name"},
 			{"s3_key_prefix", 3, "attributes.s3_key_prefix"},
 			{"cloudwatch_logs_log_group_arn", []any{"arn"}, "attributes.cloudwatch_logs_log_group_arn"},
-			{"is_logging", "true", "attributes.is_logging"},
+			{"logging_enabled", "true", "attributes.logging_enabled"},
 		}
 		for _, tc := range cases {
 			_, err := DecodeResourceCloudTrailTrailAttributes(Resource{
@@ -357,23 +357,23 @@ func TestAttackSurfaceResourceTypeAndWarningConstants(t *testing.T) {
 		got  string
 		want string
 	}{
-		{"ResourceTypeAWSAutoScalingGroup", ResourceTypeAWSAutoScalingGroup, "aws_autoscaling_group"},
-		{"ResourceTypeAWSEC2LaunchTemplate", ResourceTypeAWSEC2LaunchTemplate, "aws_ec2_launch_template"},
-		{"ResourceTypeAWSWAFv2WebACL", ResourceTypeAWSWAFv2WebACL, "aws_wafv2_web_acl"},
-		{"ResourceTypeAWSOpenSearchDomain", ResourceTypeAWSOpenSearchDomain, "aws_opensearch_domain"},
-		{"ResourceTypeAWSVPCFlowLog", ResourceTypeAWSVPCFlowLog, "aws_vpc_flow_log"},
-		{"ResourceTypeAWSVPCEndpoint", ResourceTypeAWSVPCEndpoint, "aws_vpc_endpoint"},
-		{"ResourceTypeAWSVPCPeeringConnection", ResourceTypeAWSVPCPeeringConnection, "aws_vpc_peering_connection"},
-		{"ResourceTypeAWSEC2TransitGateway", ResourceTypeAWSEC2TransitGateway, "aws_ec2_transit_gateway"},
-		{"ResourceTypeAWSEC2TransitGatewayAttachment", ResourceTypeAWSEC2TransitGatewayAttachment, "aws_ec2_transit_gateway_attachment"},
-		{"ResourceTypeAWSEC2RouteTable", ResourceTypeAWSEC2RouteTable, "aws_ec2_route_table"},
-		{"ResourceTypeAWSCloudTrailTrail", ResourceTypeAWSCloudTrailTrail, "aws_cloudtrail_trail"},
-		{"ResourceTypeAWSGuardDutyDetector", ResourceTypeAWSGuardDutyDetector, "aws_guardduty_detector"},
-		{"ResourceTypeAWSELBv2LoadBalancer", ResourceTypeAWSELBv2LoadBalancer, "aws_elbv2_load_balancer"},
-		{"ResourceTypeAWSELBv2Listener", ResourceTypeAWSELBv2Listener, "aws_elbv2_listener"},
-		{"ResourceTypeAWSELBv2Rule", ResourceTypeAWSELBv2Rule, "aws_elbv2_rule"},
-		{"ResourceTypeAWSELBv2TargetGroup", ResourceTypeAWSELBv2TargetGroup, "aws_elbv2_target_group"},
-		{"ResourceTypeAWSRoute53HostedZone", ResourceTypeAWSRoute53HostedZone, "aws_route53_hosted_zone"},
+		{"ResourceTypeAutoScalingGroup", ResourceTypeAutoScalingGroup, "aws_autoscaling_group"},
+		{"ResourceTypeEC2LaunchTemplate", ResourceTypeEC2LaunchTemplate, "aws_ec2_launch_template"},
+		{"ResourceTypeWAFv2WebACL", ResourceTypeWAFv2WebACL, "aws_wafv2_web_acl"},
+		{"ResourceTypeOpenSearchDomain", ResourceTypeOpenSearchDomain, "aws_opensearch_domain"},
+		{"ResourceTypeVPCFlowLog", ResourceTypeVPCFlowLog, "aws_vpc_flow_log"},
+		{"ResourceTypeVPCEndpoint", ResourceTypeVPCEndpoint, "aws_vpc_endpoint"},
+		{"ResourceTypeVPCPeeringConnection", ResourceTypeVPCPeeringConnection, "aws_vpc_peering_connection"},
+		{"ResourceTypeEC2TransitGateway", ResourceTypeEC2TransitGateway, "aws_ec2_transit_gateway"},
+		{"ResourceTypeEC2TransitGatewayAttachment", ResourceTypeEC2TransitGatewayAttachment, "aws_ec2_transit_gateway_attachment"},
+		{"ResourceTypeVPCRouteTable", ResourceTypeVPCRouteTable, "aws_vpc_route_table"},
+		{"ResourceTypeCloudTrailTrail", ResourceTypeCloudTrailTrail, "aws_cloudtrail_trail"},
+		{"ResourceTypeGuardDutyDetector", ResourceTypeGuardDutyDetector, "aws_guardduty_detector"},
+		{"ResourceTypeELBv2LoadBalancer", ResourceTypeELBv2LoadBalancer, "aws_elbv2_load_balancer"},
+		{"ResourceTypeELBv2Listener", ResourceTypeELBv2Listener, "aws_elbv2_listener"},
+		{"ResourceTypeELBv2Rule", ResourceTypeELBv2Rule, "aws_elbv2_rule"},
+		{"ResourceTypeELBv2TargetGroup", ResourceTypeELBv2TargetGroup, "aws_elbv2_target_group"},
+		{"ResourceTypeRoute53HostedZone", ResourceTypeRoute53HostedZone, "aws_route53_hosted_zone"},
 	}
 	for _, tc := range resourceTypes {
 		if tc.got != tc.want {
