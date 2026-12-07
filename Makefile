@@ -90,11 +90,11 @@ shape:
 actionlint:
 	actionlint -no-color .github/workflows/*.yml
 
-# Advisory: the backlog is triaged (issue #88: 3 findings suppressed via
-# #nosec with proof, G115 fixed with a code guard plus an annotated suppression
-# of the proven-lossless conversion). It stays non-blocking because the scanner is unpinned
-# (gosec reports a dev build; findings drift with the Go toolchain) and no CI
-# lane consumes these SARIF files: records SARIF, never fails the local run.
+# Advisory: issue #88 triaged all 4 findings as #nosec suppressions with proof; the G115
+# site additionally gained an explicit early return making the pre-existing zero-on-error
+# contract visible (no behaviour change; annotation still required to silence the rule).
+# Stays non-blocking: unpinned dev scanner, no CI lane consumes the SARIF (records SARIF,
+# never fails the local run).
 gosec:
 	cd collector && GOWORK=off gosec -fmt sarif -out ../gosec-collector.sarif ./... || true
 	cd factschema && GOWORK=off gosec -fmt sarif -out ../gosec-factschema.sarif ./... || true
