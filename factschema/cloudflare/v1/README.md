@@ -26,21 +26,28 @@ Eight fact kinds decode through this package:
 
 ## Required vs. optional fields
 
-| Struct | Required fields |
-| --- | --- |
-| `Zone` | `account_id`, `zone_id`, `zone_name`, `status` |
-| `DNSRecord` | `account_id`, `zone_id`, `record_id`, `record_name`, `normalized_record_name`, `record_type`, `proxied` |
-| `WAFRuleset` | `account_id`, `ruleset_id`, `name`, `kind`, `phase` |
-| `EdgeRule` | `account_id`, `zone_id`, `rule_id`, `rule_family`, `enabled` |
-| `ZeroTrustTunnel` | `account_id`, `tunnel_id`, `name`, `status` |
-| `AccessApp` | `account_id`, `app_id`, `name`, `app_type` |
-| `LogpushJob` | `account_id`, `job_id`, `dataset`, `enabled`, `destination_scheme` |
-| `CollectionWarning` | `account_id`, `warning_kind`, `outcome` |
+| Struct | Required fields | Enforcement |
+| --- | --- | --- |
+| `Zone` | `account_id`, `zone_id`, `zone_name`, `status` | `DecodeCloudflareZone` + JSON Schema |
+| `DNSRecord` | `account_id`, `zone_id`, `record_id`, `record_name`, `normalized_record_name`, `record_type`, `proxied` | `DecodeCloudflareDNSRecord` + JSON Schema |
+| `WAFRuleset` | `account_id`, `ruleset_id`, `name`, `kind`, `phase` | `DecodeCloudflareWAFRuleset` + JSON Schema |
+| `WAFRuleSummary` (nested in `WAFRuleset.rule_summaries`) | `rule_id`, `action`, `enabled` | Checked-in JSON Schema + `collector/conformance` |
+| `EdgeRule` | `account_id`, `zone_id`, `rule_id`, `rule_family`, `enabled` | `DecodeCloudflareEdgeRule` + JSON Schema |
+| `ZeroTrustTunnel` | `account_id`, `tunnel_id`, `name`, `status` | `DecodeCloudflareZeroTrustTunnel` + JSON Schema |
+| `AccessApp` | `account_id`, `app_id`, `name`, `app_type` | `DecodeCloudflareAccessApp` + JSON Schema |
+| `LogpushJob` | `account_id`, `job_id`, `dataset`, `enabled`, `destination_scheme` | `DecodeCloudflareLogpushJob` + JSON Schema |
+| `CollectionWarning` | `account_id`, `warning_kind`, `outcome` | `DecodeCloudflareCollectionWarning` + JSON Schema |
 
-Required fields are non-pointer fields without `omitempty`. Missing or
-explicitly null required keys fail decode with a classified `input_invalid`
-`*DecodeError` naming the offending field. Optional scalar fields are pointers
-with `omitempty`, and optional slice/map fields carry `omitempty`.
+Required fields are non-pointer fields without `omitempty`. The `Decode*`
+functions enforce top-level required fields, rejecting missing or explicitly
+null top-level required keys with a classified `input_invalid` `*DecodeError`
+naming the offending field. Nested `WAFRuleSummary` required fields (`rule_id`,
+`action`, `enabled`) are enforced by the checked-in JSON Schema
+(`schema/cloudflare_waf_ruleset.v1.schema.json`) and `collector/conformance`,
+matching sibling families with nested structs (`aws/v1.DNSAliasTarget`,
+`reducerderived/v1.CodeDriftedMember`, `semantic/v1.CodeEntityRef`). Optional
+scalar fields are pointers with `omitempty`, and optional slice/map fields
+carry `omitempty`.
 
 ## Privacy and security boundaries
 

@@ -20,11 +20,15 @@
 // (factschema.DecodeCloudflare*, decode_cloudflare.go) and encoded through
 // factschema.EncodeCloudflare*.
 //
-// Required fields are non-pointer fields without an omitempty json tag; an
-// absent or explicitly null required key decodes to a classified
+// Required fields are non-pointer fields without an omitempty json tag.
+// DecodeCloudflare* enforces top-level required fields: an absent or
+// explicitly null top-level required key decodes to a classified
 // ClassificationInputInvalid *DecodeError naming the field, never a zero-value
-// struct. Optional scalar fields are pointers carrying omitempty, and optional
-// slices and maps carry omitempty.
+// struct. Nested WAFRuleSummary required fields (rule_id, action, enabled) are
+// enforced by the checked-in JSON Schema and collector/conformance rather than
+// DecodeCloudflareWAFRuleset, matching sibling families with nested structs.
+// Optional scalar fields are pointers carrying omitempty, and optional slices
+// and maps carry omitempty.
 //
 // Privacy and security hygiene: these contracts model metadata, normalized
 // hostnames/targets, counts, and opaque fingerprints only. They intentionally

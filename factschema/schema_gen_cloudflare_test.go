@@ -10,21 +10,23 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/eshu-hq/eshu-sdk/factschema/fixturepack"
 	"github.com/eshu-hq/eshu-sdk/factschema/internal/schemagen"
 )
 
 var cloudflareSchemaCases = []struct {
+	kind     string
 	file     string
 	generate func() ([]byte, error)
 }{
-	{file: "cloudflare_zone.v1.schema.json", generate: schemagen.CloudflareZoneSchema},
-	{file: "cloudflare_dns_record.v1.schema.json", generate: schemagen.CloudflareDNSRecordSchema},
-	{file: "cloudflare_waf_ruleset.v1.schema.json", generate: schemagen.CloudflareWAFRulesetSchema},
-	{file: "cloudflare_edge_rule.v1.schema.json", generate: schemagen.CloudflareEdgeRuleSchema},
-	{file: "cloudflare_zero_trust_tunnel.v1.schema.json", generate: schemagen.CloudflareZeroTrustTunnelSchema},
-	{file: "cloudflare_access_app.v1.schema.json", generate: schemagen.CloudflareAccessAppSchema},
-	{file: "cloudflare_logpush_job.v1.schema.json", generate: schemagen.CloudflareLogpushJobSchema},
-	{file: "cloudflare_collection_warning.v1.schema.json", generate: schemagen.CloudflareCollectionWarningSchema},
+	{kind: FactKindCloudflareZone, file: "cloudflare_zone.v1.schema.json", generate: schemagen.CloudflareZoneSchema},
+	{kind: FactKindCloudflareDNSRecord, file: "cloudflare_dns_record.v1.schema.json", generate: schemagen.CloudflareDNSRecordSchema},
+	{kind: FactKindCloudflareWAFRuleset, file: "cloudflare_waf_ruleset.v1.schema.json", generate: schemagen.CloudflareWAFRulesetSchema},
+	{kind: FactKindCloudflareEdgeRule, file: "cloudflare_edge_rule.v1.schema.json", generate: schemagen.CloudflareEdgeRuleSchema},
+	{kind: FactKindCloudflareZeroTrustTunnel, file: "cloudflare_zero_trust_tunnel.v1.schema.json", generate: schemagen.CloudflareZeroTrustTunnelSchema},
+	{kind: FactKindCloudflareAccessApp, file: "cloudflare_access_app.v1.schema.json", generate: schemagen.CloudflareAccessAppSchema},
+	{kind: FactKindCloudflareLogpushJob, file: "cloudflare_logpush_job.v1.schema.json", generate: schemagen.CloudflareLogpushJobSchema},
+	{kind: FactKindCloudflareCollectionWarning, file: "cloudflare_collection_warning.v1.schema.json", generate: schemagen.CloudflareCollectionWarningSchema},
 }
 
 // TestCloudflareSchemasHaveNoDrift mirrors TestSchemasHaveNoDrift for the
@@ -102,6 +104,41 @@ func TestCloudflareSchemasMatchCollectorPayloadShape(t *testing.T) {
 				if !typeAcceptsNull(prop["type"]) {
 					t.Fatalf("schema/%s optional property %q type = %v, want it to accept null", tc.file, name, prop["type"])
 				}
+			}
+		})
+	}
+}
+
+// TestCloudflareSchemaBytesMatchFixturePackAndCanonical verifies that
+// SchemaBytes returns ok=true and bytes identical to both
+// fixturepack.SchemaFor and the canonical schema/<kind>.v1.schema.json file
+// for all eight Cloudflare kinds.
+func TestCloudflareSchemaBytesMatchFixturePackAndCanonical(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range cloudflareSchemaCases {
+		t.Run(tc.kind, func(t *testing.T) {
+			t.Parallel()
+
+			got, ok := SchemaBytes(tc.kind)
+			if !ok {
+				t.Fatalf("SchemaBytes(%q) ok = false, want true", tc.kind)
+			}
+
+			packed, ok := fixturepack.SchemaFor(tc.kind)
+			if !ok {
+				t.Fatalf("fixturepack.SchemaFor(%q) ok = false, want true", tc.kind)
+			}
+			if !bytes.Equal(got, packed) {
+				t.Fatalf("SchemaBytes(%q) differs from fixturepack.SchemaFor(%q)", tc.kind, tc.kind)
+			}
+
+			canonical, err := os.ReadFile(filepath.Join("schema", tc.file))
+			if err != nil {
+				t.Fatalf("os.ReadFile(schema/%s) error = %v, want nil", tc.file, err)
+			}
+			if !bytes.Equal(got, canonical) {
+				t.Fatalf("SchemaBytes(%q) differs from canonical schema/%s", tc.kind, tc.file)
 			}
 		})
 	}
