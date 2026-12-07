@@ -32,6 +32,16 @@ claimed for it.
 
 ### Added
 
+- `cloudflare/v1` additive minor factschema family (eshu-hq/eshu#12301, part of
+  eshu-hq/eshu#12316): eight typed payload contracts (`cloudflare_zone`,
+  `cloudflare_dns_record`, `cloudflare_waf_ruleset`, `cloudflare_edge_rule`,
+  `cloudflare_zero_trust_tunnel`, `cloudflare_access_app`,
+  `cloudflare_logpush_job`, `cloudflare_collection_warning`), `DecodeCloudflare*`
+  / `EncodeCloudflare*` seams, direct `map[string]int32` coercion in the map
+  decoder (`anyToInt32Map`), canonical + `fixturepack` JSON Schemas, and 16
+  valid/invalid fixture payloads with zero secret, credential, raw-expression,
+  or raw-log-body fields. No schema-version or stable-key change for existing
+  kinds.
 - `vulnerability.affected_product` gains optional version-range fields (`version_start_including`, `version_start_excluding`, `version_end_including`, `version_end_excluding`, eshu-hq/eshu#11098).
 - `fixturepack/payloads/source_terms_golden.json` gains a `vulncheck_nvdpp` row
   (eshu-hq/eshu#10720, collector#103): license
@@ -474,26 +484,6 @@ commit as its origin.
   file, stable key, or wire format changes, and `vulnerability.cve` v1 already
   declares both fields. Ported from core eshu-hq/eshu#9692.
 
-## [0.1.0-rc.10] - 2026-10-28
-
-This tag is published and proxy-verified; it does not qualify a core consumer
-or deployed pair. See the
-[RC10 public-consumer proof](../docs/evidence/factschema-v0.1.0-rc.10.md).
-
-### Added
-
-- `vulnerability.source_snapshot` gains an optional `coverage_descriptor` for
-  NVD: a versioned, normalized record of the explicit CVE set (trimmed, upper
-  case, deduplicated, sorted), query mode and window, configured endpoint set,
-  and endpoint actually used. Older snapshots remain valid source observations
-  but cannot certify zero advisory coverage. Optional `collector_instance_id`
-  and `result_count` fields now declare fields the core SQL readiness reader
-  already uses. Additive optional fields are a minor change: `required` stays
-  `source` and `complete`, and no stable key changes. Ported from core
-  eshu-hq/eshu#9435 (core eshu-hq/eshu#9227); the canonical schema and the
-  fixture-pack copy were regenerated in lockstep and match the core in-tree
-  schema byte for byte.
-
 ## Older entries
 
-Entries from `0.1.0-rc.9` back to `0.1.0` are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
+Entries from `0.1.0-rc.10` back to `0.1.0` are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
