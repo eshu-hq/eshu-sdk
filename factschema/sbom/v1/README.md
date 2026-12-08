@@ -136,6 +136,11 @@ emission path — see the module `README.md`'s no-observability-change note.
   decisions, consumed downstream by supply-chain impact correlation. It is
   NOT one of the eight collector-emitted wire kinds this package types, and
   it is out of scope for this package.
+- `Document` and `Statement` accept optional `SubjectKind` (`subject_kind`) and
+  `SubjectID` (`subject_id`) fields for host/AMI subject identification (for
+  example `"ami"`, `"host"`, `"ec2"`, `"ec2_instance"`, `"vm_host"`, or
+  `"container_image"`) alongside `SubjectDigest`/`SubjectDigests`. Both remain
+  optional so legacy container-digest payloads omit them unchanged.
 - The reducer decodes only the latest struct per fact kind. Older-schema-major
   shims live in the parent package's `decodeLatestMajor`, never here.
 

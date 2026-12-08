@@ -12,6 +12,9 @@ import (
 const SBOMDocumentSchemaID = schemaBaseID + "sbom/v1/document.schema.json"
 
 // SBOMDocumentSchema returns the JSON Schema bytes for sbomv1.Document.
+// The schema intentionally leaves subject_kind unconstrained by a JSON Schema
+// enum so tolerant readers can accept new subject kinds as additive minor
+// extensions.
 func SBOMDocumentSchema() ([]byte, error) {
 	return reflectSchema(SBOMDocumentSchemaID, "Eshu sbom.document Payload (schema version 1)", &sbomv1.Document{})
 }
@@ -59,7 +62,8 @@ func SBOMWarningSchema() ([]byte, error) {
 const AttestationStatementSchemaID = schemaBaseID + "sbom/v1/statement.schema.json"
 
 // AttestationStatementSchema returns the JSON Schema bytes for
-// sbomv1.Statement.
+// sbomv1.Statement. Like SBOMDocumentSchema, subject_kind carries no JSON
+// Schema enum so tolerant readers remain forward-compatible with new kinds.
 func AttestationStatementSchema() ([]byte, error) {
 	return reflectSchema(AttestationStatementSchemaID, "Eshu attestation.statement Payload (schema version 1)", &sbomv1.Statement{})
 }
