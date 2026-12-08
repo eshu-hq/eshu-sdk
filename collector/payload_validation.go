@@ -48,6 +48,12 @@ func walkFactPayload(value any, path, kind, schema string, depth int) error {
 					}
 					continue
 				}
+				if handled, err := validateKubernetesLiveField(child, key, childPath, kind, schema); handled {
+					if err != nil {
+						return fmt.Errorf("%s: %w", childPath, err)
+					}
+					continue
+				}
 			}
 			if err := rejectSensitivePayloadKey(key, child, childPath); err != nil {
 				return err

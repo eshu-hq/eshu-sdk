@@ -28,6 +28,17 @@ Tags for the new module use the Go subdirectory-module format after separate rel
 
 ### Fixed
 
+- Payload validation admits the metadata-only Secret reference fields of
+  `kubernetes_live.*` payloads at schema major `1` (eshu-hq/eshu#12233,
+  eshu-hq/eshu-sdk#108): `secret_refs` on `pod_template`, `tls_secret_names`
+  on `ingress` and `gateway_route`, `secret_type` on `secret_metadata`, and
+  `target_secret_name` plus `remote_refs[].secret_key` on `external_secret`.
+  Each is scoped to its exact fact kind, root key path, and value shape
+  (string, string array, or null); these names stay out of
+  `redactionSafePayloadKeys`, so `ValidateShareSafeKeys` and
+  `IsSensitiveKeyName` still reject them. Other kinds, other schema majors,
+  other paths, wrong value types, and other sensitive-looking keys inside
+  `remote_refs[]` still fail closed.
 - Payload validation admits the redaction-safe `http_tokens` and
   `imds_http_tokens` AWS IMDSv2 configuration enum keys as exact plain Go
   string `"required"` or `"optional"` (or untyped nil) on Terraform state
