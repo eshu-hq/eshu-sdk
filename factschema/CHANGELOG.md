@@ -32,6 +32,13 @@ claimed for it.
 
 ### Added
 
+- `sbom.document` (`sbom/v1.Document`) and `attestation.statement`
+  (`sbom/v1.Statement`) gain optional `subject_kind` and `subject_id` fields
+  for typed host/AMI subject identification (`"ami"`, `"host"`, `"ec2"`,
+  `"ec2_instance"`, `"vm_host"`, `"container_image"`; eshu-hq/eshu#12310;
+  additive minor, no decode shim). Both fields are omitted when nil so existing
+  container-digest payloads stay wire-identical, and both canonical and
+  `fixturepack` schemas declare them as nullable strings outside `required`.
 - `cloudflare/v1` additive minor factschema family (eshu-hq/eshu#12301, part of
   eshu-hq/eshu#12316): eight typed payload contracts (`cloudflare_zone`,
   `cloudflare_dns_record`, `cloudflare_waf_ruleset`, `cloudflare_edge_rule`,
