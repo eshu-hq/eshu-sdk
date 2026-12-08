@@ -112,13 +112,26 @@ func isKnownString(value any) bool {
 // isKnownNonString reports whether value is a Go type whose JSON shape is
 // already known and is not a string. Any other type might marshal to a string
 // and is resolved through the canonical wire form instead.
+//
+// A typed-nil map or slice marshals to null, which every caller admits, so it
+// is not a known non-string: it falls through to the canonical wire form, which
+// decodes it to nil. Rejecting it natively would disagree with the wire verdict
+// and, because the key walk is in random map order, with itself whenever a
+// sibling key forces the canonical walk.
 func isKnownNonString(value any) bool {
-	switch value.(type) {
+	switch typed := value.(type) {
 	case nil, bool, json.Number, float64, float32,
 		int, int8, int16, int32, int64,
-		uint, uint8, uint16, uint32, uint64,
-		map[string]any, map[string]string, []any, []string:
+		uint, uint8, uint16, uint32, uint64:
 		return true
+	case map[string]any:
+		return typed != nil
+	case map[string]string:
+		return typed != nil
+	case []any:
+		return typed != nil
+	case []string:
+		return typed != nil
 	}
 	return false
 }
@@ -132,13 +145,16 @@ func validateExternalSecretRemoteRefs(value any, path, kind, schema string) (boo
 	switch refs := value.(type) {
 	case []any:
 		for _, ref := range refs {
-			if object, ok := ref.(map[string]any); ok {
-				if err := walkExternalSecretRemoteRef(object, path, kind, schema); err != nil {
-					return true, err
-				}
-				continue
+			var err error
+			switch object := ref.(type) {
+			case map[string]any:
+				err = walkExternalSecretRemoteRef(object, path, kind, schema)
+			case map[string]string:
+				err = walkExternalSecretRemoteRefStringMap(object, path)
+			default:
+				err = walkFactPayload(ref, path, kind, schema, 2)
 			}
-			if err := walkFactPayload(ref, path, kind, schema, 2); err != nil {
+			if err != nil {
 				return true, err
 			}
 		}
@@ -152,11 +168,7 @@ func validateExternalSecretRemoteRefs(value any, path, kind, schema string) (boo
 		return true, nil
 	case []map[string]string:
 		for _, object := range refs {
-			converted := make(map[string]any, len(object))
-			for key, val := range object {
-				converted[key] = val
-			}
-			if err := walkExternalSecretRemoteRef(converted, path, kind, schema); err != nil {
+			if err := walkExternalSecretRemoteRefStringMap(object, path); err != nil {
 				return true, err
 			}
 		}
@@ -178,6 +190,23 @@ func walkExternalSecretRemoteRef(ref map[string]any, path, kind, schema string) 
 			return err
 		}
 		if err := walkFactPayload(child, childPath, kind, schema, 2); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// walkExternalSecretRemoteRefStringMap applies the remote_refs[] element rules
+// to a native map[string]string element: secret_key is a Secret data key name
+// and is skipped (its value is always a string), and every other key keeps the
+// generic sensitive-key check. Values are strings, so there is nothing deeper
+// to walk.
+func walkExternalSecretRemoteRefStringMap(ref map[string]string, path string) error {
+	for key, val := range ref {
+		if key == kubernetesLiveSecretKeyField {
+			continue
+		}
+		if err := rejectSensitivePayloadKey(key, val, payloadKeyPath(path, key)); err != nil {
 			return err
 		}
 	}
