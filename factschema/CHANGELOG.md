@@ -24,11 +24,7 @@ Tags for the new module use the Go subdirectory-module format after separate rel
 (`factschema/fixturepack`) ships inside this module and has no separate
 version — pinning this module pins the fixture pack too.
 
-## [0.1.0-rc.20] - 2026-11-15 (unpublished)
-
-This candidate source is not tagged. Publishing it needs the `release`
-workflow dispatch against the merged commit, and no proxy verification is
-claimed for it.
+## [Unreleased]
 
 ### Added
 
@@ -43,6 +39,15 @@ claimed for it.
   `severity_score` (0..100), non-negative `event_count`, and RFC3339
   `first_seen_at`/`last_seen_at` timestamps while keeping the top-level JSON
   Schema open and nested action/actor summaries sanitized.
+
+## [0.1.0-rc.20] - 2026-11-15 (unpublished)
+
+This candidate source is not tagged. Publishing it needs the `release`
+workflow dispatch against the merged commit, and no proxy verification is
+claimed for it.
+
+### Added
+
 - `kuberneteslive/v1` gains thirteen typed fact kinds (eshu-hq/eshu-sdk#108,
   Wave 0 of eshu-hq/eshu#12233): `kubernetes_live.service`, `.ingress`,
   `.node`, `.persistent_volume_claim`, `.persistent_volume`,

@@ -119,7 +119,7 @@ func TestDecodeCloudSecurityFinding_RoundTripFullAndMinimal(t *testing.T) {
 			},
 			ConsoleURL: strPtr("https://console.aws.amazon.com/guardduty/home?region=us-east-1#/findings"),
 		}
-		assertCloudflareRoundTrip(t, FactKindCloudSecurityFinding, want, EncodeCloudSecurityFinding, DecodeCloudSecurityFinding)
+		assertSecurityFindingRoundTrip(t, want)
 	})
 
 	t.Run("minimal required only leaves optionals nil", func(t *testing.T) {
@@ -177,7 +177,7 @@ func TestDecodeCloudSecurityFinding_RoundTripFullAndMinimal(t *testing.T) {
 				Blocked:    boolPtr(false),
 			},
 		}
-		assertCloudflareRoundTrip(t, FactKindCloudSecurityFinding, want, EncodeCloudSecurityFinding, DecodeCloudSecurityFinding)
+		assertSecurityFindingRoundTrip(t, want)
 	})
 
 	t.Run("unknown extra keys are tolerated under open-object contract", func(t *testing.T) {
@@ -450,4 +450,28 @@ func TestDecodeCloudSecurityFinding_UnsupportedMajorDeadLetters(t *testing.T) {
 		t.Fatalf("error = %v, want errors.Is ErrUnsupportedSchemaMajor", err)
 	}
 	assertSecurityFindingInputInvalid(t, err, "", "")
+}
+
+func assertSecurityFindingRoundTrip(t *testing.T, want securityfindingv1.CloudSecurityFinding) {
+	t.Helper()
+
+	payload, err := EncodeCloudSecurityFinding(want)
+	if err != nil {
+		t.Fatalf("EncodeCloudSecurityFinding() error = %v, want nil", err)
+	}
+	gotDirect, err := DecodeCloudSecurityFinding(securityFindingEnvelope("1.0.0", payload))
+	if err != nil {
+		t.Fatalf("DecodeCloudSecurityFinding(direct) error = %v, want nil", err)
+	}
+	if !reflect.DeepEqual(gotDirect, want) {
+		t.Fatalf("direct round trip mismatch:\ngot:  %+v\nwant: %+v", gotDirect, want)
+	}
+	wire := jsonRoundTripPayload(t, payload)
+	gotWire, err := DecodeCloudSecurityFinding(securityFindingEnvelope("1.0.0", wire))
+	if err != nil {
+		t.Fatalf("DecodeCloudSecurityFinding(wire) error = %v, want nil", err)
+	}
+	if !reflect.DeepEqual(gotWire, want) {
+		t.Fatalf("wire round trip mismatch:\ngot:  %+v\nwant: %+v", gotWire, want)
+	}
 }
