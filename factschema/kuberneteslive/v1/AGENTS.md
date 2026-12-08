@@ -2,9 +2,9 @@
 
 This directory is part of the public
 `github.com/eshu-hq/eshu-sdk/factschema` Go module. It holds the
-schema-version-1 typed payload structs for the `kubernetes_live` fact
-family: `PodTemplate`, `PodTemplateContainer`, `Relationship`, `Warning`, and
-`Namespace`. It must remain independent from Eshu internals.
+schema-version-1 typed payload structs for the seventeen `kubernetes_live`
+fact kinds (see `README.md` for the kind-to-struct table) and their nested
+summaries. It must remain independent from Eshu internals.
 
 ## Required Checks
 
@@ -36,28 +36,47 @@ family: `PodTemplate`, `PodTemplateContainer`, `Relationship`, `Warning`, and
   conversion shim in the parent package's decode seam (`decodeLatestMajor` in
   `../../decode.go`), not a silent edit here.
 - **No Attributes pass-through in this family**: unlike `awsv1.Resource` /
-  `gcpv1.Resource`, none of `PodTemplate`, `Relationship`, `Warning`, or
-  `Namespace` is a polymorphic generic envelope. Each fact kind describes one
+  `gcpv1.Resource`, no struct in this package is a polymorphic generic
+  envelope. Each fact kind describes one
   fixed observation shape, so every collector-emitted payload key is a named
   field. Do not add an `Attributes map[string]any` catch-all here without
   discussing scope — it would be a shape change for this family, not a
   mirror of the AWS/GCP pattern.
-- Only `ObjectID` (`PodTemplate`, `Namespace`), `RelationshipType`/
-  `FromObjectID`/`ToObjectID` (`Relationship`), and `Reason`/`ClusterID`
-  (`Warning`) are required. Every other field stays optional even though the
-  collector emitter (`go/internal/collector/kuberneteslive/envelope.go`)
-  unconditionally writes most of them: the emitter can validly write an
-  empty string for a cluster-scoped or unlabeled object (for example a
-  cluster-scoped resource has no namespace), and the reducer's existing read
-  path (`kubernetesWorkloadNodeRow`, `workloadImageRefs`,
-  `ingestRelationship`, `ingestWarning` in `go/internal/reducer`) already
-  tolerates an absent or empty value for all of them. Making one of these
-  required would dead-letter a valid fact — do not "round up" to required
-  just because the emitter usually writes a field.
-- This package defines four fact kinds (`kubernetes_live.pod_template`,
-  `kubernetes_live.relationship`, `kubernetes_live.warning`, and
-  `kubernetes_live.namespace`). Adding a fifth kind or a `v2` major is
-  follow-on epic work, not a casual edit.
+- Only `ObjectID` (every object kind), `ObservationSource` (`SecretMetadata`),
+  `RelationshipType`/`FromObjectID`/`ToObjectID` (`Relationship`), and
+  `Reason`/`ClusterID` (`Warning`) are required. Every other field stays
+  optional even though a collector emitter unconditionally writes most of
+  them: the emitter can validly write an empty string for a cluster-scoped or
+  unlabeled object, and the reducer read path tolerates an absent or empty
+  value. Making one of these required would dead-letter a valid fact — do not
+  "round up" to required just because the emitter usually writes a field.
+  Every field of a nested summary (`ServicePort`, `IngressPath`,
+  `ObjectConditionSummary`, the security-context summaries, the Gateway and
+  external-secret refs) is optional too.
+- This package defines seventeen fact kinds. Adding another kind, or a `v2`
+  major, needs its own issue and the full registration set listed in the
+  module `AGENTS.md` (struct, `FactKind*` constant in
+  `fact_kinds_kuberneteslive.go`, decode seam, schemagen entry, schema and
+  fixturepack copies, valid/invalid fixtures, `payloadContracts`,
+  `allDecodedKinds`, `decoderByKind`, and a `kubernetesLiveSchemaCases` row).
+- `SecretMetadata.ObservationSource` is the one closed enum in this family
+  (`jsonschema:"enum=..."`, pinned by
+  `TestKubernetesLiveSecretMetadataSchemaConstrainsObservationSource`). Adding
+  a member is a schema change, not a free edit. `ExternalSecret.SourceKind`
+  stays an open string on purpose.
+- Metadata only, by construction: never add a field that could carry a Secret
+  or ConfigMap data value, certificate or key material, a condition message,
+  or an unbounded annotation map. `TestKubernetesLiveSchemasCarryNoDataValues`
+  guards the data-value names; the rest is review discipline.
+- Redaction-scanner trap: the `collector` module rejects any payload key that
+  matches `(token|secret|password|credential|api[_-]?key|authorization)` at any
+  depth unless it is allowlisted in `collector/redaction.go`. `secret_refs`,
+  `tls_secret_names`, `target_secret_name`, `secret_type`, and
+  `remote_refs[].secret_key` all match today, so the valid fixtures omit them
+  (as `env_from_secret` was omitted before its allowlist landed). A collector
+  that emits these keys through the SDK validator fails until the `collector`
+  module carves them out, scoped by fact kind and value shape. Do not add
+  those keys to a valid fixture before that carve-out ships.
 - `Namespace.Annotations` is a RESERVED field slot for #5444
   (ArgoCD-destination evidence). #5434's scope is labels only — the
   collector never populates `Annotations` today (always nil/absent on the

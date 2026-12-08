@@ -32,6 +32,27 @@ claimed for it.
 
 ### Added
 
+- `kuberneteslive/v1` gains thirteen typed fact kinds (eshu-hq/eshu-sdk#108,
+  Wave 0 of eshu-hq/eshu#12233): `kubernetes_live.service`, `.ingress`,
+  `.node`, `.persistent_volume_claim`, `.persistent_volume`,
+  `.config_map_metadata`, `.secret_metadata`, `.network_policy`, `.hpa`,
+  `.pdb`, `.external_secret`, `.gateway_route`, and `.gitops_application`,
+  with `DecodeKubernetesLive*` / `EncodeKubernetesLive*` seams, canonical and
+  `fixturepack` schemas, and valid/invalid fixtures. Each requires only
+  `object_id`; `secret_metadata` also requires `observation_source`, a closed
+  `inferred_ref` / `live_metadata` schema enum. The family stays
+  metadata-only: no Secret or ConfigMap data values, certificates, condition
+  messages, or unbounded annotation maps.
+- `kubernetes_live.pod_template` (`PodTemplate`, `PodTemplateContainer`) gains
+  optional `node_name`, `secret_refs`, `configmap_refs`, `pvc_refs`,
+  `security_context`, `restart_count`, and `conditions`, plus per-container
+  `cpu_request`, `cpu_limit`, `memory_request`, `memory_limit`,
+  `security_context`, and `restart_count` (additive minor, no decode shim).
+  Payloads without these keys decode unchanged, with the new fields nil.
+  The `collector` redaction scanner still rejects keys containing `secret`
+  (`secret_refs`, `tls_secret_names`, `target_secret_name`, `secret_type`,
+  `secret_key`), so the valid fixtures omit them until a scoped carve-out
+  lands in `collector`.
 - `sbom.document` (`sbom/v1.Document`) and `attestation.statement`
   (`sbom/v1.Statement`) gain optional `subject_kind` and `subject_id` fields
   for typed host/AMI subject identification (`"ami"`, `"host"`, `"ec2"`,
