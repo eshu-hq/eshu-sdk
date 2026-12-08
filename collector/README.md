@@ -133,6 +133,25 @@ does not apply to other kinds, schema versions, nested keys, or the context-free
 pointers, typed nil values, and custom marshalers are checked against their
 canonical JSON representation.
 
+For `kubernetes_live.*` facts whose schema major is `1` (for example `1.0.0` or
+`1.4.0`), the validator admits these metadata-only Secret reference fields.
+Each records which Secret an object points at, never a Secret value:
+
+| Fact kind | Field | Key-safe JSON value |
+| --- | --- | --- |
+| `kubernetes_live.pod_template` | Root `secret_refs` | Array of strings or null |
+| `kubernetes_live.ingress`, `kubernetes_live.gateway_route` | Root `tls_secret_names` | Array of strings or null |
+| `kubernetes_live.secret_metadata` | Root `secret_type` | String or null |
+| `kubernetes_live.external_secret` | Root `target_secret_name` | String or null |
+| `kubernetes_live.external_secret` | `secret_key` inside elements of the root `remote_refs` array | String or null |
+
+The match is exact on fact kind, schema major, key path, and value shape. Other
+kinds, other major versions, other paths, and other value types fail closed,
+and every other sensitive-looking key inside `remote_refs[]` (such as
+`password` or `secret_value`) is still rejected. These names are not in the
+context-free allowlist, so `IsSensitiveKeyName` and `ValidateShareSafeKeys`
+keep rejecting them. Native and JSON-decoded payloads receive the same check.
+
 When a component manifest declares `payloadSchemaRef`, the in-tree host and
 `eshu component conform` additionally validate that fact's payload against the
 referenced `factschema/fixturepack` schema before publication or hosted
