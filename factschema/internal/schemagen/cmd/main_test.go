@@ -40,3 +40,41 @@ func TestModuleRootContainsCloudflareSchemas(t *testing.T) {
 		}
 	}
 }
+
+func TestModuleRootContainsKubernetesLiveSchemas(t *testing.T) {
+	t.Parallel()
+
+	root, err := moduleRootDir()
+	if err != nil {
+		t.Fatalf("moduleRootDir() error = %v", err)
+	}
+
+	want := []string{
+		"kubernetes_live.pod_template.v1.schema.json",
+		"kubernetes_live.service.v1.schema.json",
+		"kubernetes_live.ingress.v1.schema.json",
+		"kubernetes_live.node.v1.schema.json",
+		"kubernetes_live.persistent_volume_claim.v1.schema.json",
+		"kubernetes_live.persistent_volume.v1.schema.json",
+		"kubernetes_live.config_map_metadata.v1.schema.json",
+		"kubernetes_live.secret_metadata.v1.schema.json",
+		"kubernetes_live.network_policy.v1.schema.json",
+		"kubernetes_live.hpa.v1.schema.json",
+		"kubernetes_live.pdb.v1.schema.json",
+		"kubernetes_live.external_secret.v1.schema.json",
+		"kubernetes_live.gateway_route.v1.schema.json",
+		"kubernetes_live.gitops_application.v1.schema.json",
+	}
+
+	for _, name := range want {
+		path := filepath.Join(root, "schema", name)
+		info, err := os.Stat(path)
+		if err != nil {
+			t.Errorf("expected generated schema %s: %v", path, err)
+			continue
+		}
+		if info.Size() == 0 {
+			t.Errorf("generated schema %s is empty", path)
+		}
+	}
+}

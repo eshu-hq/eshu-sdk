@@ -84,6 +84,19 @@ func run() error {
 		{name: "kubernetes_live.relationship.v1.schema.json", generate: schemagen.KubernetesLiveRelationshipSchema},
 		{name: "kubernetes_live.warning.v1.schema.json", generate: schemagen.KubernetesLiveWarningSchema},
 		{name: "kubernetes_live.namespace.v1.schema.json", generate: schemagen.KubernetesLiveNamespaceSchema},
+		{name: "kubernetes_live.service.v1.schema.json", generate: schemagen.KubernetesLiveServiceSchema},
+		{name: "kubernetes_live.ingress.v1.schema.json", generate: schemagen.KubernetesLiveIngressSchema},
+		{name: "kubernetes_live.node.v1.schema.json", generate: schemagen.KubernetesLiveNodeSchema},
+		{name: "kubernetes_live.persistent_volume_claim.v1.schema.json", generate: schemagen.KubernetesLivePersistentVolumeClaimSchema},
+		{name: "kubernetes_live.persistent_volume.v1.schema.json", generate: schemagen.KubernetesLivePersistentVolumeSchema},
+		{name: "kubernetes_live.config_map_metadata.v1.schema.json", generate: schemagen.KubernetesLiveConfigMapMetadataSchema},
+		{name: "kubernetes_live.secret_metadata.v1.schema.json", generate: schemagen.KubernetesLiveSecretMetadataSchema},
+		{name: "kubernetes_live.network_policy.v1.schema.json", generate: schemagen.KubernetesLiveNetworkPolicySchema},
+		{name: "kubernetes_live.hpa.v1.schema.json", generate: schemagen.KubernetesLiveHPASchema},
+		{name: "kubernetes_live.pdb.v1.schema.json", generate: schemagen.KubernetesLivePDBSchema},
+		{name: "kubernetes_live.external_secret.v1.schema.json", generate: schemagen.KubernetesLiveExternalSecretSchema},
+		{name: "kubernetes_live.gateway_route.v1.schema.json", generate: schemagen.KubernetesLiveGatewayRouteSchema},
+		{name: "kubernetes_live.gitops_application.v1.schema.json", generate: schemagen.KubernetesLiveGitOpsApplicationSchema},
 		// The oci_registry family fact kinds are DOTTED (like the incident
 		// family). The schema filename is the dotted kind plus the version
 		// suffix; a dot in a filename is valid and needs no transform.
