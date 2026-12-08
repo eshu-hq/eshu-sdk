@@ -28,6 +28,7 @@ import (
 	scannerworkerv1 "github.com/eshu-hq/eshu-sdk/factschema/scannerworker/v1"
 	secretsiamv1 "github.com/eshu-hq/eshu-sdk/factschema/secretsiam/v1"
 	securityalertv1 "github.com/eshu-hq/eshu-sdk/factschema/securityalert/v1"
+	securityfindingv1 "github.com/eshu-hq/eshu-sdk/factschema/securityfinding/v1"
 	semanticv1 "github.com/eshu-hq/eshu-sdk/factschema/semantic/v1"
 	servicecatalogv1 "github.com/eshu-hq/eshu-sdk/factschema/servicecatalog/v1"
 	submodulev1 "github.com/eshu-hq/eshu-sdk/factschema/submodule/v1"
@@ -194,6 +195,7 @@ var payloadContracts = []struct {
 	{FactKindWorkItemFieldMetadata, "work_item.field_metadata.v1.schema.json", reflect.TypeOf(workitemv1.WorkItemFieldMetadata{})},
 	{FactKindWorkItemMetadataWarning, "work_item.metadata_warning.v1.schema.json", reflect.TypeOf(workitemv1.WorkItemMetadataWarning{})},
 	{FactKindSecurityAlertRepositoryAlert, "security_alert.repository_alert.v1.schema.json", reflect.TypeOf(securityalertv1.RepositoryAlert{})},
+	{FactKindCloudSecurityFinding, "cloud_security_finding.v1.schema.json", reflect.TypeOf(securityfindingv1.CloudSecurityFinding{})},
 	{FactKindReducerSupplyChainImpactFinding, "reducer_supply_chain_impact_finding.v1.schema.json", reflect.TypeOf(reducerderivedv1.SupplyChainImpactFinding{})},
 	{FactKindReducerAWSCloudRuntimeDriftFinding, "reducer_aws_cloud_runtime_drift_finding.v1.schema.json", reflect.TypeOf(reducerderivedv1.AWSCloudRuntimeDriftFinding{})},
 	{FactKindReducerMultiCloudRuntimeDriftFinding, "reducer_multi_cloud_runtime_drift_finding.v1.schema.json", reflect.TypeOf(reducerderivedv1.MultiCloudRuntimeDriftFinding{})},

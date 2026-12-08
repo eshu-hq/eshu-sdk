@@ -24,6 +24,22 @@ Tags for the new module use the Go subdirectory-module format after separate rel
 (`factschema/fixturepack`) ships inside this module and has no separate
 version — pinning this module pins the fixture pack too.
 
+## [Unreleased]
+
+### Added
+
+- `securityfinding/v1` adds the provider-neutral `cloud_security_finding`
+  v1 fact contract (eshu-hq/eshu-sdk#118, eshu-hq/eshu#12404):
+  `CloudSecurityFinding`, `ActionSummary`, `ActorSummary`, and
+  `AffectedResource`, `FactKindCloudSecurityFinding`,
+  `DecodeCloudSecurityFinding` / `EncodeCloudSecurityFinding`, canonical and
+  `fixturepack` schemas, and valid/invalid fixtures. `DecodeCloudSecurityFinding`
+  strictly validates required non-empty strings, closed enums (`severity_label`,
+  `record_state`, optional `category`, optional `workflow_status`), bounded
+  `severity_score` (0..100), non-negative `event_count`, and RFC3339
+  `first_seen_at`/`last_seen_at` timestamps while keeping the top-level JSON
+  Schema open and nested action/actor summaries sanitized.
+
 ## [0.1.0-rc.20] - 2026-11-15 (unpublished)
 
 This candidate source is not tagged. Publishing it needs the `release`

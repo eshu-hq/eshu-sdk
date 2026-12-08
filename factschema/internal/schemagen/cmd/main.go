@@ -351,6 +351,10 @@ func run() error {
 		{name: "cloudflare_access_app.v1.schema.json", generate: schemagen.CloudflareAccessAppSchema},
 		{name: "cloudflare_logpush_job.v1.schema.json", generate: schemagen.CloudflareLogpushJobSchema},
 		{name: "cloudflare_collection_warning.v1.schema.json", generate: schemagen.CloudflareCollectionWarningSchema},
+		// The securityfinding family (eshu-hq/eshu-sdk#118, eshu-hq/eshu#12404):
+		// provider-neutral normalized cloud security, posture, vulnerability, and
+		// health findings.
+		{name: "cloud_security_finding.v1.schema.json", generate: schemagen.CloudSecurityFindingSchema},
 	}
 
 	for _, target := range targets {

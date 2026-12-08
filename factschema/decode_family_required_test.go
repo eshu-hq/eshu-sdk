@@ -77,7 +77,18 @@ func TestDecodeEachKind_PresentButEmptyRequiredFieldDecodes(t *testing.T) {
 			for _, field := range requiredFieldsForKind(t, factKind) {
 				payload[field] = requiredFieldValue(t, typ, field, false)
 			}
-			if err := decodeByKind(t, factKind, payload); err != nil {
+			err := decodeByKind(t, factKind, payload)
+			if factKind == FactKindCloudSecurityFinding {
+				// cloud_security_finding is a net-new strict v1 contract (no
+				// pre-typing raw-map consumers) that rejects blank required
+				// fields and invalid closed enums as input_invalid.
+				var decodeErr *DecodeError
+				if !errors.As(err, &decodeErr) || decodeErr.Classification != ClassificationInputInvalid {
+					t.Fatalf("decode %s all-empty required payload: error = %v, want *DecodeError with ClassificationInputInvalid", factKind, err)
+				}
+				return
+			}
+			if err != nil {
 				t.Fatalf("decode %s all-empty required payload: error = %v, want nil (present-but-empty is valid)", factKind, err)
 			}
 		})

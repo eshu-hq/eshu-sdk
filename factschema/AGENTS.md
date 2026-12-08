@@ -55,7 +55,7 @@ remain independent from Eshu internals, mirroring `collector`'s
   `incident_routing.coverage_warning`), and (among others added by later
   waves — see `gcp/v1`, `azure/v1`, `kuberneteslive/v1`, `ociregistry/v1`,
   `terraformstate/v1`, `packageregistry/v1`, `vulnerability/v1`, `cicdrun/v1`,
-  `secretsiam/v1`, `workitem/v1`, `securityalert/v1` READMEs) the
+  `secretsiam/v1`, `workitem/v1`, `securityalert/v1`, `securityfinding/v1` READMEs) the
   sbom_attestation family (`sbom.document`,
   `sbom.component`, `sbom.dependency_relationship`, `sbom.external_reference`,
   `sbom.warning`, `attestation.statement`,
