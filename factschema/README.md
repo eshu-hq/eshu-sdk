@@ -43,6 +43,12 @@ The migration is incremental, family by family (Contract System v1 §7,
   `vulnerability.suppression` payload shared by VEX, operator-policy, and
   provider-dismissal producers. Identity, source, justification, author,
   authorship time, and the compound suppression scope are required.
+- **securityfinding** — `securityfinding/v1`: the provider-neutral
+  `cloud_security_finding` payload (`CloudSecurityFinding`) normalizing cloud
+  security, posture, vulnerability, and health findings. Required identity and
+  classification strings are non-empty, closed enums and numeric/timestamp
+  bounds are strictly validated by `DecodeCloudSecurityFinding`, and nested
+  action/actor summaries stay sanitized (see `securityfinding/v1/README.md`).
 
 The `vulnerability.epss_score` contract may carry optional `model_version`
 from a source that supplies one. The FIRST API does not supply it. The

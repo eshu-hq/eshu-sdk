@@ -51,6 +51,7 @@ var decoderByKind = map[string]func(Envelope) error{
 	FactKindCICDTriggerEdge:                             decodeError(DecodeCICDTriggerEdge),
 	FactKindCICDWorkflowImageEvidence:                   decodeError(DecodeCICDWorkflowImageEvidence),
 	FactKindChangeRecord:                                decodeError(DecodeChangeRecord),
+	FactKindCloudSecurityFinding:                        decodeError(DecodeCloudSecurityFinding),
 	FactKindCloudflareAccessApp:                         decodeError(DecodeCloudflareAccessApp),
 	FactKindCloudflareCollectionWarning:                 decodeError(DecodeCloudflareCollectionWarning),
 	FactKindCloudflareDNSRecord:                         decodeError(DecodeCloudflareDNSRecord),

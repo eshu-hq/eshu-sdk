@@ -26,6 +26,7 @@ func TestAdoptedEncodePathsUseDirectMaps(t *testing.T) {
 		"decode_incident.go",
 		"decode_sbom.go",
 		"decode_securityalert.go",
+		"decode_securityfinding.go",
 		"decode_terraformstate.go",
 		"decode_workitem.go",
 	} {

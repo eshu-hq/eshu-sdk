@@ -152,6 +152,7 @@ var allDecodedKinds = []string{
 	FactKindWorkItemFieldMetadata,
 	FactKindWorkItemMetadataWarning,
 	FactKindSecurityAlertRepositoryAlert,
+	FactKindCloudSecurityFinding,
 	FactKindReducerSupplyChainImpactFinding,
 	FactKindReducerAWSCloudRuntimeDriftFinding,
 	FactKindReducerMultiCloudRuntimeDriftFinding,

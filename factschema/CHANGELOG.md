@@ -32,6 +32,17 @@ claimed for it.
 
 ### Added
 
+- `securityfinding/v1` adds the provider-neutral `cloud_security_finding`
+  v1 fact contract (eshu-hq/eshu-sdk#118, eshu-hq/eshu#12404):
+  `CloudSecurityFinding`, `ActionSummary`, `ActorSummary`, and
+  `AffectedResource`, `FactKindCloudSecurityFinding`,
+  `DecodeCloudSecurityFinding` / `EncodeCloudSecurityFinding`, canonical and
+  `fixturepack` schemas, and valid/invalid fixtures. `DecodeCloudSecurityFinding`
+  strictly validates required non-empty strings, closed enums (`severity_label`,
+  `record_state`, optional `category`, optional `workflow_status`), bounded
+  `severity_score` (0..100), non-negative `event_count`, and RFC3339
+  `first_seen_at`/`last_seen_at` timestamps while keeping the top-level JSON
+  Schema open and nested action/actor summaries sanitized.
 - `kuberneteslive/v1` gains thirteen typed fact kinds (eshu-hq/eshu-sdk#108,
   Wave 0 of eshu-hq/eshu#12233): `kubernetes_live.service`, `.ingress`,
   `.node`, `.persistent_volume_claim`, `.persistent_volume`,

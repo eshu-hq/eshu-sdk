@@ -5,6 +5,7 @@ package factschema
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -93,6 +94,9 @@ func requiredFieldValue(t *testing.T, typ reflect.Type, jsonName string, nonEmpt
 			return 0.0
 		default:
 			if nonEmpty {
+				if enumVal, ok := firstJSONSchemaEnum(field.Tag.Get("jsonschema")); ok {
+					return enumVal
+				}
 				return "x"
 			}
 			return "" // present-but-empty scalar (a valid observed value)
@@ -100,6 +104,15 @@ func requiredFieldValue(t *testing.T, typ reflect.Type, jsonName string, nonEmpt
 	}
 	t.Fatalf("requiredFieldValue: fact struct %s has no required field with json name %q", typ.Name(), jsonName)
 	return nil
+}
+
+func firstJSONSchemaEnum(tag string) (string, bool) {
+	for part := range strings.SplitSeq(tag, ",") {
+		if strings.HasPrefix(part, "enum=") {
+			return strings.TrimPrefix(part, "enum="), true
+		}
+	}
+	return "", false
 }
 
 func requiredPayloadForType(t *testing.T, typ reflect.Type, nonEmpty bool) map[string]any {
