@@ -1,0 +1,40 @@
+# Local pre-commit and pre-push hygiene hooks. Setup:
+#
+#   ./scripts/dev/bootstrap-hooks.sh
+#
+# This repository wires git hooks via core.hooksPath = scripts/dev/hooks.
+# scripts/dev/hooks/pre-commit runs git diff --cached --check, make file-cap,
+# and `pre-commit run --hook-stage pre-commit`; scripts/dev/hooks/pre-push
+# runs `pre-commit run --hook-stage pre-push` for the sub-second proof-gate.
+# Do not run `pre-commit install` while core.hooksPath is set (pre-commit
+# rejects it); install the `pre-commit` CLI in PATH and run bootstrap-hooks.sh.
+minimum_pre_commit_version: "3.5.0"
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: cef0300fd0fc4d2a87a85fa2093c6b283ea36f4b  # frozen: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        stages: [pre-commit]
+        exclude: '^tests/fixtures/|/testdata/|^testdata/'
+      - id: end-of-file-fixer
+        stages: [pre-commit]
+        exclude: '^tests/fixtures/|/testdata/|^testdata/'
+      - id: check-merge-conflict
+        stages: [pre-commit]
+      - id: check-yaml
+        stages: [pre-commit]
+        args: ["--allow-multiple-documents"]
+        exclude: '^tests/fixtures/|/testdata/|^testdata/|^templates/|/templates/'
+      - id: check-added-large-files
+        stages: [pre-commit]
+        args: ["--maxkb=1024"]
+        exclude: '^tests/fixtures/|/testdata/|^testdata/'
+
+  - repo: https://github.com/eshu-hq/eshu-agent-kit
+    rev: 149869be067049997fb2bc41556a408ec4c76ea1  # frozen: proof-gate (#182)
+    hooks:
+      - id: proof-gate
+        stages: [pre-push]

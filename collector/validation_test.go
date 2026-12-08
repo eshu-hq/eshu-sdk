@@ -65,7 +65,7 @@ func TestValidatePayloadKeysAllowsRedactionSafeJoinKeyFields(t *testing.T) {
 
 // TestValidatePayloadKeysAllowsEnvFromSecretBool proves the allowlist
 // carve-out for the kubernetes_live.pod_template containers.env_from_secret
-// field: a JSON boolean recording only WHETHER container env references
+// field: a plain Go bool recording only WHETHER container env references
 // secrets — never a value — passes validatePayload instead of being rejected
 // as if it were an unredacted secret. Before this allowlist existed, the
 // field was rejected with `sensitive-looking key
@@ -150,5 +150,128 @@ func TestValidatePayloadKeysAllowlistDoesNotWeakenGenericDetection(t *testing.T)
 				t.Fatalf("validatePayload(%+v) error = nil, want a sensitive-key rejection (allowlist must not broaden past its exact field names)", tt.payload)
 			}
 		})
+	}
+}
+
+// TestValidatePayloadKeysAllowsBearerTokenAuthenticationEnabledBool proves the
+// allowlist carve-out for the bool bearer_token_authentication_enabled flag:
+// a plain Go bool recording only WHETHER bearer-token authentication is
+// enabled — never a credential — passes validatePayload instead of being
+// rejected on the "token" substring (eshu-hq/eshu-sdk#71; production case
+// eshu-collector-aws-cloud homed a CloudWatch Logs row with this bool
+// attribute and every claim carrying a log group failed the envelope
+// self-check). It mirrors two exact-name precedents: env_from_secret, the
+// value-bound bool/null carve-out, and #8869 token_ttl_seconds, the
+// exact-name (value-unbound) precedent. Like both, it is not a generic
+// _enabled suffix carve-out and not a regex weakening.
+func TestValidatePayloadKeysAllowsBearerTokenAuthenticationEnabledBool(t *testing.T) {
+	t.Parallel()
+
+	for _, value := range []any{true, false, nil} {
+		payload := map[string]any{"bearer_token_authentication_enabled": value}
+		if err := validatePayload(payload); err != nil {
+			t.Fatalf("validatePayload(bearer_token_authentication_enabled=%v) error = %v, want nil", value, err)
+		}
+		if err := ValidateShareSafeKeys(payload); err != nil {
+			t.Fatalf("ValidateShareSafeKeys(bearer_token_authentication_enabled=%v) error = %v, want nil", value, err)
+		}
+		fact := Fact{Kind: "aws_cloudwatch_log_group", SchemaVersion: "1.0.0", Payload: payload}
+		if err := validateFactPayload(fact); err != nil {
+			t.Fatalf("validateFactPayload(bearer_token_authentication_enabled=%v) error = %v, want nil", value, err)
+		}
+	}
+
+	// The carve-out is value-bound: a credential-shaped string or number
+	// under the same key must keep failing closed through every gate.
+	for _, value := range []any{"shhh", "Bearer abc123", 1, 0} {
+		payload := map[string]any{"bearer_token_authentication_enabled": value}
+		if err := validatePayload(payload); err == nil {
+			t.Fatalf("validatePayload(bearer_token_authentication_enabled=%v) error = nil, want a sensitive-key rejection", value)
+		}
+		if err := ValidateShareSafeKeys(payload); err == nil {
+			t.Fatalf("ValidateShareSafeKeys(bearer_token_authentication_enabled=%v) error = nil, want a sensitive-key rejection", value)
+		}
+		fact := Fact{Kind: "aws_cloudwatch_log_group", SchemaVersion: "1.0.0", Payload: payload}
+		if err := validateFactPayload(fact); err == nil {
+			t.Fatalf("validateFactPayload(bearer_token_authentication_enabled=%v) error = nil, want a sensitive-key rejection", value)
+		}
+	}
+}
+
+// bearerTokenTestFlag is a named bool type: it serializes exactly like a JSON
+// boolean but is a distinct Go type, so the value-bound carve-out must reject
+// it fail-closed.
+type bearerTokenTestFlag bool
+
+// TestValidatePayloadKeysBearerTokenAdmitsOnlyPlainBool pins the fail-closed
+// reading of the bearer_token_authentication_enabled carve-out: only a plain
+// Go bool or untyped nil passes the payload gates. The production satellite
+// (eshu-collector-aws-cloud internal/service/cloudwatchlogs/types.go:33)
+// declares this attribute as a plain Go bool (`BearerTokenAuth bool`; the
+// factschema addBoolPtr helper dereferences before storing), so the narrow
+// admission covers the real emitter without widening to serialized-scalar
+// admission: *bool (even non-nil), a typed nil *bool, and a named bool type
+// all keep failing closed through every gate, mirroring env_from_secret.
+func TestValidatePayloadKeysBearerTokenAdmitsOnlyPlainBool(t *testing.T) {
+	t.Parallel()
+
+	truePtr := true
+	rejected := []struct {
+		name  string
+		value any
+	}{
+		{name: "non-nil *bool", value: &truePtr},
+		{name: "typed nil *bool", value: (*bool)(nil)},
+		{name: "named bool type", value: bearerTokenTestFlag(true)},
+	}
+	for _, tt := range rejected {
+		tt := tt
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			payload := map[string]any{"bearer_token_authentication_enabled": tt.value}
+			if err := validatePayload(payload); err == nil {
+				t.Fatalf("validatePayload(bearer_token_authentication_enabled=%v) error = nil, want a sensitive-key rejection (value-bound keys admit only plain Go bool or untyped nil)", tt.value)
+			}
+			if err := ValidateShareSafeKeys(payload); err == nil {
+				t.Fatalf("ValidateShareSafeKeys(bearer_token_authentication_enabled=%v) error = nil, want a sensitive-key rejection (value-bound keys admit only plain Go bool or untyped nil)", tt.value)
+			}
+			fact := Fact{Kind: "aws_cloudwatch_log_group", SchemaVersion: "1.0.0", Payload: payload}
+			if err := validateFactPayload(fact); err == nil {
+				t.Fatalf("validateFactPayload(bearer_token_authentication_enabled=%v) error = nil, want a sensitive-key rejection (value-bound keys admit only plain Go bool or untyped nil)", tt.value)
+			}
+		})
+	}
+
+	for _, value := range []any{true, false, nil} {
+		payload := map[string]any{"bearer_token_authentication_enabled": value}
+		if err := validatePayload(payload); err != nil {
+			t.Fatalf("validatePayload(bearer_token_authentication_enabled=%v) error = %v, want nil (plain Go bool/untyped nil admit)", value, err)
+		}
+		if err := ValidateShareSafeKeys(payload); err != nil {
+			t.Fatalf("ValidateShareSafeKeys(bearer_token_authentication_enabled=%v) error = %v, want nil (plain Go bool/untyped nil admit)", value, err)
+		}
+		fact := Fact{Kind: "aws_cloudwatch_log_group", SchemaVersion: "1.0.0", Payload: payload}
+		if err := validateFactPayload(fact); err != nil {
+			t.Fatalf("validateFactPayload(bearer_token_authentication_enabled=%v) error = %v, want nil (plain Go bool/untyped nil admit)", value, err)
+		}
+	}
+}
+
+// TestValidatePayloadKeysBearerTokenAllowlistStaysNarrow proves the new
+// entry does not widen into a generic _enabled suffix carve-out: unlisted
+// protected variants — the bare bearer_token key, plain token, and an
+// unrelated secret-suffixed _enabled flag — still fail closed.
+func TestValidatePayloadKeysBearerTokenAllowlistStaysNarrow(t *testing.T) {
+	t.Parallel()
+
+	for _, key := range []string{"bearer_token", "access_token", "token", "my_secret_enabled"} {
+		payload := map[string]any{key: "shhh"}
+		if err := validatePayload(payload); err == nil {
+			t.Fatalf("validatePayload(%q) error = nil, want a sensitive-key rejection", key)
+		}
+		if err := ValidateShareSafeKeys(payload); err == nil {
+			t.Fatalf("ValidateShareSafeKeys(%q) error = nil, want a sensitive-key rejection", key)
+		}
 	}
 }

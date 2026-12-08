@@ -38,7 +38,7 @@ type ManifestSet struct {
 
 // LoadManifestFile parses one YAML document and validates every command.
 func LoadManifestFile(path string) (ManifestSet, error) {
-	file, err := os.Open(path)
+	file, err := os.Open(path) // #nosec G304 -- path is the operator-supplied --manifest CLI flag naming a provider-owned manifest, same trust class as the TLS CA bundle path in transport/tls.go; content is strictly validated after open
 	if err != nil {
 		return ManifestSet{}, fmt.Errorf("open manifest: %w", err)
 	}

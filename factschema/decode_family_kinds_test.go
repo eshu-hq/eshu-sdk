@@ -184,6 +184,14 @@ var allDecodedKinds = []string{
 	FactKindRefOverlayBranchObservation,
 	FactKindConfigKeyDivergence,
 	FactKindRuntimeDeclarationVersion,
+	FactKindCloudflareZone,
+	FactKindCloudflareDNSRecord,
+	FactKindCloudflareWAFRuleset,
+	FactKindCloudflareEdgeRule,
+	FactKindCloudflareZeroTrustTunnel,
+	FactKindCloudflareAccessApp,
+	FactKindCloudflareLogpushJob,
+	FactKindCloudflareCollectionWarning,
 }
 
 // TestDecodeEachKind_MissingEachRequiredFieldDeadLetters proves, for every
