@@ -160,14 +160,29 @@
       ]
     },
     "referenced_labels": {
-      "additionalProperties": {
-        "items": {
-          "type": "string"
+      "items": {
+        "additionalProperties": true,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
         },
-        "type": "array"
+        "required": [
+          "name"
+        ],
+        "type": "object"
       },
       "type": [
-        "object",
+        "array",
         "null"
       ]
     },

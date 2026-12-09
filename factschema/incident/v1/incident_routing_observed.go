@@ -115,6 +115,14 @@ type ObservedPagerDutyService struct {
 
 	// SanitizedHTMLURL is the sanitized PagerDuty web HTML URL for the service. Optional.
 	SanitizedHTMLURL *string `json:"sanitized_html_url,omitempty"`
+
+	// ServiceType distinguishes technical services ("service") from business
+	// services ("business_service", from PagerDuty /business_services). Optional.
+	ServiceType *string `json:"service_type,omitempty"`
+
+	// PointOfContact is the plaintext business-service point-of-contact display
+	// name (never phone, SMS, or private email). Optional.
+	PointOfContact *string `json:"point_of_contact,omitempty"`
 }
 
 // ObservedPagerDutyIntegration is the schema-version-1 typed payload for the

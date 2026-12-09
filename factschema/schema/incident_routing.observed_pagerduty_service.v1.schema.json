@@ -87,6 +87,12 @@
     "outcome": {
       "type": "string"
     },
+    "point_of_contact": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "provider": {
       "type": "string"
     },
@@ -110,6 +116,12 @@
     },
     "service_id": {
       "type": "string"
+    },
+    "service_type": {
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "source_class": {
       "type": "string"

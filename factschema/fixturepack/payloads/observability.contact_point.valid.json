@@ -9,6 +9,20 @@
     "severity": "critical",
     "team": "payments"
   },
+  "routes": [
+    {
+      "matchers": [
+        "team=payments",
+        "severity=~critical|high"
+      ],
+      "group_by": [
+        "alertname",
+        "service"
+      ],
+      "continue": true,
+      "receiver": "Payments PagerDuty"
+    }
+  ],
   "is_default": false,
   "disable_resolve_message": false,
   "updated_at": "2026-12-09T12:00:00Z",

@@ -51,6 +51,48 @@
         "null"
       ]
     },
+    "routes": {
+      "items": {
+        "additionalProperties": true,
+        "properties": {
+          "continue": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "group_by": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "matchers": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "receiver": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
     "source_instance_id": {
       "type": "string"
     },

@@ -336,8 +336,9 @@ const (
 	// siblings); the values here MATCH those wire strings byte-for-byte and never
 	// invent or rename the namespace. TestFactSchemaKindsMatchWireFactKinds
 	// (reducer side) asserts each stays byte-equal to its facts.*FactKind
-	// counterpart. All eighteen kinds are consumed by the reducer's
-	// observability_coverage_correlation domain (observability/v1/doc.go).
+	// counterpart. Twenty-one kinds span the coverage-metadata/source kinds
+	// (declared below) plus three live runtime kinds in fact_kinds_observability.go
+	// (observability/v1/doc.go).
 
 	// FactKindObservabilityDeclaredFolder is the "observability.declared_folder"
 	// fact kind.

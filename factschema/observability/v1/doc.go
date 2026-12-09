@@ -32,7 +32,7 @@
 // bodies, raw trace spans, datasource credentials/auth headers, webhook
 // secrets, tokens, or PII.
 //
-// # Why every struct carries the full candidate-key union
+// # Why coverage-metadata structs carry the full candidate-key union
 //
 // The family's single reducer payload consumer is the coverage-metadata
 // classifier (go/internal/reducer/obscoverage/observability_coverage_metadata.go,
@@ -41,12 +41,14 @@
 // provider/backend_kind/source_kind/source_class/resource_class/outcome/
 // freshness_state/warning_kind/drift_candidate_reason/declared_match_state/
 // service_hints/service_ref reads — via firstNonBlank and switch, the SAME
-// union regardless of fact kind. Each struct therefore models that full union so
-// the reducer reads every candidate from the typed struct. Because the parent
-// module's marshal-free decoder (decode_map.go) ignores unknown top-level keys,
-// a closed struct exposing exactly those keys is byte-identical to the raw
-// payloadString map access it replaces: a key the emitter never sets simply
-// decodes to nil, exactly as payloadString returned "" for an absent key.
+// union regardless of fact kind. Each of the eighteen coverage-metadata/source
+// structs therefore models that full union so the reducer reads every candidate
+// from the typed struct, while the three runtime kinds (ContactPoint,
+// ActiveAlert, ServiceGraphEdge) declare only their own runtime fields. Because
+// the parent module's marshal-free decoder (decode_map.go) ignores unknown
+// top-level keys, a closed struct exposing exactly those keys is byte-identical
+// to the raw payloadString map access it replaces: a key the emitter never sets
+// simply decodes to nil, exactly as payloadString returned "" for an absent key.
 //
 // # Required fields
 //

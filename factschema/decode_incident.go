@@ -15,7 +15,14 @@ import (
 // payload missing the required provider or provider_incident_id key dead-letters
 // as input_invalid rather than producing an empty-string incident identity.
 func DecodeIncidentRecord(env Envelope) (incidentv1.IncidentRecord, error) {
-	return decodeLatestMajor[incidentv1.IncidentRecord](FactKindIncidentRecord, env)
+	decoded, err := decodeLatestMajor[incidentv1.IncidentRecord](FactKindIncidentRecord, env)
+	if err != nil {
+		return incidentv1.IncidentRecord{}, err
+	}
+	if err := validateIncidentRecord(decoded); err != nil {
+		return incidentv1.IncidentRecord{}, err
+	}
+	return decoded, nil
 }
 
 // EncodeIncidentRecord marshals an incidentv1.IncidentRecord into the
@@ -141,7 +148,14 @@ func EncodeIncidentRoutingCoverageWarning(warning incidentv1.CoverageWarning) (m
 // "incident_routing.observed_pagerduty_escalation_policy" fact kind. See
 // DecodeIncidentRecord for the dispatch and error contract.
 func DecodeIncidentRoutingObservedPagerDutyEscalationPolicy(env Envelope) (incidentv1.ObservedPagerDutyEscalationPolicy, error) {
-	return decodeLatestMajor[incidentv1.ObservedPagerDutyEscalationPolicy](FactKindIncidentRoutingObservedPagerDutyEscalationPolicy, env)
+	decoded, err := decodeLatestMajor[incidentv1.ObservedPagerDutyEscalationPolicy](FactKindIncidentRoutingObservedPagerDutyEscalationPolicy, env)
+	if err != nil {
+		return incidentv1.ObservedPagerDutyEscalationPolicy{}, err
+	}
+	if err := validateIncidentRoutingObservedPagerDutyEscalationPolicy(decoded); err != nil {
+		return incidentv1.ObservedPagerDutyEscalationPolicy{}, err
+	}
+	return decoded, nil
 }
 
 // EncodeIncidentRoutingObservedPagerDutyEscalationPolicy marshals an
@@ -156,7 +170,14 @@ func EncodeIncidentRoutingObservedPagerDutyEscalationPolicy(policy incidentv1.Ob
 // "incident_routing.observed_pagerduty_schedule" fact kind. See
 // DecodeIncidentRecord for the dispatch and error contract.
 func DecodeIncidentRoutingObservedPagerDutySchedule(env Envelope) (incidentv1.ObservedPagerDutySchedule, error) {
-	return decodeLatestMajor[incidentv1.ObservedPagerDutySchedule](FactKindIncidentRoutingObservedPagerDutySchedule, env)
+	decoded, err := decodeLatestMajor[incidentv1.ObservedPagerDutySchedule](FactKindIncidentRoutingObservedPagerDutySchedule, env)
+	if err != nil {
+		return incidentv1.ObservedPagerDutySchedule{}, err
+	}
+	if err := validateIncidentRoutingObservedPagerDutySchedule(decoded); err != nil {
+		return incidentv1.ObservedPagerDutySchedule{}, err
+	}
+	return decoded, nil
 }
 
 // EncodeIncidentRoutingObservedPagerDutySchedule marshals an
@@ -171,7 +192,14 @@ func EncodeIncidentRoutingObservedPagerDutySchedule(schedule incidentv1.Observed
 // "incident_routing.observed_pagerduty_service_dependency" fact kind. See
 // DecodeIncidentRecord for the dispatch and error contract.
 func DecodeIncidentRoutingObservedPagerDutyServiceDependency(env Envelope) (incidentv1.ObservedPagerDutyServiceDependency, error) {
-	return decodeLatestMajor[incidentv1.ObservedPagerDutyServiceDependency](FactKindIncidentRoutingObservedPagerDutyServiceDependency, env)
+	decoded, err := decodeLatestMajor[incidentv1.ObservedPagerDutyServiceDependency](FactKindIncidentRoutingObservedPagerDutyServiceDependency, env)
+	if err != nil {
+		return incidentv1.ObservedPagerDutyServiceDependency{}, err
+	}
+	if err := validateIncidentRoutingObservedPagerDutyServiceDependency(decoded); err != nil {
+		return incidentv1.ObservedPagerDutyServiceDependency{}, err
+	}
+	return decoded, nil
 }
 
 // EncodeIncidentRoutingObservedPagerDutyServiceDependency marshals an
@@ -185,7 +213,14 @@ func EncodeIncidentRoutingObservedPagerDutyServiceDependency(dependency incident
 // incidentv1.IncidentAlert struct for the "incident.alert" fact kind. See
 // DecodeIncidentRecord for the dispatch and error contract.
 func DecodeIncidentAlert(env Envelope) (incidentv1.IncidentAlert, error) {
-	return decodeLatestMajor[incidentv1.IncidentAlert](FactKindIncidentAlert, env)
+	decoded, err := decodeLatestMajor[incidentv1.IncidentAlert](FactKindIncidentAlert, env)
+	if err != nil {
+		return incidentv1.IncidentAlert{}, err
+	}
+	if err := validateIncidentAlert(decoded); err != nil {
+		return incidentv1.IncidentAlert{}, err
+	}
+	return decoded, nil
 }
 
 // EncodeIncidentAlert marshals an incidentv1.IncidentAlert into the

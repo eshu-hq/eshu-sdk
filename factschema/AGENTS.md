@@ -74,9 +74,7 @@ remain independent from Eshu internals, mirroring `collector`'s
   `observability.coverage_warning`, `observability.source_instance` —
   twenty-one kinds across a git-declared lane and a live observed/applied lane,
   all sharing `source_instance_id` as the required identity anchor; see
-  `observability/v1/README.md` for the per-kind required set). When you
-  add a new kind, add its typed
-  `sbom/v1/README.md` for which are wired versus typed-but-deferred) and the
+  `observability/v1/README.md` for the per-kind required set), and the
   documentation family (`documentation_source`, `documentation_document`,
   `documentation_section`, `documentation_link`,
   `documentation_entity_mention`, `documentation_claim_candidate`,

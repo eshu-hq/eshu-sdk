@@ -129,8 +129,8 @@ type ObservedLogSignal struct {
 	// Never carries log line bodies. Optional.
 	StreamLabels map[string]string `json:"stream_labels,omitempty"`
 
-	// DiscoveredLabelValues maps allowlisted Loki discovered label names to their observed values. Optional.
-	DiscoveredLabelValues map[string][]string `json:"discovered_label_values,omitempty"`
+	// DiscoveredLabelValues lists allowlisted Loki discovered label names paired with their observed values. Optional.
+	DiscoveredLabelValues []LabelValueSet `json:"discovered_label_values,omitempty"`
 
 	// VolumeBytes is the optional /loki/api/v1/index/volume total bytes summary. Optional.
 	VolumeBytes *int64 `json:"volume_bytes,omitempty"`
@@ -293,6 +293,6 @@ type ObservedTraceSignal struct {
 	// ResourceTags holds strictly allowlisted low-cardinality OpenTelemetry resource tags. Never carries raw trace spans or arbitrary attributes. Optional.
 	ResourceTags map[string]string `json:"resource_tags,omitempty"`
 
-	// DiscoveredTagValues maps allowlisted Tempo tag names to their discovered values. Optional.
-	DiscoveredTagValues map[string][]string `json:"discovered_tag_values,omitempty"`
+	// DiscoveredTagValues lists allowlisted Tempo tag names paired with their discovered values. Optional.
+	DiscoveredTagValues []LabelValueSet `json:"discovered_tag_values,omitempty"`
 }

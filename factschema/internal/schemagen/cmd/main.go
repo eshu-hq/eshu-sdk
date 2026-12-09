@@ -274,8 +274,8 @@ func run() error {
 		{name: "reducer_package_consumption_correlation.v1.schema.json", generate: schemagen.ReducerPackageConsumptionCorrelationSchema},
 		{name: "reducer_package_publication_correlation.v1.schema.json", generate: schemagen.ReducerPackagePublicationCorrelationSchema},
 		// The observability family fact kinds are DOTTED (like the incident
-		// family). All eighteen are consumed by the reducer's
-		// observability_coverage_correlation domain (observability/v1/doc.go).
+		// family). Twenty-one kinds span the eighteen coverage-metadata/source
+		// kinds and three live runtime kinds (observability/v1/doc.go).
 		{name: "observability.declared_folder.v1.schema.json", generate: schemagen.ObservabilityDeclaredFolderSchema},
 		{name: "observability.declared_dashboard.v1.schema.json", generate: schemagen.ObservabilityDeclaredDashboardSchema},
 		{name: "observability.declared_datasource.v1.schema.json", generate: schemagen.ObservabilityDeclaredDatasourceSchema},

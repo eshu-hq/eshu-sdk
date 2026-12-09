@@ -43,6 +43,11 @@ type ContactPoint struct {
 	// associated with this contact point. Optional.
 	RouteMatchers map[string]string `json:"route_matchers,omitempty"`
 
+	// Routes holds structured notification routing policy entries targeting
+	// this contact point (for example from Grafana /api/v1/provisioning/policies),
+	// preserving multi-route trees and operator matchers. Optional.
+	Routes []NotificationRoute `json:"routes,omitempty"`
+
 	// IsDefault reports whether this contact point is the default notification
 	// receiver. Optional.
 	IsDefault *bool `json:"is_default,omitempty"`
@@ -57,4 +62,25 @@ type ContactPoint struct {
 
 	// ObservedAt is the collector observation timestamp (RFC 3339). Optional.
 	ObservedAt *string `json:"observed_at,omitempty"`
+}
+
+// NotificationRoute represents one notification routing policy entry
+// associated with a ContactPoint, preserving multi-route trees and operator
+// matchers (such as "=", "!=", "=~", "!~").
+type NotificationRoute struct {
+	// Matchers are the serialized label matcher expressions (for example
+	// "severity=critical" or "service=~checkout.*"). Optional.
+	Matchers []string `json:"matchers,omitempty"`
+
+	// GroupBy are the label names used to group alert notifications on this
+	// route. Optional.
+	GroupBy []string `json:"group_by,omitempty"`
+
+	// Continue reports whether alert matching continues to subsequent sibling
+	// routes after matching this route. Optional.
+	Continue *bool `json:"continue,omitempty"`
+
+	// Receiver is the plaintext receiver or contact point name targeted by
+	// this route. Optional.
+	Receiver *string `json:"receiver,omitempty"`
 }

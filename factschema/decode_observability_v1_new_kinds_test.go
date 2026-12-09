@@ -17,13 +17,21 @@ func TestObservabilityNewKindsRoundTripAndRequired(t *testing.T) {
 	t.Run("contact_point", func(t *testing.T) {
 		t.Parallel()
 		want := observabilityv1.ContactPoint{
-			SourceInstanceID:      "grafana:prod",
-			ContactPointUID:       "cp-pagerduty-payments",
-			Provider:              ptrStr("grafana"),
-			Name:                  ptrStr("Payments PagerDuty"),
-			IntegrationType:       ptrStr("pagerduty"),
-			TargetIdentifier:      ptrStr("payments-oncall-service"),
-			RouteMatchers:         map[string]string{"team": "payments", "severity": "critical"},
+			SourceInstanceID: "grafana:prod",
+			ContactPointUID:  "cp-pagerduty-payments",
+			Provider:         ptrStr("grafana"),
+			Name:             ptrStr("Payments PagerDuty"),
+			IntegrationType:  ptrStr("pagerduty"),
+			TargetIdentifier: ptrStr("payments-oncall-service"),
+			RouteMatchers:    map[string]string{"team": "payments", "severity": "critical"},
+			Routes: []observabilityv1.NotificationRoute{
+				{
+					Matchers: []string{"team=payments", "severity=~critical|high"},
+					GroupBy:  []string{"alertname", "service"},
+					Continue: ptrBool(true),
+					Receiver: ptrStr("Payments PagerDuty"),
+				},
+			},
 			IsDefault:             ptrBool(false),
 			DisableResolveMessage: ptrBool(false),
 			UpdatedAt:             ptrStr("2026-12-09T12:00:00Z"),
@@ -33,16 +41,24 @@ func TestObservabilityNewKindsRoundTripAndRequired(t *testing.T) {
 		if err != nil {
 			t.Fatalf("EncodeObservabilityContactPoint() error = %v", err)
 		}
-		got, err := DecodeObservabilityContactPoint(Envelope{
-			FactKind:      FactKindObservabilityContactPoint,
-			SchemaVersion: "1.0.0",
-			Payload:       jsonRoundTripPayloadMap(t, payload),
-		})
-		if err != nil {
-			t.Fatalf("DecodeObservabilityContactPoint() error = %v", err)
-		}
-		if !reflect.DeepEqual(got, want) {
-			t.Fatalf("round-trip mismatch:\n got = %#v\nwant = %#v", got, want)
+		for _, mode := range []struct {
+			name string
+			m    map[string]any
+		}{
+			{"direct", payload},
+			{"jsonb", jsonRoundTripPayloadMap(t, payload)},
+		} {
+			got, err := DecodeObservabilityContactPoint(Envelope{
+				FactKind:      FactKindObservabilityContactPoint,
+				SchemaVersion: "1.0.0",
+				Payload:       mode.m,
+			})
+			if err != nil {
+				t.Fatalf("%s DecodeObservabilityContactPoint() error = %v", mode.name, err)
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("%s round-trip mismatch:\n got = %#v\nwant = %#v", mode.name, got, want)
+			}
 		}
 
 		delete(payload, "contact_point_uid")
@@ -81,16 +97,24 @@ func TestObservabilityNewKindsRoundTripAndRequired(t *testing.T) {
 		if err != nil {
 			t.Fatalf("EncodeObservabilityActiveAlert() error = %v", err)
 		}
-		got, err := DecodeObservabilityActiveAlert(Envelope{
-			FactKind:      FactKindObservabilityActiveAlert,
-			SchemaVersion: "1.0.0",
-			Payload:       jsonRoundTripPayloadMap(t, payload),
-		})
-		if err != nil {
-			t.Fatalf("DecodeObservabilityActiveAlert() error = %v", err)
-		}
-		if !reflect.DeepEqual(got, want) {
-			t.Fatalf("round-trip mismatch:\n got = %#v\nwant = %#v", got, want)
+		for _, mode := range []struct {
+			name string
+			m    map[string]any
+		}{
+			{"direct", payload},
+			{"jsonb", jsonRoundTripPayloadMap(t, payload)},
+		} {
+			got, err := DecodeObservabilityActiveAlert(Envelope{
+				FactKind:      FactKindObservabilityActiveAlert,
+				SchemaVersion: "1.0.0",
+				Payload:       mode.m,
+			})
+			if err != nil {
+				t.Fatalf("%s DecodeObservabilityActiveAlert() error = %v", mode.name, err)
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("%s round-trip mismatch:\n got = %#v\nwant = %#v", mode.name, got, want)
+			}
 		}
 	})
 
@@ -116,16 +140,24 @@ func TestObservabilityNewKindsRoundTripAndRequired(t *testing.T) {
 		if err != nil {
 			t.Fatalf("EncodeObservabilityServiceGraphEdge() error = %v", err)
 		}
-		got, err := DecodeObservabilityServiceGraphEdge(Envelope{
-			FactKind:      FactKindObservabilityServiceGraphEdge,
-			SchemaVersion: "1.0.0",
-			Payload:       jsonRoundTripPayloadMap(t, payload),
-		})
-		if err != nil {
-			t.Fatalf("DecodeObservabilityServiceGraphEdge() error = %v", err)
-		}
-		if !reflect.DeepEqual(got, want) {
-			t.Fatalf("round-trip mismatch:\n got = %#v\nwant = %#v", got, want)
+		for _, mode := range []struct {
+			name string
+			m    map[string]any
+		}{
+			{"direct", payload},
+			{"jsonb", jsonRoundTripPayloadMap(t, payload)},
+		} {
+			got, err := DecodeObservabilityServiceGraphEdge(Envelope{
+				FactKind:      FactKindObservabilityServiceGraphEdge,
+				SchemaVersion: "1.0.0",
+				Payload:       mode.m,
+			})
+			if err != nil {
+				t.Fatalf("%s DecodeObservabilityServiceGraphEdge() error = %v", mode.name, err)
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("%s round-trip mismatch:\n got = %#v\nwant = %#v", mode.name, got, want)
+			}
 		}
 	})
 }

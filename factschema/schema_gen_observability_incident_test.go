@@ -210,6 +210,7 @@ func isForbiddenObservabilityIncidentKey(name string) bool {
 		"raw_body",
 		"raw_payload",
 		"phone",
+		"sms",
 		"email",
 		"password",
 		"token",
@@ -294,6 +295,7 @@ func TestObservabilityAndIncidentSchemasCarryNoForbiddenFields(t *testing.T) {
 					"items": map[string]any{
 						"properties": map[string]any{
 							"user_email": map[string]any{"type": "string"},
+							"user_sms":   map[string]any{"type": "string"},
 						},
 					},
 				},
@@ -306,6 +308,7 @@ func TestObservabilityAndIncidentSchemasCarryNoForbiddenFields(t *testing.T) {
 			"integration_key",
 			"log_body",
 			"nested.[].user_email",
+			"nested.[].user_sms",
 			"password",
 			"phone",
 			"raw_log",

@@ -154,8 +154,8 @@ type ObservedDashboard struct {
 	// ReferencedQueries are bounded sanitized PromQL/LogQL panel expressions. Optional.
 	ReferencedQueries []string `json:"referenced_queries,omitempty"`
 
-	// ReferencedLabels maps allowlisted matcher label names (namespace, job, service, app, deployment, cluster) to their matched values. Optional.
-	ReferencedLabels map[string][]string `json:"referenced_labels,omitempty"`
+	// ReferencedLabels lists allowlisted matcher label names (namespace, job, service, app, deployment, cluster) paired with their matched values. Optional.
+	ReferencedLabels []LabelValueSet `json:"referenced_labels,omitempty"`
 
 	// UpdatedAt is the dashboard or datasource last-update timestamp (RFC 3339). Optional.
 	UpdatedAt *string `json:"updated_at,omitempty"`
@@ -306,6 +306,6 @@ type ObservedTarget struct {
 	// Labels holds allowlisted low-cardinality target labels (job, namespace, service, cluster, app, env, component). Optional.
 	Labels map[string]string `json:"labels,omitempty"`
 
-	// DiscoveredLabelValues maps allowlisted Prometheus/Mimir discovered label names (job, namespace, service, cluster) to their observed values. Optional.
-	DiscoveredLabelValues map[string][]string `json:"discovered_label_values,omitempty"`
+	// DiscoveredLabelValues lists allowlisted Prometheus/Mimir discovered label names (job, namespace, service, cluster) paired with their observed values. Optional.
+	DiscoveredLabelValues []LabelValueSet `json:"discovered_label_values,omitempty"`
 }

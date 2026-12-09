@@ -36,6 +36,8 @@ func TestIncidentExpandedStructsRoundTrip(t *testing.T) {
 			TeamIDs:                   []string{"PTEAM1", "PTEAM2"},
 			TeamNames:                 []string{"Payments", "SRE"},
 			SanitizedHTMLURL:          ptrStr("https://acme.pagerduty.com/service-directory/PSERVICE1"),
+			ServiceType:               ptrStr("business_service"),
+			PointOfContact:            ptrStr("Payments Engineering"),
 			UpdatedAt:                 ptrStr("2026-12-09T12:00:00Z"),
 			EscalationPolicyReference: ptrStr("PESCPOL1"),
 		}
@@ -232,16 +234,24 @@ func TestIncidentNewKindsRoundTripAndRequired(t *testing.T) {
 		if err != nil {
 			t.Fatalf("EncodeIncidentRoutingObservedPagerDutySchedule() error = %v", err)
 		}
-		got, err := DecodeIncidentRoutingObservedPagerDutySchedule(Envelope{
-			FactKind:      FactKindIncidentRoutingObservedPagerDutySchedule,
-			SchemaVersion: "1.0.0",
-			Payload:       jsonRoundTripPayloadMap(t, payload),
-		})
-		if err != nil {
-			t.Fatalf("DecodeIncidentRoutingObservedPagerDutySchedule() error = %v", err)
-		}
-		if !reflect.DeepEqual(got, want) {
-			t.Fatalf("round-trip mismatch:\n got = %#v\nwant = %#v", got, want)
+		for _, mode := range []struct {
+			name string
+			m    map[string]any
+		}{
+			{"direct", payload},
+			{"jsonb", jsonRoundTripPayloadMap(t, payload)},
+		} {
+			got, err := DecodeIncidentRoutingObservedPagerDutySchedule(Envelope{
+				FactKind:      FactKindIncidentRoutingObservedPagerDutySchedule,
+				SchemaVersion: "1.0.0",
+				Payload:       mode.m,
+			})
+			if err != nil {
+				t.Fatalf("%s decode error = %v", mode.name, err)
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("%s round-trip mismatch:\n got = %#v\nwant = %#v", mode.name, got, want)
+			}
 		}
 	})
 
@@ -263,16 +273,24 @@ func TestIncidentNewKindsRoundTripAndRequired(t *testing.T) {
 		if err != nil {
 			t.Fatalf("EncodeIncidentRoutingObservedPagerDutyServiceDependency() error = %v", err)
 		}
-		got, err := DecodeIncidentRoutingObservedPagerDutyServiceDependency(Envelope{
-			FactKind:      FactKindIncidentRoutingObservedPagerDutyServiceDependency,
-			SchemaVersion: "1.0.0",
-			Payload:       jsonRoundTripPayloadMap(t, payload),
-		})
-		if err != nil {
-			t.Fatalf("DecodeIncidentRoutingObservedPagerDutyServiceDependency() error = %v", err)
-		}
-		if !reflect.DeepEqual(got, want) {
-			t.Fatalf("round-trip mismatch:\n got = %#v\nwant = %#v", got, want)
+		for _, mode := range []struct {
+			name string
+			m    map[string]any
+		}{
+			{"direct", payload},
+			{"jsonb", jsonRoundTripPayloadMap(t, payload)},
+		} {
+			got, err := DecodeIncidentRoutingObservedPagerDutyServiceDependency(Envelope{
+				FactKind:      FactKindIncidentRoutingObservedPagerDutyServiceDependency,
+				SchemaVersion: "1.0.0",
+				Payload:       mode.m,
+			})
+			if err != nil {
+				t.Fatalf("%s decode error = %v", mode.name, err)
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("%s round-trip mismatch:\n got = %#v\nwant = %#v", mode.name, got, want)
+			}
 		}
 	})
 
@@ -299,16 +317,24 @@ func TestIncidentNewKindsRoundTripAndRequired(t *testing.T) {
 		if err != nil {
 			t.Fatalf("EncodeIncidentAlert() error = %v", err)
 		}
-		got, err := DecodeIncidentAlert(Envelope{
-			FactKind:      FactKindIncidentAlert,
-			SchemaVersion: "1.0.0",
-			Payload:       jsonRoundTripPayloadMap(t, payload),
-		})
-		if err != nil {
-			t.Fatalf("DecodeIncidentAlert() error = %v", err)
-		}
-		if !reflect.DeepEqual(got, want) {
-			t.Fatalf("round-trip mismatch:\n got = %#v\nwant = %#v", got, want)
+		for _, mode := range []struct {
+			name string
+			m    map[string]any
+		}{
+			{"direct", payload},
+			{"jsonb", jsonRoundTripPayloadMap(t, payload)},
+		} {
+			got, err := DecodeIncidentAlert(Envelope{
+				FactKind:      FactKindIncidentAlert,
+				SchemaVersion: "1.0.0",
+				Payload:       mode.m,
+			})
+			if err != nil {
+				t.Fatalf("%s decode error = %v", mode.name, err)
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("%s round-trip mismatch:\n got = %#v\nwant = %#v", mode.name, got, want)
+			}
 		}
 	})
 }

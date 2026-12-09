@@ -50,7 +50,7 @@ and PII by schema construction.
 `source_instance_id` is the one identity field EVERY observability collector
 injects on EVERY kind in BOTH lanes (the git passthrough's
 `observabilityBasePayload` and every live-collector `basePayload`), so it is
-required on all eighteen. A fact missing it is a malformed emission that
+required on all twenty-one. A fact missing it is a malformed emission that
 dead-letters `input_invalid` rather than yielding a coverage decision with no
 source anchor.
 
@@ -67,17 +67,19 @@ generic passthrough that copies whatever keys the source manifest declared, so
 requiring, for example, `dashboard_uid` on `DeclaredDashboard` would
 dead-letter a valid declared fact whose manifest lacks that exact key.
 
-## Why every struct carries the full candidate-key union
+## Why coverage-metadata structs carry the full candidate-key union
 
 The family's single reducer payload consumer
 (`go/internal/reducer/obscoverage/observability_coverage_metadata.go`) reads a bounded union
 of named keys — a 20-entry object-ref fallback chain plus the
 provider/class/outcome/freshness/service reads — via `firstNonBlank` and
-`switch`, the SAME union regardless of fact kind. Each struct models that full
-union so the reducer reads every candidate from the typed struct. Because the
-parent module's marshal-free decoder ignores unknown top-level keys, a closed
-struct exposing exactly those keys is byte-identical to the raw `payloadString`
-map access it replaces.
+`switch`, the SAME union regardless of fact kind. Each of the eighteen
+coverage-metadata/source structs models that full union so the reducer reads
+every candidate from the typed struct, while the three runtime kinds
+(`ContactPoint`, `ActiveAlert`, `ServiceGraphEdge`) declare only their own
+runtime fields. Because the parent module's marshal-free decoder ignores
+unknown top-level keys, a closed struct exposing exactly those keys is
+byte-identical to the raw `payloadString` map access it replaces.
 
 ## Ownership boundary
 

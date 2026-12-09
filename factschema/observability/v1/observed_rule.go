@@ -169,8 +169,8 @@ type ObservedRule struct {
 	// ReferencedMetrics are metric names referenced by the rule expression. Optional.
 	ReferencedMetrics []string `json:"referenced_metrics,omitempty"`
 
-	// ReferencedLabels maps allowlisted matcher label names extracted from the rule expression to matched values. Optional.
-	ReferencedLabels map[string][]string `json:"referenced_labels,omitempty"`
+	// ReferencedLabels lists allowlisted matcher label names extracted from the rule expression paired with their matched values. Optional.
+	ReferencedLabels []LabelValueSet `json:"referenced_labels,omitempty"`
 
 	// SanitizedURL is the sanitized non-credential provider URL for the rule. Optional.
 	SanitizedURL *string `json:"sanitized_url,omitempty"`
@@ -180,4 +180,7 @@ type ObservedRule struct {
 
 	// UpdatedAt is the rule last-update timestamp (RFC 3339). Optional.
 	UpdatedAt *string `json:"updated_at,omitempty"`
+
+	// LastEvaluationAt is the most recent rule evaluation timestamp (RFC 3339). Optional.
+	LastEvaluationAt *string `json:"last_evaluation_at,omitempty"`
 }

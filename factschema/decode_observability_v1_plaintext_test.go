@@ -51,9 +51,9 @@ func TestObservabilityExpandedStructsRoundTrip(t *testing.T) {
 			PanelCount:        ptrInt(12),
 			ReferencedMetrics: []string{"http_request_duration_seconds_bucket", "checkout_orders_total"},
 			ReferencedQueries: []string{`sum(rate(checkout_orders_total{service="checkout"}[5m]))`},
-			ReferencedLabels: map[string][]string{
-				"namespace": {"prod-payments"},
-				"service":   {"checkout"},
+			ReferencedLabels: []observabilityv1.LabelValueSet{
+				{Name: "namespace", Values: []string{"prod-payments"}},
+				{Name: "service", Values: []string{"checkout"}},
 			},
 			UpdatedAt:      ptrStr("2026-12-09T12:00:00Z"),
 			DatasourceType: ptrStr("prometheus"),
@@ -117,12 +117,13 @@ func TestObservabilityExpandedStructsRoundTrip(t *testing.T) {
 				"runbook_url": "https://runbooks.internal/checkout-5xx",
 			},
 			ReferencedMetrics: []string{"http_requests_total"},
-			ReferencedLabels: map[string][]string{
-				"service": {"checkout"},
+			ReferencedLabels: []observabilityv1.LabelValueSet{
+				{Name: "service", Values: []string{"checkout"}},
 			},
 			SanitizedURL:     ptrStr("https://grafana.internal/alerting/grafana/rule-high-error-rate/view"),
 			ActiveAlertCount: ptrInt(2),
 			UpdatedAt:        ptrStr("2026-12-09T12:05:00Z"),
+			LastEvaluationAt: ptrStr("2026-12-09T12:06:00Z"),
 		}
 		payload, err := EncodeObservabilityObservedRule(want)
 		if err != nil {
@@ -157,9 +158,9 @@ func TestObservabilityExpandedStructsRoundTrip(t *testing.T) {
 				"service":   "checkout",
 				"cluster":   "prod-us-east-1",
 			},
-			DiscoveredLabelValues: map[string][]string{
-				"job":       {"checkout-api", "payments-api"},
-				"namespace": {"prod-payments"},
+			DiscoveredLabelValues: []observabilityv1.LabelValueSet{
+				{Name: "job", Values: []string{"checkout-api", "payments-api"}},
+				{Name: "namespace", Values: []string{"prod-payments"}},
 			},
 		}
 		payload, err := EncodeObservabilityObservedTarget(want)
@@ -190,9 +191,9 @@ func TestObservabilityExpandedStructsRoundTrip(t *testing.T) {
 				"service":   "checkout",
 				"container": "checkout-api",
 			},
-			DiscoveredLabelValues: map[string][]string{
-				"namespace": {"prod-payments"},
-				"service":   {"checkout"},
+			DiscoveredLabelValues: []observabilityv1.LabelValueSet{
+				{Name: "namespace", Values: []string{"prod-payments"}},
+				{Name: "service", Values: []string{"checkout"}},
 			},
 			VolumeBytes:      ptrInt64(10485760),
 			VolumeStreams:    ptrInt64(14),
@@ -233,8 +234,8 @@ func TestObservabilityExpandedStructsRoundTrip(t *testing.T) {
 				"service.name":           "checkout-api",
 				"deployment.environment": "production",
 			},
-			DiscoveredTagValues: map[string][]string{
-				"service.name": {"checkout-api", "payments-worker"},
+			DiscoveredTagValues: []observabilityv1.LabelValueSet{
+				{Name: "service.name", Values: []string{"checkout-api", "payments-worker"}},
 			},
 		}
 		payload, err := EncodeObservabilityObservedTraceSignal(want)

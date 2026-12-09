@@ -5,6 +5,7 @@ package factschema
 
 import (
 	"fmt"
+	"math"
 	"reflect"
 	"sync"
 	"time"
@@ -123,6 +124,12 @@ func encodeDirectValue(value reflect.Value) (any, error) {
 			out = append(out, item)
 		}
 		return out, nil
+	case reflect.Float32, reflect.Float64:
+		n := value.Float()
+		if math.IsNaN(n) || math.IsInf(n, 0) {
+			return nil, fmt.Errorf("factschema: non-finite float value %v", n)
+		}
+		return value.Interface(), nil
 	default:
 		return value.Interface(), nil
 	}
