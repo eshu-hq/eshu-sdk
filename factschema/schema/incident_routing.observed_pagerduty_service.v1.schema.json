@@ -30,6 +30,12 @@
         "null"
       ]
     },
+    "description": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "disabled": {
       "type": [
         "boolean",
@@ -37,6 +43,18 @@
       ]
     },
     "drift_candidate_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "escalation_policy_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "escalation_policy_name": {
       "type": [
         "string",
         "null"
@@ -51,6 +69,12 @@
     "manually_created": {
       "type": [
         "boolean",
+        "null"
+      ]
+    },
+    "name": {
+      "type": [
+        "string",
         "null"
       ]
     },
@@ -75,6 +99,12 @@
     "resource_class": {
       "type": "string"
     },
+    "sanitized_html_url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "scope_id": {
       "type": "string"
     },
@@ -96,6 +126,24 @@
     "status": {
       "type": [
         "string",
+        "null"
+      ]
+    },
+    "team_ids": {
+      "items": {
+        "type": "string"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "team_names": {
+      "items": {
+        "type": "string"
+      },
+      "type": [
+        "array",
         "null"
       ]
     },

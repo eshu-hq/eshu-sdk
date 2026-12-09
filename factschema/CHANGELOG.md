@@ -26,8 +26,17 @@ version — pinning this module pins the fixture pack too.
 
 ## [Unreleased]
 
+## [0.1.0-rc.21] - 2026-12-09
+
 ### Added
 
+- `observability/v1` and `incident/v1` add additive-optional plaintext
+  structural fields on observed/source/record structs and seven new typed v1
+  kinds (`observability.contact_point`, `observability.active_alert`,
+  `observability.service_graph_edge`, `incident.alert`, and
+  `incident_routing.observed_pagerduty_{escalation_policy,schedule,service_dependency}`),
+  preserving legacy fingerprint compatibility and redaction by schema
+  construction (eshu-hq/eshu-sdk#109).
 - `securityfinding/v1` adds the provider-neutral `cloud_security_finding`
   v1 fact contract (eshu-hq/eshu-sdk#118, eshu-hq/eshu#12404):
   `CloudSecurityFinding`, `ActionSummary`, `ActorSummary`, and

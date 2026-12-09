@@ -312,3 +312,50 @@ func DecodeObservabilitySourceInstance(env Envelope) (observabilityv1.SourceInst
 func EncodeObservabilitySourceInstance(value observabilityv1.SourceInstance) (map[string]any, error) {
 	return encodeDirectPayload(value)
 }
+
+// DecodeObservabilityContactPoint decodes env.Payload into the latest
+// observabilityv1.ContactPoint struct for the 'observability.contact_point'
+// fact kind, dispatching on env.SchemaVersion major per Contract System v1 §3.2.
+// A payload missing source_instance_id or contact_point_uid yields a classified
+// *DecodeError.
+func DecodeObservabilityContactPoint(env Envelope) (observabilityv1.ContactPoint, error) {
+	return decodeLatestMajor[observabilityv1.ContactPoint](FactKindObservabilityContactPoint, env)
+}
+
+// EncodeObservabilityContactPoint marshals an observabilityv1.ContactPoint into
+// the map[string]any payload shape an Envelope carries.
+func EncodeObservabilityContactPoint(value observabilityv1.ContactPoint) (map[string]any, error) {
+	return encodeDirectPayload(value)
+}
+
+// DecodeObservabilityActiveAlert decodes env.Payload into the latest
+// observabilityv1.ActiveAlert struct for the 'observability.active_alert' fact
+// kind, dispatching on env.SchemaVersion major per Contract System v1 §3.2. A
+// payload missing source_instance_id or alert_uid yields a classified
+// *DecodeError.
+func DecodeObservabilityActiveAlert(env Envelope) (observabilityv1.ActiveAlert, error) {
+	return decodeLatestMajor[observabilityv1.ActiveAlert](FactKindObservabilityActiveAlert, env)
+}
+
+// EncodeObservabilityActiveAlert marshals an observabilityv1.ActiveAlert into
+// the map[string]any payload shape an Envelope carries.
+func EncodeObservabilityActiveAlert(value observabilityv1.ActiveAlert) (map[string]any, error) {
+	return encodeDirectPayload(value)
+}
+
+// DecodeObservabilityServiceGraphEdge decodes env.Payload into the latest
+// observabilityv1.ServiceGraphEdge struct for the
+// 'observability.service_graph_edge' fact kind, dispatching on
+// env.SchemaVersion major per Contract System v1 §3.2. A payload missing
+// source_instance_id, client_service, or server_service yields a classified
+// *DecodeError.
+func DecodeObservabilityServiceGraphEdge(env Envelope) (observabilityv1.ServiceGraphEdge, error) {
+	return decodeLatestMajor[observabilityv1.ServiceGraphEdge](FactKindObservabilityServiceGraphEdge, env)
+}
+
+// EncodeObservabilityServiceGraphEdge marshals an
+// observabilityv1.ServiceGraphEdge into the map[string]any payload shape an
+// Envelope carries.
+func EncodeObservabilityServiceGraphEdge(value observabilityv1.ServiceGraphEdge) (map[string]any, error) {
+	return encodeDirectPayload(value)
+}

@@ -45,6 +45,24 @@
         "null"
       ]
     },
+    "deployment_environment": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "discovered_tag_values": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
     "drift_candidate_reason": {
       "type": [
         "string",
@@ -58,6 +76,24 @@
       ]
     },
     "freshness_state": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "k8s_cluster_name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "k8s_deployment_name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "k8s_namespace_name": {
       "type": [
         "string",
         "null"
@@ -132,6 +168,15 @@
         "null"
       ]
     },
+    "resource_tags": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
     "route_destination_fingerprint": {
       "type": [
         "string",
@@ -168,6 +213,18 @@
         "null"
       ]
     },
+    "service_name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "service_namespace": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "service_ref": {
       "type": [
         "string",
@@ -190,6 +247,12 @@
       ]
     },
     "tag_name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tag_scope": {
       "type": [
         "string",
         "null"

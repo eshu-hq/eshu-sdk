@@ -135,3 +135,61 @@ func DecodeIncidentRoutingCoverageWarning(env Envelope) (incidentv1.CoverageWarn
 func EncodeIncidentRoutingCoverageWarning(warning incidentv1.CoverageWarning) (map[string]any, error) {
 	return encodeDirectPayload(warning)
 }
+
+// DecodeIncidentRoutingObservedPagerDutyEscalationPolicy decodes env.Payload
+// into the latest incidentv1.ObservedPagerDutyEscalationPolicy struct for the
+// "incident_routing.observed_pagerduty_escalation_policy" fact kind. See
+// DecodeIncidentRecord for the dispatch and error contract.
+func DecodeIncidentRoutingObservedPagerDutyEscalationPolicy(env Envelope) (incidentv1.ObservedPagerDutyEscalationPolicy, error) {
+	return decodeLatestMajor[incidentv1.ObservedPagerDutyEscalationPolicy](FactKindIncidentRoutingObservedPagerDutyEscalationPolicy, env)
+}
+
+// EncodeIncidentRoutingObservedPagerDutyEscalationPolicy marshals an
+// incidentv1.ObservedPagerDutyEscalationPolicy into the map[string]any payload
+// shape an Envelope carries.
+func EncodeIncidentRoutingObservedPagerDutyEscalationPolicy(policy incidentv1.ObservedPagerDutyEscalationPolicy) (map[string]any, error) {
+	return encodeDirectPayload(policy)
+}
+
+// DecodeIncidentRoutingObservedPagerDutySchedule decodes env.Payload into the
+// latest incidentv1.ObservedPagerDutySchedule struct for the
+// "incident_routing.observed_pagerduty_schedule" fact kind. See
+// DecodeIncidentRecord for the dispatch and error contract.
+func DecodeIncidentRoutingObservedPagerDutySchedule(env Envelope) (incidentv1.ObservedPagerDutySchedule, error) {
+	return decodeLatestMajor[incidentv1.ObservedPagerDutySchedule](FactKindIncidentRoutingObservedPagerDutySchedule, env)
+}
+
+// EncodeIncidentRoutingObservedPagerDutySchedule marshals an
+// incidentv1.ObservedPagerDutySchedule into the map[string]any payload shape an
+// Envelope carries.
+func EncodeIncidentRoutingObservedPagerDutySchedule(schedule incidentv1.ObservedPagerDutySchedule) (map[string]any, error) {
+	return encodeDirectPayload(schedule)
+}
+
+// DecodeIncidentRoutingObservedPagerDutyServiceDependency decodes env.Payload
+// into the latest incidentv1.ObservedPagerDutyServiceDependency struct for the
+// "incident_routing.observed_pagerduty_service_dependency" fact kind. See
+// DecodeIncidentRecord for the dispatch and error contract.
+func DecodeIncidentRoutingObservedPagerDutyServiceDependency(env Envelope) (incidentv1.ObservedPagerDutyServiceDependency, error) {
+	return decodeLatestMajor[incidentv1.ObservedPagerDutyServiceDependency](FactKindIncidentRoutingObservedPagerDutyServiceDependency, env)
+}
+
+// EncodeIncidentRoutingObservedPagerDutyServiceDependency marshals an
+// incidentv1.ObservedPagerDutyServiceDependency into the map[string]any payload
+// shape an Envelope carries.
+func EncodeIncidentRoutingObservedPagerDutyServiceDependency(dependency incidentv1.ObservedPagerDutyServiceDependency) (map[string]any, error) {
+	return encodeDirectPayload(dependency)
+}
+
+// DecodeIncidentAlert decodes env.Payload into the latest
+// incidentv1.IncidentAlert struct for the "incident.alert" fact kind. See
+// DecodeIncidentRecord for the dispatch and error contract.
+func DecodeIncidentAlert(env Envelope) (incidentv1.IncidentAlert, error) {
+	return decodeLatestMajor[incidentv1.IncidentAlert](FactKindIncidentAlert, env)
+}
+
+// EncodeIncidentAlert marshals an incidentv1.IncidentAlert into the
+// map[string]any payload shape an Envelope carries.
+func EncodeIncidentAlert(alert incidentv1.IncidentAlert) (map[string]any, error) {
+	return encodeDirectPayload(alert)
+}

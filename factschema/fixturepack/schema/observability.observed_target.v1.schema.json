@@ -45,6 +45,18 @@
         "null"
       ]
     },
+    "discovered_label_values": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
     "drift_candidate_reason": {
       "type": [
         "string",
@@ -63,9 +75,30 @@
         "null"
       ]
     },
+    "health": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "job": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "label_identity_fingerprint": {
       "type": [
         "string",
+        "null"
+      ]
+    },
+    "labels": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": [
+        "object",
         "null"
       ]
     },
@@ -145,6 +178,18 @@
       ]
     },
     "rule_name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sanitized_scrape_url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "scrape_pool": {
       "type": [
         "string",
         "null"

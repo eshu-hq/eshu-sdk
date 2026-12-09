@@ -45,6 +45,18 @@
         "null"
       ]
     },
+    "discovered_label_values": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
     "drift_candidate_reason": {
       "type": [
         "string",
@@ -64,6 +76,18 @@
       ]
     },
     "label_identity_fingerprint": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "last_evaluation_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "last_seen_at": {
       "type": [
         "string",
         "null"
@@ -189,6 +213,15 @@
         "null"
       ]
     },
+    "stream_labels": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
     "tag_name": {
       "type": [
         "string",
@@ -198,6 +231,24 @@
     "trace_tag_identity_fingerprint": {
       "type": [
         "string",
+        "null"
+      ]
+    },
+    "volume_bytes": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "volume_entries": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "volume_streams": {
+      "type": [
+        "integer",
         "null"
       ]
     },

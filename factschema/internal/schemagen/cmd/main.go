@@ -63,6 +63,10 @@ func run() error {
 		{name: "incident_routing.observed_pagerduty_service.v1.schema.json", generate: schemagen.IncidentRoutingObservedPagerDutyServiceSchema},
 		{name: "incident_routing.observed_pagerduty_integration.v1.schema.json", generate: schemagen.IncidentRoutingObservedPagerDutyIntegrationSchema},
 		{name: "incident_routing.coverage_warning.v1.schema.json", generate: schemagen.IncidentRoutingCoverageWarningSchema},
+		{name: "incident_routing.observed_pagerduty_escalation_policy.v1.schema.json", generate: schemagen.IncidentRoutingObservedPagerDutyEscalationPolicySchema},
+		{name: "incident_routing.observed_pagerduty_schedule.v1.schema.json", generate: schemagen.IncidentRoutingObservedPagerDutyScheduleSchema},
+		{name: "incident_routing.observed_pagerduty_service_dependency.v1.schema.json", generate: schemagen.IncidentRoutingObservedPagerDutyServiceDependencySchema},
+		{name: "incident.alert.v1.schema.json", generate: schemagen.IncidentAlertSchema},
 		{name: "gcp_cloud_resource.v1.schema.json", generate: schemagen.GCPCloudResourceSchema},
 		{name: "gcp_cloud_relationship.v1.schema.json", generate: schemagen.GCPCloudRelationshipSchema},
 		{name: "gcp_collection_warning.v1.schema.json", generate: schemagen.GCPCollectionWarningSchema},
@@ -290,6 +294,9 @@ func run() error {
 		{name: "observability.observed_trace_signal.v1.schema.json", generate: schemagen.ObservabilityObservedTraceSignalSchema},
 		{name: "observability.coverage_warning.v1.schema.json", generate: schemagen.ObservabilityCoverageWarningSchema},
 		{name: "observability.source_instance.v1.schema.json", generate: schemagen.ObservabilitySourceInstanceSchema},
+		{name: "observability.contact_point.v1.schema.json", generate: schemagen.ObservabilityContactPointSchema},
+		{name: "observability.active_alert.v1.schema.json", generate: schemagen.ObservabilityActiveAlertSchema},
+		{name: "observability.service_graph_edge.v1.schema.json", generate: schemagen.ObservabilityServiceGraphEdgeSchema},
 		// The documentation family fact kinds are UNDERSCORE-separated (not
 		// dotted, unlike work_item/incident/sbom). Only documentation_document
 		// and documentation_entity_mention have a reducer decode site today;

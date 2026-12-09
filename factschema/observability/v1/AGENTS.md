@@ -3,7 +3,7 @@
 This directory is part of the public
 `github.com/eshu-hq/eshu-sdk/factschema` Go module. It holds the
 schema-version-1 typed payload structs for the `observability` fact family
-(eighteen kinds across a git-declared lane and a live observed/applied lane).
+(twenty-one kinds across a git-declared lane and a live observed/applied lane).
 It must remain independent from Eshu internals.
 
 ## Required Checks

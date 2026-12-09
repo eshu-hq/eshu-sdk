@@ -3,9 +3,11 @@
 This directory is part of the public
 `github.com/eshu-hq/eshu-sdk/factschema` Go module. It holds the
 schema-version-1 typed payload structs for the incident fact family:
-`IncidentRecord`, `LifecycleEvent`, `ChangeRecord`, `AppliedPagerDutyResource`,
-`AppliedAlertRoute`, `ObservedPagerDutyService`, `ObservedPagerDutyIntegration`,
-and `CoverageWarning`. It must remain independent from Eshu internals.
+`IncidentRecord`, `IncidentAlert`, `LifecycleEvent`, `ChangeRecord`,
+`AppliedPagerDutyResource`, `AppliedAlertRoute`, `ObservedPagerDutyService`,
+`ObservedPagerDutyIntegration`, `ObservedPagerDutyEscalationPolicy`,
+`ObservedPagerDutySchedule`, `ObservedPagerDutyServiceDependency`, and
+`CoverageWarning`. It must remain independent from Eshu internals.
 
 ## Required Checks
 
@@ -71,5 +73,7 @@ whose wire string does not already carry it. The reducer-side
   `https://github.com/eshu-hq/eshu/blob/eb62fa3056/docs/internal/design/4683-incident-routing-sql-decision.md` (#4683) — so
   this is not a migration TODO; it is the compensating governance for a
   deliberate, permanent design decision.
-- This package defines eight fact kinds. Adding a ninth kind or a `v2` major is
-  follow-on epic work, not a casual edit.
+- This package defines twelve fact kinds and enforces redaction by schema
+  construction: never declare `integration_key`, `routing_key`, webhook
+  secrets, raw alert bodies, or user phone/SMS/email fields. Adding another
+  kind or a `v2` major is follow-on epic work, not a casual edit.

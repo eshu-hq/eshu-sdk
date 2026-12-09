@@ -12,13 +12,14 @@ structs, validated.
 
 ## Purpose
 
-Eighteen fact kinds decode through this package, spanning two collection lanes
-that share one reducer domain (`observability_coverage_correlation`). Seventeen
-of them are consumed by the reducer's coverage-metadata classifier;
-`observability.source_instance` is typed here for a uniform family surface but
-is intentionally not consumed by the reducer — it carries no coverage object, so
-the classifier skips it and it has no reducer decode wrapper (see the boundary
-note under [Required-field rationale](#required-field-rationale) and `doc.go`).
+Twenty-one fact kinds decode through this package, spanning two collection lanes
+that share the observability family: seventeen coverage-metadata kinds consumed
+by the reducer's coverage-metadata classifier, `observability.source_instance`,
+and three live runtime kinds (`observability.contact_point`,
+`observability.active_alert`, `observability.service_graph_edge`). Observed
+kinds also carry additive-optional plaintext structural fields alongside legacy
+fingerprint fields while excluding raw log lines, raw trace spans, credentials,
+and PII by schema construction.
 
 | Fact kind | Struct | Decode function | Required fields |
 | --- | --- | --- | --- |
@@ -40,6 +41,9 @@ note under [Required-field rationale](#required-field-rationale) and `doc.go`).
 | `observability.observed_trace_signal` | `ObservedTraceSignal` | `DecodeObservabilityObservedTraceSignal` | `source_instance_id`, `provider_object_uid` |
 | `observability.coverage_warning` | `CoverageWarning` | `DecodeObservabilityCoverageWarning` | `source_instance_id` |
 | `observability.source_instance` | `SourceInstance` | `DecodeObservabilitySourceInstance` | `source_instance_id` |
+| `observability.contact_point` | `ContactPoint` | `DecodeObservabilityContactPoint` | `source_instance_id`, `contact_point_uid` |
+| `observability.active_alert` | `ActiveAlert` | `DecodeObservabilityActiveAlert` | `source_instance_id`, `alert_uid` |
+| `observability.service_graph_edge` | `ServiceGraphEdge` | `DecodeObservabilityServiceGraphEdge` | `source_instance_id`, `client_service`, `server_service` |
 
 ## Required-field rationale
 
@@ -77,7 +81,7 @@ map access it replaces.
 
 ## Ownership boundary
 
-This package owns the Go type definitions and JSON codec for these eighteen fact
+This package owns the Go type definitions and JSON codec for these twenty-one fact
 kinds' payloads. It does not own decode dispatch, schema-version routing, or
 required-field validation — that lives in the parent `factschema` package
 (`decode.go`, `decode_observability.go`). It does not own graph projection;

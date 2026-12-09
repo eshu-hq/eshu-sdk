@@ -6,8 +6,8 @@
 // docs/internal/design/contract-system-v1.md), decoded through the parent
 // factschema package's kind-keyed seam (decode.go, decode_observability.go).
 //
-// Eighteen fact kinds live here, spanning two collection lanes that share one
-// reducer domain (observability_coverage_correlation):
+// Twenty-one fact kinds live here, spanning two collection lanes that share
+// the observability family:
 //
 //   - DECLARED lane (git collector, generic passthrough): DeclaredFolder,
 //     DeclaredDashboard, DeclaredDatasource, DeclaredAlertRule,
@@ -16,8 +16,21 @@
 //   - OBSERVED/APPLIED lane (live grafana/loki/tempo/prometheusmimir plus the
 //     git applied passthrough): AppliedResource, AppliedSyncState,
 //     ObservedDashboard, ObservedTarget, ObservedRule, ObservedLogSignal,
-//     ObservedTraceSignal.
+//     ObservedTraceSignal, ContactPoint, ActiveAlert, ServiceGraphEdge.
 //   - SourceInstance and CoverageWarning span both lanes.
+//
+// # Plaintext structural fields and redaction by schema construction
+//
+// The observed structs (ObservedDashboard, ObservedRule, ObservedTarget,
+// ObservedLogSignal, ObservedTraceSignal, SourceInstance) and the runtime
+// kinds (ContactPoint, ActiveAlert, ServiceGraphEdge) carry additive-optional
+// plaintext structural fields (names, titles, sanitized URLs, allowlisted
+// low-cardinality labels/annotations, referenced metrics/queries, volume
+// stats, and service-graph latency/rate aggregates) alongside the legacy
+// fingerprint fields so pre-#109 collectors remain backward-compatible.
+// By construction, no struct in this package declares fields for raw log
+// bodies, raw trace spans, datasource credentials/auth headers, webhook
+// secrets, tokens, or PII.
 //
 // # Why every struct carries the full candidate-key union
 //
@@ -51,7 +64,9 @@
 // ObservedLogSignal (loki), ObservedTraceSignal (tempo). It stays OPTIONAL on
 // ObservedRule, because the Grafana observed_rule emitter identifies the rule by
 // alert_rule_uid instead — requiring provider_object_uid there would dead-letter
-// every Grafana observed rule.
+// every Grafana observed rule. ContactPoint additionally requires
+// contact_point_uid, ActiveAlert additionally requires alert_uid, and
+// ServiceGraphEdge additionally requires client_service and server_service.
 //
 // No per-kind UID or name field is required on the DECLARED lane. That lane is a
 // generic passthrough that copies whatever keys the source manifest declared, so
