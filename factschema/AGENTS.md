@@ -47,11 +47,14 @@ remain independent from Eshu internals, mirroring `collector`'s
   `aws_relationship`, `aws_security_group_rule`, `ec2_instance_posture`,
   `s3_bucket_posture`, `aws_iam_permission`, `aws_resource_policy_permission`,
   `aws_iam_principal`), the incident family (`incident.record`,
-  `incident.lifecycle_event`, `change.record`,
+  `incident.alert`, `incident.lifecycle_event`, `change.record`,
   `incident_routing.applied_pagerduty_resource`,
   `incident_routing.applied_alert_route`,
   `incident_routing.observed_pagerduty_service`,
   `incident_routing.observed_pagerduty_integration`,
+  `incident_routing.observed_pagerduty_escalation_policy`,
+  `incident_routing.observed_pagerduty_schedule`,
+  `incident_routing.observed_pagerduty_service_dependency`,
   `incident_routing.coverage_warning`), and (among others added by later
   waves — see `gcp/v1`, `azure/v1`, `kuberneteslive/v1`, `ociregistry/v1`,
   `terraformstate/v1`, `packageregistry/v1`, `vulnerability/v1`, `cicdrun/v1`,
@@ -66,13 +69,12 @@ remain independent from Eshu internals, mirroring `collector`'s
   reconciliation read surface and the supply_chain_impact seeder), and the
   observability family (`observability.declared_*` ×9,
   `observability.applied_resource`, `observability.applied_sync_state`,
-  `observability.observed_*` ×5, `observability.coverage_warning`,
-  `observability.source_instance` — eighteen kinds across a git-declared lane
-  and a live observed/applied lane, all sharing `source_instance_id` as the
-  required identity anchor; see `observability/v1/README.md` for the
-  per-kind required set). When you
-  add a new kind, add its typed
-  `sbom/v1/README.md` for which are wired versus typed-but-deferred) and the
+  `observability.observed_*` ×5, `observability.contact_point`,
+  `observability.active_alert`, `observability.service_graph_edge`,
+  `observability.coverage_warning`, `observability.source_instance` —
+  twenty-one kinds across a git-declared lane and a live observed/applied lane,
+  all sharing `source_instance_id` as the required identity anchor; see
+  `observability/v1/README.md` for the per-kind required set), and the
   documentation family (`documentation_source`, `documentation_document`,
   `documentation_section`, `documentation_link`,
   `documentation_entity_mention`, `documentation_claim_candidate`,

@@ -6,20 +6,31 @@
 // docs/internal/design/contract-system-v1.md), decoded through the parent
 // factschema package's kind-keyed seam (decode.go, decode_incident.go).
 //
-// Eight fact kinds live here, spanning the incident-context source
-// (PagerDuty incidents, log entries, and related change events) and the
-// incident-routing source (Terraform-state applied PagerDuty resources and
-// alert routes, live PagerDuty service and integration observations, and
-// bounded coverage warnings):
+// Twelve fact kinds live here, spanning the incident-context source
+// (PagerDuty incidents, credential-redacted incident alerts, log entries, and
+// related change events) and the incident-routing source (Terraform-state
+// applied PagerDuty resources and alert routes, live PagerDuty service,
+// integration, escalation-policy, schedule, and service-dependency
+// observations, and bounded coverage warnings):
 //
 //   - IncidentRecord (incident.record)
+//   - IncidentAlert (incident.alert)
 //   - LifecycleEvent (incident.lifecycle_event)
 //   - ChangeRecord (change.record)
 //   - AppliedPagerDutyResource (incident_routing.applied_pagerduty_resource)
 //   - AppliedAlertRoute (incident_routing.applied_alert_route)
 //   - ObservedPagerDutyService (incident_routing.observed_pagerduty_service)
 //   - ObservedPagerDutyIntegration (incident_routing.observed_pagerduty_integration)
+//   - ObservedPagerDutyEscalationPolicy (incident_routing.observed_pagerduty_escalation_policy)
+//   - ObservedPagerDutySchedule (incident_routing.observed_pagerduty_schedule)
+//   - ObservedPagerDutyServiceDependency (incident_routing.observed_pagerduty_service_dependency)
 //   - CoverageWarning (incident_routing.coverage_warning)
+//
+// Redaction by schema construction: plaintext structural fields (names,
+// descriptions, team/service/policy IDs and display names, sanitized URLs)
+// are additive-optional alongside legacy fingerprint fields. No struct in this
+// package may declare fields for integration_key, routing_key, webhook secrets,
+// raw alert bodies, or responder phone/SMS/email contact details.
 //
 // These are the first DOTTED fact kinds in the contracts module: the wire
 // strings carry namespace dots (for example "incident.record"), unlike the

@@ -78,10 +78,9 @@ func TestDecodeEachKind_PresentButEmptyRequiredFieldDecodes(t *testing.T) {
 				payload[field] = requiredFieldValue(t, typ, field, false)
 			}
 			err := decodeByKind(t, factKind, payload)
-			if factKind == FactKindCloudSecurityFinding {
-				// cloud_security_finding is a net-new strict v1 contract (no
-				// pre-typing raw-map consumers) that rejects blank required
-				// fields and invalid closed enums as input_invalid.
+			if isStrictNonEmptyRequiredKind(factKind) {
+				// Net-new strict v1 contracts (no pre-typing raw-map consumers)
+				// reject blank required fields as input_invalid.
 				var decodeErr *DecodeError
 				if !errors.As(err, &decodeErr) || decodeErr.Classification != ClassificationInputInvalid {
 					t.Fatalf("decode %s all-empty required payload: error = %v, want *DecodeError with ClassificationInputInvalid", factKind, err)
@@ -92,6 +91,22 @@ func TestDecodeEachKind_PresentButEmptyRequiredFieldDecodes(t *testing.T) {
 				t.Fatalf("decode %s all-empty required payload: error = %v, want nil (present-but-empty is valid)", factKind, err)
 			}
 		})
+	}
+}
+
+func isStrictNonEmptyRequiredKind(factKind string) bool {
+	switch factKind {
+	case FactKindCloudSecurityFinding,
+		FactKindObservabilityContactPoint,
+		FactKindObservabilityActiveAlert,
+		FactKindObservabilityServiceGraphEdge,
+		FactKindIncidentRoutingObservedPagerDutyEscalationPolicy,
+		FactKindIncidentRoutingObservedPagerDutySchedule,
+		FactKindIncidentRoutingObservedPagerDutyServiceDependency,
+		FactKindIncidentAlert:
+		return true
+	default:
+		return false
 	}
 }
 

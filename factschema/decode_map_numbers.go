@@ -61,9 +61,16 @@ func jsonNumberToFloat64(raw any) (float64, error) {
 		}
 		return value, nil
 	case float64:
+		if math.IsNaN(n) || math.IsInf(n, 0) {
+			return 0, fmt.Errorf("number %v must be finite", n)
+		}
 		return n, nil
 	case float32:
-		return float64(n), nil
+		f := float64(n)
+		if math.IsNaN(f) || math.IsInf(f, 0) {
+			return 0, fmt.Errorf("number %v must be finite", n)
+		}
+		return f, nil
 	case int:
 		return float64(n), nil
 	case int32:

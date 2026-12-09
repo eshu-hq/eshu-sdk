@@ -3,7 +3,7 @@
 This directory is part of the public
 `github.com/eshu-hq/eshu-sdk/factschema` Go module. It holds the
 schema-version-1 typed payload structs for the `observability` fact family
-(eighteen kinds across a git-declared lane and a live observed/applied lane).
+(twenty-one kinds across a git-declared lane and a live observed/applied lane).
 It must remain independent from Eshu internals.
 
 ## Required Checks
@@ -31,11 +31,18 @@ It must remain independent from Eshu internals.
   required only on `ObservedDashboard`, `ObservedTarget`, `ObservedLogSignal`,
   and `ObservedTraceSignal` (their sole live emitter always writes it). Do NOT
   make `provider_object_uid` required on `ObservedRule` (the Grafana emitter
-  uses `alert_rule_uid`) or on any declared kind (generic passthrough).
-- Do not narrow, rename, or invent fields. This migration is output-preserving:
-  the structs mirror the existing payload shape the reducer's coverage-metadata
-  classifier reads. Every struct carries the full candidate-key union that
-  classifier consults, so no key it reads is ever dropped.
+  uses `alert_rule_uid`) or on any declared kind (generic passthrough). For the
+  three live runtime kinds, `ContactPoint` additionally requires
+  `contact_point_uid`, `ActiveAlert` additionally requires `alert_uid`, and
+  `ServiceGraphEdge` additionally requires `client_service` and
+  `server_service`; all three reject blank/whitespace-only required strings on
+  decode.
+- Do not narrow, rename, or invent fields. The eighteen coverage-metadata and
+  source structs preserve the candidate-key union the reducer's
+  coverage-metadata classifier reads, with additive-optional plaintext
+  structural fields on observed/source kinds; the three runtime kinds
+  (`ContactPoint`, `ActiveAlert`, `ServiceGraphEdge`) model only their own
+  typed runtime fields and do not carry the coverage-metadata candidate union.
 - Every struct is FLAT (no embedded fields, no `Attributes` pass-through): the
   reducer reads only a bounded named-key union, which a closed struct covers,
   and the parent decoder ignores unknown top-level keys.

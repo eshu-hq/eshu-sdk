@@ -13,11 +13,14 @@ The migration is incremental, family by family (Contract System v1 §7,
 
 - **aws / iam / security-group** — `aws/v1` and `iam/v1` (underscore kinds).
 - **incident** — `incident/v1`: the incident-context and incident-routing kinds
-  (`incident.record`, `incident.lifecycle_event`, `change.record`,
-  `incident_routing.applied_pagerduty_resource`,
+  (`incident.record`, `incident.alert`, `incident.lifecycle_event`,
+  `change.record`, `incident_routing.applied_pagerduty_resource`,
   `incident_routing.applied_alert_route`,
   `incident_routing.observed_pagerduty_service`,
   `incident_routing.observed_pagerduty_integration`,
+  `incident_routing.observed_pagerduty_escalation_policy`,
+  `incident_routing.observed_pagerduty_schedule`,
+  `incident_routing.observed_pagerduty_service_dependency`,
   `incident_routing.coverage_warning`). This is the first family with **dotted**
   wire kinds; the `FactKind*` constants and schema filenames match the dots the
   collector already emits (for example `incident.record.v1.schema.json`).

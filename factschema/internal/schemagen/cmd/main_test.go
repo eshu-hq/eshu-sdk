@@ -96,3 +96,34 @@ func TestModuleRootContainsSecurityFindingSchema(t *testing.T) {
 		t.Fatalf("generated schema %s is empty", path)
 	}
 }
+
+func TestModuleRootContainsObservabilityAndIncidentV1NewSchemas(t *testing.T) {
+	t.Parallel()
+
+	root, err := moduleRootDir()
+	if err != nil {
+		t.Fatalf("moduleRootDir() error = %v", err)
+	}
+
+	want := []string{
+		"observability.contact_point.v1.schema.json",
+		"observability.active_alert.v1.schema.json",
+		"observability.service_graph_edge.v1.schema.json",
+		"incident_routing.observed_pagerduty_escalation_policy.v1.schema.json",
+		"incident_routing.observed_pagerduty_schedule.v1.schema.json",
+		"incident_routing.observed_pagerduty_service_dependency.v1.schema.json",
+		"incident.alert.v1.schema.json",
+	}
+
+	for _, name := range want {
+		path := filepath.Join(root, "schema", name)
+		info, err := os.Stat(path)
+		if err != nil {
+			t.Errorf("expected generated schema %s: %v", path, err)
+			continue
+		}
+		if info.Size() == 0 {
+			t.Errorf("generated schema %s is empty", path)
+		}
+	}
+}
