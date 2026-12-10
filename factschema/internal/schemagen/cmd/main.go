@@ -358,10 +358,14 @@ func run() error {
 		{name: "cloudflare_access_app.v1.schema.json", generate: schemagen.CloudflareAccessAppSchema},
 		{name: "cloudflare_logpush_job.v1.schema.json", generate: schemagen.CloudflareLogpushJobSchema},
 		{name: "cloudflare_collection_warning.v1.schema.json", generate: schemagen.CloudflareCollectionWarningSchema},
-		// The securityfinding family (eshu-hq/eshu-sdk#118, eshu-hq/eshu#12404):
-		// provider-neutral normalized cloud security, posture, vulnerability, and
-		// health findings.
+		// The securityfinding family (eshu-hq/eshu-sdk#118, eshu-hq/eshu#12404,
+		// eshu-hq/eshu-sdk#123, eshu-hq/eshu#12453): provider-neutral cloud
+		// security findings, vulnerability posture, and Trusted Advisor checks
+		// and resources.
 		{name: "cloud_security_finding.v1.schema.json", generate: schemagen.CloudSecurityFindingSchema},
+		{name: "cloud_resource_vulnerability_posture.v1.schema.json", generate: schemagen.CloudResourceVulnerabilityPostureSchema},
+		{name: "cloud_trusted_advisor_check.v1.schema.json", generate: schemagen.CloudTrustedAdvisorCheckSchema},
+		{name: "cloud_trusted_advisor_resource.v1.schema.json", generate: schemagen.CloudTrustedAdvisorResourceSchema},
 	}
 
 	for _, target := range targets {

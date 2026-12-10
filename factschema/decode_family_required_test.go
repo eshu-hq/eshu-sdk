@@ -97,6 +97,9 @@ func TestDecodeEachKind_PresentButEmptyRequiredFieldDecodes(t *testing.T) {
 func isStrictNonEmptyRequiredKind(factKind string) bool {
 	switch factKind {
 	case FactKindCloudSecurityFinding,
+		FactKindCloudResourceVulnerabilityPosture,
+		FactKindCloudTrustedAdvisorCheck,
+		FactKindCloudTrustedAdvisorResource,
 		FactKindObservabilityContactPoint,
 		FactKindObservabilityActiveAlert,
 		FactKindObservabilityServiceGraphEdge,

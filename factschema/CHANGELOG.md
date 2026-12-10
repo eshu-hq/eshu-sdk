@@ -26,6 +26,32 @@ version — pinning this module pins the fixture pack too.
 
 ## [Unreleased]
 
+## [0.1.0-rc.22] - 2026-12-10
+
+### Added
+
+- `securityfinding/v1` extends `CloudSecurityFinding` with additive-optional
+  vulnerability and GuardDuty enrichment fields (`fix_available`,
+  `exploit_available`, `epss_score` validated in `[0, 1]`, `cve_id`,
+  `package_name`, `installed_version`, `fixed_version`, `remediation_action`,
+  `archived_count` validated `>= 0`) and extends `AffectedResource` with
+  optional container image fields (`platform`, `image_digest`, `image_tags`,
+  `repository_name`), preserving full backward compatibility with legacy
+  payloads (eshu-hq/eshu-sdk#123, eshu-hq/eshu#12453).
+- `securityfinding/v1` adds three strict v1 fact contracts with
+  `FactKind*` constants, `Decode*`/`Encode*` seams (direct-map encoding),
+  canonical and `fixturepack` JSON Schemas, and valid/invalid fixtures
+  (eshu-hq/eshu-sdk#123, eshu-hq/eshu#12453):
+  - `cloud_resource_vulnerability_posture` (`CloudResourceVulnerabilityPosture`):
+    per-resource vulnerability scan coverage (`scan_status` closed enum) and 12
+    required non-negative severity/remediation counts.
+  - `cloud_trusted_advisor_check` (`CloudTrustedAdvisorCheck`): check-level
+    Trusted Advisor posture (`status` and `source` closed enums) and 4 required
+    non-negative resource counts.
+  - `cloud_trusted_advisor_resource` (`CloudTrustedAdvisorResource`): flagged
+    resource evaluations (`status` closed enum, optional `source` closed enum,
+    and sanitized flat `metadata` map).
+
 ## [0.1.0-rc.21] - 2026-12-09
 
 ### Added
@@ -429,69 +455,6 @@ source:
   `upstream`, not `aliases`. The pack test derives every expected field from
   the case record and pins the file digest.
 
-## [0.1.0-rc.13] - 2026-11-03
-
-This tag is published. The `release` workflow ([run 41726236370](https://github.com/eshu-hq/eshu-sdk/actions/runs/41726236370))
-verified commit `9e57ec4a90c0a76d86b0cb84fc94ea455178a935`, created the tag
-`factschema/v0.1.0-rc.13` at it on 2026-11-03, and ran its public-proxy proof;
-the run concluded success. The public proxy lists the version and reports that
-commit as its origin.
-It carries three additive changes, each an optional field on an existing kind,
-so the module bump is a minor step within the 0.1 line (the release candidate
-counter moves from rc.12 to rc.13). No required field, existing field, stable
-key, or wire format changes; the generated schemas only gain optional
-properties. Schema file digests (SHA-256) at this source:
-`schema/vulnerability.affected_package.v1.schema.json` `fbe6f43e156e6db8e40e7fdc960584f3023136d2c90e1061244fc62a95da99b6`,
-`schema/vulnerability.os_package.v1.schema.json` `0d0dd4eae5d6a24b09ac795be698a31d1455faad601bd47d22afea9348bdf8de`,
-`schema/reducer_supply_chain_impact_finding.v1.schema.json` `bd3af73b4ee64eea5feca757caef14c753ad182c633d398ed91e88eb3ecfdfcb`.
-
-### Added
-
-- `vulnerability.affected_package` gains an optional `releases` field on each
-  `AffectedRange` (core eshu-hq/eshu#9806, additive minor, no decode shim). It
-  names the operating-system release lines a range applies to, so a reducer can
-  match an installed OS package against the range for its own release instead of
-  every release at once. Each element is `<vendor>:<line>` in lowercase, for
-  example `debian:12`, `alpine:3.18`, `ubuntu:22.04`; the list is sorted and has
-  no duplicates. The line comes from the source ecosystem string by one closed
-  rule: Debian uses the major version, Alpine and Ubuntu use major.minor, a
-  leading `Pro` segment, a trailing `LTS` segment, and a leading `v` are
-  dropped, and a non-numeric ecosystem suffix gives no tag. The field is omitted
-  when the producer did not tag the range (an empty list means the same), and a
-  reader treats an omitted value as
-  "release unknown", never "every release". A fact is tagged on every ECOSYSTEM
-  range or on none. A fact without the key decodes as before, with a nil
-  `Releases`, and an unknown extra key on a range is still tolerated. A value of
-  the wrong JSON type (a string for `releases`, a non-string element) now fails
-  the decode and quarantines the fact as `input_invalid`, where the extra key
-  used to be ignored; a conforming producer always emits a string array. An rc.12
-  reader ignores the key because the range item keeps `additionalProperties:
-  true`, so a producer may emit `releases` before every reader reads it.
-
-- `vulnerability.os_package` gains an optional `source_package` field (core
-  eshu-hq/eshu#9859, additive minor, no decode shim). It names the source
-  package the installed binary was built from (`openssl` for the dpkg row
-  `libssl3`), verbatim from the installed database's Source field. Only
-  dpkg-family rows carry one today; a fact without the key decodes as before,
-  with a nil `SourcePackage`, and `name` stays the installed binary key, never
-  rewritten. A value of the wrong JSON type now fails the decode and quarantines
-  the fact as `input_invalid`, where the extra key used to be ignored. There is
-  deliberately no `source_version` field: impact is decided by
-  vendor-advisory-source matching only, never by version comparison. An rc.12
-  reader ignores the key, so a producer may emit `source_package` before every
-  reader reads it.
-
-- `reducer_supply_chain_impact_finding` gains three optional evidence fields
-  (core eshu-hq/eshu#9859, additive minor, no decode shim):
-  `os_package_match_derivation`, `installed_package_name`, and
-  `source_package`. They record which installed-row key an OS advisory finding
-  joined through: `os_package_match_derivation` is `binary_package` or
-  `source_package`, `installed_package_name` is the binary name joined on, and
-  `source_package` is the source name joined through (set only on a
-  source-joined row). A finding written before them decodes with nil fields, and
-  nil fields stay off the wire. A value of the wrong JSON type now fails the
-  decode and quarantines the fact as `input_invalid`.
-
 ## Older entries
 
-Entries from `0.1.0-rc.12` back to `0.1.0` are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
+Entries from `0.1.0-rc.13` back to `0.1.0` are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
