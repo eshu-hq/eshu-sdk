@@ -258,6 +258,15 @@ additive-optional string-valued map that round-trips, stays out of the schema's
 additive-optional string fields that round-trip, decode cleanly with both
 absent on a payload written before #5469 existed, and stay out of the
 schema's `required` set. Add such a test in its own file. Keep each test file under 500 lines.
+`decode_aws_relationship_service_kind_test.go` pins
+`aws_relationship.service_kind` (issue #125) the same way: an optional named
+field that decodes into `Relationship.ServiceKind` rather than the
+`Attributes` pass-through, decodes cleanly (as nil) when absent or null on a
+payload written before the field was declared, and stays out of the schema's
+`required` set. It also pins the legacy encode rule shared by
+`EncodeAWSRelationship` and `Relationship.MarshalJSON`: a non-nil
+`ServiceKind` wins, and a non-empty string `Attributes["service_kind"]` is
+promoted to the top-level wire key when `ServiceKind` is nil.
 
 No-Observability-Change: this module has no runtime, network, queue, graph,
 or telemetry emission path, the same as `collector`. Runtime
