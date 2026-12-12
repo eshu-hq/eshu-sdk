@@ -60,10 +60,14 @@ remain independent from Eshu internals.
   into `Attributes` as well as the named struct field, which is silently
   wrong, not a compile error.
 - Non-polymorphic structs such as `DNSRecord`, `ImageReference`,
-  `SecurityGroupRule`, `Warning`, `EC2InstancePosture`,
+  `SecurityGroupRule`, `Warning`, `ServiceAttempt`, `EC2InstancePosture`,
   `RDSInstancePosture`, `S3BucketPosture`, and `S3ExternalPrincipalGrant`
   have no `Attributes` pass-through; every payload key they care about is a
   named field. Do not add one without discussing scope — it changes this
   package's polymorphic-vs-fully-typed shape for that kind.
-- This package defines the AWS fact kinds wired through `decode_aws.go`.
+- `ServiceAttempt` stays minimal and deterministic: no counts, attributes, or
+  message, because its bytes feed typed-evidence digests. Its `outcome` enum is
+  closed; a new member needs a matching change in `../../decode_aws_attempt.go`.
+- This package defines the AWS fact kinds wired through `decode_aws.go` and
+  `decode_aws_attempt.go`.
   Adding a new kind or a `v2` major is follow-on epic work, not a casual edit.

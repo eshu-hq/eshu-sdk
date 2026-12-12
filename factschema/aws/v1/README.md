@@ -11,7 +11,7 @@ of these structs, validated.
 
 ## Purpose
 
-Ten AWS-backed fact kinds decode through this package:
+Eleven AWS-backed fact kinds decode through this package:
 
 | Fact kind | Struct | Decode function |
 | --- | --- | --- |
@@ -21,6 +21,7 @@ Ten AWS-backed fact kinds decode through this package:
 | `aws_image_reference` | `ImageReference` | `factschema.DecodeAWSImageReference` |
 | `aws_security_group_rule` | `SecurityGroupRule` | `factschema.DecodeAWSSecurityGroupRule` |
 | `aws_warning` | `Warning` | `factschema.DecodeAWSWarning` |
+| `aws_service_attempt` | `ServiceAttempt` | `factschema.DecodeAWSServiceAttempt` |
 | `ec2_instance_posture` | `EC2InstancePosture` | `factschema.DecodeEC2InstancePosture` |
 | `rds_instance_posture` | `RDSInstancePosture` | `factschema.DecodeRDSInstancePosture` |
 | `s3_bucket_posture` | `S3BucketPosture` | `factschema.DecodeS3BucketPosture` |
@@ -38,7 +39,8 @@ outside this module.
 ## Exported surface
 
 `Resource`, `Relationship`, `DNSRecord`, `ImageReference`,
-`SecurityGroupRule`, `Warning`, `EC2InstancePosture`, `RDSInstancePosture`,
+`SecurityGroupRule`, `Warning`, `ServiceAttempt` (with its `AttemptOutcome*`
+constants), `EC2InstancePosture`, `RDSInstancePosture`,
 `S3BucketPosture`, `S3ExternalPrincipalGrant`, and their nested helper structs;
 canonical `ResourceType*` constants in `resource_types.go` (including the 17
 attack-surface resource types such as `ResourceTypeAutoScalingGroup`,
@@ -87,6 +89,7 @@ Field mutability encodes the contract, per Contract System v1 §3.1
 | `ImageReference` | `AccountID`, `Region`, `RepositoryName`, `ImageDigest`, `ManifestDigest` | ECR image identity requires the repository plus digest pair; tags and media types are optional observations. |
 | `SecurityGroupRule` | `AccountID`, `Region`, `GroupID`, `Direction`, `IPProtocol`, `SourceKind`, `SourceValue` | The collector emitter (`awscloud.NewSecurityGroupRuleEnvelope`) validates `group_id` non-empty and always emits the rest from a boundary and a normalized `(kind, value)` pair. `GroupID` anchors the `SecurityGroup` node the reachability edge hangs off. |
 | `Warning` | `AccountID`, `Region`, `WarningKind` | Warnings remain scoped to an account/region boundary and a bounded warning category; messages and attributes are optional evidence. |
+| `ServiceAttempt` | `AccountID`, `Region`, `ServiceKind`, `Outcome` | One collection attempt is scoped to an account, region, and service loader. `Outcome` must be `succeeded`, `degraded`, or `failed`; any other value, the empty string included, dead-letters as `input_invalid`. It carries no counts, attributes, or message, so typed-evidence digests stay stable across clean empty generations. |
 | `EC2InstancePosture` | `AccountID`, `Region` | The emitter validates `instance_id` OR `arn` non-empty as an either-or identity, so neither `InstanceID` nor `ARN` can be required on its own — requiring one would dead-letter a valid fact identified only by the other. |
 | `RDSInstancePosture` | `AccountID`, `Region`, `PubliclyAccessible`, `StorageEncrypted`, `IAMDatabaseAuthenticationEnabled`, `MultiAZ`, `DeletionProtection`, `BackupRetentionPeriod`, `PerformanceInsightsEnabled`, `PerformanceInsightsRetentionDays` | RDS posture facts always emit these observed security flags and retention values, while resource identity and engine details remain optional. |
 | `S3BucketPosture` | `AccountID`, `Region` | Same either-or shape: the emitter validates `bucket_arn` OR `bucket_name` non-empty, so neither `BucketARN` nor `BucketName` is required on its own. |

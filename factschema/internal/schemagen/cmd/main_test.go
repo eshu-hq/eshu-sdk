@@ -41,6 +41,24 @@ func TestModuleRootContainsCloudflareSchemas(t *testing.T) {
 	}
 }
 
+func TestModuleRootContainsAWSServiceAttemptSchema(t *testing.T) {
+	t.Parallel()
+
+	root, err := moduleRootDir()
+	if err != nil {
+		t.Fatalf("moduleRootDir() error = %v", err)
+	}
+
+	path := filepath.Join(root, "schema", "aws_service_attempt.v1.schema.json")
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatalf("expected generated schema %s: %v", path, err)
+	}
+	if info.Size() == 0 {
+		t.Errorf("generated schema %s is empty", path)
+	}
+}
+
 func TestModuleRootContainsKubernetesLiveSchemas(t *testing.T) {
 	t.Parallel()
 

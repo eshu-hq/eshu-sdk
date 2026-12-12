@@ -9,9 +9,9 @@
 // AWS fact kinds live here: Resource (aws_resource), Relationship
 // (aws_relationship), DNSRecord (aws_dns_record), ImageReference
 // (aws_image_reference), SecurityGroupRule (aws_security_group_rule), Warning
-// (aws_warning), EC2InstancePosture (ec2_instance_posture),
-// RDSInstancePosture (rds_instance_posture), S3BucketPosture
-// (s3_bucket_posture), and S3ExternalPrincipalGrant
+// (aws_warning), ServiceAttempt (aws_service_attempt), EC2InstancePosture
+// (ec2_instance_posture), RDSInstancePosture (rds_instance_posture),
+// S3BucketPosture (s3_bucket_posture), and S3ExternalPrincipalGrant
 // (s3_external_principal_grant). Each struct's required fields are
 // non-pointer with no omitempty tag; the decode seam rejects a payload that
 // omits one, or supplies an explicit JSON null for one, with a classified
@@ -102,6 +102,12 @@
 // service-specific fields per resource_type ahead of a real consumer is
 // deferred as a distinct, larger increment (design §7, remaining families);
 // it does not weaken the identity validation this package adds today.
+//
+// ServiceAttempt records one service collection attempt for one account and
+// region, with a closed AttemptOutcome* value ("succeeded", "degraded", or
+// "failed") that the decode seam enforces. It is deliberately minimal: no
+// counts, attributes, or message, so typed-evidence digests stay stable across
+// clean empty generations. Warning detail belongs on aws_warning.
 //
 // Non-polymorphic structs are each scoped to one fact kind with a known field
 // set and carry no Attributes pass-through.
