@@ -28,6 +28,13 @@ version — pinning this module pins the fixture pack too.
 
 ### Added
 
+- `aws/v1` adds `aws_service_attempt` (`ServiceAttempt`,
+  `FactKindAWSServiceAttempt`, `DecodeAWSServiceAttempt`,
+  `EncodeAWSServiceAttempt`): one service collection attempt per account and
+  region, with a closed `outcome` enum (`succeeded`, `degraded`, `failed`).
+  Decode rejects an unknown `outcome`, or a blank `account_id`, `region`, or
+  `service_kind`, as `input_invalid`. Includes canonical and `fixturepack` JSON
+  Schemas and valid/invalid fixtures (Part of eshu-hq/eshu#12522).
 - `kuberneteslive/v1` adds `kubernetes_live.platform_resource`
   (`PlatformResource`, `FactKindKubernetesLivePlatformResource`,
   `DecodeKubernetesLivePlatformResource`, `EncodeKubernetesLivePlatformResource`),

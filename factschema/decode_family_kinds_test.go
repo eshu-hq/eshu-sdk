@@ -10,6 +10,7 @@ var allDecodedKinds = []string{
 	FactKindAWSImageReference,
 	FactKindAWSSecurityGroupRule,
 	FactKindAWSWarning,
+	FactKindAWSServiceAttempt,
 	FactKindEC2InstancePosture,
 	FactKindRDSInstancePosture,
 	FactKindS3BucketPosture,

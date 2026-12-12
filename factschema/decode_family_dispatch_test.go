@@ -31,6 +31,7 @@ var decoderByKind = map[string]func(Envelope) error{
 	FactKindAWSResource:                                       decodeError(DecodeAWSResource),
 	FactKindAWSResourcePolicyPermission:                       decodeError(DecodeAWSResourcePolicyPermission),
 	FactKindAWSSecurityGroupRule:                              decodeError(DecodeAWSSecurityGroupRule),
+	FactKindAWSServiceAttempt:                                 decodeError(DecodeAWSServiceAttempt),
 	FactKindAWSWarning:                                        decodeError(DecodeAWSWarning),
 	FactKindAttestationSLSAProvenance:                         decodeError(DecodeAttestationSLSAProvenance),
 	FactKindAttestationSignatureVerification:                  decodeError(DecodeAttestationSignatureVerification),
