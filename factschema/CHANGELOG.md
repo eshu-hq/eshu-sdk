@@ -28,6 +28,12 @@ version — pinning this module pins the fixture pack too.
 
 ### Added
 
+- `kuberneteslive/v1` adds `kubernetes_live.platform_resource`
+  (`PlatformResource`, `FactKindKubernetesLivePlatformResource`,
+  `DecodeKubernetesLivePlatformResource`, `EncodeKubernetesLivePlatformResource`),
+  with a closed `family` enum (`argocd`, `crossplane`, `karpenter`, `grafana`),
+  typed per-family metadata summaries, canonical and `fixturepack` JSON Schemas,
+  and valid/invalid fixtures (Part of eshu-hq/eshu#12639, eshu-hq/eshu#12643).
 - `aws/v1` declares `service_kind` as a named, optional field
   (`Relationship.ServiceKind`, a `*string` with `omitempty` matching
   `Resource.ServiceKind`) of `aws_relationship` instead of an undeclared

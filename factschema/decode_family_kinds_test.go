@@ -70,6 +70,7 @@ var allDecodedKinds = []string{
 	FactKindKubernetesLiveExternalSecret,
 	FactKindKubernetesLiveGatewayRoute,
 	FactKindKubernetesLiveGitOpsApplication,
+	FactKindKubernetesLivePlatformResource,
 	FactKindOCIRegistryRepository,
 	FactKindOCIImageManifest,
 	FactKindOCIImageIndex,

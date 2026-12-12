@@ -2,7 +2,7 @@
 
 This directory is part of the public
 `github.com/eshu-hq/eshu-sdk/factschema` Go module. It holds the
-schema-version-1 typed payload structs for the seventeen `kubernetes_live`
+schema-version-1 typed payload structs for the eighteen `kubernetes_live`
 fact kinds (see `README.md` for the kind-to-struct table) and their nested
 summaries. It must remain independent from Eshu internals.
 
@@ -43,6 +43,7 @@ summaries. It must remain independent from Eshu internals.
   discussing scope — it would be a shape change for this family, not a
   mirror of the AWS/GCP pattern.
 - Only `ObjectID` (every object kind), `ObservationSource` (`SecretMetadata`),
+  `GroupVersionResource`/`Family`/`Kind` (`PlatformResource`),
   `RelationshipType`/`FromObjectID`/`ToObjectID` (`Relationship`), and
   `Reason`/`ClusterID` (`Warning`) are required. Every other field stays
   optional even though a collector emitter unconditionally writes most of
@@ -51,19 +52,20 @@ summaries. It must remain independent from Eshu internals.
   value. Making one of these required would dead-letter a valid fact — do not
   "round up" to required just because the emitter usually writes a field.
   Every field of a nested summary (`ServicePort`, `IngressPath`,
-  `ObjectConditionSummary`, the security-context summaries, the Gateway and
-  external-secret refs) is optional too.
-- This package defines seventeen fact kinds. Adding another kind, or a `v2`
+  `ObjectConditionSummary`, the security-context summaries, the Gateway,
+  external-secret, and platform-resource summaries) is optional too.
+- This package defines eighteen fact kinds. Adding another kind, or a `v2`
   major, needs its own issue and the full registration set listed in the
   module `AGENTS.md` (struct, `FactKind*` constant in
   `fact_kinds_kuberneteslive.go`, decode seam, schemagen entry, schema and
   fixturepack copies, valid/invalid fixtures, `payloadContracts`,
   `allDecodedKinds`, `decoderByKind`, and a `kubernetesLiveSchemaCases` row).
-- `SecretMetadata.ObservationSource` is the one closed enum in this family
-  (`jsonschema:"enum=..."`, pinned by
-  `TestKubernetesLiveSecretMetadataSchemaConstrainsObservationSource`). Adding
-  a member is a schema change, not a free edit. `ExternalSecret.SourceKind`
-  stays an open string on purpose.
+- `SecretMetadata.ObservationSource` and `PlatformResource.Family` are the
+  closed enums in this family (`jsonschema:"enum=..."`, pinned by
+  `TestKubernetesLiveSecretMetadataSchemaConstrainsObservationSource` and
+  `TestKubernetesLivePlatformResourceSchemaConstrainsFamily`). Adding a member
+  is a schema change, not a free edit. `ExternalSecret.SourceKind` stays an
+  open string on purpose.
 - Metadata only, by construction: never add a field that could carry a Secret
   or ConfigMap data value, certificate or key material, a condition message,
   or an unbounded annotation map. `TestKubernetesLiveSchemasCarryNoDataValues`
