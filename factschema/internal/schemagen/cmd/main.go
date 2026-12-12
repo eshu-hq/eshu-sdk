@@ -101,6 +101,7 @@ func run() error {
 		{name: "kubernetes_live.external_secret.v1.schema.json", generate: schemagen.KubernetesLiveExternalSecretSchema},
 		{name: "kubernetes_live.gateway_route.v1.schema.json", generate: schemagen.KubernetesLiveGatewayRouteSchema},
 		{name: "kubernetes_live.gitops_application.v1.schema.json", generate: schemagen.KubernetesLiveGitOpsApplicationSchema},
+		{name: "kubernetes_live.platform_resource.v1.schema.json", generate: schemagen.KubernetesLivePlatformResourceSchema},
 		// The oci_registry family fact kinds are DOTTED (like the incident
 		// family). The schema filename is the dotted kind plus the version
 		// suffix; a dot in a filename is valid and needs no transform.

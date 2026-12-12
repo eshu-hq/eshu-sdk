@@ -123,6 +123,7 @@ var decoderByKind = map[string]func(Envelope) error{
 	FactKindKubernetesLiveExternalSecret:                      decodeError(DecodeKubernetesLiveExternalSecret),
 	FactKindKubernetesLiveGatewayRoute:                        decodeError(DecodeKubernetesLiveGatewayRoute),
 	FactKindKubernetesLiveGitOpsApplication:                   decodeError(DecodeKubernetesLiveGitOpsApplication),
+	FactKindKubernetesLivePlatformResource:                    decodeError(DecodeKubernetesLivePlatformResource),
 	FactKindKubernetesRBACBinding:                             decodeError(DecodeKubernetesRBACBinding),
 	FactKindKubernetesRBACRole:                                decodeError(DecodeKubernetesRBACRole),
 	FactKindKubernetesServiceAccount:                          decodeError(DecodeKubernetesServiceAccount),

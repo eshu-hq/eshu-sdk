@@ -42,9 +42,12 @@ var kubernetesLiveReferenceFields = map[kubernetesLiveField]kubernetesLiveShape{
 }
 
 const (
-	kubernetesLiveExternalSecretKind = "kubernetes_live.external_secret"
-	kubernetesLiveRemoteRefsKey      = "remote_refs"
-	kubernetesLiveSecretKeyField     = "secret_key"
+	kubernetesLiveExternalSecretKind    = "kubernetes_live.external_secret"
+	kubernetesLiveRemoteRefsKey         = "remote_refs"
+	kubernetesLiveSecretKeyField        = "secret_key"
+	kubernetesLivePlatformResourceKind  = "kubernetes_live.platform_resource"
+	kubernetesLiveCrossplaneKey         = "crossplane"
+	kubernetesLiveCredentialSecretField = "credential_secret_name"
 )
 
 // validateKubernetesLiveField admits the metadata-only Secret reference fields
@@ -65,6 +68,9 @@ func validateKubernetesLiveField(value any, key, path, kind, schema string) (boo
 	}
 	if kind == kubernetesLiveExternalSecretKind && key == kubernetesLiveRemoteRefsKey {
 		return validateExternalSecretRemoteRefs(value, path, kind, schema)
+	}
+	if kind == kubernetesLivePlatformResourceKind && key == kubernetesLiveCrossplaneKey {
+		return validatePlatformResourceCrossplane(value, path, kind, schema)
 	}
 	return false, nil
 }
@@ -211,4 +217,44 @@ func walkExternalSecretRemoteRefStringMap(ref map[string]string, path string) er
 		}
 	}
 	return nil
+}
+
+// validatePlatformResourceCrossplane admits credential_secret_name, a Secret
+// object name reference, inside the root crossplane summary object of
+// kubernetes_live.platform_resource. Every other key inside crossplane keeps
+// the generic sensitive-key check, so only crossplane.credential_secret_name
+// is carved out and only for string-or-null values.
+func validatePlatformResourceCrossplane(value any, path, kind, schema string) (bool, error) {
+	switch obj := value.(type) {
+	case nil:
+		return true, nil
+	case map[string]any:
+		for key, child := range obj {
+			childPath := payloadKeyPath(path, key)
+			if key == kubernetesLiveCredentialSecretField {
+				if err := validateKubernetesLiveName(child); err != nil {
+					return true, fmt.Errorf("%s: %w", childPath, err)
+				}
+				continue
+			}
+			if err := rejectSensitivePayloadKey(key, child, childPath); err != nil {
+				return true, err
+			}
+			if err := walkFactPayload(child, childPath, kind, schema, 2); err != nil {
+				return true, err
+			}
+		}
+		return true, nil
+	case map[string]string:
+		for key, val := range obj {
+			if key == kubernetesLiveCredentialSecretField {
+				continue
+			}
+			if err := rejectSensitivePayloadKey(key, val, payloadKeyPath(path, key)); err != nil {
+				return true, err
+			}
+		}
+		return true, nil
+	}
+	return false, nil
 }

@@ -64,6 +64,7 @@ func TestModuleRootContainsKubernetesLiveSchemas(t *testing.T) {
 		"kubernetes_live.external_secret.v1.schema.json",
 		"kubernetes_live.gateway_route.v1.schema.json",
 		"kubernetes_live.gitops_application.v1.schema.json",
+		"kubernetes_live.platform_resource.v1.schema.json",
 	}
 
 	for _, name := range want {

@@ -39,6 +39,7 @@ var kubernetesLiveSchemaCases = []struct {
 	{kind: FactKindKubernetesLiveExternalSecret, file: "kubernetes_live.external_secret.v1.schema.json", generate: schemagen.KubernetesLiveExternalSecretSchema},
 	{kind: FactKindKubernetesLiveGatewayRoute, file: "kubernetes_live.gateway_route.v1.schema.json", generate: schemagen.KubernetesLiveGatewayRouteSchema},
 	{kind: FactKindKubernetesLiveGitOpsApplication, file: "kubernetes_live.gitops_application.v1.schema.json", generate: schemagen.KubernetesLiveGitOpsApplicationSchema},
+	{kind: FactKindKubernetesLivePlatformResource, file: "kubernetes_live.platform_resource.v1.schema.json", generate: schemagen.KubernetesLivePlatformResourceSchema},
 }
 
 func readKubernetesLiveSchema(t *testing.T, file string) map[string]any {
@@ -79,7 +80,8 @@ func TestKubernetesLiveSchemasHaveNoDrift(t *testing.T) {
 // TestKubernetesLiveSchemasMatchCollectorPayloadShape mirrors
 // TestSchemasMatchCollectorPayloadShape: every new schema stays open at the top
 // level, requires exactly object_id (plus observation_source for
-// secret_metadata), and lets every optional property accept JSON null.
+// secret_metadata, and group_version_resource/family/kind for
+// platform_resource), and lets every optional property accept JSON null.
 func TestKubernetesLiveSchemasMatchCollectorPayloadShape(t *testing.T) {
 	t.Parallel()
 	for _, tc := range kubernetesLiveSchemaCases {
@@ -103,6 +105,9 @@ func TestKubernetesLiveSchemasMatchCollectorPayloadShape(t *testing.T) {
 			wantRequired := []string{"object_id"}
 			if tc.kind == FactKindKubernetesLiveSecretMetadata {
 				wantRequired = []string{"object_id", "observation_source"}
+			}
+			if tc.kind == FactKindKubernetesLivePlatformResource {
+				wantRequired = []string{"family", "group_version_resource", "kind", "object_id"}
 			}
 			if !reflect.DeepEqual(requiredNames, wantRequired) {
 				t.Fatalf("schema/%s required = %v, want %v", tc.file, requiredNames, wantRequired)
@@ -176,6 +181,33 @@ func TestKubernetesLiveSecretMetadataSchemaConstrainsObservationSource(t *testin
 	want := []any{kuberneteslivev1.SecretObservationSourceInferredRef, kuberneteslivev1.SecretObservationSourceLiveMetadata}
 	if got := schema.Properties["observation_source"].Enum; !reflect.DeepEqual(got, want) {
 		t.Fatalf("observation_source enum = %#v, want %#v", got, want)
+	}
+}
+
+// TestKubernetesLivePlatformResourceSchemaConstrainsFamily pins the closed
+// family enum to the four exported PlatformResourceFamily* constants.
+func TestKubernetesLivePlatformResourceSchemaConstrainsFamily(t *testing.T) {
+	t.Parallel()
+	raw, ok := SchemaBytes(FactKindKubernetesLivePlatformResource)
+	if !ok {
+		t.Fatal("SchemaBytes(kubernetes_live.platform_resource) ok = false, want true")
+	}
+	var schema struct {
+		Properties map[string]struct {
+			Enum []any `json:"enum"`
+		} `json:"properties"`
+	}
+	if err := json.Unmarshal(raw, &schema); err != nil {
+		t.Fatalf("json.Unmarshal(schema): %v", err)
+	}
+	want := []any{
+		kuberneteslivev1.PlatformResourceFamilyArgoCD,
+		kuberneteslivev1.PlatformResourceFamilyCrossplane,
+		kuberneteslivev1.PlatformResourceFamilyKarpenter,
+		kuberneteslivev1.PlatformResourceFamilyGrafana,
+	}
+	if got := schema.Properties["family"].Enum; !reflect.DeepEqual(got, want) {
+		t.Fatalf("family enum = %#v, want %#v", got, want)
 	}
 }
 
