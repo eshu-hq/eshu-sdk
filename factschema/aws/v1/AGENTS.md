@@ -68,6 +68,8 @@ remain independent from Eshu internals.
 - `ServiceAttempt` stays minimal and deterministic: no counts, attributes, or
   message, because its bytes feed typed-evidence digests. Its `outcome` enum is
   closed; a new member needs a matching change in `../../decode_aws_attempt.go`.
+  That file also rejects blank `account_id`, `region`, and `service_kind`; keep
+  the check there, not as `minLength` in the JSON Schema.
 - This package defines the AWS fact kinds wired through `decode_aws.go` and
   `decode_aws_attempt.go`.
   Adding a new kind or a `v2` major is follow-on epic work, not a casual edit.

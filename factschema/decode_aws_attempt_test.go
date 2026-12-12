@@ -9,6 +9,7 @@ import (
 	"maps"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 
 	awsv1 "github.com/eshu-hq/eshu-sdk/factschema/aws/v1"
@@ -132,25 +133,81 @@ func TestDecodeAWSServiceAttemptRejectsUnknownOutcome(t *testing.T) {
 			payload["outcome"] = outcome
 			got, err := decodeServiceAttemptPayload(payload)
 			requireServiceAttemptRejected(t, got, err)
+			// A set Field would make Error() report "missing required field".
+			var decodeErr *DecodeError
+			if errors.As(err, &decodeErr) && decodeErr.Field != "" {
+				t.Fatalf("Field = %q, want empty", decodeErr.Field)
+			}
 		})
 	}
 }
 
-// TestDecodeAWSServiceAttemptKeepsBlankIdentity pins the module's
-// absent-versus-empty rule for the identity fields: only outcome is closed.
-func TestDecodeAWSServiceAttemptKeepsBlankIdentity(t *testing.T) {
+// TestDecodeAWSServiceAttemptRejectsBlankIdentity pins the strict v1 rule: a
+// blank identity field cannot scope an attempt, so it dead-letters.
+func TestDecodeAWSServiceAttemptRejectsBlankIdentity(t *testing.T) {
 	t.Parallel()
 
-	got, err := decodeServiceAttemptPayload(map[string]any{
-		"account_id":   "",
-		"region":       "",
-		"service_kind": "",
-		"outcome":      awsv1.AttemptOutcomeFailed,
+	for _, field := range []string{"account_id", "region", "service_kind"} {
+		for name, value := range map[string]string{"empty": "", "whitespace": "   "} {
+			t.Run(field+" "+name, func(t *testing.T) {
+				t.Parallel()
+
+				payload := serviceAttemptPayload()
+				payload[field] = value
+				got, err := decodeServiceAttemptPayload(payload)
+				requireServiceAttemptRejected(t, got, err)
+				if want := `field "` + field + `": must be non-empty`; !strings.Contains(err.Error(), want) {
+					t.Fatalf("error = %q, want it to contain %q", err, want)
+				}
+			})
+		}
+	}
+}
+
+func TestDecodeAWSServiceAttemptOptionalCollectorInstanceID(t *testing.T) {
+	t.Parallel()
+
+	t.Run("null decodes to nil", func(t *testing.T) {
+		t.Parallel()
+
+		payload := serviceAttemptPayload()
+		payload["collector_instance_id"] = nil
+		got, err := decodeServiceAttemptPayload(payload)
+		if err != nil {
+			t.Fatalf("DecodeAWSServiceAttempt() error = %v, want nil", err)
+		}
+		if got.CollectorInstanceID != nil {
+			t.Fatalf("CollectorInstanceID = %q, want nil", *got.CollectorInstanceID)
+		}
 	})
+
+	t.Run("wrong type is rejected", func(t *testing.T) {
+		t.Parallel()
+
+		payload := serviceAttemptPayload()
+		payload["collector_instance_id"] = 123
+		got, err := decodeServiceAttemptPayload(payload)
+		requireServiceAttemptRejected(t, got, err)
+	})
+}
+
+func TestDecodeAWSServiceAttemptIgnoresUnknownKeys(t *testing.T) {
+	t.Parallel()
+
+	payload := serviceAttemptPayload()
+	payload["count"] = 0
+	payload["message"] = "ok"
+	got, err := decodeServiceAttemptPayload(payload)
 	if err != nil {
 		t.Fatalf("DecodeAWSServiceAttempt() error = %v, want nil", err)
 	}
-	if want := (awsv1.ServiceAttempt{Outcome: awsv1.AttemptOutcomeFailed}); got != want {
+	want := awsv1.ServiceAttempt{
+		AccountID:   "123456789012",
+		Region:      "us-east-1",
+		ServiceKind: "guardduty",
+		Outcome:     awsv1.AttemptOutcomeSucceeded,
+	}
+	if got != want {
 		t.Fatalf("decoded = %#v, want %#v", got, want)
 	}
 }

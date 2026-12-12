@@ -106,11 +106,8 @@ func isStrictNonEmptyRequiredKind(factKind string) bool {
 		FactKindIncidentRoutingObservedPagerDutyEscalationPolicy,
 		FactKindIncidentRoutingObservedPagerDutySchedule,
 		FactKindIncidentRoutingObservedPagerDutyServiceDependency,
-		FactKindIncidentAlert:
-		return true
-	case FactKindAWSServiceAttempt:
-		// Rejected for the blank outcome only (closed enum). Its blank identity
-		// fields still decode: TestDecodeAWSServiceAttemptKeepsBlankIdentity.
+		FactKindIncidentAlert,
+		FactKindAWSServiceAttempt:
 		return true
 	default:
 		return false

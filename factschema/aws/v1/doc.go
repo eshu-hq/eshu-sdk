@@ -4,7 +4,8 @@
 // Package v1 defines the schema-version-1 typed payload structs for the
 // "aws" fact family (Contract System v1 §3.1,
 // docs/internal/design/contract-system-v1.md), decoded through the parent
-// factschema package's kind-keyed seam (decode.go, decode_aws.go).
+// factschema package's kind-keyed seam (decode.go, decode_aws.go,
+// decode_aws_attempt.go).
 //
 // AWS fact kinds live here: Resource (aws_resource), Relationship
 // (aws_relationship), DNSRecord (aws_dns_record), ImageReference
@@ -105,9 +106,11 @@
 //
 // ServiceAttempt records one service collection attempt for one account and
 // region, with a closed AttemptOutcome* value ("succeeded", "degraded", or
-// "failed") that the decode seam enforces. It is deliberately minimal: no
-// counts, attributes, or message, so typed-evidence digests stay stable across
-// clean empty generations. Warning detail belongs on aws_warning.
+// "failed") that the decode seam enforces. The seam also rejects a blank or
+// whitespace-only account_id, region, or service_kind. The struct is
+// deliberately minimal: no counts, attributes, or message, so typed-evidence
+// digests stay stable across clean empty generations. Warning detail belongs on
+// aws_warning.
 //
 // Non-polymorphic structs are each scoped to one fact kind with a known field
 // set and carry no Attributes pass-through.

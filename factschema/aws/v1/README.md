@@ -32,9 +32,9 @@ Eleven AWS-backed fact kinds decode through this package:
 This package owns the Go type definitions and JSON codec for these fact
 kinds' payloads. It does not own decode dispatch, schema-version routing, or
 required-field validation — that lives in the parent `factschema` package
-(`decode.go`, `decode_aws.go`). It does not own graph projection; reducer
-handlers under `go/internal/reducer` consume the decoded structs but live
-outside this module.
+(`decode.go`, `decode_aws.go`, `decode_aws_attempt.go`). It does not own graph
+projection; reducer handlers under `go/internal/reducer` consume the decoded
+structs but live outside this module.
 
 ## Exported surface
 
@@ -77,7 +77,11 @@ Field mutability encodes the contract, per Contract System v1 §3.1
   rejects a payload that omits a required field, or supplies an explicit JSON
   null for one, with a classified `input_invalid` error naming the field,
   never a zero-value struct. A present-but-empty value (for example the empty
-  string) is a valid observed value and decodes normally.
+  string) is a valid observed value and decodes normally, except on
+  `ServiceAttempt`: `DecodeAWSServiceAttempt` rejects a blank or
+  whitespace-only `account_id`, `region`, or `service_kind`, and an unknown
+  `outcome`, as `input_invalid`. The JSON Schema does not express the blank
+  rule; the decode seam enforces it.
 - **Optional**: a pointer field, or a slice/map carrying `omitempty`. An
   absent optional field decodes to nil, not a defaulted zero value.
 
@@ -89,7 +93,7 @@ Field mutability encodes the contract, per Contract System v1 §3.1
 | `ImageReference` | `AccountID`, `Region`, `RepositoryName`, `ImageDigest`, `ManifestDigest` | ECR image identity requires the repository plus digest pair; tags and media types are optional observations. |
 | `SecurityGroupRule` | `AccountID`, `Region`, `GroupID`, `Direction`, `IPProtocol`, `SourceKind`, `SourceValue` | The collector emitter (`awscloud.NewSecurityGroupRuleEnvelope`) validates `group_id` non-empty and always emits the rest from a boundary and a normalized `(kind, value)` pair. `GroupID` anchors the `SecurityGroup` node the reachability edge hangs off. |
 | `Warning` | `AccountID`, `Region`, `WarningKind` | Warnings remain scoped to an account/region boundary and a bounded warning category; messages and attributes are optional evidence. |
-| `ServiceAttempt` | `AccountID`, `Region`, `ServiceKind`, `Outcome` | One collection attempt is scoped to an account, region, and service loader. `Outcome` must be `succeeded`, `degraded`, or `failed`; any other value, the empty string included, dead-letters as `input_invalid`. It carries no counts, attributes, or message, so typed-evidence digests stay stable across clean empty generations. |
+| `ServiceAttempt` | `AccountID`, `Region`, `ServiceKind`, `Outcome` | One collection attempt is scoped to an account, region, and service loader, so none of the three may be blank or whitespace-only. `Outcome` must be `succeeded`, `degraded`, or `failed`; any other value, the empty string included, dead-letters as `input_invalid`. It carries no counts, attributes, or message, so typed-evidence digests stay stable across clean empty generations. |
 | `EC2InstancePosture` | `AccountID`, `Region` | The emitter validates `instance_id` OR `arn` non-empty as an either-or identity, so neither `InstanceID` nor `ARN` can be required on its own — requiring one would dead-letter a valid fact identified only by the other. |
 | `RDSInstancePosture` | `AccountID`, `Region`, `PubliclyAccessible`, `StorageEncrypted`, `IAMDatabaseAuthenticationEnabled`, `MultiAZ`, `DeletionProtection`, `BackupRetentionPeriod`, `PerformanceInsightsEnabled`, `PerformanceInsightsRetentionDays` | RDS posture facts always emit these observed security flags and retention values, while resource identity and engine details remain optional. |
 | `S3BucketPosture` | `AccountID`, `Region` | Same either-or shape: the emitter validates `bucket_arn` OR `bucket_name` non-empty, so neither `BucketARN` nor `BucketName` is required on its own. |
