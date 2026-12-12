@@ -231,7 +231,7 @@ func TestKubernetesLiveSecretReferenceFieldsFailClosed(t *testing.T) {
 // name predicate keep rejecting all five names, and existing carve-outs still
 // work on the same kinds.
 func TestKubernetesLiveCarveOutKeepsGenericRedactionStrict(t *testing.T) {
-	for _, key := range []string{"secret_refs", "tls_secret_names", "secret_type", "target_secret_name", "secret_key"} {
+	for _, key := range []string{"secret_refs", "tls_secret_names", "secret_type", "target_secret_name", "secret_key", "credential_secret_name"} {
 		if _, listed := redactionSafePayloadKeys[key]; listed {
 			t.Fatalf("%q must not be in the context-free redactionSafePayloadKeys", key)
 		}
@@ -260,6 +260,48 @@ func TestKubernetesLiveCarveOutKeepsGenericRedactionStrict(t *testing.T) {
 		}, false},
 		{"password still rejected beside secret_type", liveKindSecretMetadata, "1.0.0", map[string]any{
 			"secret_type": "Opaque", "password": "x",
+		}, false},
+	})
+}
+
+func TestKubernetesLivePlatformResourceCredentialSecretNameCarveOut(t *testing.T) {
+	const kindPlatformResource = "kubernetes_live.platform_resource"
+	runLiveAdmissionCases(t, []liveAdmissionCase{
+		{"admits string credential_secret_name", kindPlatformResource, "1.0.0", map[string]any{
+			"crossplane": map[string]any{"provider_ref_name": "aws-default", "credential_secret_name": "aws-creds"},
+		}, true},
+		{"admits nil credential_secret_name", kindPlatformResource, "1.0.0", map[string]any{
+			"crossplane": map[string]any{"credential_secret_name": nil},
+		}, true},
+		{"admits nil crossplane summary", kindPlatformResource, "1.0.0", map[string]any{
+			"crossplane": nil,
+		}, true},
+		{"admits string map crossplane summary", kindPlatformResource, "1.0.0", map[string]any{
+			"crossplane": map[string]string{"credential_secret_name": "aws-creds"},
+		}, true},
+		{"rejects non-string credential_secret_name map", kindPlatformResource, "1.0.0", map[string]any{
+			"crossplane": map[string]any{"credential_secret_name": map[string]any{"raw": "secret"}},
+		}, false},
+		{"rejects non-string credential_secret_name slice", kindPlatformResource, "1.0.0", map[string]any{
+			"crossplane": map[string]any{"credential_secret_name": []string{"a"}},
+		}, false},
+		{"rejects non-string credential_secret_name int", kindPlatformResource, "1.0.0", map[string]any{
+			"crossplane": map[string]any{"credential_secret_name": 42},
+		}, false},
+		{"rejects sibling sensitive key inside crossplane", kindPlatformResource, "1.0.0", map[string]any{
+			"crossplane": map[string]any{"credential_secret_name": "aws-creds", "secret_data": "leaked"},
+		}, false},
+		{"rejects credential_secret_name at root", kindPlatformResource, "1.0.0", map[string]any{
+			"credential_secret_name": "aws-creds",
+		}, false},
+		{"rejects credential_secret_name on wrong kind", liveKindExternalSecret, "1.0.0", map[string]any{
+			"crossplane": map[string]any{"credential_secret_name": "aws-creds"},
+		}, false},
+		{"rejects credential_secret_name on major 2", kindPlatformResource, "2.0.0", map[string]any{
+			"crossplane": map[string]any{"credential_secret_name": "aws-creds"},
+		}, false},
+		{"rejects credential_secret_name inside argocd block", kindPlatformResource, "1.0.0", map[string]any{
+			"argocd": map[string]any{"credential_secret_name": "aws-creds"},
 		}, false},
 	})
 }
