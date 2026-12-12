@@ -26,6 +26,11 @@ Tags for the new module use the Go subdirectory-module format after separate rel
 
 ## [Unreleased]
 
+### Changed
+
+- Raise the minimum Go toolchain directive in `go.mod` from `1.26.11` to
+  `1.26.12` to pick up standard library `net/http` fixes (`GO-2026-7049`).
+
 ### Fixed
 
 - Payload validation admits the metadata-only Secret reference fields of

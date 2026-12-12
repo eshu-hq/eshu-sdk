@@ -29,8 +29,15 @@ sdk=$2
 pin_test='TestExtractedPodTemplateFullHarnessStillBlocked'
 landed_msg='the SDK allowlist has landed'
 
+sdk_go_version=$(awk '$1 == "go" { print $2; exit }' "$sdk/collector/go.mod")
+if [ -z "$sdk_go_version" ]; then
+    printf 'consumer-compat: FAIL - could not read go directive from %s/collector/go.mod\n' "$sdk" >&2
+    exit 2
+fi
+
 cd "$satellite"
 GOWORK=off go mod edit \
+    -go="$sdk_go_version" \
     -replace github.com/eshu-hq/eshu-sdk/collector="$sdk/collector" \
     -replace github.com/eshu-hq/eshu-sdk/factschema="$sdk/factschema"
 

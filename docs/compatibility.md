@@ -17,7 +17,7 @@ and fresh public-proxy resolution before claiming candidate availability.
 
 The old and new import paths name different Go types. The new `v0.1.0`
 line is a new module identity, not a continuation of the old path's `v0.2.0`
-line or a drop-in replacement. All four modules require Go `1.26.10` or newer.
+line or a drop-in replacement. All four modules require Go `1.26.12` or newer.
 The old `v0.2.0` paths, their source, and their support and security policy
 remain in place until consumer and deployed acceptance authorize a cutover.
 

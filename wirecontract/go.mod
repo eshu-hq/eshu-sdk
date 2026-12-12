@@ -1,3 +1,3 @@
 module github.com/eshu-hq/eshu-sdk/wirecontract
 
-go 1.26.11
+go 1.26.12

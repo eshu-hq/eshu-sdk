@@ -41,7 +41,7 @@ what's left out and why.
 
 ## Shortest path in
 
-All four modules need Go 1.26.11 or newer (check the `go` line in each
+All four modules need Go 1.26.12 or newer (check the `go` line in each
 `go.mod`). Pick an exact candidate version from the
 [compatibility policy](docs/compatibility.md) first. Never use
 `@latest` as release evidence.

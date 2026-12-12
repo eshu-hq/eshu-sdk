@@ -17,9 +17,9 @@ Each module has its own README with the full surface:
 
 | Module | Go | Third-party dependencies |
 | --- | --- | --- |
-| `collector` | 1.26.10+ | `gopkg.in/yaml.v3` |
-| `factschema` | 1.26.10+ | `github.com/invopop/jsonschema` |
-| `wirecontract` | 1.26.10+ | none (standard library only) |
+| `collector` | 1.26.12+ | `gopkg.in/yaml.v3` |
+| `factschema` | 1.26.12+ | `github.com/invopop/jsonschema` |
+| `wirecontract` | 1.26.12+ | none (standard library only) |
 
 Check each module's `go.mod` for the exact requirements. Nothing here
 imports Eshu core at build time.

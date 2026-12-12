@@ -6,7 +6,7 @@ the friendly version; AGENTS.md wins if they ever disagree.
 
 ## Setup
 
-- Go 1.26.10 or newer.
+- Go 1.26.12 or newer.
 - Work on a named branch in an isolated worktree. Check `pwd` before
   writing and `git symbolic-ref -q HEAD` before committing.
 - Read the scoped `AGENTS.md` in each module or family before editing it.
