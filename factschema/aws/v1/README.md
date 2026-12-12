@@ -82,7 +82,7 @@ Field mutability encodes the contract, per Contract System v1 §3.1
 | Struct | Required identity fields | Why |
 | --- | --- | --- |
 | `Resource` | `AccountID`, `ResourceID`, `Region`, `ResourceType` | The collector emitter (`awscloud.NewResourceEnvelope`) validates all four non-empty. Missing any one previously produced an empty-string graph uid; the decode seam now dead-letters it as `input_invalid` instead. |
-| `Relationship` | `AccountID`, `Region`, `RelationshipType`, `SourceResourceID`, `TargetResourceID` | The collector emitter (`awscloud.NewRelationshipEnvelope`) validates all five non-empty (`source_resource_id` defaults to `source_arn`, `target_resource_id` to `target_arn`, so one identity is always present). |
+| `Relationship` | `AccountID`, `Region`, `RelationshipType`, `SourceResourceID`, `TargetResourceID` | The collector emitter (`awscloud.NewRelationshipEnvelope`) validates the five identity fields non-empty (`source_resource_id` defaults to `source_arn`, `target_resource_id` to `target_arn`, so one identity is always present). `ServiceKind` is an optional named field, not part of the identity contract: it matches `Resource.ServiceKind` (a `*string` with `omitempty`), because a v1 kind cannot gain a required field (Contract System v1 §5). It was previously an undeclared `Attributes` pass-through key that core transient carry-forward already keyed on when present; it is now declared in the schema's `properties` (outside `required`), so a decoded string `service_kind` lands on `Relationship.ServiceKind`, not `Attributes["service_kind"]`, an absent or null value decodes to nil `ServiceKind`, and a non-string value dead-letters as `input_invalid`. On encode, a non-nil `ServiceKind` wins over a stale `Attributes["service_kind"]` copy, and when `ServiceKind` is nil a non-empty plain `string` `Attributes["service_kind"]` is promoted to the top-level key (other values—empty, nil, or non-string—are omitted), keeping legacy non-empty string callers byte-identical. |
 | `DNSRecord` | `AccountID`, `Region`, `HostedZoneID`, `RecordName`, `NormalizedRecordName`, `RecordType` | Route 53 records are keyed by zone, normalized name, and type; optional values, alias target, and routing policy describe the record body without changing the identity. |
 | `ImageReference` | `AccountID`, `Region`, `RepositoryName`, `ImageDigest`, `ManifestDigest` | ECR image identity requires the repository plus digest pair; tags and media types are optional observations. |
 | `SecurityGroupRule` | `AccountID`, `Region`, `GroupID`, `Direction`, `IPProtocol`, `SourceKind`, `SourceValue` | The collector emitter (`awscloud.NewSecurityGroupRuleEnvelope`) validates `group_id` non-empty and always emits the rest from a boundary and a normalized `(kind, value)` pair. `GroupID` anchors the `SecurityGroup` node the reachability edge hangs off. |
@@ -234,7 +234,11 @@ emission path — see the module `README.md`'s no-observability-change note.
   above.
 - A named field always wins over a same-named `Attributes` key on
   `MarshalJSON`; `resourceKnownKeys` / `relationshipKnownKeys` entries are
-  stripped from `Attributes` before merging back to a flat payload.
+  stripped from `Attributes` before merging back to a flat payload. The one
+  exception is `Relationship.ServiceKind`: when it is nil, a non-empty string
+  `Attributes["service_kind"]` is promoted to the top-level key (the same
+  rule in `factschema.EncodeAWSRelationship`), preserving the legacy
+  pass-through wire bytes; an empty or non-string value is never promoted.
 - The reducer decodes only the latest struct per fact kind. Older-schema-major
   shims live in the parent package's `decodeLatestMajor`, never here.
 

@@ -26,6 +26,24 @@ version — pinning this module pins the fixture pack too.
 
 ## [Unreleased]
 
+### Added
+
+- `aws/v1` declares `service_kind` as a named, optional field
+  (`Relationship.ServiceKind`, a `*string` with `omitempty` matching
+  `Resource.ServiceKind`) of `aws_relationship` instead of an undeclared
+  `Attributes` pass-through key (eshu-hq/eshu-sdk#125; additive minor v1
+  change, non-breaking, no decode shim). The generated schema gains the
+  `service_kind` property outside `required`: a payload with the key absent
+  or null decodes with a nil `ServiceKind` (so a previously explicit JSON
+  `null` is omitted on re-encode), a string value now lands on
+  `Relationship.ServiceKind` rather than `Attributes["service_kind"]`, and
+  a non-string `service_kind` value now dead-letters as `input_invalid`. On
+  encode, `EncodeAWSRelationship` and `Relationship.MarshalJSON` keep
+  non-empty plain string `Attributes["service_kind"]` callers byte-identical:
+  a non-nil `ServiceKind` wins, when it is nil a non-empty plain `string`
+  `Attributes["service_kind"]` is promoted to the top-level key, and empty,
+  nil, or non-string `Attributes["service_kind"]` values are omitted.
+
 ### Changed
 
 - Raise the minimum Go toolchain directive in `go.mod` from `1.26.11` to

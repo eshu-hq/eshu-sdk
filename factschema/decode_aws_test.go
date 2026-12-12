@@ -88,6 +88,7 @@ func TestDecodeAWSRelationship_AttributesPassThroughPreservesJSONTypes(t *testin
 	payload := map[string]any{
 		"account_id":         "111111111111",
 		"region":             "us-east-1",
+		"service_kind":       "cloudwatch",
 		"relationship_type":  "cloudwatch_alarm_observes_metric",
 		"source_resource_id": "arn:aws:cloudwatch:us-east-1:111111111111:alarm:cpu",
 		"target_resource_id": "i-0123456789abcdef0",
@@ -106,7 +107,7 @@ func TestDecodeAWSRelationship_AttributesPassThroughPreservesJSONTypes(t *testin
 	if decoded.Attributes == nil {
 		t.Fatal("Attributes = nil, want the verb-specific attributes captured")
 	}
-	for _, named := range []string{"account_id", "region", "relationship_type", "source_resource_id", "target_resource_id"} {
+	for _, named := range []string{"account_id", "region", "service_kind", "relationship_type", "source_resource_id", "target_resource_id"} {
 		if _, leaked := decoded.Attributes[named]; leaked {
 			t.Fatalf("named field %q leaked into Attributes", named)
 		}
@@ -130,6 +131,7 @@ func TestDecodeAWSRelationship_RoundTrip_Attributes(t *testing.T) {
 	original := awsv1.Relationship{
 		AccountID:        "111111111111",
 		Region:           "us-east-1",
+		ServiceKind:      stringPtr("xray"),
 		RelationshipType: "xray_matches_service",
 		SourceResourceID: "svc-a",
 		TargetResourceID: "svc-b",

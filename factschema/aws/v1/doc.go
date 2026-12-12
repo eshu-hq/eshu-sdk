@@ -22,12 +22,20 @@
 // Resource and Relationship are polymorphic generic envelopes: one fact kind
 // carries every AWS resource type or relationship verb, so each struct types
 // and validates only the shared identity contract and the common fields
-// multiple consumers read. Every remaining, service- or verb-specific
-// payload key passes through untyped in the struct's Attributes field. The
-// collector emitter does not flatten those fields to the top level: it
-// nests them one level deep under a single "attributes" object
-// (payload["attributes"] = {"engine": ..., "role_arns": ...}), so a service
-// field lands at Attributes["attributes"][key], not directly on Attributes.
+// multiple consumers read. Relationship.ServiceKind (issue #125) is one of
+// those common fields, not part of the identity contract: an optional named
+// field matching Resource.ServiceKind. The emitter writes service_kind at
+// the top level and core transient carry-forward keys aws_relationship rows
+// on it when present, so it is a named field a collector sets directly; on
+// encode, a legacy non-empty string Attributes["service_kind"] is promoted
+// to the top-level key when ServiceKind is nil, preserving the wire bytes
+// the earlier pass-through produced. Every remaining, service- or
+// verb-specific payload key passes through untyped in the struct's
+// Attributes field. The collector emitter does not flatten those fields to
+// the top level: it nests them one level deep under a single "attributes"
+// object (payload["attributes"] = {"engine": ..., "role_arns": ...}), so a
+// service field lands at Attributes["attributes"][key], not directly on
+// Attributes.
 //
 // Typed nested-attribute shapes cover two bounded catalogs:
 //
