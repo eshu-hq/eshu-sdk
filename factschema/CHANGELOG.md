@@ -26,6 +26,11 @@ version — pinning this module pins the fixture pack too.
 
 ## [Unreleased]
 
+### Changed
+
+- Raise the minimum Go toolchain directive in `go.mod` from `1.26.11` to
+  `1.26.12` to pick up standard library `net/http` fixes (`GO-2026-7049`).
+
 ## [0.1.0-rc.22] - 2026-12-10
 
 ### Added

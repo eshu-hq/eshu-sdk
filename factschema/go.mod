@@ -1,6 +1,6 @@
 module github.com/eshu-hq/eshu-sdk/factschema
 
-go 1.26.11
+go 1.26.12
 
 require github.com/invopop/jsonschema v0.14.0
 

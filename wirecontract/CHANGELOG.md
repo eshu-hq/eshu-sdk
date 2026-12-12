@@ -19,6 +19,11 @@ release approval: `wirecontract/vX.Y.Z`.
 
 ## [Unreleased]
 
+### Changed
+
+- Raise the minimum Go toolchain directive in `go.mod` from `1.26.11` to
+  `1.26.12` to pick up standard library `net/http` fixes (`GO-2026-7049`).
+
 ### Added
 
 - Initial module (Refs eshu-hq/eshu#9509, part of #6707): publishes the API

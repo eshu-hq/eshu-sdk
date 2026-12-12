@@ -2,7 +2,7 @@
 
 There's no root Go module here. Each module builds, tests, and versions
 on its own, with its own `go.mod`, changelog, and tags that look like
-`<module>/vX.Y.Z`. All three need Go 1.26.10 or newer (check the `go`
+`<module>/vX.Y.Z`. All three need Go 1.26.12 or newer (check the `go`
 line in each `go.mod`).
 
 ## 1. Pick an exact version

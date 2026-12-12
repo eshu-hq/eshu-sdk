@@ -17,6 +17,11 @@ separate release approval: `apicontract/vX.Y.Z`.
 
 ## [Unreleased]
 
+### Changed
+
+- Raise the minimum Go toolchain directive in `go.mod` from `1.26.11` to
+  `1.26.12` to pick up standard library `net/http` fixes (`GO-2026-7049`).
+
 ## [0.1.0-rc.1] - Prepared (unpublished)
 
 ### Added
