@@ -179,6 +179,9 @@ func run() error {
 		// decode call nor a raw-SQL read-model consumer.
 		{name: "vulnerability.reference.v1.schema.json", generate: schemagen.VulnerabilityReferenceSchema},
 		{name: "vulnerability.source_snapshot.v1.schema.json", generate: schemagen.VulnerabilitySourceSnapshotSchema},
+		// vulnerability.changed_name is contract-first (eshu-hq/eshu#9777):
+		// the OSV delta poller emits it, no reducer decode call reads it yet.
+		{name: "vulnerability.changed_name.v1.schema.json", generate: schemagen.VulnerabilityChangedNameSchema},
 		{name: "vulnerability.suppression.v1.schema.json", generate: schemagen.VulnerabilitySuppressionSchema},
 		// The code family fact kinds are BARE (no family prefix), unlike every
 		// other family here: they are the git collector's original,
@@ -263,6 +266,10 @@ func run() error {
 		// seeder, so the typed struct mirrors the existing payload exactly
 		// (Contract System v1 Wave 4e, #4566/#4582).
 		{name: "security_alert.repository_alert.v1.schema.json", generate: schemagen.SecurityAlertRepositoryAlertSchema},
+		// Code and secret scanning alerts (eshu-sdk#110). Secret scanning is
+		// metadata only; its decode seam enforces a closed key set.
+		{name: "security_alert.code_scanning_alert.v1.schema.json", generate: schemagen.SecurityAlertCodeScanningAlertSchema},
+		{name: "security_alert.secret_scanning_alert.v1.schema.json", generate: schemagen.SecurityAlertSecretScanningAlertSchema},
 		// The reducer_derived family contains reducer-owned durable findings.
 		// These kinds are written by reducer domains after source evidence has
 		// been admitted, so their schemas describe read-model payloads rather

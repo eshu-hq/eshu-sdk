@@ -54,6 +54,15 @@ func walkFactPayload(value any, path, kind, schema string, depth int) error {
 					}
 					continue
 				}
+				if handled, err := validateSecretScanningDetectorField(child, key, kind, schema); handled {
+					if err != nil {
+						return fmt.Errorf("%s: %w", childPath, err)
+					}
+					continue
+				}
+			}
+			if err := rejectSecretScanningRawValueKey(kind, key, childPath); err != nil {
+				return err
 			}
 			if err := rejectSensitivePayloadKey(key, child, childPath); err != nil {
 				return err
@@ -64,7 +73,11 @@ func walkFactPayload(value any, path, kind, schema string, depth int) error {
 		}
 	case map[string]string:
 		for key, val := range typed {
-			if err := rejectSensitivePayloadKey(key, val, payloadKeyPath(path, key)); err != nil {
+			childPath := payloadKeyPath(path, key)
+			if err := rejectSecretScanningRawValueKey(kind, key, childPath); err != nil {
+				return err
+			}
+			if err := rejectSensitivePayloadKey(key, val, childPath); err != nil {
 				return err
 			}
 		}

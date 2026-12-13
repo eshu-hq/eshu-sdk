@@ -2,9 +2,21 @@
 
 This directory is part of the public
 `github.com/eshu-hq/eshu-sdk/factschema` Go module. It holds the
-schema-version-1 typed payload struct for the single `security_alert` fact
-kind, `RepositoryAlert` (`security_alert.repository_alert`). It must remain
-independent from Eshu internals.
+schema-version-1 typed payload structs for the `security_alert` fact kinds:
+`RepositoryAlert` (`security_alert.repository_alert`), `CodeScanningAlert`
+(`security_alert.code_scanning_alert`), and `SecretScanningAlert`
+(`security_alert.secret_scanning_alert`). It must remain independent from Eshu
+internals.
+
+`SecretScanningAlert` is metadata only. NEVER add a field that can carry the
+raw secret, a snippet of matched content, or free text (`secret`,
+`secret_value`, `raw_secret`, `match`, `snippet`, `token`,
+`resolution_comment`), and never add an open map or nested object. Its decode
+seam is closed-world; keep it that way, and keep the canary tests in
+`../../decode_secret_scanning_canary_test.go` and
+`../../../collector/security_alert_validation_test.go` passing. A new field
+whose name contains "secret" also needs a kind-exact carve-out in
+`../../../collector/security_alert_validation.go`.
 
 `security_alert.repository_alert` is reconciled PROVIDER EVIDENCE, not promoted
 graph truth. Type only the reconciliation-evidence fields the reducer reads
@@ -36,7 +48,7 @@ state flow into `supply_chain_impact` as promoted truth.
   via `../../fields.go`, so there is no hand-maintained key list.
   `TestDerivedKeySetsMatchGeneratedSchemas`, `TestPayloadStructShapeConvention`,
   and `TestSchemasHaveNoDrift` lock the derivations.
-- `RepositoryID` is the ONLY required field. It is the repository/provider join
+- For `RepositoryAlert`, `RepositoryID` is the ONLY required field. It is the repository/provider join
   anchor BOTH reducer consumers key on: the reconciliation read surface
   (`SecurityAlertReconciliationFactFilter`) and the supply-chain-impact seeder
   (`securityAlertCanSeedImpact`, which already required a non-empty
@@ -68,5 +80,5 @@ state flow into `supply_chain_impact` as promoted truth.
 - Removing, renaming, or narrowing a field is a major schema bump and needs a
   conversion shim in the parent package's decode seam (`decodeLatestMajor` in
   `../../decode.go`), not a silent edit here.
-- This struct carries no polymorphic `Attributes map[string]any` pass-through —
-  it is flat and fully closed. Do not add one without discussing scope.
+- These structs carry no polymorphic `Attributes map[string]any` pass-through —
+  they are flat and fully closed. Do not add one without discussing scope.

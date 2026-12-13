@@ -152,6 +152,16 @@ and every other sensitive-looking key inside `remote_refs[]` (such as
 context-free allowlist, so `IsSensitiveKeyName` and `ValidateShareSafeKeys`
 keep rejecting them. Native and JSON-decoded payloads receive the same check.
 
+For `security_alert.secret_scanning_alert` facts whose schema major is `1`,
+the validator admits the root detector-name fields `secret_type` and
+`secret_type_display_name` as a string or null. They name the detector (for
+example `github_personal_access_token`), never the leaked value. The same kind
+also rejects raw-value-shaped keys (`snippet`, `match`, `value`, `raw`,
+`plaintext`, `resolution_comment`) at any depth and any schema version, on top
+of the generic check that rejects `secret`, `secret_value`, `raw_secret`, and
+`token`. The payload is metadata only, and errors name the key path, never the
+value.
+
 When a component manifest declares `payloadSchemaRef`, the in-tree host and
 `eshu component conform` additionally validate that fact's payload against the
 referenced `factschema/fixturepack` schema before publication or hosted

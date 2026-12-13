@@ -33,6 +33,14 @@ Tags for the new module use the Go subdirectory-module format after separate rel
 
 ### Fixed
 
+- Payload validation admits `secret_type` and `secret_type_display_name` at the
+  root of `security_alert.secret_scanning_alert` payloads at schema major `1`,
+  as string or null only (eshu-hq/eshu-sdk#110). Both name the detector, never
+  the leaked value. The same kind now rejects raw-value-shaped keys
+  (`snippet`, `match`, `value`, `raw`, `plaintext`, `resolution_comment`) at
+  any depth and any schema version, and the existing sensitive-key heuristic
+  still rejects `secret`, `secret_value`, `raw_secret`, and `token`. Errors
+  name the key path, never the value.
 - Payload validation admits the metadata-only Secret reference fields of
   `kubernetes_live.*` payloads at schema major `1` (eshu-hq/eshu#12233,
   eshu-hq/eshu-sdk#108): `secret_refs` on `pod_template`, `tls_secret_names`
