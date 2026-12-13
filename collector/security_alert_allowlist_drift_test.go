@@ -5,8 +5,6 @@ package collector
 
 import (
 	"encoding/json"
-	"errors"
-	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
@@ -25,17 +23,13 @@ var secretScanningSchemaPaths = []string{
 // out-of-tree collectors copy; it must pass host admission.
 var secretScanningFixturePayloadPath = filepath.Join("..", "factschema", "fixturepack", "payloads", "security_alert.secret_scanning_alert.valid.json")
 
-// requireFactschemaCheckout skips when the collector module runs outside the
-// repository checkout (for example from the module cache, where the sibling
-// factschema module is absent). Inside the checkout, the factschema go.mod
-// exists and every schema file is then required, so a moved or deleted schema
-// fails the drift test instead of skipping it.
+// requireFactschemaCheckout fails closed when the sibling factschema module is
+// absent: the drift tests compare against its files, so without them nothing is
+// proven. A missing or moved schema or fixture file fails at its own read.
 func requireFactschemaCheckout(t *testing.T) {
 	t.Helper()
-	if _, err := os.Stat(filepath.Join("..", "factschema", "go.mod")); errors.Is(err, fs.ErrNotExist) {
-		t.Skip("sibling factschema module not present; drift test runs in the repository checkout")
-	} else if err != nil {
-		t.Fatalf("stat factschema go.mod: %v", err)
+	if _, err := os.Stat(filepath.Join("..", "factschema", "go.mod")); err != nil {
+		t.Fatalf("stat sibling factschema go.mod (drift tests need the repository checkout): %v", err)
 	}
 }
 
