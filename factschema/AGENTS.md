@@ -64,9 +64,11 @@ remain independent from Eshu internals, mirroring `collector`'s
   `sbom.warning`, `attestation.statement`,
   `attestation.signature_verification`, `attestation.slsa_provenance` — see
   `sbom/v1/README.md` for which are wired versus typed-but-deferred), and the
-  security_alert family (`security_alert.repository_alert` — one kind, see
-  `securityalert/v1/README.md`; its single reducer decode site feeds both the
-  reconciliation read surface and the supply_chain_impact seeder), and the
+  security_alert family (`security_alert.repository_alert`, whose single
+  reducer decode site feeds both the reconciliation read surface and the
+  supply_chain_impact seeder, plus `security_alert.code_scanning_alert` and the
+  metadata-only, closed-key-set `security_alert.secret_scanning_alert` — see
+  `securityalert/v1/README.md`), and the
   observability family (`observability.declared_*` ×9,
   `observability.applied_resource`, `observability.applied_sync_state`,
   `observability.observed_*` ×5, `observability.contact_point`,

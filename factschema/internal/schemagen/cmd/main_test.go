@@ -156,3 +156,30 @@ func TestModuleRootContainsObservabilityAndIncidentV1NewSchemas(t *testing.T) {
 		}
 	}
 }
+
+func TestModuleRootContainsSupplyChainSchemas(t *testing.T) {
+	t.Parallel()
+
+	root, err := moduleRootDir()
+	if err != nil {
+		t.Fatalf("moduleRootDir() error = %v", err)
+	}
+
+	want := []string{
+		"security_alert.code_scanning_alert.v1.schema.json",
+		"security_alert.secret_scanning_alert.v1.schema.json",
+		"vulnerability.changed_name.v1.schema.json",
+	}
+
+	for _, name := range want {
+		path := filepath.Join(root, "schema", name)
+		info, err := os.Stat(path)
+		if err != nil {
+			t.Errorf("expected generated schema %s: %v", path, err)
+			continue
+		}
+		if info.Size() == 0 {
+			t.Errorf("generated schema %s is empty", path)
+		}
+	}
+}

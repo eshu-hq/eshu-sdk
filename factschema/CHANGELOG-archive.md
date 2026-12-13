@@ -3,7 +3,98 @@
 Older entries of the `github.com/eshu-hq/eshu-sdk/factschema` changelog, moved here so
 [CHANGELOG.md](CHANGELOG.md) stays under the repository file cap. The format and
 versioning policy are the ones stated in CHANGELOG.md. Entries run newest first, from
-`0.1.0-rc.13` back to `0.1.0`.
+`0.1.0-rc.15` back to `0.1.0`.
+
+## [0.1.0-rc.15] - 2026-11-04
+
+This tag is published. The `release` workflow ([run 41852031597](https://github.com/eshu-hq/eshu-sdk/actions/runs/41852031597))
+verified commit `10f6c1772aa1f6f15b3ced4d26f2a7a59ebc4818`, created the tag
+`factschema/v0.1.0-rc.15` at it on 2026-11-04, and ran its public-proxy proof,
+which succeeded. The public proxy lists the version and reports that commit as
+its origin; module zip checksum `h1:lJ99lFqDQtZd5YfCBLRJC2up31A9SDBzVaGr1qvKes4=`.
+It carries one additive change, four optional fields on an existing kind plus
+one fixture-pack payload, so the module bump is a minor step within the 0.1
+line (the release candidate counter moves from rc.14 to rc.15). No required
+field, existing field, stable key, schema version, or wire format changes; the
+generated schema only gains optional properties. Schema file digest (SHA-256)
+at this source: `schema/vulnerability.source_snapshot.v1.schema.json`
+`17905bba18014b479b61b3709747130877842a8d3f41ca5336b2c65ad8eeeead`.
+
+### Added
+
+- `vulnerability.source_snapshot` gains four optional fields, `license`,
+  `attribution`, `cache_expires_at`, and `cache_mode` (core eshu-hq/eshu#9958,
+  Phase 4 item 4.0 of eshu-hq/eshu#9209, additive minor, no decode shim).
+  `license` names the terms the source's data was collected under: an SPDX
+  identifier such as `CC0-1.0`, a `LicenseRef-` identifier where the source
+  publishes terms with no SPDX identifier, or `NOASSERTION` where no stated
+  license was found. It describes the source, not each record, and it is a
+  disclosure carried with the snapshot, not an access decision; no reader
+  enforces it. `attribution` is one plain-text credit line. `cache_expires_at`
+  and `cache_mode` were already written by the cache-wrapping layer but absent
+  from the typed struct. A snapshot without the keys decodes as before, with nil
+  fields, and a value of the wrong JSON type now fails the decode as
+  `input_invalid`.
+- The fixture pack gains `payloads/source_terms_golden.json` and
+  `SourceTermsGolden()`: the per-source `license` and `attribution` that the
+  `osv`, `nvd`, `cisa_kev`, and `first_epss` snapshots carry (SHA-256
+  `2c60495311714fcac206c7df467657c8d7e0430370a4cd21554374046ee5b335`). Core and
+  the extracted collector each replay it against their own snapshot builder.
+  The NVD paging golden's expected `source_snapshot` payload gains the same two
+  keys, so its digest moves to
+  `2c7c83dcfd8905ae7eddb753268fcbb0485e2cbda37839659e9ceacb3233c76a`; a
+  consumer pinned to rc.14 keeps the old bytes and the old expectation.
+
+## [0.1.0-rc.14] - 2026-11-04
+
+This tag is published. The `release` workflow ([run 41750345061](https://github.com/eshu-hq/eshu-sdk/actions/runs/41750345061))
+verified commit `dd82190ef9192564c410c32892e3b2caf0751d27`, created the tag
+`factschema/v0.1.0-rc.14` at it on 2026-11-04, and ran its public-proxy proof.
+The first two proof attempts ran before `proxy.golang.org` had indexed the tag
+and failed with a 404; a re-run of the proof job after the proxy served the
+version succeeded, and the run concluded success. The public proxy lists the
+version and reports that commit as its origin.
+It carries two additive changes: three optional fields on an existing kind and
+one fixture-pack payload, so the module bump is a minor step within the 0.1
+line (the release candidate counter moves from rc.13 to rc.14). No required
+field, existing field, stable key, schema version, or wire format changes; the
+generated schema only gains optional properties. File digests (SHA-256) at this
+source:
+`schema/vulnerability.cve.v1.schema.json` `5bc338252fd10e126ad4aef9e0de7305fd50c6f2984565c76e2dd3edd8ef8941`,
+`fixturepack/payloads/osv_identity_edges_golden.json` `3df283f40ecbe08dcd559bd3e3500c865411d247d8e644383c52fda8b3266010`.
+
+### Added
+
+- `vulnerability.cve` gains three optional raw identity-edge fields, `aliases`,
+  `related`, and `upstream` (core eshu-hq/eshu#9954, Phase 3 item 3.1 of
+  eshu-hq/eshu#9209, additive minor, no decode shim). Each is a string array
+  copied from the OSV record field of the same name; the collector trims each
+  value, drops blanks and duplicates, and sorts the list, and writes the edges
+  without interpreting them. An absent key, a null, and an empty list read
+  alike. `aliases` is a symmetric identity edge: the ids name the same
+  advisory, and it is the only edge a reducer may group advisories through.
+  `related` is display-only and never groups, keys, or enriches. `upstream` is
+  directed: this distro or downstream record names the upstream CVEs it
+  repackages, and a reducer may pass CVE enrichment down to this record, never
+  up. `upstream` is never an alias or a correlation anchor; folding it into the
+  symmetric set over-merged advisory groups in osv.dev (core
+  `docs/internal/design/advisory-intelligence-correlation-plan.md` section 4.2).
+  A fact without the keys decodes as before, with nil fields, and an unknown
+  extra key is still ignored. A value of the wrong JSON type (a string, a
+  number, an object, or a non-string element) now fails the decode and
+  quarantines the fact as `input_invalid`, where the extra key used to be
+  ignored; a conforming collector emits a string array or null. An rc.13 reader
+  ignores the keys, so a producer may emit them before every reader reads them.
+
+- Fixture-pack payload `payloads/osv_identity_edges_golden.json` and the
+  accessor `OSVIdentityEdgesGolden()` (core eshu-hq/eshu#9954), byte-identical
+  to the core copy. Seven synthetic OSV records and the `aliases`, `related`,
+  `upstream`, and `status` a conforming OSV collector writes for each:
+  `aliases` and `related` are always written, an empty list as JSON `null`;
+  `upstream` is written only when it has an id; `status` is `withdrawn` only for
+  a record with a non-blank `withdrawn` timestamp. A DSA bundle of CVEs is
+  `upstream`, not `aliases`. The pack test derives every expected field from
+  the case record and pins the file digest.
 
 ## [0.1.0-rc.13] - 2026-11-03
 

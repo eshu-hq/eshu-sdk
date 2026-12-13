@@ -136,7 +136,10 @@ func (p propertySchema) validateEnum(field string, value any) error {
 		return fmt.Errorf("field %q has unsupported enum value type %s", field, jsonTypeOf(value))
 	}
 	if _, ok := p.enum.values[typed]; !ok {
-		return fmt.Errorf("field %q has value %v outside the allowed enum", field, value)
+		// Never echo the rejected value: a collector that forwards a raw
+		// credential into a closed enum field must not have it copied into
+		// host logs, findings, or dead-letter records.
+		return fmt.Errorf("field %q has a value outside the allowed enum", field)
 	}
 	return nil
 }
@@ -152,7 +155,9 @@ func validateStringFormat(field, format string, value any) error {
 	switch format {
 	case "date-time":
 		if _, err := time.Parse(time.RFC3339Nano, typed); err != nil {
-			return fmt.Errorf("field %q is not a valid date-time: %w", field, err)
+			// time.ParseError quotes the input, so it is not wrapped: the
+			// rejected value must never reach host logs or findings.
+			return fmt.Errorf("field %q is not a valid RFC 3339 date-time", field)
 		}
 	default:
 		return fmt.Errorf("field %q uses unsupported string format %q", field, format)

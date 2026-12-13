@@ -64,7 +64,7 @@ func validateKubernetesLiveField(value any, key, path, kind, schema string) (boo
 		if shape == kubernetesLiveNameList {
 			return true, validateKubernetesLiveNameList(value)
 		}
-		return true, validateKubernetesLiveName(value)
+		return true, validateStringOrNull(value)
 	}
 	if kind == kubernetesLiveExternalSecretKind && key == kubernetesLiveRemoteRefsKey {
 		return validateExternalSecretRemoteRefs(value, path, kind, schema)
@@ -97,7 +97,12 @@ func validateKubernetesLiveNameList(value any) error {
 	return errCanonicalPayloadRequired
 }
 
-func validateKubernetesLiveName(value any) error {
+// validateStringOrNull admits a string or JSON null. It is the shared value
+// check behind the kubernetes_live name carve-outs and the security_alert
+// secret scanning detector-name carve-out. A type whose JSON shape is not
+// known natively defers to the canonical wire form, and the error never
+// echoes the value.
+func validateStringOrNull(value any) error {
 	switch value.(type) {
 	case nil, string:
 		return nil
@@ -187,7 +192,7 @@ func walkExternalSecretRemoteRef(ref map[string]any, path, kind, schema string) 
 	for key, child := range ref {
 		childPath := payloadKeyPath(path, key)
 		if key == kubernetesLiveSecretKeyField {
-			if err := validateKubernetesLiveName(child); err != nil {
+			if err := validateStringOrNull(child); err != nil {
 				return fmt.Errorf("%s: %w", childPath, err)
 			}
 			continue
@@ -232,7 +237,7 @@ func validatePlatformResourceCrossplane(value any, path, kind, schema string) (b
 		for key, child := range obj {
 			childPath := payloadKeyPath(path, key)
 			if key == kubernetesLiveCredentialSecretField {
-				if err := validateKubernetesLiveName(child); err != nil {
+				if err := validateStringOrNull(child); err != nil {
 					return true, fmt.Errorf("%s: %w", childPath, err)
 				}
 				continue

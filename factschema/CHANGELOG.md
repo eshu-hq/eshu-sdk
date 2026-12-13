@@ -26,8 +26,56 @@ version — pinning this module pins the fixture pack too.
 
 ## [Unreleased]
 
+## [0.1.0-rc.24] - 2026-12-13
+
+Adopting `security_alert.secret_scanning_alert` requires a lockstep
+`github.com/eshu-hq/eshu-sdk/collector` pin. The kind is admission-first: a
+host must run a `collector` version at or after the eshu-hq/eshu-sdk#110 merge
+commit, which closes the kind's root-key set to the declared fields, before
+any producer emits it. An older host admits undeclared root keys (for example
+`excerpt`, `context`, or `token_count`) and commits them to fact storage before
+this decoder rejects them as `input_invalid`. Pin this `factschema` candidate
+and that `collector` commit together in every producer and host.
+
 ### Added
 
+- `securityalert/v1` adds `security_alert.code_scanning_alert`
+  (`CodeScanningAlert`, `FactKindSecurityAlertCodeScanningAlert`,
+  `DecodeSecurityAlertCodeScanningAlert`,
+  `EncodeSecurityAlertCodeScanningAlert`) and
+  `security_alert.secret_scanning_alert` (`SecretScanningAlert`,
+  `FactKindSecurityAlertSecretScanningAlert`,
+  `DecodeSecurityAlertSecretScanningAlert`,
+  `EncodeSecurityAlertSecretScanningAlert`, `KnownSecretValidities`,
+  `KnownSecretResolutions`), both at schema `1.0.0`. Decode rejects a blank
+  `repository_id`, `rule_id`, or `secret_type` as `input_invalid`. The secret
+  scanning contract is metadata only: no field can carry a raw secret or
+  snippet, `validity` and `resolution` are closed enums, and its decode rejects
+  any undeclared payload key as `input_invalid` without echoing the value.
+  Includes canonical and `fixturepack` JSON Schemas, fixtures, and
+  redaction-canary tests (eshu-hq/eshu-sdk#110).
+- `vulnerability/v1` adds `vulnerability.changed_name` (`ChangedName`,
+  `FactKindVulnerabilityChangedName`, `DecodeVulnerabilityChangedName`,
+  `EncodeVulnerabilityChangedName`) at schema `1.0.0`, byte-identical to core's
+  in-tree schema, so the OSV delta poller's facts pass admission
+  (eshu-hq/eshu-sdk#110).
+- Optional, backward-compatible fields (eshu-hq/eshu-sdk#110):
+  `oci_registry.image_manifest` (`annotations`, `subject`, `os`,
+  `architecture`, `variant`, `created`, `licenses`, `vendor`,
+  `base_image_name`, `base_image_digest`, `source_repository`,
+  `source_revision`); `oci_registry.image_index` (the same provenance fields
+  without the platform triple, plus `platform_manifests` of
+  `PlatformManifest`); `oci_registry.image_descriptor` (`annotations`,
+  `subject`, `os`, `architecture`, `variant`); `ci.run` (`workflow_id`,
+  `workflow_path`, `triggering_actor`, `head_commit`, `pull_requests`,
+  `referenced_workflows`); `ci.deployment_event` (`provider_repository_id`);
+  `attestation.signature_verification` (`dsse_envelope_verified`,
+  `verifier_identity`, `issuer`, `subject_alternative_name`,
+  `rekor_log_index`, `rekor_log_id`, `rekor_integrated_time`,
+  `transparency_log_verified`); `package_registry.package` (`licenses`,
+  `maintainers`); `package_registry.package_version` (`licenses`,
+  `attestations_present`). `ociregistryv1.ProvenanceAnnotationKeys` lists the
+  standard OCI provenance annotation keys.
 - `aws/v1` adds `aws_service_attempt` (`ServiceAttempt`,
   `FactKindAWSServiceAttempt`, `DecodeAWSServiceAttempt`,
   `EncodeAWSServiceAttempt`): one service collection attempt per account and
@@ -35,6 +83,11 @@ version — pinning this module pins the fixture pack too.
   Decode rejects an unknown `outcome`, or a blank `account_id`, `region`, or
   `service_kind`, as `input_invalid`. Includes canonical and `fixturepack` JSON
   Schemas and valid/invalid fixtures (Part of eshu-hq/eshu#12522).
+
+## [0.1.0-rc.23] - 2026-12-12
+
+### Added
+
 - `kuberneteslive/v1` adds `kubernetes_live.platform_resource`
   (`PlatformResource`, `FactKindKubernetesLivePlatformResource`,
   `DecodeKubernetesLivePlatformResource`, `EncodeKubernetesLivePlatformResource`),
@@ -400,97 +453,6 @@ payload schema changes. File digest (SHA-256) at this source:
   source table must add the `ghsa` row to pass, so a consumer pinned to rc.15
   keeps the old bytes and the old expectation.
 
-## [0.1.0-rc.15] - 2026-11-04
-
-This tag is published. The `release` workflow ([run 41852031597](https://github.com/eshu-hq/eshu-sdk/actions/runs/41852031597))
-verified commit `10f6c1772aa1f6f15b3ced4d26f2a7a59ebc4818`, created the tag
-`factschema/v0.1.0-rc.15` at it on 2026-11-04, and ran its public-proxy proof,
-which succeeded. The public proxy lists the version and reports that commit as
-its origin; module zip checksum `h1:lJ99lFqDQtZd5YfCBLRJC2up31A9SDBzVaGr1qvKes4=`.
-It carries one additive change, four optional fields on an existing kind plus
-one fixture-pack payload, so the module bump is a minor step within the 0.1
-line (the release candidate counter moves from rc.14 to rc.15). No required
-field, existing field, stable key, schema version, or wire format changes; the
-generated schema only gains optional properties. Schema file digest (SHA-256)
-at this source: `schema/vulnerability.source_snapshot.v1.schema.json`
-`17905bba18014b479b61b3709747130877842a8d3f41ca5336b2c65ad8eeeead`.
-
-### Added
-
-- `vulnerability.source_snapshot` gains four optional fields, `license`,
-  `attribution`, `cache_expires_at`, and `cache_mode` (core eshu-hq/eshu#9958,
-  Phase 4 item 4.0 of eshu-hq/eshu#9209, additive minor, no decode shim).
-  `license` names the terms the source's data was collected under: an SPDX
-  identifier such as `CC0-1.0`, a `LicenseRef-` identifier where the source
-  publishes terms with no SPDX identifier, or `NOASSERTION` where no stated
-  license was found. It describes the source, not each record, and it is a
-  disclosure carried with the snapshot, not an access decision; no reader
-  enforces it. `attribution` is one plain-text credit line. `cache_expires_at`
-  and `cache_mode` were already written by the cache-wrapping layer but absent
-  from the typed struct. A snapshot without the keys decodes as before, with nil
-  fields, and a value of the wrong JSON type now fails the decode as
-  `input_invalid`.
-- The fixture pack gains `payloads/source_terms_golden.json` and
-  `SourceTermsGolden()`: the per-source `license` and `attribution` that the
-  `osv`, `nvd`, `cisa_kev`, and `first_epss` snapshots carry (SHA-256
-  `2c60495311714fcac206c7df467657c8d7e0430370a4cd21554374046ee5b335`). Core and
-  the extracted collector each replay it against their own snapshot builder.
-  The NVD paging golden's expected `source_snapshot` payload gains the same two
-  keys, so its digest moves to
-  `2c7c83dcfd8905ae7eddb753268fcbb0485e2cbda37839659e9ceacb3233c76a`; a
-  consumer pinned to rc.14 keeps the old bytes and the old expectation.
-
-## [0.1.0-rc.14] - 2026-11-04
-
-This tag is published. The `release` workflow ([run 41750345061](https://github.com/eshu-hq/eshu-sdk/actions/runs/41750345061))
-verified commit `dd82190ef9192564c410c32892e3b2caf0751d27`, created the tag
-`factschema/v0.1.0-rc.14` at it on 2026-11-04, and ran its public-proxy proof.
-The first two proof attempts ran before `proxy.golang.org` had indexed the tag
-and failed with a 404; a re-run of the proof job after the proxy served the
-version succeeded, and the run concluded success. The public proxy lists the
-version and reports that commit as its origin.
-It carries two additive changes: three optional fields on an existing kind and
-one fixture-pack payload, so the module bump is a minor step within the 0.1
-line (the release candidate counter moves from rc.13 to rc.14). No required
-field, existing field, stable key, schema version, or wire format changes; the
-generated schema only gains optional properties. File digests (SHA-256) at this
-source:
-`schema/vulnerability.cve.v1.schema.json` `5bc338252fd10e126ad4aef9e0de7305fd50c6f2984565c76e2dd3edd8ef8941`,
-`fixturepack/payloads/osv_identity_edges_golden.json` `3df283f40ecbe08dcd559bd3e3500c865411d247d8e644383c52fda8b3266010`.
-
-### Added
-
-- `vulnerability.cve` gains three optional raw identity-edge fields, `aliases`,
-  `related`, and `upstream` (core eshu-hq/eshu#9954, Phase 3 item 3.1 of
-  eshu-hq/eshu#9209, additive minor, no decode shim). Each is a string array
-  copied from the OSV record field of the same name; the collector trims each
-  value, drops blanks and duplicates, and sorts the list, and writes the edges
-  without interpreting them. An absent key, a null, and an empty list read
-  alike. `aliases` is a symmetric identity edge: the ids name the same
-  advisory, and it is the only edge a reducer may group advisories through.
-  `related` is display-only and never groups, keys, or enriches. `upstream` is
-  directed: this distro or downstream record names the upstream CVEs it
-  repackages, and a reducer may pass CVE enrichment down to this record, never
-  up. `upstream` is never an alias or a correlation anchor; folding it into the
-  symmetric set over-merged advisory groups in osv.dev (core
-  `docs/internal/design/advisory-intelligence-correlation-plan.md` section 4.2).
-  A fact without the keys decodes as before, with nil fields, and an unknown
-  extra key is still ignored. A value of the wrong JSON type (a string, a
-  number, an object, or a non-string element) now fails the decode and
-  quarantines the fact as `input_invalid`, where the extra key used to be
-  ignored; a conforming collector emits a string array or null. An rc.13 reader
-  ignores the keys, so a producer may emit them before every reader reads them.
-
-- Fixture-pack payload `payloads/osv_identity_edges_golden.json` and the
-  accessor `OSVIdentityEdgesGolden()` (core eshu-hq/eshu#9954), byte-identical
-  to the core copy. Seven synthetic OSV records and the `aliases`, `related`,
-  `upstream`, and `status` a conforming OSV collector writes for each:
-  `aliases` and `related` are always written, an empty list as JSON `null`;
-  `upstream` is written only when it has an id; `status` is `withdrawn` only for
-  a record with a non-blank `withdrawn` timestamp. A DSA bundle of CVEs is
-  `upstream`, not `aliases`. The pack test derives every expected field from
-  the case record and pins the file digest.
-
 ## Older entries
 
-Entries from `0.1.0-rc.13` back to `0.1.0` are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
+Entries from `0.1.0-rc.15` back to `0.1.0` are in [CHANGELOG-archive.md](CHANGELOG-archive.md).

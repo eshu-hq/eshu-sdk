@@ -107,7 +107,9 @@ func isStrictNonEmptyRequiredKind(factKind string) bool {
 		FactKindIncidentRoutingObservedPagerDutySchedule,
 		FactKindIncidentRoutingObservedPagerDutyServiceDependency,
 		FactKindIncidentAlert,
-		FactKindAWSServiceAttempt:
+		FactKindAWSServiceAttempt,
+		FactKindSecurityAlertCodeScanningAlert,
+		FactKindSecurityAlertSecretScanningAlert:
 		return true
 	default:
 		return false
