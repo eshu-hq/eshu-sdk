@@ -152,15 +152,27 @@ and every other sensitive-looking key inside `remote_refs[]` (such as
 context-free allowlist, so `IsSensitiveKeyName` and `ValidateShareSafeKeys`
 keep rejecting them. Native and JSON-decoded payloads receive the same check.
 
-For `security_alert.secret_scanning_alert` facts whose schema major is `1`,
-the validator admits the root detector-name fields `secret_type` and
-`secret_type_display_name` as a string or null. They name the detector (for
-example `github_personal_access_token`), never the leaked value. The same kind
-also rejects raw-value-shaped keys (`snippet`, `match`, `value`, `raw`,
-`plaintext`, `resolution_comment`) at any depth and any schema version, on top
-of the generic check that rejects `secret`, `secret_value`, `raw_secret`, and
-`token`. The payload is metadata only, and errors name the key path, never the
-value.
+For `security_alert.secret_scanning_alert` facts on the schema `1.x` line
+(prereleases included), the validator enforces a closed root-key allowlist:
+only the declared fields of factschema `securityalert/v1.SecretScanningAlert`
+are admitted, and any other root key fails closed before the context-free
+redaction allowlist runs, so `token_count`, `token_policy_join_keys`,
+`excerpt`, `context`, and free-text comment fields are all rejected on this
+kind. Declared values must be a scalar, null, or an array of strings; nested
+objects fail closed. A drift test keeps the allowlist equal to the properties
+of `factschema/schema/security_alert.secret_scanning_alert.v1.schema.json`.
+The kind is admission-first: a new field lands in this allowlist and in the
+factschema decoder, and the host deploys that `collector` version, before any
+collector emits the field.
+
+At schema release versions `1.x.y` the validator admits the root detector-name
+fields `secret_type` and `secret_type_display_name` as a string or null. They
+name the detector (for example `github_personal_access_token`), never the
+leaked value. The same kind also rejects raw-value-shaped keys (`snippet`,
+`match`, `value`, `raw`, `plaintext`, `resolution_comment`) at any depth and
+any schema version, on top of the generic check that rejects `secret`,
+`secret_value`, `raw_secret`, and `token`. The payload is metadata only, and
+errors name the key path, never the value.
 
 When a component manifest declares `payloadSchemaRef`, the in-tree host and
 `eshu component conform` additionally validate that fact's payload against the

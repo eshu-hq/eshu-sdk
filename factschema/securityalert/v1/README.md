@@ -41,10 +41,33 @@ required field as `input_invalid`.
 2. `DecodeSecurityAlertSecretScanningAlert` is closed-world: any payload key
    the struct does not declare dead-letters as `input_invalid`. Its errors name
    the key, never the value.
-3. The collector module admits `secret_type` and `secret_type_display_name`
-   only on this kind at schema major 1, as string or null, and rejects
+3. The collector module closes the root key set on the schema `1.x` line
+   (prereleases included): only the fields `SecretScanningAlert` declares are
+   admitted, values must be a scalar, null, or an array of strings, and any
+   undeclared root key fails closed before the context-free redaction
+   allowlist (`token_count`, `token_policy_join_keys`, ...) can exempt it. It
+   admits `secret_type` and `secret_type_display_name` only on this kind at
+   schema release versions `1.x.y`, as string or null, and rejects
    raw-value-shaped keys (`snippet`, `match`, `value`, `raw`, `plaintext`,
-   `resolution_comment`) at any depth.
+   `resolution_comment`) at any depth. A drift test in the collector module
+   keeps its allowlist equal to this schema's properties.
+
+### Reader-first rollout and the collector pin
+
+`security_alert.secret_scanning_alert` is **reader-first / admission-first**.
+A new field must land in both the `collector` closed root-key allowlist
+(`collector/security_alert_validation.go`) and this package's struct and
+decoder, and that version must be deployed to the host, before any collector
+emits the field. A collector that emits it earlier is rejected at host
+admission, and a field admitted without the decoder change dead-letters as
+`input_invalid`.
+
+Any producer or host adopting this kind must pin
+`github.com/eshu-hq/eshu-sdk/collector` at or after the eshu-hq/eshu-sdk#110
+merge commit, in lockstep with this `factschema` version. An older `collector`
+pin does not enforce the closed allowlist, so it would admit undeclared root
+keys (for example `excerpt` or `token_count`) and commit them to fact storage
+before this decoder rejects them.
 
 The JSON Schema stays open at the top level like every other schema here:
 collector conformance refuses `additionalProperties: false`. The schema

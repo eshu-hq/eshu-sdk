@@ -33,14 +33,30 @@ Tags for the new module use the Go subdirectory-module format after separate rel
 
 ### Fixed
 
-- Payload validation admits `secret_type` and `secret_type_display_name` at the
-  root of `security_alert.secret_scanning_alert` payloads at schema major `1`,
-  as string or null only (eshu-hq/eshu-sdk#110). Both name the detector, never
-  the leaked value. The same kind now rejects raw-value-shaped keys
-  (`snippet`, `match`, `value`, `raw`, `plaintext`, `resolution_comment`) at
-  any depth and any schema version, and the existing sensitive-key heuristic
-  still rejects `secret`, `secret_value`, `raw_secret`, and `token`. Errors
-  name the key path, never the value.
+- Payload validation closes the root of `security_alert.secret_scanning_alert`
+  payloads on the schema `1.x` line, prereleases included
+  (eshu-hq/eshu-sdk#110). Only the declared fields of factschema
+  `securityalert/v1.SecretScanningAlert` are admitted; any other root key
+  (such as `excerpt`, `context`, `body`,
+  `push_protection_bypass_request_comment`, or the redaction-allowlisted
+  `token_count` and `token_policy_join_keys`) fails closed before the
+  context-free redaction allowlist runs. Declared values must be a scalar,
+  null, or an array of strings; nested objects fail closed. A drift test pins
+  the allowlist to the factschema JSON Schema properties. This is
+  admission-first: a host must deploy a `collector` pin at or after the #110
+  merge commit before any collector emits this kind, and a new field must
+  land in this allowlist and the factschema decoder before it is emitted.
+- `secret_type` and `secret_type_display_name` are admitted at the root of
+  that kind at schema release versions `1.x.y` as string or null only. Both
+  name the detector, never the leaked value. The same kind rejects
+  raw-value-shaped keys (`snippet`, `match`, `value`, `raw`, `plaintext`,
+  `resolution_comment`) at any depth and any schema version, and the existing
+  sensitive-key heuristic still rejects `secret`, `secret_value`,
+  `raw_secret`, and `token`. Errors name the key path, never the value.
+- Conformance payload schema validation no longer echoes a rejected value: an
+  out-of-enum value and a malformed `date-time` string are reported by field
+  name only, so a credential forwarded into a closed field never reaches host
+  logs or findings.
 - Payload validation admits the metadata-only Secret reference fields of
   `kubernetes_live.*` payloads at schema major `1` (eshu-hq/eshu#12233,
   eshu-hq/eshu-sdk#108): `secret_refs` on `pod_template`, `tls_secret_names`

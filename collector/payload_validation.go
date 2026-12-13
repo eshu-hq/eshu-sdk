@@ -54,10 +54,11 @@ func walkFactPayload(value any, path, kind, schema string, depth int) error {
 					}
 					continue
 				}
-				if handled, err := validateSecretScanningDetectorField(child, key, kind, schema); handled {
-					if err != nil {
-						return fmt.Errorf("%s: %w", childPath, err)
-					}
+				skipGeneric, err := admitSecretScanningRootField(child, key, childPath, kind, schema)
+				if err != nil {
+					return err
+				}
+				if skipGeneric {
 					continue
 				}
 			}

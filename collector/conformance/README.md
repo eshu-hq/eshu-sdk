@@ -28,7 +28,9 @@ v1alpha3 when the manifest declares that runtime protocol):
   closed (`payload_schema_invalid`) on a missing required field, a wrong-typed
   field, a string/null value outside its declared enum, or a schema construct the
   validator cannot interpret (it never passes a payload it could not actually
-  validate). A manifest fact that declares
+  validate). Errors name the offending field, never the rejected value, so a
+  credential forwarded into a closed field never reaches host logs or findings.
+  A manifest fact that declares
   `payloadSchemaRef` must have a `PayloadSchemas` entry keyed by that emitted
   kind, so callers cannot claim payload-shape proof without supplying the schema
   bytes. A kind with no supplied schema and no declared `payloadSchemaRef` is not
