@@ -174,6 +174,20 @@ any schema version, on top of the generic check that rejects `secret`,
 `secret_value`, `raw_secret`, and `token`. The payload is metadata only, and
 errors name the key path, never the value.
 
+For context-free value-bound metadata keys in `redactionSafePayloadKeys`, the
+validator admits only the exact safe value shape and rejects every other type
+or string fail-closed:
+
+- `env_from_secret`, `bearer_token_authentication_enabled`, and
+  `resource_is_secret` (`gcp_iam_permission_policy` v1): plain Go `bool` or
+  untyped `nil`.
+- `http_tokens` and `imds_http_tokens`: exact plain Go string `"required"` or
+  `"optional"`, or untyped `nil`.
+- `secret_mount_count` and `dns_authorization_count`
+  (`gcp_cloud_resource.attributes`): non-negative whole numeric count (plain Go
+  integer, finite non-negative whole float, non-negative integer `json.Number`)
+  or untyped `nil`.
+
 When a component manifest declares `payloadSchemaRef`, the in-tree host and
 `eshu component conform` additionally validate that fact's payload against the
 referenced `factschema/fixturepack` schema before publication or hosted

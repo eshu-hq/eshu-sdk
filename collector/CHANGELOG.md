@@ -33,6 +33,15 @@ Tags for the new module use the Go subdirectory-module format after separate rel
 
 ### Fixed
 
+- Payload validation admits the redaction-safe GCP metadata-only keys
+  `resource_is_secret` as plain Go `bool` (or untyped `nil`) on
+  `gcp_iam_permission_policy` v1 payloads, and `secret_mount_count` and
+  `dns_authorization_count` as non-negative whole numeric counts (or untyped
+  `nil`) in `gcp_cloud_resource.attributes` payloads (eshu-hq/eshu#12265):
+  these fields record only whether a target resource is a Secret Manager secret
+  or how many secret mounts / DNS authorizations exist, and never carry secret
+  values or credentials. Any string, wrong type, negative number, fractional
+  number, or non-finite float under those keys is still rejected fail-closed.
 - Payload validation closes the root of `security_alert.secret_scanning_alert`
   payloads on the schema `1.x` line, prereleases included
   (eshu-hq/eshu-sdk#110). Only the declared fields of factschema

@@ -3,6 +3,12 @@
 
 package collector
 
+import (
+	"encoding/json"
+	"math"
+	"strconv"
+)
+
 // IsSensitiveKeyName reports whether key matches the context-free sensitive
 // name heuristic: a case-insensitive match against sensitiveQueryPattern
 // (token|secret|password|credential|api[_-]?key|authorization) that is not
@@ -81,17 +87,36 @@ var redactionSafePayloadKeys = map[string]struct{}{
 	// (eshu-hq/eshu#12317). Value-bound to exact plain Go string
 	// "required"/"optional" or untyped nil; see redactionSafeValue.
 	"imds_http_tokens": {},
+	// resource_is_secret is a bool on gcp_iam_permission_policy v1 recording
+	// only whether the target GCP resource is a Secret Manager secret, never a
+	// secret value, so "secret" is a false positive (eshu-hq/eshu#12265).
+	// Value-bound to plain Go bool or untyped nil; see redactionSafeValue.
+	"resource_is_secret": {},
+	// secret_mount_count is a non-negative integer count of mounted secrets in
+	// gcp_cloud_resource.attributes (Cloud Run / Cloud Functions), never a
+	// secret value, so "secret" is a false positive (eshu-hq/eshu#12265).
+	// Value-bound to a non-negative whole numeric count or untyped nil; see
+	// redactionSafeValue.
+	"secret_mount_count": {},
+	// dns_authorization_count is a non-negative integer count of DNS
+	// authorizations in gcp_cloud_resource.attributes (Certificate Manager),
+	// never a credential, so "authorization" is a false positive
+	// (eshu-hq/eshu#12265). Value-bound to a non-negative whole numeric count
+	// or untyped nil; see redactionSafeValue.
+	"dns_authorization_count": {},
 }
 
 // redactionValueBoundKeys is the subset of redactionSafePayloadKeys whose
 // carve-out is value-bound: these keys admit only plain Go bool (or untyped
 // nil) because any other type under such a name could be a credential.
 // Every entry here must also appear in redactionSafePayloadKeys and must not
-// overlap redactionIMDSModeBoundKeys; the drift-pinning test enforces these
-// collections stay in sync so a future bool entry cannot fail open.
+// overlap redactionIMDSModeBoundKeys or redactionCountBoundKeys; the
+// drift-pinning test enforces these collections stay in sync so a future bool
+// entry cannot fail open.
 var redactionValueBoundKeys = map[string]struct{}{
 	"env_from_secret":                     {},
 	"bearer_token_authentication_enabled": {},
+	"resource_is_secret":                  {},
 }
 
 // redactionIMDSModeBoundKeys is the subset of redactionSafePayloadKeys whose
@@ -99,19 +124,33 @@ var redactionValueBoundKeys = map[string]struct{}{
 // exact plain Go string "required" or "optional" (or untyped nil) because any
 // other string or type under such a name could be a credential. Every entry
 // here must also appear in redactionSafePayloadKeys and must not overlap
-// redactionValueBoundKeys; the drift-pinning test enforces these collections
-// stay in sync so a future entry cannot fail open.
+// redactionValueBoundKeys or redactionCountBoundKeys; the drift-pinning test
+// enforces these collections stay in sync so a future entry cannot fail open.
 var redactionIMDSModeBoundKeys = map[string]struct{}{
 	"http_tokens":      {},
 	"imds_http_tokens": {},
 }
 
+// redactionCountBoundKeys is the subset of redactionSafePayloadKeys whose
+// carve-out is value-bound to a non-negative whole numeric count (or untyped
+// nil): any string, boolean, negative number, fractional number, non-finite
+// float, pointer, named numeric type, map, or slice fails closed because a
+// credential could hide under such a name. Every entry here must also appear
+// in redactionSafePayloadKeys and must not overlap redactionValueBoundKeys or
+// redactionIMDSModeBoundKeys; the drift-pinning test enforces these
+// collections stay in sync so a future entry cannot fail open.
+var redactionCountBoundKeys = map[string]struct{}{
+	"secret_mount_count":      {},
+	"dns_authorization_count": {},
+}
+
 // redactionSafeValue reports whether value falls inside an allowlisted key's
 // carve-out. Most allowlisted keys admit any value; keys in
-// redactionValueBoundKeys admit only plain Go bool (or untyped nil), and keys
-// in redactionIMDSModeBoundKeys admit only exact plain Go string "required" or
-// "optional" (or untyped nil) — any other value there could be a credential.
-// Non-allowlisted keys are never safe.
+// redactionValueBoundKeys admit only plain Go bool (or untyped nil), keys in
+// redactionIMDSModeBoundKeys admit only exact plain Go string "required" or
+// "optional" (or untyped nil), and keys in redactionCountBoundKeys admit only
+// non-negative whole numeric counts (or untyped nil) — any other value there
+// could be a credential. Non-allowlisted keys are never safe.
 func redactionSafeValue(key string, value any) bool {
 	if _, safe := redactionSafePayloadKeys[key]; !safe {
 		return false
@@ -134,5 +173,44 @@ func redactionSafeValue(key string, value any) bool {
 			return false
 		}
 	}
+	if _, bound := redactionCountBoundKeys[key]; bound {
+		return isNonNegativeWholeCount(value)
+	}
 	return true
+}
+
+func isNonNegativeWholeCount(value any) bool {
+	switch typed := value.(type) {
+	case nil:
+		return true
+	case int:
+		return typed >= 0
+	case int8:
+		return typed >= 0
+	case int16:
+		return typed >= 0
+	case int32:
+		return typed >= 0
+	case int64:
+		return typed >= 0
+	case uint, uint8, uint16, uint32, uint64:
+		return true
+	case float32:
+		f := float64(typed)
+		return !math.IsNaN(f) && !math.IsInf(f, 0) && f >= 0 && math.Trunc(f) == f
+	case float64:
+		return !math.IsNaN(typed) && !math.IsInf(typed, 0) && typed >= 0 && math.Trunc(typed) == typed
+	case json.Number:
+		return isNonNegativeJSONInteger(string(typed))
+	default:
+		return false
+	}
+}
+
+func isNonNegativeJSONInteger(raw string) bool {
+	if raw == "" || (len(raw) > 1 && raw[0] == '0') {
+		return false
+	}
+	_, err := strconv.ParseUint(raw, 10, 64)
+	return err == nil
 }
