@@ -147,6 +147,7 @@ var allDecodedKinds = []string{
 	FactKindVaultAuthMount,
 	FactKindVaultIdentityEntity,
 	FactKindVaultIdentityAlias,
+	FactKindVaultIdentityGroup,
 	FactKindVaultSecretEngineMount,
 	FactKindSecretsIAMCoverageWarning,
 	FactKindWorkItemRecord,

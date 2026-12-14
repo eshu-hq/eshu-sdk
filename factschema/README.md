@@ -62,6 +62,16 @@ from a source that supplies one. The FIRST API does not supply it. The
 fact-schema codec validates its string shape. Selection among observations
 belongs to the consumer; this module preserves each observation as supplied.
 
+Optional plaintext structural fields (eshu-hq/eshu-sdk#111) sit next to the
+fingerprint fields on the GCP DNS, IAM policy, and image kinds, every Vault
+kind, the Jira `work_item.record` and `work_item.external_link` kinds, and the
+documentation document, section, and link kinds. The new
+`vault_identity_group` kind (schema `1.0.0`) types Vault identity groups. No
+added key name matches the collector's sensitive-key heuristic, Vault payloads
+never carry secret values or credentials, and work-item payloads never carry
+email addresses or URL query credentials. See the `gcp/v1`, `secretsiam/v1`,
+`workitem/v1`, and `documentation/v1` READMEs.
+
 ## Compatibility
 
 - Go module path: `github.com/eshu-hq/eshu-sdk/factschema`

@@ -42,6 +42,13 @@ issue scope says so.
   (`secretsiam.vaultPolicyRulePayloads`) always emits a well-known
   `{path_fingerprint, path_depth, capabilities}` shape per rule; keep the
   nested struct fully typed rather than reverting to a raw map.
+- Never add a Vault field that carries a secret value, secret ID, AppRole
+  role ID, token, lease, key, certificate, or other credential, even as an
+  optional field. Key-name fields (`bound_claims_keys`,
+  `allowed_parameters_keys`, `custom_metadata_keys`) carry names only. Every
+  new key name must pass the collector module's `IsSensitiveKeyName`; add the
+  kind to `collector/factschema_plaintext_share_safe_test.go` when you add
+  one.
 - `ClassificationInputInvalid` is the parent `factschema` package's own
   constant (`decode.go`). A reducer handler receiving it must dead-letter
   the fact rather than proceed with a zero-value struct.

@@ -210,6 +210,7 @@ var decoderByKind = map[string]func(Envelope) error{
 	FactKindVaultAuthMount:                                    decodeError(DecodeVaultAuthMount),
 	FactKindVaultAuthRole:                                     decodeError(DecodeVaultAuthRole),
 	FactKindVaultIdentityAlias:                                decodeError(DecodeVaultIdentityAlias),
+	FactKindVaultIdentityGroup:                                decodeError(DecodeVaultIdentityGroup),
 	FactKindVaultIdentityEntity:                               decodeError(DecodeVaultIdentityEntity),
 	FactKindVaultKVMetadata:                                   decodeError(DecodeVaultKVMetadata),
 	FactKindVaultSecretEngineMount:                            decodeError(DecodeVaultSecretEngineMount),
