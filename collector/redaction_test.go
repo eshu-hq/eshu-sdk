@@ -5,6 +5,7 @@ package collector
 
 import (
 	"encoding/json"
+	"math"
 	"testing"
 )
 
@@ -133,12 +134,14 @@ func TestIsSensitiveKeyNameExemptsBearerTokenAuthenticationEnabled(t *testing.T)
 // TestRedactionSafePayloadKeysClassificationPinned pins every key in
 // redactionSafePayloadKeys to its value classification: bool-bound keys admit
 // only plain Go bool or untyped nil, IMDS-mode-bound keys admit only exact
-// plain Go string "required"/"optional" or untyped nil, and value-unbound keys
-// admit arbitrary strings per current behavior. The table must enumerate
-// redactionSafePayloadKeys, redactionValueBoundKeys, and
-// redactionIMDSModeBoundKeys in lockstep with zero overlap between bound maps
-// so a key added to any collection without updating the others fails here
-// instead of failing open or silently narrowing an existing key.
+// plain Go string "required"/"optional" or untyped nil, count-bound keys admit
+// only non-negative whole numeric counts or untyped nil, and value-unbound
+// keys admit arbitrary strings per current behavior. The table must enumerate
+// redactionSafePayloadKeys, redactionValueBoundKeys,
+// redactionIMDSModeBoundKeys, and redactionCountBoundKeys in lockstep with
+// zero overlap between bound maps so a key added to any collection without
+// updating the others fails here instead of failing open or silently narrowing
+// an existing key.
 func TestRedactionSafePayloadKeysClassificationPinned(t *testing.T) {
 	t.Parallel()
 
@@ -147,6 +150,7 @@ func TestRedactionSafePayloadKeysClassificationPinned(t *testing.T) {
 		redactionValueUnbound redactionValueClass = iota
 		redactionValueBoolOnly
 		redactionValueIMDSModeOnly
+		redactionValueCountOnly
 	)
 
 	classification := map[string]redactionValueClass{
@@ -159,6 +163,9 @@ func TestRedactionSafePayloadKeysClassificationPinned(t *testing.T) {
 		"bearer_token_authentication_enabled": redactionValueBoolOnly,
 		"http_tokens":                         redactionValueIMDSModeOnly,
 		"imds_http_tokens":                    redactionValueIMDSModeOnly,
+		"resource_is_secret":                  redactionValueBoolOnly,
+		"secret_mount_count":                  redactionValueCountOnly,
+		"dns_authorization_count":             redactionValueCountOnly,
 	}
 
 	if len(classification) != len(redactionSafePayloadKeys) {
@@ -178,6 +185,10 @@ func TestRedactionSafePayloadKeysClassificationPinned(t *testing.T) {
 			t.Fatalf("redactionIMDSModeBoundKeys membership for %q = %v, want %v: keep it in sync with the classification table",
 				key, bound, wantClass == redactionValueIMDSModeOnly)
 		}
+		if _, bound := redactionCountBoundKeys[key]; bound != (wantClass == redactionValueCountOnly) {
+			t.Fatalf("redactionCountBoundKeys membership for %q = %v, want %v: keep it in sync with the classification table",
+				key, bound, wantClass == redactionValueCountOnly)
+		}
 	}
 	for key, wantClass := range classification {
 		if _, ok := redactionSafePayloadKeys[key]; !ok {
@@ -192,28 +203,37 @@ func TestRedactionSafePayloadKeysClassificationPinned(t *testing.T) {
 			if _, ok := redactionIMDSModeBoundKeys[key]; !ok {
 				t.Fatalf("classification table marks %q IMDS-mode-bound but it is missing from redactionIMDSModeBoundKeys: add it or the carve-out fails open", key)
 			}
+		case redactionValueCountOnly:
+			if _, ok := redactionCountBoundKeys[key]; !ok {
+				t.Fatalf("classification table marks %q count-bound but it is missing from redactionCountBoundKeys: add it or the carve-out fails open", key)
+			}
 		}
 	}
-	for key := range redactionValueBoundKeys {
-		if _, ok := redactionSafePayloadKeys[key]; !ok {
-			t.Fatalf("redactionValueBoundKeys key %q is missing from redactionSafePayloadKeys: a bound-only entry has no allowlist carve-out to bind", key)
-		}
-		if _, ok := redactionIMDSModeBoundKeys[key]; ok {
-			t.Fatalf("redactionValueBoundKeys key %q also appears in redactionIMDSModeBoundKeys: bound sets must be disjoint", key)
-		}
-		if wantClass, ok := classification[key]; !ok || wantClass != redactionValueBoolOnly {
-			t.Fatalf("redactionValueBoundKeys key %q has classification (%v, %v), want bool-only", key, wantClass, ok)
-		}
+	boundSets := []struct {
+		name      string
+		keys      map[string]struct{}
+		wantClass redactionValueClass
+	}{
+		{name: "redactionValueBoundKeys", keys: redactionValueBoundKeys, wantClass: redactionValueBoolOnly},
+		{name: "redactionIMDSModeBoundKeys", keys: redactionIMDSModeBoundKeys, wantClass: redactionValueIMDSModeOnly},
+		{name: "redactionCountBoundKeys", keys: redactionCountBoundKeys, wantClass: redactionValueCountOnly},
 	}
-	for key := range redactionIMDSModeBoundKeys {
-		if _, ok := redactionSafePayloadKeys[key]; !ok {
-			t.Fatalf("redactionIMDSModeBoundKeys key %q is missing from redactionSafePayloadKeys: a bound-only entry has no allowlist carve-out to bind", key)
-		}
-		if _, ok := redactionValueBoundKeys[key]; ok {
-			t.Fatalf("redactionIMDSModeBoundKeys key %q also appears in redactionValueBoundKeys: bound sets must be disjoint", key)
-		}
-		if wantClass, ok := classification[key]; !ok || wantClass != redactionValueIMDSModeOnly {
-			t.Fatalf("redactionIMDSModeBoundKeys key %q has classification (%v, %v), want IMDS-mode-only", key, wantClass, ok)
+	for i, set := range boundSets {
+		for key := range set.keys {
+			if _, ok := redactionSafePayloadKeys[key]; !ok {
+				t.Fatalf("%s key %q is missing from redactionSafePayloadKeys: a bound-only entry has no allowlist carve-out to bind", set.name, key)
+			}
+			for j, other := range boundSets {
+				if i == j {
+					continue
+				}
+				if _, overlap := other.keys[key]; overlap {
+					t.Fatalf("%s key %q also appears in %s: bound sets must be disjoint", set.name, key, other.name)
+				}
+			}
+			if wantClass, ok := classification[key]; !ok || wantClass != set.wantClass {
+				t.Fatalf("%s key %q has classification (%v, %v), want %v", set.name, key, wantClass, ok, set.wantClass)
+			}
 		}
 	}
 
@@ -246,6 +266,20 @@ func TestRedactionSafePayloadKeysClassificationPinned(t *testing.T) {
 				}
 				if err := validatePayload(map[string]any{key: bad}); err == nil {
 					t.Fatalf("validatePayload({%q: %#v}) error = nil, want a sensitive-key rejection", key, bad)
+				}
+				if err := ValidateShareSafeKeys(map[string]any{key: bad}); err == nil {
+					t.Fatalf("ValidateShareSafeKeys({%q: %#v}) error = nil, want a sensitive-key rejection", key, bad)
+				}
+			}
+		case redactionValueCountOnly:
+			for _, value := range []any{0, 2, float64(2), json.Number("2"), nil} {
+				if !redactionSafeValue(key, value) {
+					t.Fatalf("redactionSafeValue(%q, %v) = false, want true (count-bound keys admit non-negative whole counts/untyped nil)", key, value)
+				}
+			}
+			for _, bad := range []any{"shhh", -1, 1.5, math.NaN(), math.Inf(1), true, map[string]any{}, []any{}} {
+				if redactionSafeValue(key, bad) {
+					t.Fatalf("redactionSafeValue(%q, %#v) = true, want false (count-bound keys reject non-count values)", key, bad)
 				}
 				if err := ValidateShareSafeKeys(map[string]any{key: bad}); err == nil {
 					t.Fatalf("ValidateShareSafeKeys({%q: %#v}) error = nil, want a sensitive-key rejection", key, bad)
