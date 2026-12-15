@@ -57,12 +57,16 @@ func requiredFieldValue(t *testing.T, typ reflect.Type, jsonName string, nonEmpt
 		case reflect.Slice:
 			if nonEmpty {
 				// One element whose own shape is valid: a []map[string]string
-				// (members) needs a map element; any other slice gets a string
-				// element. Either way this is a present, non-empty collection.
-				if field.Type.Elem().Kind() == reflect.Map {
+				// (members) needs a map element, a []Struct needs a required
+				// struct map, and any other slice gets a string element.
+				switch field.Type.Elem().Kind() {
+				case reflect.Map:
 					return []any{map[string]any{"k": "v"}}
+				case reflect.Struct:
+					return []any{requiredPayloadForType(t, field.Type.Elem(), true)}
+				default:
+					return []any{"x"}
 				}
-				return []any{"x"}
 			}
 			return []any{} // present-but-empty collection
 		case reflect.Map:
@@ -97,6 +101,9 @@ func requiredFieldValue(t *testing.T, typ reflect.Type, jsonName string, nonEmpt
 				if enumVal, ok := firstJSONSchemaEnum(field.Tag.Get("jsonschema")); ok {
 					return enumVal
 				}
+				if hasJSONSchemaFormat(field.Tag.Get("jsonschema"), "date-time") {
+					return "2026-01-01T00:00:00Z"
+				}
 				return "x"
 			}
 			return "" // present-but-empty scalar (a valid observed value)
@@ -113,6 +120,15 @@ func firstJSONSchemaEnum(tag string) (string, bool) {
 		}
 	}
 	return "", false
+}
+
+func hasJSONSchemaFormat(tag, want string) bool {
+	for part := range strings.SplitSeq(tag, ",") {
+		if part == "format="+want {
+			return true
+		}
+	}
+	return false
 }
 
 func requiredPayloadForType(t *testing.T, typ reflect.Type, nonEmpty bool) map[string]any {

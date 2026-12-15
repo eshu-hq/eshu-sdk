@@ -11,7 +11,7 @@ of these structs, validated.
 
 ## Purpose
 
-Eleven AWS-backed fact kinds decode through this package:
+Twelve AWS-backed fact kinds decode through this package:
 
 | Fact kind | Struct | Decode function |
 | --- | --- | --- |
@@ -22,6 +22,7 @@ Eleven AWS-backed fact kinds decode through this package:
 | `aws_security_group_rule` | `SecurityGroupRule` | `factschema.DecodeAWSSecurityGroupRule` |
 | `aws_warning` | `Warning` | `factschema.DecodeAWSWarning` |
 | `aws_service_attempt` | `ServiceAttempt` | `factschema.DecodeAWSServiceAttempt` |
+| `aws_cloudtrail_activity_summary` | `CloudTrailActivitySummary` | `factschema.DecodeAWSCloudTrailActivitySummary` |
 | `ec2_instance_posture` | `EC2InstancePosture` | `factschema.DecodeEC2InstancePosture` |
 | `rds_instance_posture` | `RDSInstancePosture` | `factschema.DecodeRDSInstancePosture` |
 | `s3_bucket_posture` | `S3BucketPosture` | `factschema.DecodeS3BucketPosture` |
@@ -32,7 +33,8 @@ Eleven AWS-backed fact kinds decode through this package:
 This package owns the Go type definitions and JSON codec for these fact
 kinds' payloads. It does not own decode dispatch, schema-version routing, or
 required-field validation — that lives in the parent `factschema` package
-(`decode.go`, `decode_aws.go`, `decode_aws_attempt.go`). It does not own graph
+(`decode.go`, `decode_aws.go`, `decode_aws_attempt.go`,
+`decode_aws_cloudtrail.go`). It does not own graph
 projection; reducer handlers under `go/internal/reducer` consume the decoded
 structs but live outside this module.
 
@@ -40,7 +42,9 @@ structs but live outside this module.
 
 `Resource`, `Relationship`, `DNSRecord`, `ImageReference`,
 `SecurityGroupRule`, `Warning`, `ServiceAttempt` (with its `AttemptOutcome*`
-constants), `EC2InstancePosture`, `RDSInstancePosture`,
+constants), `CloudTrailActivitySummary`, `CloudTrailActivityEvent` (with
+`CloudTrailAnchorKind*` and `CloudTrailActivityMax*` constants),
+`EC2InstancePosture`, `RDSInstancePosture`,
 `S3BucketPosture`, `S3ExternalPrincipalGrant`, and their nested helper structs;
 canonical `ResourceType*` constants in `resource_types.go` (including the 17
 attack-surface resource types such as `ResourceTypeAutoScalingGroup`,
@@ -78,10 +82,14 @@ Field mutability encodes the contract, per Contract System v1 §3.1
   null for one, with a classified `input_invalid` error naming the field,
   never a zero-value struct. A present-but-empty value (for example the empty
   string) is a valid observed value and decodes normally, except on
-  `ServiceAttempt`: `DecodeAWSServiceAttempt` rejects a blank or
-  whitespace-only `account_id`, `region`, or `service_kind`, and an unknown
-  `outcome`, as `input_invalid`. The JSON Schema does not express the blank
-  rule; the decode seam enforces it.
+  `ServiceAttempt` and `CloudTrailActivitySummary`: `DecodeAWSServiceAttempt`
+  rejects a blank or whitespace-only `account_id`, `region`, or `service_kind`,
+  and an unknown `outcome`, as `input_invalid`;
+  `DecodeAWSCloudTrailActivitySummary` rejects blank required strings, an
+  unknown `anchor_kind`, invalid or inverted RFC3339 timestamps, and payloads
+  exceeding the event/user-agent/resource-ARN caps as `input_invalid`. The JSON
+  Schema does not express blank or length/count rules; the decode seam enforces
+  them.
 - **Optional**: a pointer field, or a slice/map carrying `omitempty`. An
   absent optional field decodes to nil, not a defaulted zero value.
 
@@ -94,6 +102,7 @@ Field mutability encodes the contract, per Contract System v1 §3.1
 | `SecurityGroupRule` | `AccountID`, `Region`, `GroupID`, `Direction`, `IPProtocol`, `SourceKind`, `SourceValue` | The collector emitter (`awscloud.NewSecurityGroupRuleEnvelope`) validates `group_id` non-empty and always emits the rest from a boundary and a normalized `(kind, value)` pair. `GroupID` anchors the `SecurityGroup` node the reachability edge hangs off. |
 | `Warning` | `AccountID`, `Region`, `WarningKind` | Warnings remain scoped to an account/region boundary and a bounded warning category; messages and attributes are optional evidence. |
 | `ServiceAttempt` | `AccountID`, `Region`, `ServiceKind`, `Outcome` | One collection attempt is scoped to an account, region, and service loader, so none of the three may be blank or whitespace-only. `Outcome` must be `succeeded`, `degraded`, or `failed`; any other value, the empty string included, dead-letters as `input_invalid`. It carries no counts, attributes, or message, so typed-evidence digests stay stable across clean empty generations. |
+| `CloudTrailActivitySummary` | `AccountID`, `Region`, `AnchorFindingUID`, `AnchorFindingUpdatedAt`, `AnchorKind`, `AnchorValue`, `WindowStart`, `WindowEnd`, `Events`, `Truncated` | Bounded, finding-anchored redacted CloudTrail LookupEvents summary (`eshu-hq/eshu#12858`). `AnchorKind` is closed (`access_key_id` or `principal_arn`); `WindowStart`, `WindowEnd`, and each event's `EventTime` must be valid RFC3339 timestamps (`WindowEnd >= WindowStart`). `Events` is an intentional required collection (empty windows encode as `[]`, capped at 50); each event's `UserAgent` is capped at 256 runes and `ResourceARNs` at 10 entries. Raw `CloudTrailEvent`, `requestParameters`, `responseElements`, `additionalEventData`, and `errorMessage` are excluded by construction. Retention: active generation only, with no history (`source_ip_address`, `user_agent`, and session names are personal data). |
 | `EC2InstancePosture` | `AccountID`, `Region` | The emitter validates `instance_id` OR `arn` non-empty as an either-or identity, so neither `InstanceID` nor `ARN` can be required on its own — requiring one would dead-letter a valid fact identified only by the other. |
 | `RDSInstancePosture` | `AccountID`, `Region`, `PubliclyAccessible`, `StorageEncrypted`, `IAMDatabaseAuthenticationEnabled`, `MultiAZ`, `DeletionProtection`, `BackupRetentionPeriod`, `PerformanceInsightsEnabled`, `PerformanceInsightsRetentionDays` | RDS posture facts always emit these observed security flags and retention values, while resource identity and engine details remain optional. |
 | `S3BucketPosture` | `AccountID`, `Region` | Same either-or shape: the emitter validates `bucket_arn` OR `bucket_name` non-empty, so neither `BucketARN` nor `BucketName` is required on its own. |

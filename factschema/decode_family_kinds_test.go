@@ -11,6 +11,7 @@ var allDecodedKinds = []string{
 	FactKindAWSSecurityGroupRule,
 	FactKindAWSWarning,
 	FactKindAWSServiceAttempt,
+	FactKindAWSCloudTrailActivitySummary,
 	FactKindEC2InstancePosture,
 	FactKindRDSInstancePosture,
 	FactKindS3BucketPosture,

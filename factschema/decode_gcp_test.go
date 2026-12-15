@@ -166,4 +166,9 @@ var intentionalRequiredCollections = map[requiredCollectionKey]struct{}{
 	// purpose.
 	{FactKindReducerCodeDriftedFinding, "evidence"}:      {},
 	{FactKindReducerCodeDriftedFinding, "source_layers"}: {},
+	// aws_cloudtrail_activity_summary.events: every finding-anchored CloudTrail
+	// summary unconditionally emits its bounded redacted events slice, normalizing
+	// empty windows to [] rather than null so consumers can distinguish a clean
+	// zero-event window from a missing payload key (eshu-hq/eshu#12858).
+	{FactKindAWSCloudTrailActivitySummary, "events"}: {},
 }
