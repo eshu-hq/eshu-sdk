@@ -133,6 +133,11 @@ func TestCloudTrailActivityTypesExcludeForbiddenRawPayloadFields(t *testing.T) {
 		type badSensitiveTag struct {
 			SecretAccessKey string `json:"secret_access_key"`
 		}
+		type badCatchAllTypes struct {
+			Bag map[string]any  `json:"bag"`
+			Any any             `json:"any_val"`
+			Raw json.RawMessage `json:"raw_val"`
+		}
 
 		for _, tc := range []struct {
 			name      string
@@ -143,6 +148,7 @@ func TestCloudTrailActivityTypesExcludeForbiddenRawPayloadFields(t *testing.T) {
 			{"camel_tags", reflect.TypeOf(badCamelTags{}), 5},
 			{"go_field_names", reflect.TypeOf(badFieldNames{}), 5},
 			{"sensitive_tag", reflect.TypeOf(badSensitiveTag{}), 1},
+			{"catch_all_types", reflect.TypeOf(badCatchAllTypes{}), 3},
 		} {
 			got := findForbiddenCloudTrailFields(tc.typ)
 			if len(got) != tc.wantCount {
@@ -160,6 +166,26 @@ func findForbiddenCloudTrailFields(root reflect.Type) []string {
 
 	visited := map[reflect.Type]bool{}
 	var violations []string
+
+	rawMsgType := reflect.TypeOf(json.RawMessage(nil))
+	unwrapCatchAll := func(ft reflect.Type) string {
+		for ft.Kind() == reflect.Pointer || ft.Kind() == reflect.Slice || ft.Kind() == reflect.Array {
+			if ft == rawMsgType {
+				return "json.RawMessage"
+			}
+			ft = ft.Elem()
+		}
+		if ft == rawMsgType {
+			return "json.RawMessage"
+		}
+		if ft.Kind() == reflect.Map {
+			return "map"
+		}
+		if ft.Kind() == reflect.Interface {
+			return "interface"
+		}
+		return ""
+	}
 
 	var walk func(t reflect.Type)
 	walk = func(t reflect.Type) {
@@ -191,6 +217,9 @@ func findForbiddenCloudTrailFields(root reflect.Type) []string {
 
 			if !checkField("field", field.Name) && tagName != "" && tagName != "-" {
 				checkField("json", tagName)
+			}
+			if kind := unwrapCatchAll(field.Type); kind != "" {
+				violations = append(violations, t.Name()+"."+field.Name+"(type="+kind+")")
 			}
 			walk(field.Type)
 		}

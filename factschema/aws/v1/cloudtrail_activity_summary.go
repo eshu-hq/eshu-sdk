@@ -3,6 +3,8 @@
 
 package v1
 
+import "time"
+
 // Closed anchor-kind enum members for CloudTrailActivitySummary.AnchorKind.
 // The JSON Schema and the decode seam constrain the field to these two values.
 const (
@@ -26,6 +28,9 @@ const (
 	// CloudTrailActivityMaxResourceARNs caps the ResourceARNs slice on each
 	// redacted event tuple.
 	CloudTrailActivityMaxResourceARNs = 10
+	// CloudTrailActivityMaxWindow caps the inclusive lookup window span
+	// (WindowEnd - WindowStart) per Arbiter Ruling 4 (#12858).
+	CloudTrailActivityMaxWindow = 24 * time.Hour
 )
 
 // CloudTrailActivitySummary is the schema-version-1 typed payload for the

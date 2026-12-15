@@ -75,6 +75,13 @@ func validateAWSCloudTrailActivitySummary(summary awsv1.CloudTrailActivitySummar
 	if windowEnd.Before(windowStart) {
 		return invalidFieldDecodeError(kind, "window_end", errors.New("must not precede window_start"))
 	}
+	if windowEnd.Sub(windowStart) > awsv1.CloudTrailActivityMaxWindow {
+		return invalidFieldDecodeError(
+			kind,
+			"window_end",
+			fmt.Errorf("window exceeds maximum of %s", awsv1.CloudTrailActivityMaxWindow),
+		)
+	}
 
 	if len(summary.Events) > awsv1.CloudTrailActivityMaxEvents {
 		return invalidFieldDecodeError(
@@ -124,8 +131,12 @@ func validateAWSCloudTrailActivityEvent(kind string, index int, ev awsv1.CloudTr
 		)
 	}
 	for j, arn := range ev.ResourceARNs {
-		if strings.TrimSpace(arn) == "" {
+		trimmed := strings.TrimSpace(arn)
+		if trimmed == "" {
 			return invalidFieldDecodeError(kind, fmt.Sprintf("%sresource_arns[%d]", prefix, j), errors.New("must be non-empty"))
+		}
+		if !strings.HasPrefix(trimmed, "arn:") {
+			return invalidFieldDecodeError(kind, fmt.Sprintf("%sresource_arns[%d]", prefix, j), errors.New(`must be an AWS ARN with "arn:" prefix`))
 		}
 	}
 	return nil

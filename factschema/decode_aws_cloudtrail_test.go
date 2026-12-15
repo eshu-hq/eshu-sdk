@@ -303,7 +303,7 @@ func TestDecodeAWSCloudTrailActivitySummaryRejectsInvalidValuesAndBounds(t *test
 				payload := cloudTrailActivitySummaryPayload()
 				tc.mutate(payload)
 				got, err := decodeCloudTrailActivitySummaryPayload(payload)
-				requireCloudTrailActivityRejected(t, got, err)
+				_ = requireCloudTrailActivityRejected(t, got, err)
 				if !strings.Contains(err.Error(), tc.want) {
 					t.Fatalf("error = %q, want substring %q", err, tc.want)
 				}
@@ -321,7 +321,7 @@ func TestDecodeAWSCloudTrailActivitySummaryRejectsInvalidValuesAndBounds(t *test
 				ev[field] = "  "
 				payload["events"] = []any{ev}
 				got, err := decodeCloudTrailActivitySummaryPayload(payload)
-				requireCloudTrailActivityRejected(t, got, err)
+				_ = requireCloudTrailActivityRejected(t, got, err)
 				if want := `field "events[0].` + field + `": must be non-empty`; !strings.Contains(err.Error(), want) {
 					t.Fatalf("error = %q, want substring %q", err, want)
 				}
@@ -350,7 +350,7 @@ func TestDecodeAWSCloudTrailActivitySummaryRejectsInvalidValuesAndBounds(t *test
 		overCap := cloudTrailActivitySummaryPayload()
 		overCap["events"] = makeEvents(awsv1.CloudTrailActivityMaxEvents + 1)
 		got, err := decodeCloudTrailActivitySummaryPayload(overCap)
-		requireCloudTrailActivityRejected(t, got, err)
+		_ = requireCloudTrailActivityRejected(t, got, err)
 		if !strings.Contains(err.Error(), `field "events": exceeds maximum of 50`) {
 			t.Fatalf("error = %q, want max events error", err)
 		}
@@ -372,7 +372,7 @@ func TestDecodeAWSCloudTrailActivitySummaryRejectsInvalidValuesAndBounds(t *test
 		evOver["user_agent"] = strings.Repeat("é", awsv1.CloudTrailActivityMaxUserAgentRunes+1)
 		overCap["events"] = []any{evOver}
 		got, err := decodeCloudTrailActivitySummaryPayload(overCap)
-		requireCloudTrailActivityRejected(t, got, err)
+		_ = requireCloudTrailActivityRejected(t, got, err)
 		if !strings.Contains(err.Error(), `field "events[0].user_agent": exceeds maximum of 256 runes`) {
 			t.Fatalf("error = %q, want max user_agent runes error", err)
 		}
@@ -401,7 +401,7 @@ func TestDecodeAWSCloudTrailActivitySummaryRejectsInvalidValuesAndBounds(t *test
 		evOver["resource_arns"] = makeARNs(awsv1.CloudTrailActivityMaxResourceARNs + 1)
 		overCap["events"] = []any{evOver}
 		got, err := decodeCloudTrailActivitySummaryPayload(overCap)
-		requireCloudTrailActivityRejected(t, got, err)
+		_ = requireCloudTrailActivityRejected(t, got, err)
 		if !strings.Contains(err.Error(), `field "events[0].resource_arns": exceeds maximum of 10`) {
 			t.Fatalf("error = %q, want max resource_arns error", err)
 		}
@@ -411,9 +411,39 @@ func TestDecodeAWSCloudTrailActivitySummaryRejectsInvalidValuesAndBounds(t *test
 		evBlank["resource_arns"] = []any{"   "}
 		blankARN["events"] = []any{evBlank}
 		got, err = decodeCloudTrailActivitySummaryPayload(blankARN)
-		requireCloudTrailActivityRejected(t, got, err)
+		_ = requireCloudTrailActivityRejected(t, got, err)
 		if !strings.Contains(err.Error(), `field "events[0].resource_arns[0]": must be non-empty`) {
 			t.Fatalf("error = %q, want blank resource_arn error", err)
+		}
+
+		nonARN := cloudTrailActivitySummaryPayload()
+		evNonARN := cloudTrailActivityEventPayload()
+		evNonARN["resource_arns"] = []any{"not-an-arn-secret-value"}
+		nonARN["events"] = []any{evNonARN}
+		got, err = decodeCloudTrailActivitySummaryPayload(nonARN)
+		_ = requireCloudTrailActivityRejected(t, got, err)
+		if !strings.Contains(err.Error(), `field "events[0].resource_arns[0]": must be an AWS ARN`) {
+			t.Fatalf("error = %q, want non-ARN resource_arns error", err)
+		}
+	})
+
+	t.Run("window max 24h accepted and over 24h rejected", func(t *testing.T) {
+		t.Parallel()
+
+		atCap := cloudTrailActivitySummaryPayload()
+		atCap["window_start"] = "2026-12-14T12:00:00Z"
+		atCap["window_end"] = "2026-12-15T12:00:00Z"
+		if _, err := decodeCloudTrailActivitySummaryPayload(atCap); err != nil {
+			t.Fatalf("24h window decode error = %v, want nil", err)
+		}
+
+		overCap := cloudTrailActivitySummaryPayload()
+		overCap["window_start"] = "2026-12-14T12:00:00Z"
+		overCap["window_end"] = "2026-12-15T12:00:01Z"
+		got, err := decodeCloudTrailActivitySummaryPayload(overCap)
+		_ = requireCloudTrailActivityRejected(t, got, err)
+		if !strings.Contains(err.Error(), `field "window_end": window exceeds maximum of 24h0m0s`) {
+			t.Fatalf("error = %q, want window max error", err)
 		}
 	})
 }
