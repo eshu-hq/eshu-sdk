@@ -60,16 +60,30 @@ func TestCloudSecurityFindingSchemaGeneratorProducesValidOpenNullableSchema(t *t
 	for _, optField := range []string{
 		"fix_available", "exploit_available", "epss_score", "cve_id",
 		"package_name", "installed_version", "fixed_version",
-		"remediation_action", "archived_count",
+		"remediation_action", "archived_count", "is_sample",
 	} {
 		if _, present := props[optField]; !present {
 			t.Fatalf("missing additive optional property %q", optField)
 		}
 	}
+	if isSample, _ := props["is_sample"].(map[string]any); !reflect.DeepEqual(isSample["type"], []any{"boolean", "null"}) {
+		t.Fatalf("is_sample type = %#v, want [boolean null]", isSample["type"])
+	}
 	for _, nestedObj := range []string{"action_summary", "actor_summary"} {
 		prop, _ := props[nestedObj].(map[string]any)
 		if addProps, ok := prop["additionalProperties"].(bool); !ok || !addProps {
 			t.Fatalf("%s additionalProperties = %v, want true", nestedObj, prop["additionalProperties"])
+		}
+	}
+	actor, _ := props["actor_summary"].(map[string]any)
+	actorProps, _ := actor["properties"].(map[string]any)
+	for _, optField := range []string{"principal_id", "role_session_name", "user_name"} {
+		prop, ok := actorProps[optField].(map[string]any)
+		if !ok {
+			t.Fatalf("actor_summary missing additive optional property %q", optField)
+		}
+		if !reflect.DeepEqual(prop["type"], []any{"string", "null"}) {
+			t.Fatalf("actor_summary.%s type = %#v, want [string null]", optField, prop["type"])
 		}
 	}
 	affected, _ := props["affected_resources"].(map[string]any)

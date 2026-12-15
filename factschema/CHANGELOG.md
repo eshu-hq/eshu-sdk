@@ -26,6 +26,25 @@ version — pinning this module pins the fixture pack too.
 
 ## [Unreleased]
 
+## [0.1.0-rc.26] - 2026-12-15
+
+Additive minor release on schema major 1: every change is an optional field, so
+payloads from older producers decode unchanged. No added key name matches the
+collector's sensitive-key heuristic, so no `collector` release or allowlist
+change is needed to admit them.
+
+### Added
+
+- `securityfinding/v1` `cloud_security_finding` gains additive optional fields
+  (eshu-hq/eshu-sdk#133), a minor bump on schema major 1: `actor_summary`
+  `principal_id`, `role_session_name`, and `user_name`, plus the top-level
+  `is_sample` flag for provider-generated synthetic findings (for example
+  GuardDuty `CreateSampleFindings`). Absent keys decode to `nil` and are not
+  re-encoded, so payloads from older producers decode unchanged. No added key
+  name matches the collector's sensitive-key heuristic, so no `collector`
+  release or allowlist change is needed. Canonical and `fixturepack` JSON
+  Schemas and the valid fixture are updated.
+
 ## [0.1.0-rc.25] - 2026-12-14
 
 Additive minor release on schema major 1: every change is an optional field or
