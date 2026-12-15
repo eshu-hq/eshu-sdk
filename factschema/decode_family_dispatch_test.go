@@ -17,6 +17,7 @@ func decodeError[T any](decode func(Envelope) (T, error)) func(Envelope) error {
 
 // decoderByKind binds each fact kind to its public decoder.
 var decoderByKind = map[string]func(Envelope) error{
+	FactKindAWSCloudTrailActivitySummary:                      decodeError(DecodeAWSCloudTrailActivitySummary),
 	FactKindAWSDNSRecord:                                      decodeError(DecodeAWSDNSRecord),
 	FactKindAWSIAMAccessAnalyzerFinding:                       decodeError(DecodeAWSIAMAccessAnalyzerFinding),
 	FactKindAWSIAMInstanceProfile:                             decodeError(DecodeAWSIAMInstanceProfile),

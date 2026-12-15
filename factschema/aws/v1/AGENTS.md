@@ -60,7 +60,8 @@ remain independent from Eshu internals.
   into `Attributes` as well as the named struct field, which is silently
   wrong, not a compile error.
 - Non-polymorphic structs such as `DNSRecord`, `ImageReference`,
-  `SecurityGroupRule`, `Warning`, `ServiceAttempt`, `EC2InstancePosture`,
+  `SecurityGroupRule`, `Warning`, `ServiceAttempt`,
+  `CloudTrailActivitySummary`, `EC2InstancePosture`,
   `RDSInstancePosture`, `S3BucketPosture`, and `S3ExternalPrincipalGrant`
   have no `Attributes` pass-through; every payload key they care about is a
   named field. Do not add one without discussing scope — it changes this
@@ -70,6 +71,14 @@ remain independent from Eshu internals.
   closed; a new member needs a matching change in `../../decode_aws_attempt.go`.
   That file also rejects blank `account_id`, `region`, and `service_kind`; keep
   the check there, not as `minLength` in the JSON Schema.
-- This package defines the AWS fact kinds wired through `decode_aws.go` and
-  `decode_aws_attempt.go`.
+- `CloudTrailActivitySummary` and `CloudTrailActivityEvent` are strictly
+  redacted tuples: never add fields or JSON tags for raw `CloudTrailEvent`,
+  `requestParameters`, `responseElements`, `additionalEventData`, or
+  `errorMessage` (`cloudtrail_activity_summary_test.go` enforces this by
+  reflection). Enforce count and length bounds (max 50 events, `user_agent`
+  <= 256 runes, `resource_arns` <= 10) in `../../decode_aws_cloudtrail.go`,
+  not via `maxItems`/`maxLength` JSON Schema keywords. Retention is active
+  generation only, with no history.
+- This package defines the AWS fact kinds wired through `decode_aws.go`,
+  `decode_aws_attempt.go`, and `decode_aws_cloudtrail.go`.
   Adding a new kind or a `v2` major is follow-on epic work, not a casual edit.

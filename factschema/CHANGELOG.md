@@ -26,6 +26,30 @@ version — pinning this module pins the fixture pack too.
 
 ## [Unreleased]
 
+## [0.1.0-rc.27] - 2026-12-15
+
+Additive minor release on schema major 1: adds a new fact kind without altering
+any existing payload schema, so payloads from older producers decode unchanged.
+No added key name matches the collector's sensitive-key heuristic, so no
+`collector` release or allowlist change is needed to admit them.
+
+### Added
+
+- `aws/v1` adds `aws_cloudtrail_activity_summary` (`CloudTrailActivitySummary`,
+  `CloudTrailActivityEvent`, `FactKindAWSCloudTrailActivitySummary`,
+  `DecodeAWSCloudTrailActivitySummary`, `EncodeAWSCloudTrailActivitySummary`) at
+  schema `1.0.0` (Part of eshu-hq/eshu#12858): a bounded, finding-anchored
+  summary of redacted AWS CloudTrail `LookupEvents` tuples. Raw
+  `CloudTrailEvent`, `requestParameters`, `responseElements`,
+  `additionalEventData`, and `errorMessage` are excluded by construction and
+  enforced by a reflective guard test. Decode strictly validates required
+  non-blank strings, the closed `anchor_kind` enum (`access_key_id`,
+  `principal_arn`), RFC3339 timestamps (`window_end >= window_start` and
+  `window_end - window_start <= 24h`), ARN-shaped `resource_arns` (`arn:`
+  prefix), and hard caps (at most 50 events, `user_agent` <= 256 runes,
+  `resource_arns` <= 10 per event). Retention is active generation only, with no history.
+  Includes canonical and `fixturepack` JSON Schemas and valid/invalid fixtures.
+
 ## [0.1.0-rc.26] - 2026-12-15
 
 Additive minor release on schema major 1: every change is an optional field, so
