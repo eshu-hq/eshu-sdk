@@ -5,7 +5,7 @@ Go module. It defines the schema-version-1 typed payload structs and closed
 enum constants for `cloud_security_finding`,
 `cloud_resource_vulnerability_posture`, `cloud_trusted_advisor_check`, and
 `cloud_trusted_advisor_resource` (`eshu-hq/eshu-sdk#118`, `eshu-hq/eshu#12404`,
-`eshu-hq/eshu-sdk#123`, `eshu-hq/eshu#12453`). It must remain independent from
+`eshu-hq/eshu-sdk#123`, `eshu-hq/eshu#12453`, `eshu-hq/eshu-sdk#133`). It must remain independent from
 Eshu internals.
 
 ## Required Checks
