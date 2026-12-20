@@ -26,35 +26,38 @@ version — pinning this module pins the fixture pack too.
 
 ## [Unreleased]
 
+## [0.1.0-rc.30] - 2026-12-20
+
+Additive minor release on schema major 1: publishes `aws_ssm_host_application` and
+`aws_ssm_host_platform` ported from core at `4d6393b91e` (eshu-hq/eshu-sdk#90)
+and populates `DecodeError.Field` on four field-level validator helpers (Refs eshu-hq/eshu#12437).
+
+### Added
+
+- `aws/v1` adds `aws_ssm_host_application` (`SSMHostApplication`, `FactKindSSMHostApplication`,
+  `Decode/EncodeSSMHostApplication`, `SSMHostApplicationStableKey`) and `aws_ssm_host_platform`
+  (`SSMHostPlatform`, `FactKindSSMHostPlatform`, `Decode/EncodeSSMHostPlatform`,
+  `SSMHostPlatformStableKey`) at schema `1.0.0` (eshu-hq/eshu-sdk#90, core eshu-hq/eshu#9556),
+  plus schemas and fixtures.
+
+### Fixed
+
+- Populate `DecodeError.Field` in `invalidFieldDecodeError`, `decodePayloadFieldError`,
+  `invalidSecurityFindingFieldError`, and `DecodeAWSServiceAttempt` `outcome` validation;
+  format `DecodeError.Error` as `: invalid field` when `Err != nil` (Refs eshu-hq/eshu#12437).
+
 ## [0.1.0-rc.29] - 2026-12-20
 
 Additive minor release on schema major 1: adds `security_alert.scanning_coverage`
-(Refs eshu-hq/eshu#13065) and publishes `aws_ssm_host_application` and
-`aws_ssm_host_platform` ported from core at `4d6393b91e` (eshu-hq/eshu-sdk#90).
-No existing payload schema changes, and no added key matches the collector
-sensitive-key heuristic.
+(Refs eshu-hq/eshu#13065).
 
 ### Added
 
 - `securityalert/v1` adds `security_alert.scanning_coverage` (`ScanningCoverage`,
   `FactKindSecurityAlertScanningCoverage`, `Decode/EncodeSecurityAlertScanningCoverage`)
-  at schema `1.0.0` (Refs eshu-hq/eshu#13065): flat metadata-only
-  per-`(alert_kind, provider)` completeness verdict with closed-world root keys
-  and closed enums on `alert_kind` and `collection_coverage_state`, plus schemas
-  and fixtures.
-- `aws/v1` adds `aws_ssm_host_application` (`SSMHostApplication`,
-  `FactKindSSMHostApplication`, `Decode/EncodeSSMHostApplication`,
-  `SSMHostApplicationStableKey`) and `aws_ssm_host_platform` (`SSMHostPlatform`,
-  `FactKindSSMHostPlatform`, `Decode/EncodeSSMHostPlatform`,
-  `SSMHostPlatformStableKey`) at schema `1.0.0` (eshu-hq/eshu-sdk#90,
-  core eshu-hq/eshu#9556), plus schemas and fixtures.
-
-### Fixed
-
-- Populate `DecodeError.Field` in `invalidFieldDecodeError`,
-  `decodePayloadFieldError`, `invalidSecurityFindingFieldError`, and
-  `DecodeAWSServiceAttempt` `outcome` validation, and format `DecodeError.Error`
-  as `: invalid field` when `Err != nil` (Refs eshu-hq/eshu#12437).
+  at schema `1.0.0` (Refs eshu-hq/eshu#13065): flat metadata-only per-`(alert_kind, provider)`
+  completeness verdict with closed-world root keys and closed enums on `alert_kind` and
+  `collection_coverage_state`, plus schemas and fixtures.
 
 ## [0.1.0-rc.28] - 2026-12-20
 
