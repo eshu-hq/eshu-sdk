@@ -18,6 +18,7 @@ func invalidFieldDecodeError(factKind, field string, err error) *DecodeError {
 	return &DecodeError{
 		FactKind:       factKind,
 		Classification: ClassificationInputInvalid,
+		Field:          field,
 		Err:            fmt.Errorf("field %q: %w", field, err),
 	}
 }

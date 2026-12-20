@@ -13,16 +13,19 @@ import (
 	securityalertv1 "github.com/eshu-hq/eshu-sdk/factschema/securityalert/v1"
 )
 
-// assertInvalidField checks a value-validation rejection: input_invalid, the
-// offending key quoted in the message, and an empty Field (Field names only a
-// missing required key, per DecodeError's contract).
+// assertInvalidField checks a value-validation rejection: input_invalid,
+// Field populated with the offending key, and the key quoted in the message
+// without claiming it was a missing required field.
 func assertInvalidField(t *testing.T, decodeErr *DecodeError, field string) {
 	t.Helper()
 	if decodeErr.Classification != ClassificationInputInvalid {
 		t.Fatalf("Classification = %q, want %q", decodeErr.Classification, ClassificationInputInvalid)
 	}
-	if decodeErr.Field != "" {
-		t.Fatalf("Field = %q, want empty for a value rejection", decodeErr.Field)
+	if decodeErr.Field != field {
+		t.Fatalf("Field = %q, want %q for a value rejection", decodeErr.Field, field)
+	}
+	if strings.Contains(decodeErr.Error(), "missing required field") {
+		t.Fatalf("error %q must not report missing required field for a value rejection", decodeErr.Error())
 	}
 	if !strings.Contains(decodeErr.Error(), "field "+strconv.Quote(field)) {
 		t.Fatalf("error %q does not name field %q", decodeErr.Error(), field)
