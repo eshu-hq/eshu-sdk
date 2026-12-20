@@ -10,13 +10,16 @@ import (
 	"strings"
 )
 
-// SSMInventoryTypeApplication is the only SSM inventory source type the
-// v1.0.0 aws_ssm_host_application kind admits (eshu-hq/eshu#9556, accepted
-// record #9302). Custom inventory, file and network entries, registry
-// contents, and arbitrary command output are excluded: the poll allowlist
-// (SSMHostInventoryLimits.AllowedSourceTypes, enforced by
-// AssessSSMHostCapture) rejects any other source type as partial that never
-// supersedes; it never silently becomes an application observation.
+// SSMInventoryTypeApplication is the expected SSM inventory source type for
+// v1.0.0 aws_ssm_host_application facts (eshu-hq/eshu#9556, accepted record
+// #9302). Custom inventory, file and network entries, registry contents, and
+// arbitrary command output are excluded at the collector boundary: the poll
+// allowlist (SSMHostInventoryLimits.AllowedSourceTypes, enforced by
+// AssessSSMHostCapture in the collector) rejects any other source type as
+// partial that never supersedes. DecodeSSMHostApplication and the v1.0.0 JSON
+// Schema remain presence-only (accepting any string for source_type) to stay
+// byte-identical with Eshu core's mirror and preserve the present-but-empty
+// decode invariant.
 const SSMInventoryTypeApplication = "AWS:Application"
 
 // SSMHostApplication is the schema-version-1 typed payload for the
@@ -58,8 +61,9 @@ type SSMHostApplication struct {
 	// instance type for this kind. Required.
 	ResourceType string `json:"resource_type"`
 
-	// SourceType is the SSM inventory source type, which must be
-	// SSMInventoryTypeApplication for this kind. Required.
+	// SourceType is the SSM inventory source type (expected to be
+	// SSMInventoryTypeApplication; enforced by the collector's poll allowlist
+	// rather than the presence-only decoder or open v1.0.0 schema). Required.
 	SourceType string `json:"source_type"`
 
 	// SchemaVersion is the inventory schema version the row was read under.

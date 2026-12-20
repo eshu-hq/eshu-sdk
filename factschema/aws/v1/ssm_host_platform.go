@@ -5,11 +5,15 @@ package v1
 
 import "strings"
 
-// Closed platform-evidence provenances for SSMHostPlatform.SourceType
+// Platform-evidence provenance constants for SSMHostPlatform.SourceType
 // (eshu-hq/eshu#9556, accepted record #9302). Inventory-sourced platform
 // evidence carries the inventory capture time; DescribeInstanceInformation
 // evidence carries only its observation time with that provenance — the
-// collector must never invent a capture time for it.
+// collector enforces the provenance vocabulary and capture_time pairing via
+// ValidateSSMHostPlatformProvenance. DecodeSSMHostPlatform and the v1.0.0
+// JSON Schema remain presence-only (accepting a superset of source_type
+// strings and optional capture_time) to stay byte-identical with Eshu core's
+// mirror.
 const (
 	// SSMHostPlatformSourceInventory names platform evidence read from SSM
 	// inventory alongside the application capture.
@@ -63,17 +67,19 @@ type SSMHostPlatform struct {
 	// PlatformVersion is the reported platform version, when present.
 	PlatformVersion *string `json:"platform_version,omitempty"`
 
-	// SourceType is the platform evidence provenance: one of
+	// SourceType is the platform evidence provenance (expected to be
 	// SSMHostPlatformSourceInventory or
-	// SSMHostPlatformSourceDescribeInstanceInformation. Required.
+	// SSMHostPlatformSourceDescribeInstanceInformation; enforced by the
+	// collector rather than the presence-only decoder or open v1.0.0 schema).
+	// Required.
 	SourceType string `json:"source_type"`
 
 	// CaptureTime is the SSM inventory capture time (RFC 3339) for
-	// inventory-sourced platform evidence. Optional: nil for
+	// inventory-sourced platform evidence. Optional: omitted for
 	// DescribeInstanceInformation observations, which have no inventory
-	// capture time — a value here with that provenance is a contract
-	// violation ValidateSSMHostPlatformProvenance rejects; the satellite
-	// emitter calls it before building platform facts.
+	// capture time — the satellite emitter enforces that pairing via
+	// ValidateSSMHostPlatformProvenance before building platform facts, while
+	// DecodeSSMHostPlatform remains presence-only.
 	CaptureTime *string `json:"capture_time,omitempty"`
 
 	// ObservationTime is when this platform evidence was observed
