@@ -200,8 +200,8 @@ func TestDecodeAWSCloudTrailActivitySummaryRejectsMissingOrNullRequiredFields(t 
 				}
 				got, err := decodeCloudTrailActivitySummaryPayload(payload)
 				decodeErr := requireCloudTrailActivityRejected(t, got, err)
-				if decodeErr.Field != field {
-					t.Fatalf("Field = %q, want %q", decodeErr.Field, field)
+				if decodeErr.Field != field || !strings.Contains(err.Error(), fmt.Sprintf(": missing required field %q", field)) {
+					t.Fatalf("Field=%q err=%q, want missing required field %q", decodeErr.Field, err, field)
 				}
 			})
 		}

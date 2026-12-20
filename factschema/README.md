@@ -96,8 +96,9 @@ email addresses or URL query credentials. See the `gcp/v1`, `secretsiam/v1`,
   collectors use to build an `Envelope.Payload` from a typed struct.
 - `DecodeError` — the classified error type `decodeAndValidate` returns for
   a malformed or incomplete payload, carrying `Classification` (currently
-  always `ClassificationInputInvalid`, `"input_invalid"`) and the missing
-  `Field` name.
+  always `ClassificationInputInvalid`, `"input_invalid"`) and `Field` when the
+  failure is attributable to a single key (missing/null required key when
+  `Err == nil`, or invalid value/type when `Err != nil`).
 
 ## Required vs. optional fields
 
@@ -146,7 +147,8 @@ if err != nil {
     var decodeErr *factschema.DecodeError
     if errors.As(err, &decodeErr) {
         // decodeErr.Classification == factschema.ClassificationInputInvalid
-        // decodeErr.Field names the missing payload key.
+        // decodeErr.Field names the missing required key (Err == nil) or the
+        // key whose value failed validation or type decoding (Err != nil).
     }
     // dead-letter, never proceed with a zero-value resource.
 }

@@ -108,8 +108,11 @@ func TestDecodeAWSServiceAttemptRejectsMissingRequiredField(t *testing.T) {
 				got, err := decodeServiceAttemptPayload(payload)
 				requireServiceAttemptRejected(t, got, err)
 				var decodeErr *DecodeError
-				if errors.As(err, &decodeErr) && decodeErr.Field != field {
+				if !errors.As(err, &decodeErr) || decodeErr.Field != field {
 					t.Fatalf("Field = %q, want %q", decodeErr.Field, field)
+				}
+				if want := ": missing required field " + strconv.Quote(field); !strings.Contains(err.Error(), want) {
+					t.Fatalf("error = %q, want substring %q", err, want)
 				}
 			})
 		}
