@@ -77,6 +77,30 @@ func TestModuleRootContainsAWSCloudTrailActivitySummarySchema(t *testing.T) {
 	}
 }
 
+func TestModuleRootContainsAWSSSMHostSchemas(t *testing.T) {
+	t.Parallel()
+
+	root, err := moduleRootDir()
+	if err != nil {
+		t.Fatalf("moduleRootDir() error = %v", err)
+	}
+
+	for _, name := range []string{
+		"aws_ssm_host_application.v1.schema.json",
+		"aws_ssm_host_platform.v1.schema.json",
+	} {
+		path := filepath.Join(root, "schema", name)
+		info, err := os.Stat(path)
+		if err != nil {
+			t.Errorf("expected generated schema %s: %v", path, err)
+			continue
+		}
+		if info.Size() == 0 {
+			t.Errorf("generated schema %s is empty", path)
+		}
+	}
+}
+
 func TestModuleRootContainsKubernetesLiveSchemas(t *testing.T) {
 	t.Parallel()
 
