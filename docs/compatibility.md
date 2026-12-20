@@ -1,10 +1,10 @@
 # SDK module compatibility and candidate status
 
 The repository contains four independent Go module identities. The published
-Git tags include collector `v0.2.0-rc.4` (at `947f8449`), factschema
-`v0.1.0-rc.19` (at `5537eb64`), and `wirecontract/v0.1.0-rc.1` (at `3a653648`);
-earlier candidate tags remain immutable, and the public Go proxy lists each
-tag with its tag ref as origin (verified 2026-11-13 for eshu-hq/eshu#10621).
+Git tags include collector `v0.2.0-rc.5` (at `ee3d412b`), factschema
+`v0.1.0-rc.30` (at `ec35feff`, release run `50669501756`, proxy-proved 2026-12-20),
+and `wirecontract/v0.1.0-rc.1` (at `3a653648`); earlier candidate tags remain
+immutable, and the public Go proxy lists each tag with its tag ref as origin.
 None of these tags qualifies an Eshu consumer on its own: recheck tag origin
 and fresh public-proxy resolution before claiming candidate availability.
 
@@ -12,7 +12,7 @@ and fresh public-proxy resolution before claiming candidate availability.
 | --- | --- | --- | --- |
 | n/a (new identity; MIME-only copy from core-internal `go/internal/query/querycontract`, not a continuation of in-tree `github.com/eshu-hq/eshu/sdk/go/apicontract`) | `github.com/eshu-hq/eshu-sdk/apicontract` | none cut | `apicontract/v0.1.0-rc.1` prepared (tag NOT cut; see `apicontract/CHANGELOG.md`) |
 | `github.com/eshu-hq/eshu/sdk/go/collector@v0.2.0` | `github.com/eshu-hq/eshu-sdk/collector` | `collector/v0.2.0-rc.4` (at `947f8449`; proxy origin `refs/tags/collector/v0.2.0-rc.4` verified 2026-11-13 for eshu-hq/eshu#10621). Earlier: `collector/v0.2.0-rc.3` (at `1d52cade`, adds `collector-sdk/v1alpha3`; release run 41327854308); `collector/v0.2.0-rc.2` (off `main`, at `a663423`); `collector/v0.1.0-rc.5` on the `v0.1.0` line | none pending |
-| `github.com/eshu-hq/eshu/sdk/go/factschema@v0.2.0` | `github.com/eshu-hq/eshu-sdk/factschema` | `factschema/v0.1.0-rc.19` (at `5537eb64`; proxy origin `refs/tags/factschema/v0.1.0-rc.19` verified 2026-11-13 for eshu-hq/eshu#10621; supersedes `factschema/v0.1.0-rc.18`, tagged at `947f8449` — the merge-#84 commit that also carries collector rc.4 — with proxy origin `refs/tags/factschema/v0.1.0-rc.18` verified 2026-11-13). Earlier: `factschema/v0.1.0-rc.16` | none pending |
+| `github.com/eshu-hq/eshu/sdk/go/factschema@v0.2.0` | `github.com/eshu-hq/eshu-sdk/factschema` | `factschema/v0.1.0-rc.30` (at `ec35feff`, release run [50669501756](https://github.com/eshu-hq/eshu-sdk/actions/runs/50669501756), proxy origin `refs/tags/factschema/v0.1.0-rc.30` verified 2026-12-20; adds `aws_ssm_host_application`/`aws_ssm_host_platform` via #139 for eshu-hq/eshu-sdk#90 and `DecodeError.Field` population via #138 for eshu-hq/eshu#12437). Earlier: `factschema/v0.1.0-rc.29` (at `fa4efc7`, #140), `factschema/v0.1.0-rc.28` (at `ee3d412b`, #137), `factschema/v0.1.0-rc.19` (at `5537eb64`) | none pending |
 | `github.com/eshu-hq/eshu/sdk/go/apicontract@v0.1.0` (release-prepared in core, tag NOT cut) | `github.com/eshu-hq/eshu-sdk/wirecontract` | `wirecontract/v0.1.0-rc.1` (at `3a653648`; proxy origin `refs/tags/wirecontract/v0.1.0-rc.1` verified 2026-11-13 for eshu-hq/eshu#10621) | none pending |
 
 The old and new import paths name different Go types. The new `v0.1.0`
@@ -121,6 +121,17 @@ adds two optional fields, `repository_id` and `relative_path`, to
 `scanner_worker.warning` for core eshu-hq/eshu#10043, with the same guarantees,
 so a failed Go reachability scan's warning can be joined to a repository and to
 the go.mod file that failed. Proxy origin `refs/tags/factschema/v0.1.0-rc.17`, verified 2026-11-13 for eshu-hq/eshu#10621.
+Published: `factschema/v0.1.0-rc.30` (tag at `ec35feff`, published by the
+release workflow, [run 50669501756](https://github.com/eshu-hq/eshu-sdk/actions/runs/50669501756),
+on 2026-12-20; proxy origin `refs/tags/factschema/v0.1.0-rc.30` verified).
+It publishes `aws_ssm_host_application` and `aws_ssm_host_platform` (`aws/v1`,
+schemas, fixtures, and `Decode`/`Encode`/stable-key helpers) ported from core
+for eshu-hq/eshu-sdk#90 (PR #139), and populates `DecodeError.Field` across
+four field-level validator helpers with `: invalid field` formatting when
+`Err != nil` for core eshu-hq/eshu#12437 (PR #138). Earlier on this line:
+`factschema/v0.1.0-rc.29` (at `fa4efc7`, PR #140, `security_alert.scanning_coverage`)
+and `factschema/v0.1.0-rc.28` (at `ee3d412b`, PR #137, scanning alert
+collection-coverage fields).
 Published: `factschema/v0.1.0-rc.19` (tag at `5537eb64`; proxy origin
 `refs/tags/factschema/v0.1.0-rc.19` verified 2026-11-13 for
 eshu-hq/eshu#10621). It adds
