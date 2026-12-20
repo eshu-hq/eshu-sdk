@@ -422,7 +422,7 @@ func encodeBlockDevices(devices []awsv1.BlockDevice) []map[string]any {
 // awsv1.SSMHostApplication struct for the "aws_ssm_host_application" fact
 // kind, dispatching on env.SchemaVersion major per Contract System v1 §3.2.
 // Callers receive either the decoded struct or a classified *DecodeError;
-// they must never substitute a zero-value struct on error. Issue #9556:
+// they must never substitute a zero-value struct on error. Issue eshu-hq/eshu#9556:
 // no reducer or query handler calls this yet — it exists so the checked-in
 // schema and fixture pack are honest against a real decode path ahead of the
 // consumers landing in sibling #9295 leaves.
@@ -459,7 +459,7 @@ func EncodeSSMHostApplication(app awsv1.SSMHostApplication) (map[string]any, err
 // awsv1.SSMHostPlatform struct for the "aws_ssm_host_platform" fact kind,
 // dispatching on env.SchemaVersion major per Contract System v1 §3.2.
 // Callers receive either the decoded struct or a classified *DecodeError;
-// they must never substitute a zero-value struct on error. Issue #9556:
+// they must never substitute a zero-value struct on error. Issue eshu-hq/eshu#9556:
 // no reducer or query handler calls this yet — it exists so the checked-in
 // schema and fixture pack are honest against a real decode path ahead of the
 // consumers landing in sibling #9295 leaves.

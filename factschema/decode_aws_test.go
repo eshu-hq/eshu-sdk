@@ -272,8 +272,12 @@ func TestSSMHostKindsEncodeAndDecode(t *testing.T) {
 	if err != nil {
 		t.Fatalf("EncodeSSMHostApplication() error = %v, want nil", err)
 	}
-	if _, err := DecodeSSMHostApplication(Envelope{FactKind: FactKindSSMHostApplication, SchemaVersion: "1.0.0", Payload: roundTrip}); err != nil {
+	gotApp, err := DecodeSSMHostApplication(Envelope{FactKind: FactKindSSMHostApplication, SchemaVersion: "1.0.0", Payload: roundTrip})
+	if err != nil {
 		t.Fatalf("DecodeSSMHostApplication(round-trip) error = %v, want nil", err)
+	}
+	if !reflect.DeepEqual(gotApp, app) {
+		t.Fatalf("DecodeSSMHostApplication(round-trip) = %+v, want %+v", gotApp, app)
 	}
 
 	badApp, ok := fixturepack.InvalidPayload("aws_ssm_host_application")
@@ -298,8 +302,12 @@ func TestSSMHostKindsEncodeAndDecode(t *testing.T) {
 	if err != nil {
 		t.Fatalf("EncodeSSMHostPlatform() error = %v, want nil", err)
 	}
-	if _, err := DecodeSSMHostPlatform(Envelope{FactKind: FactKindSSMHostPlatform, SchemaVersion: "1.0.0", Payload: platformRoundTrip}); err != nil {
+	gotPlatform, err := DecodeSSMHostPlatform(Envelope{FactKind: FactKindSSMHostPlatform, SchemaVersion: "1.0.0", Payload: platformRoundTrip})
+	if err != nil {
 		t.Fatalf("DecodeSSMHostPlatform(round-trip) error = %v, want nil", err)
+	}
+	if !reflect.DeepEqual(gotPlatform, platform) {
+		t.Fatalf("DecodeSSMHostPlatform(round-trip) = %+v, want %+v", gotPlatform, platform)
 	}
 
 	badPlatform, ok := fixturepack.InvalidPayload("aws_ssm_host_platform")

@@ -70,8 +70,8 @@ callers need first.
 ## Dependencies
 
 Standalone within `github.com/eshu-hq/eshu-sdk/factschema`: non-test files in
-this package import only Go standard library packages (`encoding/json`, `fmt`,
-`math`, `strings`, `time`) plus the module-internal `factschema/internal/jsonnum`
+this package import only Go standard library packages (`crypto/sha256`,
+`encoding/json`, `fmt`, `math`, `strings`, `time`) plus the module-internal `factschema/internal/jsonnum`
 helper. It carries no dependency on `go/internal/...` — see the module
 `AGENTS.md` for the rule.
 

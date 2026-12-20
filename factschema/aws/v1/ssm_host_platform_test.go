@@ -22,7 +22,7 @@ func TestSSMHostPlatformJSONSpelling(t *testing.T) {
 	collector := "collector-1"
 	platform := SSMHostPlatform{
 		Partition:           "aws",
-		AccountID:           "055929692761",
+		AccountID:           "000000000001",
 		Region:              "us-east-1",
 		InstanceID:          "i-00000000000000002",
 		ResourceType:        "AWS::EC2::Instance",
@@ -70,7 +70,7 @@ func TestSSMHostPlatformDescribeInstanceInformationOmitsCaptureTime(t *testing.T
 	platformType := "Linux"
 	platform := SSMHostPlatform{
 		Partition:       "aws",
-		AccountID:       "055929692761",
+		AccountID:       "000000000001",
 		Region:          "us-east-1",
 		InstanceID:      "i-00000000000000002",
 		ResourceType:    "AWS::EC2::Instance",
@@ -102,7 +102,7 @@ func TestSSMHostPlatformStableKeyComposition(t *testing.T) {
 	t.Parallel()
 
 	base := SSMHostPlatform{
-		Partition: "aws", AccountID: "055929692761", Region: "us-east-1",
+		Partition: "aws", AccountID: "000000000001", Region: "us-east-1",
 		InstanceID:      "i-00000000000000002",
 		ResourceType:    "AWS::EC2::Instance",
 		SourceType:      SSMHostPlatformSourceInventory,
@@ -111,7 +111,7 @@ func TestSSMHostPlatformStableKeyComposition(t *testing.T) {
 	}
 	key := SSMHostPlatformStableKey(base)
 	for _, want := range []string{
-		"aws_ssm_host_platform", "aws", "055929692761", "us-east-1",
+		"aws_ssm_host_platform", "aws", "000000000001", "us-east-1",
 		"i-00000000000000002", SSMHostPlatformSourceInventory,
 	} {
 		if !strings.Contains(key, want) {

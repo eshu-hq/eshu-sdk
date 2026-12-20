@@ -22,7 +22,7 @@ func TestSSMHostApplicationJSONSpelling(t *testing.T) {
 	collector := "collector-1"
 	app := SSMHostApplication{
 		Partition:           "aws",
-		AccountID:           "055929692761",
+		AccountID:           "000000000001",
 		Region:              "us-east-1",
 		InstanceID:          "i-00000000000000002",
 		ResourceType:        "AWS::EC2::Instance",
@@ -80,7 +80,7 @@ func TestSSMHostApplicationOptionalRowFieldsOmitted(t *testing.T) {
 
 	app := SSMHostApplication{
 		Partition:     "aws",
-		AccountID:     "055929692761",
+		AccountID:     "000000000001",
 		Region:        "us-east-1",
 		InstanceID:    "i-00000000000000002",
 		ResourceType:  "AWS::EC2::Instance",
@@ -113,7 +113,7 @@ func TestSSMHostApplicationCanonicalRowHashIsAllowlistOnly(t *testing.T) {
 
 	name, version := "openssl", "3.0.8"
 	base := SSMHostApplication{
-		Partition: "aws", AccountID: "055929692761", Region: "us-east-1",
+		Partition: "aws", AccountID: "000000000001", Region: "us-east-1",
 		InstanceID: "i-00000000000000002", ResourceType: "AWS::EC2::Instance",
 		SourceType: SSMInventoryTypeApplication, SchemaVersion: "1.0.0",
 		CaptureTime: "2026-10-29T22:31:19Z", Name: &name, Version: &version,
@@ -155,14 +155,14 @@ func TestSSMHostApplicationStableKeyComposition(t *testing.T) {
 
 	name := "openssl"
 	base := SSMHostApplication{
-		Partition: "aws", AccountID: "055929692761", Region: "us-east-1",
+		Partition: "aws", AccountID: "000000000001", Region: "us-east-1",
 		InstanceID: "i-00000000000000002", ResourceType: "AWS::EC2::Instance",
 		SourceType: SSMInventoryTypeApplication, SchemaVersion: "1.0.0",
 		CaptureTime: "2026-10-29T22:31:19Z", Name: &name,
 	}
 	key := SSMHostApplicationStableKey(base)
 	for _, want := range []string{
-		"aws_ssm_host_application", "aws", "055929692761", "us-east-1",
+		"aws_ssm_host_application", "aws", "000000000001", "us-east-1",
 		"i-00000000000000002", "2026-10-29T22:31:19Z",
 		CanonicalSSMHostApplicationRow(base),
 	} {
