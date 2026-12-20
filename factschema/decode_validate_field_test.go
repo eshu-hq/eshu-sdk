@@ -5,6 +5,7 @@ package factschema
 
 import (
 	"errors"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -26,6 +27,10 @@ func assertDecodeErrorField(t *testing.T, err error, wantKind, wantField string)
 	}
 	if decodeErr.Field != wantField {
 		t.Fatalf("DecodeError.Field = %q, want %q (error: %v)", decodeErr.Field, wantField, err)
+	}
+	wantSubstr := ": invalid field " + strconv.Quote(wantField)
+	if !strings.Contains(decodeErr.Error(), wantSubstr) {
+		t.Fatalf("DecodeError.Error() = %q, want substring %q", decodeErr.Error(), wantSubstr)
 	}
 	return decodeErr
 }

@@ -9,6 +9,7 @@ import (
 	"maps"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -144,6 +145,12 @@ func TestDecodeAWSServiceAttemptRejectsUnknownOutcome(t *testing.T) {
 			}
 			if decodeErr.Field != tc.wantField {
 				t.Fatalf("Field = %q, want %q", decodeErr.Field, tc.wantField)
+			}
+			if tc.wantField != "" {
+				wantSubstr := ": invalid field " + strconv.Quote(tc.wantField)
+				if !strings.Contains(decodeErr.Error(), wantSubstr) {
+					t.Fatalf("error = %q, want substring %q", decodeErr.Error(), wantSubstr)
+				}
 			}
 			if strings.Contains(decodeErr.Error(), "missing required field") {
 				t.Fatalf("error = %q, must not report missing required field", decodeErr.Error())

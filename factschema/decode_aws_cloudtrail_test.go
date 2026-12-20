@@ -232,7 +232,7 @@ func TestDecodeAWSCloudTrailActivitySummaryRejectsInvalidValuesAndBounds(t *test
 					if decodeErr.Field != field {
 						t.Fatalf("Field = %q, want %q", decodeErr.Field, field)
 					}
-					if want := `field "` + field + `": must be non-empty`; !strings.Contains(err.Error(), want) {
+					if want := fmt.Sprintf(`: invalid field %q: field %q: must be non-empty`, field, field); !strings.Contains(err.Error(), want) {
 						t.Fatalf("error = %q, want substring %q", err, want)
 					}
 				})

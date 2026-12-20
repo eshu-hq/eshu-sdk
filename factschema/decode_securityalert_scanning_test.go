@@ -27,8 +27,8 @@ func assertInvalidField(t *testing.T, decodeErr *DecodeError, field string) {
 	if strings.Contains(decodeErr.Error(), "missing required field") {
 		t.Fatalf("error %q must not report missing required field for a value rejection", decodeErr.Error())
 	}
-	if !strings.Contains(decodeErr.Error(), "field "+strconv.Quote(field)) {
-		t.Fatalf("error %q does not name field %q", decodeErr.Error(), field)
+	if !strings.Contains(decodeErr.Error(), ": invalid field "+strconv.Quote(field)) {
+		t.Fatalf("error %q does not name invalid field %q", decodeErr.Error(), field)
 	}
 }
 
