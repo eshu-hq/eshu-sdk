@@ -16,6 +16,8 @@ var allDecodedKinds = []string{
 	FactKindRDSInstancePosture,
 	FactKindS3BucketPosture,
 	FactKindS3ExternalPrincipalGrant,
+	FactKindSSMHostApplication,
+	FactKindSSMHostPlatform,
 	FactKindAWSIAMPermission,
 	FactKindAWSResourcePolicyPermission,
 	FactKindAWSIAMPrincipal,
