@@ -4,8 +4,9 @@ This directory is part of the public
 `github.com/eshu-hq/eshu-sdk/factschema` Go module. It holds the
 schema-version-1 typed payload structs for the `security_alert` fact kinds:
 `RepositoryAlert` (`security_alert.repository_alert`), `CodeScanningAlert`
-(`security_alert.code_scanning_alert`), and `SecretScanningAlert`
-(`security_alert.secret_scanning_alert`). It must remain independent from Eshu
+(`security_alert.code_scanning_alert`), `SecretScanningAlert`
+(`security_alert.secret_scanning_alert`), and `ScanningCoverage`
+(`security_alert.scanning_coverage`). It must remain independent from Eshu
 internals.
 
 `SecretScanningAlert` is metadata only. NEVER add a field that can carry the

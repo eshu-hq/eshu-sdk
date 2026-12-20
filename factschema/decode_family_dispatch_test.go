@@ -192,6 +192,7 @@ var decoderByKind = map[string]func(Envelope) error{
 	FactKindSecurityAlertRepositoryAlert:                      decodeError(DecodeSecurityAlertRepositoryAlert),
 	FactKindSecurityAlertCodeScanningAlert:                    decodeError(DecodeSecurityAlertCodeScanningAlert),
 	FactKindSecurityAlertSecretScanningAlert:                  decodeError(DecodeSecurityAlertSecretScanningAlert),
+	FactKindSecurityAlertScanningCoverage:                     decodeError(DecodeSecurityAlertScanningCoverage),
 	FactKindSemanticCodeHint:                                  decodeError(DecodeSemanticCodeHint),
 	FactKindSemanticDocumentationObservation:                  decodeError(DecodeSemanticDocumentationObservation),
 	FactKindServiceCatalogEntity:                              decodeError(DecodeServiceCatalogEntity),

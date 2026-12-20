@@ -186,6 +186,7 @@ func TestModuleRootContainsSupplyChainSchemas(t *testing.T) {
 	want := []string{
 		"security_alert.code_scanning_alert.v1.schema.json",
 		"security_alert.secret_scanning_alert.v1.schema.json",
+		"security_alert.scanning_coverage.v1.schema.json",
 		"vulnerability.changed_name.v1.schema.json",
 	}
 

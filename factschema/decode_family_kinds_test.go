@@ -163,6 +163,7 @@ var allDecodedKinds = []string{
 	FactKindSecurityAlertRepositoryAlert,
 	FactKindSecurityAlertCodeScanningAlert,
 	FactKindSecurityAlertSecretScanningAlert,
+	FactKindSecurityAlertScanningCoverage,
 	FactKindCloudSecurityFinding,
 	FactKindCloudResourceVulnerabilityPosture,
 	FactKindCloudTrustedAdvisorCheck,

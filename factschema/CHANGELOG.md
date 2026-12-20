@@ -26,6 +26,30 @@ version — pinning this module pins the fixture pack too.
 
 ## [Unreleased]
 
+## [0.1.0-rc.29] - 2026-12-20
+
+Additive minor release on schema major 1: adds the new
+`security_alert.scanning_coverage` fact kind without altering any existing
+payload schema, so payloads from older producers decode unchanged. No added key
+name matches the collector's sensitive-key heuristic, so no `collector` release
+or allowlist change is needed to admit it (Refs eshu-hq/eshu#13065).
+
+### Added
+
+- `securityalert/v1` adds `security_alert.scanning_coverage`
+  (`ScanningCoverage`, `FactKindSecurityAlertScanningCoverage`,
+  `DecodeSecurityAlertScanningCoverage`, `EncodeSecurityAlertScanningCoverage`)
+  at schema `1.0.0` (Refs eshu-hq/eshu#13065): a flat, metadata-only
+  per-`(alert_kind, provider)` collection completeness verdict carrying closed
+  enums for `alert_kind` (`code_scanning`, `secret_scanning`) and
+  `collection_coverage_state` (`complete`, `incomplete`), explicit
+  `collection_truncated`, optional `collection_pages_fetched`,
+  `collection_state_filter`, `collection_incomplete_reasons`,
+  `source_freshness`, non-negative `alert_count`, and `collector_instance_id`.
+  `DecodeSecurityAlertScanningCoverage` enforces a closed root key set on
+  schema major 1. Includes canonical and `fixturepack` JSON Schemas and
+  valid/invalid fixtures.
+
 ## [0.1.0-rc.28] - 2026-12-20
 
 Additive minor release on schema major 1: adds the six optional
