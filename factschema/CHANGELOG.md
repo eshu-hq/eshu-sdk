@@ -28,27 +28,26 @@ version — pinning this module pins the fixture pack too.
 
 ## [0.1.0-rc.29] - 2026-12-20
 
-Additive minor release on schema major 1: adds the new
-`security_alert.scanning_coverage` fact kind without altering any existing
-payload schema, so payloads from older producers decode unchanged. No added key
-name matches the collector's sensitive-key heuristic, so no `collector` release
-or allowlist change is needed to admit it (Refs eshu-hq/eshu#13065).
+Additive minor release on schema major 1: adds `security_alert.scanning_coverage`
+(Refs eshu-hq/eshu#13065) and publishes `aws_ssm_host_application` and
+`aws_ssm_host_platform` ported from core at `4d6393b91e` (eshu-hq/eshu-sdk#90).
+No existing payload schema changes, and no added key matches the collector
+sensitive-key heuristic.
 
 ### Added
 
-- `securityalert/v1` adds `security_alert.scanning_coverage`
-  (`ScanningCoverage`, `FactKindSecurityAlertScanningCoverage`,
-  `DecodeSecurityAlertScanningCoverage`, `EncodeSecurityAlertScanningCoverage`)
-  at schema `1.0.0` (Refs eshu-hq/eshu#13065): a flat, metadata-only
-  per-`(alert_kind, provider)` collection completeness verdict carrying closed
-  enums for `alert_kind` (`code_scanning`, `secret_scanning`) and
-  `collection_coverage_state` (`complete`, `incomplete`), explicit
-  `collection_truncated`, optional `collection_pages_fetched`,
-  `collection_state_filter`, `collection_incomplete_reasons`,
-  `source_freshness`, non-negative `alert_count`, and `collector_instance_id`.
-  `DecodeSecurityAlertScanningCoverage` enforces a closed root key set on
-  schema major 1. Includes canonical and `fixturepack` JSON Schemas and
-  valid/invalid fixtures.
+- `securityalert/v1` adds `security_alert.scanning_coverage` (`ScanningCoverage`,
+  `FactKindSecurityAlertScanningCoverage`, `Decode/EncodeSecurityAlertScanningCoverage`)
+  at schema `1.0.0` (Refs eshu-hq/eshu#13065): flat metadata-only
+  per-`(alert_kind, provider)` completeness verdict with closed-world root keys
+  and closed enums on `alert_kind` and `collection_coverage_state`, plus schemas
+  and fixtures.
+- `aws/v1` adds `aws_ssm_host_application` (`SSMHostApplication`,
+  `FactKindSSMHostApplication`, `Decode/EncodeSSMHostApplication`,
+  `SSMHostApplicationStableKey`) and `aws_ssm_host_platform` (`SSMHostPlatform`,
+  `FactKindSSMHostPlatform`, `Decode/EncodeSSMHostPlatform`,
+  `SSMHostPlatformStableKey`) at schema `1.0.0` (eshu-hq/eshu-sdk#90,
+  core eshu-hq/eshu#9556), plus schemas and fixtures.
 
 ## [0.1.0-rc.28] - 2026-12-20
 

@@ -181,6 +181,8 @@ var decoderByKind = map[string]func(Envelope) error{
 	FactKindRuntimeDeclarationVersion:                         decodeError(DecodeRuntimeDeclarationVersion),
 	FactKindS3BucketPosture:                                   decodeError(DecodeS3BucketPosture),
 	FactKindS3ExternalPrincipalGrant:                          decodeError(DecodeS3ExternalPrincipalGrant),
+	FactKindSSMHostApplication:                                decodeError(DecodeSSMHostApplication),
+	FactKindSSMHostPlatform:                                   decodeError(DecodeSSMHostPlatform),
 	FactKindSBOMComponent:                                     decodeError(DecodeSBOMComponent),
 	FactKindSBOMDependencyRelationship:                        decodeError(DecodeSBOMDependencyRelationship),
 	FactKindSBOMDocument:                                      decodeError(DecodeSBOMDocument),

@@ -13,8 +13,10 @@
 // (aws_warning), ServiceAttempt (aws_service_attempt),
 // CloudTrailActivitySummary (aws_cloudtrail_activity_summary),
 // EC2InstancePosture (ec2_instance_posture), RDSInstancePosture
-// (rds_instance_posture), S3BucketPosture (s3_bucket_posture), and
-// S3ExternalPrincipalGrant (s3_external_principal_grant). Each struct's required fields are
+// (rds_instance_posture), S3BucketPosture (s3_bucket_posture),
+// S3ExternalPrincipalGrant (s3_external_principal_grant), SSMHostApplication
+// (aws_ssm_host_application), and SSMHostPlatform (aws_ssm_host_platform).
+// Each struct's required fields are
 // non-pointer with no omitempty tag; the decode seam rejects a payload that
 // omits one, or supplies an explicit JSON null for one, with a classified
 // ClassificationInputInvalid error naming the field, never a zero-value

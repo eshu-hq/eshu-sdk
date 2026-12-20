@@ -47,3 +47,56 @@ func TestAWSCloudTrailActivitySummarySchemaGeneratorProducesRedactedSchema(t *te
 		}
 	}
 }
+
+func TestSSMHostSchemaGeneratorsProduceExpectedSchemas(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		name     string
+		gen      func() ([]byte, error)
+		wantID   string
+		required []string
+	}{
+		{
+			name:   "aws_ssm_host_application",
+			gen:    SSMHostApplicationSchema,
+			wantID: SSMHostApplicationSchemaID,
+			required: []string{
+				"partition", "account_id", "region", "instance_id",
+				"resource_type", "source_type", "schema_version", "capture_time",
+			},
+		},
+		{
+			name:   "aws_ssm_host_platform",
+			gen:    SSMHostPlatformSchema,
+			wantID: SSMHostPlatformSchemaID,
+			required: []string{
+				"partition", "account_id", "region", "instance_id",
+				"resource_type", "source_type", "observation_time",
+			},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			data, err := tc.gen()
+			if err != nil {
+				t.Fatalf("%s schema error = %v", tc.name, err)
+			}
+			var doc map[string]any
+			if err := json.Unmarshal(data, &doc); err != nil {
+				t.Fatalf("invalid JSON: %v", err)
+			}
+			if gotID, _ := doc["$id"].(string); gotID != tc.wantID {
+				t.Fatalf("$id = %q, want %q", gotID, tc.wantID)
+			}
+			props, _ := doc["properties"].(map[string]any)
+			for _, field := range tc.required {
+				if _, ok := props[field]; !ok {
+					t.Fatalf("missing property %q", field)
+				}
+			}
+		})
+	}
+}
