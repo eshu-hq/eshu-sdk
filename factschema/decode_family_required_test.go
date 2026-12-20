@@ -110,7 +110,8 @@ func isStrictNonEmptyRequiredKind(factKind string) bool {
 		FactKindAWSServiceAttempt,
 		FactKindAWSCloudTrailActivitySummary,
 		FactKindSecurityAlertCodeScanningAlert,
-		FactKindSecurityAlertSecretScanningAlert:
+		FactKindSecurityAlertSecretScanningAlert,
+		FactKindSecurityAlertScanningCoverage:
 		return true
 	default:
 		return false

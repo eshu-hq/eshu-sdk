@@ -272,6 +272,7 @@ func run() error {
 		// metadata only; its decode seam enforces a closed key set.
 		{name: "security_alert.code_scanning_alert.v1.schema.json", generate: schemagen.SecurityAlertCodeScanningAlertSchema},
 		{name: "security_alert.secret_scanning_alert.v1.schema.json", generate: schemagen.SecurityAlertSecretScanningAlertSchema},
+		{name: "security_alert.scanning_coverage.v1.schema.json", generate: schemagen.SecurityAlertScanningCoverageSchema},
 		// The reducer_derived family contains reducer-owned durable findings.
 		// These kinds are written by reducer domains after source evidence has
 		// been admitted, so their schemas describe read-model payloads rather

@@ -14,6 +14,10 @@ const (
 	// "security_alert.secret_scanning_alert" fact kind. Its payload is
 	// metadata only; see securityalertv1.SecretScanningAlert.
 	FactKindSecurityAlertSecretScanningAlert = "security_alert.secret_scanning_alert"
+	// FactKindSecurityAlertScanningCoverage is the
+	// "security_alert.scanning_coverage" fact kind carrying per-(alert_kind,
+	// provider) collection completeness verdicts (eshu-hq/eshu#13065).
+	FactKindSecurityAlertScanningCoverage = "security_alert.scanning_coverage"
 	// FactKindVulnerabilityChangedName is the "vulnerability.changed_name"
 	// fact kind the OSV delta poller emits (eshu-hq/eshu#9777). Contract
 	// first: no reducer decode call reads it yet.

@@ -7,19 +7,24 @@
 // factschema package's kind-keyed seam (decode.go, decode_securityalert.go,
 // decode_securityalert_scanning.go).
 //
-// Three fact kinds live here:
+// Four fact kinds live here:
 //
 //   - RepositoryAlert (security_alert.repository_alert): one repository-scoped
 //     security alert reported by an external provider (for example GitHub
 //     Dependabot). It is reconciled provider evidence only.
 //   - CodeScanningAlert (security_alert.code_scanning_alert): one static
 //     analysis alert (rule, severity, CWEs, tool, SARIF location). Added by
-//     eshu-sdk#110; no reducer consumer yet.
+//     eshu-sdk#110.
 //   - SecretScanningAlert (security_alert.secret_scanning_alert): one leaked
-//     credential alert, metadata only. Added by eshu-sdk#110; no reducer
-//     consumer yet. Its struct declares no field that can carry the raw
-//     secret or a snippet, and its decode seam rejects any undeclared key, so
-//     a raw value cannot pass even if a collector forwards one.
+//     credential alert, metadata only. Added by eshu-sdk#110. Its struct
+//     declares no field that can carry the raw secret or a snippet, and its
+//     decode seam rejects any undeclared key, so a raw value cannot pass even
+//     if a collector forwards one.
+//   - ScanningCoverage (security_alert.scanning_coverage): one per-(alert_kind,
+//     provider) collection completeness verdict emitted per generation so zero-
+//     alert and mixed-surface generations carry a replay-deterministic sweep
+//     verdict (eshu-hq/eshu#13065). Its decode seam enforces a closed root key
+//     set on schema major 1.
 //
 // RepositoryAlert has a deliberate accuracy boundary. The single decode site on
 // the reducer side (ExtractProviderSecurityAlerts,
