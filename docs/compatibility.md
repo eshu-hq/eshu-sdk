@@ -1,7 +1,7 @@
 # SDK module compatibility and candidate status
 
 The repository contains four independent Go module identities. The published
-Git tags include collector `v0.2.0-rc.5` (at `ee3d412b`), factschema
+Git tags include collector `v0.2.0-rc.4` (at `947f8449`), factschema
 `v0.1.0-rc.30` (at `ec35feff`, release run `50669501756`, proxy-proved 2026-12-20),
 and `wirecontract/v0.1.0-rc.1` (at `3a653648`); earlier candidate tags remain
 immutable, and the public Go proxy lists each tag with its tag ref as origin.
