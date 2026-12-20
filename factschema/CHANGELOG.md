@@ -49,6 +49,13 @@ sensitive-key heuristic.
   `SSMHostPlatformStableKey`) at schema `1.0.0` (eshu-hq/eshu-sdk#90,
   core eshu-hq/eshu#9556), plus schemas and fixtures.
 
+### Fixed
+
+- Populate `DecodeError.Field` in `invalidFieldDecodeError`,
+  `decodePayloadFieldError`, `invalidSecurityFindingFieldError`, and
+  `DecodeAWSServiceAttempt` `outcome` validation, and format `DecodeError.Error`
+  as `: invalid field` when `Err != nil` (Refs eshu-hq/eshu#12437).
+
 ## [0.1.0-rc.28] - 2026-12-20
 
 Additive minor release on schema major 1: adds the six optional
