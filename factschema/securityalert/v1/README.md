@@ -22,11 +22,14 @@ decode is output-preserving on both.
 ## Code and secret scanning alerts
 
 `CodeScanningAlert` and `SecretScanningAlert` reuse `RepositoryAlert`'s
-identity conventions (`repository_id`, `provider`, `provider_alert_id`,
-`provider_alert_number`, `provider_state`, `repository_name`, `source_url`,
-RFC 3339 timestamps, `correlation_anchors`, `collector_instance_id`) and add
-`provider_repository_id`. Both are net-new strict kinds: decode rejects a blank
-required field as `input_invalid`.
+identity and collection-coverage conventions (`repository_id`, `provider`,
+`provider_alert_id`, `provider_alert_number`, `provider_state`,
+`repository_name`, `source_url`, RFC 3339 timestamps, `source_freshness`,
+`collection_coverage_state`, `collection_truncated`,
+`collection_pages_fetched`, `collection_state_filter`,
+`collection_incomplete_reasons`, `correlation_anchors`,
+`collector_instance_id`) and add `provider_repository_id`. Both are net-new
+strict kinds: decode rejects a blank required field as `input_invalid`.
 
 | Struct | Required | Notes |
 | --- | --- | --- |

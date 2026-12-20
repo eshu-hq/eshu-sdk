@@ -26,6 +26,26 @@ version — pinning this module pins the fixture pack too.
 
 ## [Unreleased]
 
+## [0.1.0-rc.28] - 2026-12-20
+
+Additive minor release on schema major 1: adds the six optional
+collection-coverage fields from `RepositoryAlert` verbatim to
+`CodeScanningAlert` and `SecretScanningAlert` (eshu-hq/eshu-sdk#136,
+Refs eshu-hq/eshu#12785). Adopting stamped secret scanning alerts requires
+a lockstep `collector` pin at `collector/v0.2.0-rc.5` or later so host
+admission admits the six new closed-world root keys.
+
+### Added
+
+- `securityalert/v1` adds six optional collection-coverage fields verbatim
+  from `RepositoryAlert` to both `CodeScanningAlert` and
+  `SecretScanningAlert`: `source_freshness`, `collection_coverage_state`,
+  `collection_truncated`, `collection_pages_fetched`,
+  `collection_state_filter`, and `collection_incomplete_reasons`
+  (eshu-hq/eshu-sdk#136). Both structs remain flat metadata-only payloads
+  and `DecodeSecurityAlertSecretScanningAlert` keeps its closed-world key
+  rejection for all undeclared keys.
+
 ## [0.1.0-rc.27] - 2026-12-15
 
 Additive minor release on schema major 1: adds a new fact kind without altering
