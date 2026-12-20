@@ -26,6 +26,8 @@ Tags for the new module use the Go subdirectory-module format after separate rel
 
 ## [Unreleased]
 
+## [0.2.0-rc.5] - 2026-12-20
+
 ### Changed
 
 - Raise the minimum Go toolchain directive in `go.mod` from `1.26.11` to
@@ -33,6 +35,15 @@ Tags for the new module use the Go subdirectory-module format after separate rel
 
 ### Fixed
 
+- Payload validation admits the six optional collection-coverage root keys
+  (`source_freshness`, `collection_coverage_state`, `collection_truncated`,
+  `collection_pages_fetched`, `collection_state_filter`,
+  `collection_incomplete_reasons`) in the closed `secretScanningRootKeys`
+  allowlist for `security_alert.secret_scanning_alert` schema `1.x` in
+  lockstep with `factschema/v0.1.0-rc.28` (eshu-hq/eshu-sdk#136,
+  Refs eshu-hq/eshu#12785). All six remain flat scalar or string-list
+  metadata values; nested objects, undeclared keys, and raw-secret canaries
+  still fail closed.
 - Payload validation admits the redaction-safe GCP metadata-only keys
   `resource_is_secret` as plain Go `bool` (or untyped `nil`) on
   `gcp_iam_permission_policy` v1 payloads, and `secret_mount_count` and
