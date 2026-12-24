@@ -50,3 +50,35 @@ source comparison, not a qualified core/SDK pair or a deployed result. The
 release decision packet will bind any candidate tag to its final reviewed,
 merged source commit and green CI; this provenance note does not preselect
 that changing commit SHA.
+
+## Runtimecontract port (eshu-hq/eshu-sdk#143)
+
+Ported from Eshu core commit `495ec0002259b803b345587b56195fd5782e33f3`
+(`git -C eshu rev-parse HEAD` at port time). Every exported name, JSON
+tag, string value, and signature is copied verbatim; the only edits are
+import-path rewrites (`github.com/eshu-hq/eshu/go/internal/<path>` to
+`github.com/eshu-hq/eshu-sdk/runtimecontract/<path>`), the package
+renames noted below, and the file splits the 500-line cap requires.
+Core adopts these packages by alias in the AC3 follow-up; the tag is
+cut as AC4 between the two changes.
+
+| Source directory (core) | Destination | Permitted source transformation |
+| --- | --- | --- |
+| `go/internal/truth/` | `runtimecontract/truth/` | Import prefix only |
+| `go/internal/graph/edgetype/` | `runtimecontract/graph/edgetype/` | Import prefix only; `coverage_schema_test.go` (core production-Cypher sweep) stays in core, replaced by `registry_completeness_test.go` |
+| `go/internal/graph/` (`cypher.go`, `entity.go`, `schema_infra_search_key.go`, constraint label sets from `schema_tables.go`/`schema_id_constraint.go`) | `runtimecontract/graph/` | Read-side leaf only: DDL builder `neo4jInfraSearchKeyIndex` dropped; uid label list copied verbatim, id label list pinned as the literal projection of core's DDL-derived set in `constraint_labels.go`; DDL-side tests stay in core, replaced by set-pinning tests |
+| `go/internal/codeprovenance/` | `runtimecontract/codeprovenance/` | Import prefix only |
+| `go/internal/governanceaudit/` | `runtimecontract/governanceaudit/` | Import prefix only (bench included; it imports stdlib only) |
+| `go/internal/scope/`, `go/internal/scope/selection/`, `go/internal/scope/org/shard/` | `runtimecontract/scope/`, `runtimecontract/scope/selection/`, `runtimecontract/scope/org/shard/` | Import prefix only; `tfstate` scope hash vectors pinned by the ported `tfstate_test.go` |
+| `go/internal/buildinfo/`, `go/internal/tfstatewarning/` | `runtimecontract/buildinfo/`, `runtimecontract/tfstatewarning/` | Import prefix only. AC3 note: the release `-ldflags -X` stamp target must move from `github.com/eshu-hq/eshu/go/internal/buildinfo.Version` to the SDK module path in the same core change |
+| `go/internal/status/` + `shared`, `queue`, `generation`, `changedsince`, `cloud`, `semantic`, `collector`, `tfstate` and `testdata/` goldens | `runtimecontract/status/` + same subpackages | Import prefix only. Core-only tests stay in core: `runtime_admin_openapi_*_test.go` (core OpenAPI spec files), `http_failure_test.go` (core `testutil/logging` + OTEL SDK tracetest), `status/collector/terminal_failure_writers_test.go` (core collector-writer AST sweep), and the doc-count/extension-host/doc-table test functions in `terminal_failure_*_test.go` (core relative-path doc pins). The 1,292-line `testdata/render_json_golden.json` is split into `render_json_golden.part{1,2,3}.json` for the 500-line file cap; concatenated with no separator they are 36,407 bytes with SHA-256 `4704c3510c246a4c3d777e68eef6bcc815a372c7d108a077f2bad4204b92682b`, byte-identical to core commit `495ec00022` |
+| `go/internal/telemetry/contract.go`, `go/internal/telemetry/contract/`, `go/internal/telemetry/logging.go` | `runtimecontract/telemetrycontract/` (+ `observability/`, `thirdparty/`) | Contract leaf only. Package renamed `telemetry`/`contract` to `telemetrycontract`; the `contract/` family files are flattened into the package keeping their `z_`/`zz_`/`zzz_`/`zzzz_` filename prefixes; `contract.go` split into `contract_namespace.go`, `contract_dimensions.go`, `contract_spans.go`, `contract_spans_more.go`, `contract_logkeys.go`, `bootstrap.go` with every constant name/value preserved (verified mechanically by Go AST against core commit `495ec00022`: 629 exported string constants / 630 total in top-level `telemetrycontract`, 664 exported string constants across `telemetrycontract` + `observability` + `thirdparty`, zero missing, zero changed), including the frozen `InstrumentationScopeName = "eshu/go/internal/telemetry"`. `Instruments`, providers, exporters, and registration stay core-owned; registry-slice tests stay with them |
+
+Explicitly out of this port: `go/internal/graph` schema DDL and
+writers, `graph/anchor`, `graph/capture`, `graph/legacy`,
+`go/internal/content/artifacts`, `go/internal/recovery`,
+`go/internal/query`, `go/internal/core/auth`, `go/coreserve`, and
+`go/apilib` (consumers and server internals, not contract leaves).
+Tests added by this port (direct package tests where core covers the
+same code through the status root) are named in each file's header
+comment.

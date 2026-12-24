@@ -5,7 +5,11 @@
 A collector builds its result with `collector` and fills fact payloads
 from `factschema`. Core reads the same two modules on its side of the
 wire. A client never touches either one: it decodes API answers with
-`wirecontract`, which core doesn't import at all.
+`wirecontract`, which core doesn't import at all. A standalone API
+server shares the query/runtime contract types (truth, scope, status,
+telemetry names, the graph read-side leaf) through `runtimecontract`,
+whose dependency guard keeps every parser, collector, reducer, and
+storage package out of its closure.
 
 The full picture, with a text version, is in
 [Diagrams: Who imports what](../diagrams/README.md#who-imports-what).
@@ -25,7 +29,7 @@ See [Diagrams: How a call moves](../diagrams/README.md#how-a-call-moves).
 - **No core import.** Nothing here imports Eshu core at build time.
   That separation is the whole point of the repo, and
   [AGENTS.md](../../AGENTS.md) states it as a rule.
-- **Three independent modules.** No root module, no workspace, no
+- **Five independent modules.** No root module, no workspace, no
   `replace` directives. Each module proves it stands alone with
   `GOWORK=off` (see [Contributing](../contributing/README.md)).
 - **Core keeps the authority.** Admission, grants, graph writes,

@@ -58,8 +58,8 @@ jobs:
       actions: write
     uses: eshu-hq/.github/.github/workflows/go-multi-module-ci.yml@f52630d858905cb54afa00125fb87b6bb5555cd1
     with:
-      modules: '["apicontract", "collector", "factschema", "wirecontract"]'
-      coverage-floors: '{"apicontract": 0.0, "collector": 85.0, "factschema": 48.3, "wirecontract": 89.0}'
+      modules: '["apicontract", "collector", "factschema", "runtimecontract", "wirecontract"]'
+      coverage-floors: '{"apicontract": 0.0, "collector": 85.0, "factschema": 48.3, "runtimecontract": 90.0, "wirecontract": 89.0}'
       fixture-subpaths: 'testdata,schema,fixturepack'
       generate-check-modules: '["factschema"]'
       generate-check-command: 'make generate-check'
@@ -99,6 +99,8 @@ jobs:
         run: |
           bash scripts/ci/test-release-verify.sh
           bash scripts/ci/test-release-tag-prove.sh
+      - name: Runtimecontract dependency guard (seeded RED/GREEN)
+        run: bash scripts/ci/test-runtimecontract-depguard.sh
 
   ci-complete:
     if: always()

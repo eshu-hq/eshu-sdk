@@ -1,0 +1,450 @@
+      "display_name": "Terraform State",
+      "promotion_state": "disabled",
+      "runtime_category": "disabled",
+      "health": "disabled",
+      "claim_driven": true,
+      "claim_state": "registration_only",
+      "source_scope": "state_snapshot",
+      "evidence_sources": [
+        "workflow_coordinator"
+      ],
+      "reducer_readback": "unavailable",
+      "telemetry_handles": [
+        "collector.observe",
+        "collector.stream",
+        "fact.emit",
+        "eshu_dp_facts_emitted_total",
+        "eshu_dp_facts_committed_total"
+      ],
+      "blockers": [
+        "collector disabled or deactivated"
+      ],
+      "last_observed_at": "2026-03-04T06:49:07Z",
+      "updated_at": "2026-03-04T06:50:07Z"
+    },
+    {
+      "collector_kind": "vulnerability_intelligence",
+      "instance_id": "vuln-collector-1",
+      "display_name": "Vulnerability Intelligence",
+      "promotion_state": "partial",
+      "runtime_category": "unregistered",
+      "health": "observed",
+      "claim_driven": true,
+      "claim_state": "direct",
+      "source_scope": "vulnerability_intelligence",
+      "evidence_sources": [
+        "vulnerability_source_state"
+      ],
+      "observation_count": 1,
+      "reducer_readback": "unavailable",
+      "telemetry_handles": [
+        "collector.observe",
+        "collector.stream",
+        "fact.emit",
+        "eshu_dp_facts_emitted_total",
+        "eshu_dp_facts_committed_total"
+      ],
+      "blockers": [
+        "no fact evidence observed yet"
+      ],
+      "updated_at": "2026-03-04T06:01:07Z"
+    },
+    {
+      "collector_kind": "vulnerability_intelligence",
+      "instance_id": "vuln-collector-2",
+      "display_name": "Vulnerability Intelligence",
+      "promotion_state": "failed",
+      "runtime_category": "unregistered",
+      "health": "degraded",
+      "claim_driven": true,
+      "claim_state": "direct",
+      "source_scope": "vulnerability_intelligence",
+      "evidence_sources": [
+        "vulnerability_source_state"
+      ],
+      "observation_count": 1,
+      "reducer_readback": "unavailable",
+      "telemetry_handles": [
+        "collector.observe",
+        "collector.stream",
+        "fact.emit",
+        "eshu_dp_facts_emitted_total",
+        "eshu_dp_facts_committed_total"
+      ],
+      "blockers": [
+        "runtime health degraded: status evidence exists without workflow coordinator registration"
+      ],
+      "updated_at": "2026-03-04T06:07:07Z"
+    }
+  ],
+  "flow": [
+    {
+      "lane": "collector",
+      "source": "live",
+      "progress": "scopes active=11 pending=4",
+      "backlog": "generations active=9 pending=3"
+    },
+    {
+      "lane": "projector",
+      "source": "live",
+      "progress": "stage pending=21 claimed=22 running=23 retrying=24 succeeded=25 dead_letter=27 failed=26",
+      "backlog": "queue outstanding=45 in_flight=15 retrying=6 dead_letter=5 failed=8 oldest=15m0s overdue_claims=2"
+    },
+    {
+      "lane": "reducer",
+      "source": "live",
+      "progress": "stage pending=31 claimed=32 running=33 retrying=34 succeeded=35 dead_letter=37 failed=36",
+      "backlog": "top domain domain-fixture-a outstanding=61 in_flight=6 retrying=5 dead_letter=3 failed=4 oldest=10m1s"
+    }
+  ],
+  "queue": {
+    "total": 200,
+    "outstanding": 45,
+    "pending": 20,
+    "in_flight": 15,
+    "retrying": 6,
+    "succeeded": 120,
+    "failed": 8,
+    "dead_letter": 5,
+    "provenance_edge_identity_upgrade_applied": true,
+    "provenance_edge_identity_upgrade_required": 3,
+    "overdue_claims": 2,
+    "oldest_outstanding_age": "15m0s",
+    "oldest_outstanding_age_seconds": 900
+  },
+  "latest_failure": {
+    "stage": "reducer",
+    "domain": "domain-fixture-a",
+    "status": "failed",
+    "work_item_id": "work-item-fixture-1",
+    "scope_id": "scope-fixture-a",
+    "generation_id": "generation-fixture-a1",
+    "failure_class": "transient_backend_error",
+    "failure_message": "fixture failure message",
+    "failure_details": "fixture failure details",
+    "updated_at": "2026-03-04T05:26:07Z"
+  },
+  "retry_policies": [
+    {
+      "stage": "projector",
+      "max_attempts": 4,
+      "retry_delay": "45s",
+      "retry_delay_seconds": 45
+    },
+    {
+      "stage": "reducer",
+      "max_attempts": 6,
+      "retry_delay": "1m30s",
+      "retry_delay_seconds": 90
+    }
+  ],
+  "registry_collectors": [
+    {
+      "collector_kind": "oci_registry",
+      "configured_instances": 3,
+      "active_scopes": 12,
+      "recent_completed_generations": 8,
+      "last_completed_at": "2026-03-04T06:56:07Z",
+      "retryable_failures": 2,
+      "terminal_failures": 1,
+      "failure_class_counts": [
+        {
+          "name": "rate_limited",
+          "count": 2
+        },
+        {
+          "name": "timeout",
+          "count": 1
+        }
+      ],
+      "metadata_targets": [
+        {
+          "ecosystem": "oci",
+          "planned": 20,
+          "completed": 15,
+          "skipped": 2,
+          "stale": 1,
+          "failed": 1,
+          "rate_limited": 1
+        },
+        {
+          "ecosystem": "helm",
+          "planned": 10,
+          "completed": 8,
+          "skipped": 1,
+          "stale": 0,
+          "failed": 1,
+          "rate_limited": 0
+        }
+      ]
+    },
+    {
+      "collector_kind": "package_registry",
+      "configured_instances": 2,
+      "active_scopes": 6,
+      "recent_completed_generations": 4,
+      "last_completed_at": "2026-03-04T06:57:07Z",
+      "retryable_failures": 1,
+      "terminal_failures": 0,
+      "failure_class_counts": [
+        {
+          "name": "not_found",
+          "count": 4
+        },
+        {
+          "name": "timeout",
+          "count": 2
+        }
+      ],
+      "metadata_targets": [
+        {
+          "ecosystem": "npm",
+          "planned": 30,
+          "completed": 25,
+          "skipped": 3,
+          "stale": 1,
+          "failed": 1,
+          "rate_limited": 0
+        },
+        {
+          "ecosystem": "go",
+          "planned": 15,
+          "completed": 12,
+          "skipped": 1,
+          "stale": 1,
+          "failed": 1,
+          "rate_limited": 0
+        }
+      ]
+    }
+  ],
+  "aws_cloud_scans": [
+    {
+      "collector_instance_id": "aws-collector-1",
+      "account_id": "111111111111",
+      "region": "us-east-1",
+      "service_kind": "s3",
+      "status": "succeeded",
+      "commit_status": "committed",
+      "api_call_count": 400,
+      "throttle_count": 2,
+      "warning_count": 1,
+      "resource_count": 88,
+      "relationship_count": 44,
+      "tag_observation_count": 12,
+      "budget_exhausted": false,
+      "credential_failed": false,
+      "last_started_at": "2026-03-04T05:36:07Z",
+      "last_observed_at": "2026-03-04T05:37:07Z",
+      "last_completed_at": "2026-03-04T05:38:07Z",
+      "last_successful_at": "2026-03-04T05:39:07Z",
+      "updated_at": "2026-03-04T05:40:07Z"
+    },
+    {
+      "collector_instance_id": "aws-collector-2",
+      "account_id": "222222222222",
+      "region": "us-west-2",
+      "service_kind": "ec2",
+      "status": "failed",
+      "commit_status": "failed",
+      "failure_class": "credential_error",
+      "failure_message": "fixture credential failure",
+      "api_call_count": 150,
+      "throttle_count": 5,
+      "warning_count": 3,
+      "resource_count": 20,
+      "relationship_count": 10,
+      "tag_observation_count": 4,
+      "budget_exhausted": true,
+      "credential_failed": true,
+      "last_started_at": "2026-03-04T05:46:07Z",
+      "last_observed_at": "2026-03-04T05:47:07Z",
+      "last_completed_at": "2026-03-04T05:48:07Z",
+      "last_successful_at": "2026-03-04T05:49:07Z",
+      "updated_at": "2026-03-04T05:50:07Z"
+    }
+  ],
+  "aws_freshness": {
+    "status_counts": [
+      {
+        "name": "queued",
+        "count": 6
+      },
+      {
+        "name": "claimed",
+        "count": 3
+      }
+    ],
+    "oldest_queued_age": "6m0s",
+    "oldest_queued_age_seconds": 360,
+    "deferred_count": 2
+  },
+  "infra_inventory": {
+    "state": "fenced",
+    "marker_present": true,
+    "dirty_repos": 17,
+    "oldest_dirty_age": "12m0s",
+    "oldest_dirty_age_seconds": 720,
+    "reads_served_from_graph_because": "a content write from a session without the derive-aware writer setting (an older binary, manual SQL, or a pooler that dropped the setting) left fence marks the reducer has not repaired yet"
+  },
+  "vulnerability_sources": [
+    {
+      "collector_instance_id": "vuln-collector-1",
+      "scope_id": "scope-fixture-a",
+      "source": "osv",
+      "ecosystem": "go",
+      "window_start": "2026-03-04T05:56:07Z",
+      "window_end": "2026-03-04T05:57:07Z",
+      "last_attempt_at": "2026-03-04T05:58:07Z",
+      "last_success_at": "2026-03-04T05:59:07Z",
+      "next_retry_at": "2026-03-04T06:00:07Z",
+      "last_error_class": "rate_limited",
+      "freshness_state": "fresh",
+      "terminal_status": "succeeded",
+      "result_count": 14,
+      "warning_count": 2,
+      "updated_at": "2026-03-04T06:01:07Z"
+    },
+    {
+      "collector_instance_id": "vuln-collector-2",
+      "scope_id": "scope-fixture-b",
+      "source": "ghsa",
+      "ecosystem": "npm",
+      "window_start": "2026-03-04T06:02:07Z",
+      "window_end": "2026-03-04T06:03:07Z",
+      "last_attempt_at": "2026-03-04T06:04:07Z",
+      "last_success_at": "2026-03-04T06:05:07Z",
+      "next_retry_at": "2026-03-04T06:06:07Z",
+      "last_error_class": "timeout",
+      "freshness_state": "stale",
+      "terminal_status": "failed",
+      "result_count": 9,
+      "warning_count": 1,
+      "updated_at": "2026-03-04T06:07:07Z"
+    }
+  ],
+  "semantic_extraction": {
+    "state": "available",
+    "reason": "provider_configured",
+    "detail": "fixture semantic extraction provider is configured and healthy",
+    "provider_configured": true,
+    "documentation_observations_enabled": true,
+    "code_hints_enabled": true,
+    "deterministic_paths_affected": false,
+    "updated_at": "2026-03-04T07:06:07Z",
+    "provider_profiles": [
+      {
+        "profile_id": "profile-fixture-a",
+        "display_name": "Fixture Provider A",
+        "provider_kind": "embedding",
+        "credential_source_kind": "vault",
+        "credential_configured": true,
+        "model_id": "fixture-model-a",
+        "embedding_dimensions": 768,
+        "endpoint_profile_id": "endpoint-fixture-a",
+        "source_classes": [
+          "code_hints",
+          "documentation"
+        ],
+        "source_policy_configured": true,
+        "state": "configured",
+        "reason": "provider_profile_configured",
+        "detail": "fixture profile a detail",
+        "updated_at": "2026-03-04T07:07:07Z"
+      },
+      {
+        "profile_id": "profile-fixture-b",
+        "display_name": "Fixture Provider B",
+        "provider_kind": "completion",
+        "credential_source_kind": "environment",
+        "credential_configured": true,
+        "model_id": "fixture-model-b",
+        "embedding_dimensions": 1536,
+        "endpoint_profile_id": "endpoint-fixture-b",
+        "source_classes": [
+          "documentation"
+        ],
+        "source_policy_configured": true,
+        "state": "healthy",
+        "reason": "provider_profile_healthy",
+        "detail": "fixture profile b detail",
+        "updated_at": "2026-03-04T07:08:07Z"
+      }
+    ],
+    "queue": {
+      "total": 50,
+      "pending": 10,
+      "claimed": 8,
+      "retrying": 4,
+      "succeeded": 20,
+      "dead_letter": 2,
+      "skipped": 1,
+      "no_provider": 1,
+      "policy_denied": 1,
+      "budget_exhausted": 1,
+      "unsafe": 1,
+      "provider_unavailable": 1,
+      "unchanged": 3,
+      "stale": 2,
+      "status_counts": [
+        {
+          "name": "pending",
+          "count": 10
+        },
+        {
+          "name": "succeeded",
+          "count": 20
+        }
+      ],
+      "source_class_counts": [
+        {
+          "name": "code_hints",
+          "count": 20
+        },
+        {
+          "name": "documentation",
+          "count": 30
+        }
+      ],
+      "failure_class_counts": [
+        {
+          "name": "provider_timeout",
+          "count": 3
+        },
+        {
+          "name": "rate_limited",
+          "count": 1
+        }
+      ],
+      "provider_profile_counts": [
+        {
+          "provider_kind": "embedding",
+          "provider_profile_id": "profile-fixture-a",
+          "provider_profile_class": "primary",
+          "count": 30
+        },
+        {
+          "provider_kind": "completion",
+          "provider_profile_id": "profile-fixture-b",
+          "provider_profile_class": "secondary",
+          "count": 20
+        }
+      ],
+      "policy_decision_counts": [
+        {
+          "state": "allowed",
+          "reason": "policy_allowed",
+          "count": 40
+        },
+        {
+          "state": "denied",
+          "reason": "policy_denied",
+          "count": 10
+        }
+      ],
+      "guard_decision_counts": [
+        {
+          "state": "allowed",
+          "reason": "guard_allowed",
+          "count": 42
+        },
