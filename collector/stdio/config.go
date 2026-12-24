@@ -11,17 +11,17 @@ import (
 
 // lookup walks keys through nested objects. found is false when a key is
 // absent or an intermediate node is absent; a present non-object intermediate
-// node is an error, so a mistyped parent fails closed instead of selecting a
-// default.
+// node, including an explicit null, is an error, so a mistyped parent fails
+// closed instead of selecting a default.
 func lookup(config map[string]any, keys []string) (value any, found bool, err error) {
 	var current any = config
 	for _, key := range keys {
 		node, ok := current.(map[string]any)
 		if !ok {
-			if current != nil {
-				return nil, true, fmt.Errorf("config %q must be an object", strings.Join(keys, "."))
-			}
-			return nil, false, nil
+			// A present intermediate that is not an object, including an
+			// explicit null, fails closed: only an absent key selects the
+			// default (the not-found return below).
+			return nil, true, fmt.Errorf("config %q must be an object", strings.Join(keys, "."))
 		}
 		current, ok = node[key]
 		if !ok {
@@ -143,11 +143,14 @@ type LimitField struct {
 }
 
 // OptionalLimits applies the optional "limits" block of config to fields. A
-// missing block or key leaves the target at its default; a malformed value
-// fails closed. The collector owns the limits type and its defaults; this
+// missing block or key leaves the target at its default; a malformed value,
+// an explicit null block, or a nil Target fails closed. The collector owns the limits type and its defaults; this
 // owns only the walk.
 func OptionalLimits(config map[string]any, fields ...LimitField) error {
 	for _, field := range fields {
+		if field.Target == nil {
+			return fmt.Errorf("limit %q has no target", field.Key)
+		}
 		value, present, err := OptionalNumber(config, "limits", field.Key)
 		if err != nil {
 			return err

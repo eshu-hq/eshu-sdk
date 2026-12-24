@@ -63,10 +63,17 @@ func Install(opts Options) (Report, error) {
 	if dirMode == 0 {
 		dirMode = 0o755
 	}
-	if err := os.MkdirAll(dest, dirMode); err != nil { // #nosec G301 -- dest holds only public artifacts and must stay traversable across the init-container to runtime-UID handoff
+	if err := os.MkdirAll(dest, dirMode); err != nil {
 		return Report{}, fmt.Errorf("create destination: %w", unwrapPathError(err))
 	}
-	binary, err := os.Open(opts.ExecutablePath) // #nosec G304 -- the caller passes this process's own executable path
+	// Reads of existing destination files go through this root so a symlink
+	// planted in the volume cannot redirect the idempotency check outside it.
+	root, err := os.OpenRoot(dest)
+	if err != nil {
+		return Report{}, fmt.Errorf("open destination: %w", unwrapPathError(err))
+	}
+	defer func() { _ = root.Close() }()
+	binary, err := os.Open(opts.ExecutablePath)
 	if err != nil {
 		return Report{}, fmt.Errorf("open executable: %w", unwrapPathError(err))
 	}
@@ -80,11 +87,11 @@ func Install(opts Options) (Report, error) {
 		manifestName = DefaultManifestName
 	}
 	report := Report{BinaryName: binaryName, ManifestName: manifestName}
-	report.BinarySHA256, report.BinaryChanged, err = installFile(filepath.Join(dest, binaryName), 0o755, binary)
+	report.BinarySHA256, report.BinaryChanged, err = installFile(root, dest, binaryName, 0o755, binary)
 	if err != nil {
 		return Report{}, err
 	}
-	report.ManifestSHA256, report.ManifestChanged, err = installFile(filepath.Join(dest, manifestName), 0o644, bytes.NewReader(opts.Manifest))
+	report.ManifestSHA256, report.ManifestChanged, err = installFile(root, dest, manifestName, 0o644, bytes.NewReader(opts.Manifest))
 	if err != nil {
 		return Report{}, err
 	}
@@ -112,10 +119,11 @@ func Run(args []string, stdout io.Writer, getenv func(string) string, executable
 	return err
 }
 
-// installFile writes content to path through a temp file and an atomic rename,
+// installFile writes content to name inside dest through a temp file and an atomic rename,
 // unless the file already holds identical bytes and the wanted mode. It
 // returns the content digest and whether the file changed.
-func installFile(path string, mode os.FileMode, content io.Reader) (string, bool, error) {
+func installFile(root *os.Root, dest, name string, mode os.FileMode, content io.Reader) (string, bool, error) {
+	path := filepath.Join(dest, name)
 	temp, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".seed-*")
 	if err != nil {
 		return "", false, fmt.Errorf("create temp file: %w", unwrapPathError(err))
@@ -133,8 +141,8 @@ func installFile(path string, mode os.FileMode, content io.Reader) (string, bool
 		return "", false, fmt.Errorf("close %s: %w", filepath.Base(path), unwrapPathError(err))
 	}
 	sum := hex.EncodeToString(hash.Sum(nil))
-	if existing, err := os.Stat(path); err == nil && existing.Mode().IsRegular() && existing.Mode().Perm() == mode {
-		if current, err := fileSHA(path); err == nil && current == sum {
+	if existing, err := root.Stat(name); err == nil && existing.Mode().IsRegular() && existing.Mode().Perm() == mode {
+		if current, err := fileSHA(root, name); err == nil && current == sum {
 			cleanup()
 			return sum, false, nil
 		}
@@ -150,8 +158,8 @@ func installFile(path string, mode os.FileMode, content io.Reader) (string, bool
 	return sum, true, nil
 }
 
-func fileSHA(path string) (string, error) {
-	file, err := os.Open(path) // #nosec G304 -- path is the seed destination chosen by the operator
+func fileSHA(root *os.Root, name string) (string, error) {
+	file, err := root.Open(name)
 	if err != nil {
 		return "", err
 	}

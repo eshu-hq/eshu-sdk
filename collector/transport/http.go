@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"net/url"
 	"path"
@@ -320,9 +321,11 @@ func decodeBody(request JSONRequest, body io.Reader) error {
 		return nil
 	}
 	// The cap reads one byte past MaxResponseBytes so a body of exactly the cap
-	// passes and a longer one is told apart from a decode error.
+	// passes and a longer one is told apart from a decode error. A cap of
+	// math.MaxInt64 cannot be exceeded, and adding one would overflow to a
+	// negative limit that reads as an empty body, so it is left uncapped.
 	var limited *io.LimitedReader
-	if request.MaxResponseBytes > 0 {
+	if request.MaxResponseBytes > 0 && request.MaxResponseBytes < math.MaxInt64 {
 		limited = &io.LimitedReader{R: body, N: request.MaxResponseBytes + 1}
 		body = limited
 	}

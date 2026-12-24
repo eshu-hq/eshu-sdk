@@ -252,4 +252,25 @@ func TestOptionalLimits(t *testing.T) {
 	if err := OptionalLimits(decode(t, `{"limits":3}`), fields...); err == nil {
 		t.Fatal("non-object limits succeeded")
 	}
+	if err := OptionalLimits(decode(t, `{"limits":null}`), fields...); err == nil {
+		t.Fatal("explicit null limits succeeded, want fail closed like a non-object")
+	}
+	if err := OptionalLimits(decode(t, `{}`), LimitField{Key: "maxRecordsPerClaim"}); err == nil || !strings.Contains(err.Error(), "no target") {
+		t.Fatalf("nil Target error = %v, want a clear no-target error instead of a panic", err)
+	}
+}
+
+func TestLookupFailsClosedOnNullIntermediate(t *testing.T) {
+	t.Parallel()
+
+	config := decode(t, `{"a":null,"b":{"c":null}}`)
+	if _, present, err := OptionalString(config, "a", "x"); err == nil || !present {
+		t.Fatalf("null intermediate = (present %v, %v), want present error", present, err)
+	}
+	if _, present, err := OptionalString(config, "missing", "x"); err != nil || present {
+		t.Fatalf("absent intermediate = (present %v, %v), want not present, no error", present, err)
+	}
+	if _, present, err := OptionalString(config, "b", "c", "d"); err == nil || !present {
+		t.Fatalf("null nested intermediate = (present %v, %v), want present error", present, err)
+	}
 }

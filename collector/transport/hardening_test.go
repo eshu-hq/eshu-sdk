@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -175,5 +176,55 @@ func TestStatusPolicyTerminalRedirects(t *testing.T) {
 	}
 	if got := (StatusPolicy{TerminalRedirects: true}).ClassifyStatus(http.StatusServiceUnavailable); got.Terminal {
 		t.Errorf("TerminalRedirects 503 = %+v, want retryable", got)
+	}
+}
+
+func TestDoJSONMaxResponseBytesBoundaries(t *testing.T) {
+	t.Parallel()
+
+	const body = `{"v":"abcd"}`
+	truncated := body[:len(body)-3]
+	tests := []struct {
+		name    string
+		payload string
+		cap     int64
+		wantErr error
+		wantOK  bool
+	}{
+		{name: "body exactly at the cap passes", payload: body, cap: int64(len(body)), wantOK: true},
+		{name: "body one byte over the cap is too large", payload: body, cap: int64(len(body)) - 1, wantErr: ErrResponseTooLarge},
+		{name: "MaxInt64 cap does not overflow into an empty body", payload: body, cap: math.MaxInt64, wantOK: true},
+		{name: "decode error inside the cap is preserved", payload: truncated, cap: 1 << 20},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				_, _ = w.Write([]byte(tt.payload))
+			}))
+			defer server.Close()
+			base, _ := url.Parse(server.URL)
+
+			var out map[string]string
+			err := DoJSON(context.Background(), JSONRequest{
+				Provider: "test", BaseURL: base, Endpoint: "/b", Out: &out,
+				Client: server.Client(), MaxResponseBytes: tt.cap,
+			})
+			switch {
+			case tt.wantOK:
+				if err != nil || out["v"] != "abcd" {
+					t.Fatalf("DoJSON() = (%v, %v), want the decoded body", out, err)
+				}
+			case tt.wantErr != nil:
+				if !errors.Is(err, tt.wantErr) {
+					t.Fatalf("DoJSON() error = %v, want %v", err, tt.wantErr)
+				}
+			default:
+				if err == nil || errors.Is(err, ErrResponseTooLarge) {
+					t.Fatalf("DoJSON() error = %v, want the decode error, not ErrResponseTooLarge", err)
+				}
+			}
+		})
 	}
 }

@@ -152,7 +152,7 @@ func TestParseArgs(t *testing.T) {
 func writeFile(t *testing.T, content string) string {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "exe")
-	if err := os.WriteFile(path, []byte(content), 0o755); err != nil { // #nosec G306 -- test executable stand-in
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	return path
