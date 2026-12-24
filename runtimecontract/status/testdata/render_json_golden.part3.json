@@ -1,0 +1,392 @@
+        {
+          "state": "denied",
+          "reason": "unsafe_output",
+          "count": 8
+        }
+      ],
+      "updated_at": "2026-03-04T07:09:07Z"
+    },
+    "budget": {
+      "estimated_input_tokens": 100000,
+      "estimated_output_tokens": 20000,
+      "estimated_cost_micros": 500000,
+      "actual_input_tokens": 95000,
+      "actual_output_tokens": 18000,
+      "actual_cost_micros": 470000,
+      "remaining_tokens": 5000,
+      "remaining_cost_micros": 30000,
+      "exhausted": 1,
+      "decision_counts": [
+        {
+          "state": "allowed",
+          "reason": "within_budget",
+          "budget_unit": "tokens",
+          "count": 90
+        },
+        {
+          "state": "denied",
+          "reason": "budget_exhausted",
+          "budget_unit": "cost_micros",
+          "count": 10
+        }
+      ]
+    },
+    "audit": {
+      "actor_class_counts": [
+        {
+          "name": "collector",
+          "count": 25
+        },
+        {
+          "name": "operator",
+          "count": 5
+        }
+      ],
+      "acl_state_counts": [
+        {
+          "name": "allowed",
+          "count": 27
+        },
+        {
+          "name": "denied",
+          "count": 3
+        }
+      ],
+      "last_processed_at": "2026-03-04T07:10:07Z"
+    },
+    "supported_states": [
+      "unavailable",
+      "available",
+      "available_but_disabled_for_scope",
+      "disabled_by_policy",
+      "provider_unhealthy"
+    ],
+    "supported_provider_profile_states": [
+      "configured",
+      "unconfigured",
+      "healthy",
+      "unhealthy"
+    ]
+  },
+  "answer_narration": {
+    "state": "available",
+    "reason": "available",
+    "detail": "fixture answer narration is policy allowed",
+    "provider_configured": true,
+    "provider_traffic_enabled": true,
+    "policy_allowed": true,
+    "budget_available": true,
+    "publish_safety_enabled": true,
+    "deterministic_fallback_available": true,
+    "canonical_truth_affected": false,
+    "retention_posture": "metadata_only",
+    "policy_hash": "fixture-policy-hash-0123456789abcdef",
+    "supported_states": [
+      "unavailable",
+      "disabled",
+      "available",
+      "provider_unavailable"
+    ],
+    "supported_reasons": [
+      "disabled_by_default",
+      "policy_denied",
+      "budget_exhausted",
+      "unsafe_output",
+      "timeout",
+      "provider_unavailable",
+      "available",
+      "invalid_answer_narration_state"
+    ],
+    "validator_reason_codes": [
+      "uncited_factual_sentence",
+      "unsupported_confidence_drift",
+      "partial_signal_hidden",
+      "truth_class_promotion",
+      "unsafe_output",
+      "unknown_provenance",
+      "over_limit"
+    ],
+    "updated_at": "2026-03-04T07:16:07Z"
+  },
+  "active_work_source": {
+    "source": "model",
+    "reason": "fresh",
+    "as_of": "2026-03-04T05:05:58Z",
+    "age_seconds": 9,
+    "stale": false
+  },
+  "collector_generation_dead_letters": {
+    "dead_letter": 4,
+    "replay_requested": 2,
+    "replay_attempts": 6,
+    "oldest_dead_letter_age": "20m0s",
+    "oldest_dead_letter_age_seconds": 1200
+  },
+  "supply_chain_stuck_partials": [
+    {
+      "scope_id": "scope-fixture-stuck-a",
+      "causes": [
+        "evidence_budget"
+      ],
+      "partial_since": "2026-03-03T04:06:07Z"
+    },
+    {
+      "scope_id": "scope-fixture-stuck-b",
+      "causes": [
+        "active_expansion_rounds",
+        "manifest_refused"
+      ],
+      "partial_since": "2026-03-02T03:06:07Z"
+    }
+  ],
+  "aws_cloud_scans_truncated": true,
+  "aws_cloud_scan_limit": 2,
+  "scope_activity": {
+    "active": 11,
+    "changed": 4,
+    "unchanged": 7
+  },
+  "generation_history": {
+    "active": 9,
+    "pending": 3,
+    "completed": 15,
+    "superseded": 2,
+    "failed": 1,
+    "other": 6
+  },
+  "generation_transitions": [
+    {
+      "scope_id": "scope-fixture-a",
+      "generation_id": "generation-fixture-a1",
+      "status": "completed",
+      "trigger_kind": "scheduled",
+      "freshness_hint": "fresh",
+      "observed_at": "2026-03-04T05:16:07Z",
+      "activated_at": "2026-03-04T05:17:07Z",
+      "superseded_at": "2026-03-04T05:18:07Z",
+      "current_active_generation_id": "generation-fixture-a2"
+    },
+    {
+      "scope_id": "scope-fixture-b",
+      "generation_id": "generation-fixture-b1",
+      "status": "pending",
+      "trigger_kind": "webhook",
+      "freshness_hint": "stale",
+      "observed_at": "2026-03-04T05:19:07Z",
+      "activated_at": "2026-03-04T05:20:07Z",
+      "superseded_at": "2026-03-04T05:21:07Z",
+      "current_active_generation_id": "generation-fixture-b2"
+    }
+  ],
+  "scopes": {
+    "active": 11,
+    "pending": 4
+  },
+  "generations": {
+    "active": 9,
+    "pending": 3
+  },
+  "stages": [
+    {
+      "stage": "projector",
+      "pending": 21,
+      "claimed": 22,
+      "running": 23,
+      "retrying": 24,
+      "succeeded": 25,
+      "failed": 26,
+      "dead_letter": 27
+    },
+    {
+      "stage": "reducer",
+      "pending": 31,
+      "claimed": 32,
+      "running": 33,
+      "retrying": 34,
+      "succeeded": 35,
+      "failed": 36,
+      "dead_letter": 37
+    }
+  ],
+  "domains": [
+    {
+      "domain": "domain-fixture-a",
+      "outstanding": 61,
+      "in_flight": 6,
+      "retrying": 5,
+      "failed": 4,
+      "dead_letter": 3,
+      "oldest_age": "10m1s",
+      "oldest_age_seconds": 601
+    },
+    {
+      "domain": "domain-fixture-b",
+      "outstanding": 55,
+      "in_flight": 5,
+      "retrying": 4,
+      "failed": 3,
+      "dead_letter": 2,
+      "oldest_age": "9m11s",
+      "oldest_age_seconds": 551
+    },
+    {
+      "domain": "domain-fixture-c",
+      "outstanding": 49,
+      "in_flight": 4,
+      "retrying": 3,
+      "failed": 2,
+      "dead_letter": 1,
+      "oldest_age": "8m11s",
+      "oldest_age_seconds": 491
+    },
+    {
+      "domain": "domain-fixture-d",
+      "outstanding": 43,
+      "in_flight": 3,
+      "retrying": 2,
+      "failed": 1,
+      "dead_letter": 1,
+      "oldest_age": "7m11s",
+      "oldest_age_seconds": 431
+    },
+    {
+      "domain": "domain-fixture-e",
+      "outstanding": 37,
+      "in_flight": 2,
+      "retrying": 1,
+      "failed": 1,
+      "dead_letter": 1,
+      "oldest_age": "6m11s",
+      "oldest_age_seconds": 371
+    }
+  ],
+  "domain_backlogs_truncated": true,
+  "domain_backlogs_limit": 5,
+  "queue_blockages": [
+    {
+      "stage": "projector",
+      "domain": "domain-fixture-a",
+      "conflict_domain": "conflict-domain-a",
+      "conflict_key": "conflict-key-a",
+      "holder_domain": "",
+      "blocked": 8,
+      "oldest_age": "13m21s",
+      "oldest_age_seconds": 801
+    },
+    {
+      "stage": "reducer",
+      "domain": "domain-fixture-b",
+      "conflict_domain": "conflict-domain-b",
+      "conflict_key": "conflict-key-b",
+      "holder_domain": "holder-domain-b",
+      "blocked": 5,
+      "oldest_age": "8m21s",
+      "oldest_age_seconds": 501
+    }
+  ],
+  "terraform_state": {
+    "last_serials": [
+      {
+        "safe_locator_hash": "safe-locator-hash-a",
+        "backend_kind": "s3",
+        "lineage": "lineage-fixture-a",
+        "serial": 101,
+        "generation_id": "generation-fixture-a1",
+        "observed_at": "2026-03-04T06:26:07Z"
+      },
+      {
+        "safe_locator_hash": "safe-locator-hash-b",
+        "backend_kind": "gcs",
+        "lineage": "lineage-fixture-b",
+        "serial": 202,
+        "generation_id": "generation-fixture-b1",
+        "observed_at": "2026-03-04T06:27:07Z"
+      }
+    ],
+    "recent_warnings": [
+      {
+        "safe_locator_hash": "safe-locator-hash-a",
+        "backend_kind": "s3",
+        "warning_kind": "drift_detected",
+        "reason": "resource_replaced",
+        "severity": "high",
+        "actionability": "actionable",
+        "source": "warning_fact",
+        "source_handle": "source-handle-a",
+        "generation_id": "generation-fixture-a1",
+        "observed_at": "2026-03-04T06:36:07Z"
+      },
+      {
+        "safe_locator_hash": "safe-locator-hash-b",
+        "backend_kind": "gcs",
+        "warning_kind": "stale_lock",
+        "reason": "lock_expired",
+        "severity": "medium",
+        "actionability": "informational",
+        "source": "warning_fact",
+        "source_handle": "source-handle-b",
+        "generation_id": "generation-fixture-b1",
+        "observed_at": "2026-03-04T06:37:07Z"
+      }
+    ],
+    "warnings_by_kind": {
+      "safe-locator-hash-a": {
+        "drift_detected": [
+          {
+            "safe_locator_hash": "safe-locator-hash-a",
+            "backend_kind": "s3",
+            "warning_kind": "drift_detected",
+            "reason": "resource_replaced",
+            "severity": "high",
+            "actionability": "actionable",
+            "source": "warning_fact",
+            "source_handle": "source-handle-a",
+            "generation_id": "generation-fixture-a1",
+            "observed_at": "2026-03-04T06:36:07Z"
+          }
+        ]
+      },
+      "safe-locator-hash-b": {
+        "stale_lock": [
+          {
+            "safe_locator_hash": "safe-locator-hash-b",
+            "backend_kind": "gcs",
+            "warning_kind": "stale_lock",
+            "reason": "lock_expired",
+            "severity": "medium",
+            "actionability": "informational",
+            "source": "warning_fact",
+            "source_handle": "source-handle-b",
+            "generation_id": "generation-fixture-b1",
+            "observed_at": "2026-03-04T06:37:07Z"
+          }
+        ]
+      }
+    },
+    "warning_summary": [
+      {
+        "warning_kind": "drift_detected",
+        "reason": "resource_replaced",
+        "scope_class": "s3",
+        "severity": "high",
+        "actionability": "actionable",
+        "count": 1
+      },
+      {
+        "warning_kind": "stale_lock",
+        "reason": "lock_expired",
+        "scope_class": "gcs",
+        "severity": "medium",
+        "actionability": "informational",
+        "count": 1
+      }
+    ]
+  },
+  "terraform_state_source": {
+    "source": "live_fallback",
+    "reason": "stale",
+    "as_of": "2026-03-04T05:06:07Z",
+    "age_seconds": 0,
+    "stale": false
+  }
+}

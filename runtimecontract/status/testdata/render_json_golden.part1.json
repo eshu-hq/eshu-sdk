@@ -1,0 +1,450 @@
+{
+  "version": "dev",
+  "as_of": "2026-03-04T05:06:07Z",
+  "health": {
+    "state": "stalled",
+    "reasons": [
+      "2 overdue claims suggest stuck workers"
+    ]
+  },
+  "coordinator": {
+    "collector_instances": [
+      {
+        "instance_id": "collector-git-1",
+        "collector_kind": "git",
+        "mode": "direct",
+        "enabled": true,
+        "bootstrap": true,
+        "claims_enabled": false,
+        "display_name": "Git Fixture Instance",
+        "last_observed_at": "2026-03-04T06:46:07Z",
+        "updated_at": "2026-03-04T06:47:07Z",
+        "deactivated_at": "2026-03-04T06:48:07Z"
+      },
+      {
+        "instance_id": "collector-terraform-1",
+        "collector_kind": "terraform_state",
+        "mode": "claim_driven",
+        "enabled": true,
+        "bootstrap": false,
+        "claims_enabled": true,
+        "display_name": "Terraform State Fixture Instance",
+        "last_observed_at": "2026-03-04T06:49:07Z",
+        "updated_at": "2026-03-04T06:50:07Z",
+        "deactivated_at": "2026-03-04T06:51:07Z"
+      }
+    ],
+    "run_status_counts": [
+      {
+        "name": "collection_active",
+        "count": 5
+      },
+      {
+        "name": "failed",
+        "count": 2
+      }
+    ],
+    "work_item_status_counts": [
+      {
+        "name": "pending",
+        "count": 7
+      },
+      {
+        "name": "failed_terminal",
+        "count": 1
+      }
+    ],
+    "completeness_counts": [
+      {
+        "name": "pending",
+        "count": 3
+      },
+      {
+        "name": "blocked",
+        "count": 1
+      }
+    ],
+    "collector_backpressure": [
+      {
+        "collector_kind": "git",
+        "collector_instance_id": "collector-git-1",
+        "source_system": "github",
+        "pending": 9,
+        "claimed": 4,
+        "retrying": 2,
+        "dead_letter": 1,
+        "terminal_failed": 1,
+        "expired": 1,
+        "active_claims": 3,
+        "overdue_claims": 1,
+        "oldest_pending_age": "15m10s",
+        "oldest_pending_age_seconds": 910,
+        "oldest_retry_age": "15m20s",
+        "oldest_retry_age_seconds": 920,
+        "oldest_claim_age": "15m30s",
+        "oldest_claim_age_seconds": 930,
+        "next_retry_delay": "15m40s",
+        "next_retry_delay_seconds": 940,
+        "failure_class_counts": [
+          {
+            "name": "rate_limited",
+            "count": 1
+          },
+          {
+            "name": "transient_backend_error",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "collector_kind": "terraform_state",
+        "collector_instance_id": "collector-terraform-1",
+        "source_system": "s3",
+        "pending": 6,
+        "claimed": 2,
+        "retrying": 1,
+        "dead_letter": 1,
+        "terminal_failed": 1,
+        "expired": 0,
+        "active_claims": 1,
+        "overdue_claims": 0,
+        "oldest_pending_age": "15m50s",
+        "oldest_pending_age_seconds": 950,
+        "oldest_retry_age": "16m0s",
+        "oldest_retry_age_seconds": 960,
+        "oldest_claim_age": "16m10s",
+        "oldest_claim_age_seconds": 970,
+        "next_retry_delay": "16m20s",
+        "next_retry_delay_seconds": 980,
+        "failure_class_counts": [
+          {
+            "name": "credential_error",
+            "count": 2
+          },
+          {
+            "name": "timeout",
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "active_claims": 4,
+    "overdue_claims": 2,
+    "oldest_pending_age": "16m30s",
+    "oldest_pending_age_seconds": 990,
+    "recent_failures": {
+      "window": "1h0m0s",
+      "window_seconds": 3600,
+      "failed_runs": 3,
+      "blocked_completeness": 1,
+      "terminal_work_items": 2
+    }
+  },
+  "collector_runtimes": [
+    {
+      "instance_id": "aws-collector-1",
+      "collector_kind": "aws",
+      "runtime_mode": "direct",
+      "status_category": "unregistered",
+      "coordinator_registered": false,
+      "enabled": false,
+      "bootstrap": false,
+      "claims_enabled": false,
+      "health": "observed",
+      "evidence_sources": [
+        "aws_cloud_scan_status"
+      ],
+      "observation_count": 1,
+      "last_observed_at": "2026-03-04T05:37:07Z",
+      "updated_at": "2026-03-04T05:40:07Z",
+      "detail": "status evidence exists without workflow coordinator registration"
+    },
+    {
+      "instance_id": "aws-collector-2",
+      "collector_kind": "aws",
+      "runtime_mode": "direct",
+      "status_category": "unregistered",
+      "coordinator_registered": false,
+      "enabled": false,
+      "bootstrap": false,
+      "claims_enabled": false,
+      "health": "degraded",
+      "evidence_sources": [
+        "aws_cloud_scan_status"
+      ],
+      "observation_count": 1,
+      "last_observed_at": "2026-03-04T05:47:07Z",
+      "updated_at": "2026-03-04T05:50:07Z",
+      "detail": "aws_cloud_scan_status status=failed commit_status=failed failure_class=credential_error budget_exhausted=true credential_failed=true service=ec2 region=us-west-2"
+    },
+    {
+      "instance_id": "documentation-collector-1",
+      "collector_kind": "documentation",
+      "runtime_mode": "direct",
+      "status_category": "unregistered",
+      "coordinator_registered": false,
+      "enabled": false,
+      "bootstrap": false,
+      "claims_enabled": false,
+      "health": "observed",
+      "evidence_sources": [
+        "source_facts"
+      ],
+      "source_systems": [
+        "confluence",
+        "notion"
+      ],
+      "observation_count": 33,
+      "last_observed_at": "2026-03-04T06:16:07Z",
+      "updated_at": "2026-03-04T06:17:07Z",
+      "detail": "status evidence exists without workflow coordinator registration"
+    },
+    {
+      "instance_id": "fixture-uncataloged-instance",
+      "collector_kind": "fixture_uncataloged_kind",
+      "runtime_mode": "direct",
+      "status_category": "unregistered",
+      "coordinator_registered": false,
+      "enabled": false,
+      "bootstrap": false,
+      "claims_enabled": false,
+      "health": "observed",
+      "evidence_sources": [
+        "reducer_facts"
+      ],
+      "source_systems": [
+        "fixture-source-a",
+        "fixture-source-b"
+      ],
+      "observation_count": 12,
+      "last_observed_at": "2026-03-04T06:18:07Z",
+      "updated_at": "2026-03-04T06:19:07Z",
+      "detail": "status evidence exists without workflow coordinator registration"
+    },
+    {
+      "instance_id": "collector-git-1",
+      "collector_kind": "git",
+      "mode": "direct",
+      "runtime_mode": "registration_only",
+      "status_category": "disabled",
+      "coordinator_registered": true,
+      "enabled": true,
+      "bootstrap": true,
+      "claims_enabled": false,
+      "display_name": "Git Fixture Instance",
+      "health": "disabled",
+      "evidence_sources": [
+        "workflow_coordinator"
+      ],
+      "last_observed_at": "2026-03-04T06:46:07Z",
+      "updated_at": "2026-03-04T06:47:07Z",
+      "deactivated_at": "2026-03-04T06:48:07Z",
+      "detail": "registered but disabled or deactivated"
+    },
+    {
+      "instance_id": "collector-terraform-1",
+      "collector_kind": "terraform_state",
+      "mode": "claim_driven",
+      "runtime_mode": "registration_only",
+      "status_category": "disabled",
+      "coordinator_registered": true,
+      "enabled": true,
+      "bootstrap": false,
+      "claims_enabled": true,
+      "display_name": "Terraform State Fixture Instance",
+      "health": "disabled",
+      "evidence_sources": [
+        "workflow_coordinator"
+      ],
+      "last_observed_at": "2026-03-04T06:49:07Z",
+      "updated_at": "2026-03-04T06:50:07Z",
+      "deactivated_at": "2026-03-04T06:51:07Z",
+      "detail": "registered but disabled or deactivated"
+    },
+    {
+      "instance_id": "vuln-collector-1",
+      "collector_kind": "vulnerability_intelligence",
+      "runtime_mode": "direct",
+      "status_category": "unregistered",
+      "coordinator_registered": false,
+      "enabled": false,
+      "bootstrap": false,
+      "claims_enabled": false,
+      "health": "observed",
+      "evidence_sources": [
+        "vulnerability_source_state"
+      ],
+      "observation_count": 1,
+      "updated_at": "2026-03-04T06:01:07Z",
+      "detail": "status evidence exists without workflow coordinator registration"
+    },
+    {
+      "instance_id": "vuln-collector-2",
+      "collector_kind": "vulnerability_intelligence",
+      "runtime_mode": "direct",
+      "status_category": "unregistered",
+      "coordinator_registered": false,
+      "enabled": false,
+      "bootstrap": false,
+      "claims_enabled": false,
+      "health": "degraded",
+      "evidence_sources": [
+        "vulnerability_source_state"
+      ],
+      "observation_count": 1,
+      "updated_at": "2026-03-04T06:07:07Z",
+      "detail": "status evidence exists without workflow coordinator registration"
+    }
+  ],
+  "collector_promotion_proofs": [
+    {
+      "collector_kind": "aws",
+      "instance_id": "aws-collector-1",
+      "display_name": "AWS Cloud",
+      "promotion_state": "partial",
+      "runtime_category": "unregistered",
+      "health": "observed",
+      "claim_driven": true,
+      "claim_state": "direct",
+      "source_scope": "account",
+      "evidence_sources": [
+        "aws_cloud_scan_status"
+      ],
+      "observation_count": 1,
+      "reducer_readback": "unavailable",
+      "telemetry_handles": [
+        "collector.observe",
+        "collector.stream",
+        "fact.emit",
+        "eshu_dp_facts_emitted_total",
+        "eshu_dp_facts_committed_total"
+      ],
+      "blockers": [
+        "no fact evidence observed yet"
+      ],
+      "last_observed_at": "2026-03-04T05:37:07Z",
+      "updated_at": "2026-03-04T05:40:07Z"
+    },
+    {
+      "collector_kind": "aws",
+      "instance_id": "aws-collector-2",
+      "display_name": "AWS Cloud",
+      "promotion_state": "failed",
+      "runtime_category": "unregistered",
+      "health": "degraded",
+      "claim_driven": true,
+      "claim_state": "direct",
+      "source_scope": "account",
+      "evidence_sources": [
+        "aws_cloud_scan_status"
+      ],
+      "observation_count": 1,
+      "reducer_readback": "unavailable",
+      "telemetry_handles": [
+        "collector.observe",
+        "collector.stream",
+        "fact.emit",
+        "eshu_dp_facts_emitted_total",
+        "eshu_dp_facts_committed_total"
+      ],
+      "blockers": [
+        "runtime health degraded: aws_cloud_scan_status status=failed commit_status=failed failure_class=credential_error budget_exhausted=true credential_failed=true service=ec2 region=us-west-2"
+      ],
+      "last_observed_at": "2026-03-04T05:47:07Z",
+      "updated_at": "2026-03-04T05:50:07Z"
+    },
+    {
+      "collector_kind": "documentation",
+      "instance_id": "documentation-collector-1",
+      "display_name": "Documentation",
+      "promotion_state": "partial",
+      "runtime_category": "unregistered",
+      "health": "observed",
+      "claim_driven": false,
+      "claim_state": "direct",
+      "source_scope": "documentation_source",
+      "evidence_sources": [
+        "source_facts"
+      ],
+      "source_systems": [
+        "confluence",
+        "notion"
+      ],
+      "observation_count": 33,
+      "reducer_readback": "pending",
+      "telemetry_handles": [
+        "collector.observe",
+        "collector.stream",
+        "fact.emit",
+        "eshu_dp_facts_emitted_total",
+        "eshu_dp_facts_committed_total"
+      ],
+      "blockers": [
+        "reducer readback not yet available"
+      ],
+      "last_observed_at": "2026-03-04T06:16:07Z",
+      "updated_at": "2026-03-04T06:17:07Z"
+    },
+    {
+      "collector_kind": "fixture_uncataloged_kind",
+      "instance_id": "fixture-uncataloged-instance",
+      "display_name": "Fixture Uncataloged Kind",
+      "promotion_state": "partial",
+      "runtime_category": "unregistered",
+      "health": "observed",
+      "claim_driven": true,
+      "claim_state": "direct",
+      "source_scope": "fixture_uncataloged_kind",
+      "evidence_sources": [
+        "reducer_facts"
+      ],
+      "source_systems": [
+        "fixture-source-a",
+        "fixture-source-b"
+      ],
+      "observation_count": 12,
+      "reducer_readback": "available",
+      "telemetry_handles": [
+        "collector.observe",
+        "collector.stream",
+        "fact.emit",
+        "eshu_dp_facts_emitted_total",
+        "eshu_dp_facts_committed_total"
+      ],
+      "blockers": [
+        "claim-driven execution not active",
+        "collector kind not declared in readiness catalog"
+      ],
+      "last_observed_at": "2026-03-04T06:18:07Z",
+      "updated_at": "2026-03-04T06:19:07Z"
+    },
+    {
+      "collector_kind": "git",
+      "instance_id": "collector-git-1",
+      "display_name": "Git Repository",
+      "promotion_state": "disabled",
+      "runtime_category": "disabled",
+      "health": "disabled",
+      "claim_driven": false,
+      "claim_state": "registration_only",
+      "source_scope": "repository",
+      "evidence_sources": [
+        "workflow_coordinator"
+      ],
+      "reducer_readback": "unavailable",
+      "telemetry_handles": [
+        "collector.observe",
+        "collector.stream",
+        "fact.emit",
+        "eshu_dp_facts_emitted_total",
+        "eshu_dp_facts_committed_total"
+      ],
+      "blockers": [
+        "collector disabled or deactivated"
+      ],
+      "last_observed_at": "2026-03-04T06:46:07Z",
+      "updated_at": "2026-03-04T06:47:07Z"
+    },
+    {
+      "collector_kind": "terraform_state",
+      "instance_id": "collector-terraform-1",
