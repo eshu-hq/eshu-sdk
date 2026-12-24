@@ -56,7 +56,7 @@ func checkDeps(t *testing.T, deps []string, testDeps bool) {
 		{"github.com/neo4j/", "storage client"},
 		{"github.com/prometheus/", "runtime client"},
 		{"go.opentelemetry.io/otel/sdk", "OTEL SDK (API only)"},
-		{"go.opentelemetry.io/otel/exporters/", "OTEL exporter (API only)"},
+		{"go.opentelemetry.io/otel/exporters", "OTEL exporter (API only)"},
 	}
 	for _, path := range deps {
 		for _, rule := range named {

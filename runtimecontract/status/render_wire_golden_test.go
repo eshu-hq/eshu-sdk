@@ -21,9 +21,9 @@ var updateGolden = flag.Bool("update-golden", false, "rewrite the status render-
 // The SDK repository caps every tracked file at 500 lines, so the
 // 1292-line JSON golden is committed as three sequential part files;
 // their concatenation is byte-identical to core's
-// testdata/render_json_golden.json (sha256 pinned in docs/provenance.md
-// review: parts join with no separator). -update-golden rewrites the
-// parts in place.
+// testdata/render_json_golden.json (sha256 pinned in docs/provenance.md;
+// parts join with no separator). -update-golden rewrites the parts in
+// place.
 var renderJSONGoldenParts = []string{
 	"testdata/render_json_golden.part1.json",
 	"testdata/render_json_golden.part2.json",

@@ -1,11 +1,11 @@
 # Concepts
 
-This repo is a set of agreements, not a program. Three Go modules pin
+This repo is a set of agreements, not a program. Four Go modules pin
 down the shapes that collectors, the Eshu core reducer, and thin API
 clients swap with each other. Each side imports the shapes it needs and
 nobody has to import Eshu core to get them.
 
-## The three contracts
+## The four contracts
 
 **`collector` is the deal between an out-of-tree collector and its host.**
 It defines the request and result records, the validators that fail

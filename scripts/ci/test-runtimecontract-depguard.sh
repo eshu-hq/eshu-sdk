@@ -4,7 +4,9 @@
 # scripts/ci/check-runtimecontract-deps.sh:
 #
 #   GREEN  the real module passes, production and test closures
-#   RED 1  a seeded import of a stub core parser package fails, named
+#   RED 1  a seeded import reaching a stub core parser package fails,
+#          named (via a public stub package: a direct cross-module
+#          internal/ import would abort in go list before the guard)
 #   RED 2  a seeded import of a stub tree-sitter package fails, named
 #   TRAP   a module whose only "collector" path is its own
 #          status/collector package passes (the guard scopes the word
@@ -41,7 +43,43 @@ else
   fail "GREEN test closure of the real module should pass"
 fi
 
-# seed_module <stub-module-path> <stub-pkg-dir> <stub-pkg-name> <import-path>
+# expect_guard_fail <label> <module-dir> <expected-hit> [<expected-hit-2>]
+# Requires exit 1 and the guard's own failure line ("FAIL: <hit> (..."),
+# so a seed that aborts inside go list before the guard loop runs cannot
+# pass on the compiler's error text. When <hit> already ends with a
+# parenthetical rule (e.g. "pkg (reason)"), the exact line is required;
+# otherwise the "FAIL: <hit> (" prefix is required.
+expect_guard_fail() {
+  local label="$1" module_dir="$2" expected_hit="$3" expected_hit_2="${4:-}"
+  local out="$WORK/seed-$label.out"
+  local rc=0
+  bash "$SCRIPT" "$module_dir" >"$out" 2>&1 || rc=$?
+  if [ "$rc" -eq 0 ]; then
+    fail "RED $label: guard should reject the seeded $expected_hit import"
+    return
+  fi
+  if [ "$rc" -ne 1 ]; then
+    fail "RED $label: guard exited $rc, want 1 (see $out)"
+    return
+  fi
+  local pat1="FAIL: $expected_hit"
+  case "$expected_hit" in *'('*')') ;; *) pat1="$pat1 (" ;; esac
+  if ! grep -qF "$pat1" "$out"; then
+    fail "RED $label: guard failed without naming $pat1 (see $out)"
+    return
+  fi
+  if [ -n "$expected_hit_2" ]; then
+    local pat2="FAIL: $expected_hit_2"
+    case "$expected_hit_2" in *'('*')') ;; *) pat2="$pat2 (" ;; esac
+    if ! grep -qF "$pat2" "$out"; then
+      fail "RED $label: guard failed without naming $pat2 (see $out)"
+      return
+    fi
+  fi
+  pass "RED $label: guard rejects and names $expected_hit"
+}
+
+# seed_module <stub-module-path> <stub-pkg-dir> <stub-pkg-name> <import-path> <label>
 # Copies the real module, adds a seed package importing the stub, and
 # expects the guard to fail naming the import path.
 seed_module() {
@@ -61,19 +99,49 @@ import _ "$import_path"
 EOF
   printf '\nrequire %s v0.0.0\n\nreplace %s => ../stub\n' "$stub_module" "$stub_module" \
     >> "$dir/module/go.mod"
-  local out="$WORK/seed-$label.out"
-  if bash "$SCRIPT" "$dir/module" >"$out" 2>&1; then
-    fail "RED $label: guard should reject the seeded $import_path import"
-  elif grep -qF "$import_path" "$out"; then
-    pass "RED $label: guard rejects and names $import_path"
-  else
-    fail "RED $label: guard failed without naming $import_path (see $out)"
-  fi
+  expect_guard_fail "$label" "$dir/module" "$import_path"
 }
 
 # --- RED 1: core parser import via a local stub of the core module. ---
-seed_module "github.com/eshu-hq/eshu/go" "internal/parser" "parser" \
-  "github.com/eshu-hq/eshu/go/internal/parser" "core-parser"
+# seeddep must not import internal/parser directly: Go forbids a
+# cross-module internal/ import, so go list would abort before the
+# guard loop runs. Instead seeddep imports the stub's public apilib
+# package, which imports internal/parser from inside the stub module;
+# go list then succeeds and the guard itself must name both paths.
+seed_core_parser_module() {
+  local label="core-parser"
+  local dir="$WORK/seed-$label"
+  mkdir -p "$dir/module" "$dir/stub/internal/parser" "$dir/stub/apilib"
+  cp -R "$MODULE/." "$dir/module/"
+  printf 'module %s\n\ngo %s\n' "github.com/eshu-hq/eshu/go" "$GO_DIRECTIVE" \
+    > "$dir/stub/go.mod"
+  printf 'package parser\n\n// Seeded forbidden package.\nconst Seeded = true\n' \
+    > "$dir/stub/internal/parser/seed.go"
+  cat > "$dir/stub/apilib/apilib.go" <<'EOF'
+// Package apilib is a public stub core package seeded to reach the
+// internal parser package from inside the stub core module.
+package apilib
+
+import "github.com/eshu-hq/eshu/go/internal/parser"
+
+// Seeded re-exports the forbidden parser marker.
+const Seeded = parser.Seeded
+EOF
+  mkdir -p "$dir/module/seeddep"
+  cat > "$dir/module/seeddep/seed.go" <<'EOF'
+// Package seeddep exists only to seed a forbidden import.
+package seeddep
+
+import _ "github.com/eshu-hq/eshu/go/apilib"
+EOF
+  printf '\nrequire %s v0.0.0\n\nreplace %s => ../stub\n' \
+    "github.com/eshu-hq/eshu/go" "github.com/eshu-hq/eshu/go" \
+    >> "$dir/module/go.mod"
+  expect_guard_fail "$label" "$dir/module" \
+    "github.com/eshu-hq/eshu/go/internal/parser (core parser package)" \
+    "github.com/eshu-hq/eshu/go/apilib (Eshu core module)"
+}
+seed_core_parser_module
 
 # --- RED 2: tree-sitter import via a local stub. ---
 seed_module "github.com/tree-sitter/go-tree-sitter" "." "treesitter" \

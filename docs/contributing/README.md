@@ -16,7 +16,7 @@ contributor guide. This page summarizes the day-to-day commands and module rules
 make pre-push
 ```
 
-That builds, tests, vets, and lints all four modules (`apicontract/`,
+That builds, tests, vets, and lints all five modules (`apicontract/`,
 `collector/`, `factschema/`, `runtimecontract/`, and `wirecontract/`), and checks tidy state,
 generation drift, and the 500-line file cap — with `GOWORK=off` so each module
 proves it stands alone. For a single module, run its

@@ -77,7 +77,7 @@ while IFS= read -r path; do
       printf 'FAIL: %s (HCL parser)\n' "$path" >&2; failures=$((failures + 1)); continue ;;
     github.com/jackc/pgx*|github.com/neo4j/*|github.com/prometheus/*)
       printf 'FAIL: %s (storage/runtime client library)\n' "$path" >&2; failures=$((failures + 1)); continue ;;
-    go.opentelemetry.io/otel/sdk*|go.opentelemetry.io/otel/exporters/*)
+    go.opentelemetry.io/otel/sdk*|go.opentelemetry.io/otel/exporters*)
       printf 'FAIL: %s (OpenTelemetry SDK/exporter; API only)\n' "$path" >&2; failures=$((failures + 1)); continue ;;
   esac
 
@@ -90,7 +90,7 @@ while IFS= read -r path; do
 
   # Positive allowlist for everything else.
   case "$path" in
-    "$MODULE_PATH"|"$MODULE_PATH"/*|"$MODULE_PATH"_test*|"$MODULE_PATH".test) continue ;;
+    "$MODULE_PATH"|"$MODULE_PATH"/*|"$MODULE_PATH"_test|"$MODULE_PATH".test) continue ;;
     go.opentelemetry.io/otel|go.opentelemetry.io/otel/*) continue ;;
     github.com/cespare/xxhash/*|github.com/go-logr/*) continue ;;
   esac

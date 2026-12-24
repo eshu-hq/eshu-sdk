@@ -1,6 +1,6 @@
 # eshu-sdk docs
 
-Welcome. These docs cover the three shared Go modules in this repo —
+Welcome. These docs cover the four shared Go modules in this repo —
 `collector`, `factschema`, `runtimecontract`, and `wirecontract`. Start with
 [Getting started](getting-started/README.md) if you just want to add a
 module and make a first import work.
@@ -11,7 +11,7 @@ module and make a first import work.
 | --- | --- |
 | [Getting started](getting-started/README.md) | Pick an exact version, `go get` it, and import it |
 | [Guides](guides/README.md) | Task walkthroughs: wiring a collector, decoding facts, decoding API answers |
-| [Concepts](concepts/README.md) | The three contracts and where each one stops |
+| [Concepts](concepts/README.md) | The four contracts and where each one stops |
 | [Reference](reference/README.md) | Module table, imports, dependencies, and versioning rules |
 | [Architecture](architecture/README.md) | Who imports what, and why nothing here imports Eshu core |
 | [Diagrams](diagrams/README.md) | Every diagram in one place, each with a plain-text version |
