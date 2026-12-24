@@ -47,6 +47,7 @@ All four modules need Go 1.26.12 or newer (check the `go` line in each
 `@latest` as release evidence.
 
 ```sh
+go get github.com/eshu-hq/eshu-sdk/apicontract@<exact-version>
 go get github.com/eshu-hq/eshu-sdk/collector@<exact-version>
 go get github.com/eshu-hq/eshu-sdk/factschema@<exact-version>
 go get github.com/eshu-hq/eshu-sdk/wirecontract@<exact-version>
@@ -71,13 +72,30 @@ old in-core module paths relate to these.
 | [Command behaviour](docs/command.md) | How a collector command swaps one JSON request and result with a core host |
 | [Entrypoint generation](docs/entrypoints.md) | How the SDK renders a stdio collector command from a provider handler |
 | [Conformance grants](docs/conformance-grants.md) | How trusted core fact context lets conformance checks cover reserved fact kinds |
-| [Collector README](collector/README.md), [factschema README](factschema/README.md), [wirecontract README](wirecontract/README.md) | The full contract surface for each module |
+| [Apicontract README](apicontract/README.md), [Collector README](collector/README.md), [factschema README](factschema/README.md), [wirecontract README](wirecontract/README.md) | The full contract surface for each module |
 | [Entrypoint generator README](collector/cmd/collector-entrypoints-gen/README.md) | The one runnable tool in the tree |
 | [Identity migration](docs/identity-migration.md) | Where `StableID` came from in core and how it landed in `factschema/identity` |
 | [Contracttest migration](docs/contracttest-migration.md) | How the generic contract helpers moved into `factschema/contracttest` |
 | [Migration evidence](docs/sdk-migration-evidence.md) and [evidence notes](docs/evidence) | Recorded comparisons and consumer proofs for specific candidates |
 | [Provenance](docs/provenance.md) | Which Eshu commit this code came from, file by file |
 | [Release checklist](docs/release.md) | How a tag gets cut and proved in CI |
+
+## Canonical wire-shape source
+
+- **Canonical source of truth** for HTTP/API and MCP wire shapes is **Eshu core**
+  ([`eshu-hq/eshu`](https://github.com/eshu-hq/eshu)):
+  `go/internal/query/querycontract` owns the HTTP API envelopes, truth,
+  freshness, and query profiles; `go/internal/mcp/contract/` and
+  `go/internal/mcp/result/shape/` own the MCP wire shapes.
+- **Mirrors and consumers:**
+  - `eshu-sdk` (`wirecontract` and `apicontract`) publishes the **pinned Go
+    client mirror** of core wire shapes and `EnvelopeMIMEType` (verified
+    byte-for-byte via golden tests in `scripts/ci/test-wirecontract-core-pin.sh`;
+    not the upstream source).
+  - `eshu-mcp` (`contracts/shared-shapes/v1`) publishes the pinned MCP
+    shared-shapes reference mirror.
+  - `eshu-api` is the HTTP API server implementation serving core-derived
+    OpenAPI and contract mirrors.
 
 ## Related repos
 
@@ -91,11 +109,11 @@ and the 31-repo [Repository Map](https://github.com/eshu-hq/eshu/blob/main/REPOS
 
 Run `make pre-push` before you push. It builds, tests, vets, lints, and
 checks tidy state, generation drift, and the file cap, with `GOWORK=off`
-so each module proves it stands alone. More detail lives in
-[AGENTS.md](AGENTS.md).
+so each module proves it stands alone. See [CONTRIBUTING.md](CONTRIBUTING.md)
+for prerequisites, per-module test commands, and PR expectations.
 
 ## Contributing, security, and licence
 
-There's no separate `CONTRIBUTING.md` or `SECURITY.md` here, so use
-[AGENTS.md](AGENTS.md) for the contribution rules. The licence is MIT,
-in [LICENSE](LICENSE).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and
+[docs/contributing/README.md](docs/contributing/README.md) for contribution
+guidelines. The licence is MIT, in [LICENSE](LICENSE).

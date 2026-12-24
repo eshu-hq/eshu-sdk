@@ -13,8 +13,8 @@ package v1
 // why only the fields a consumer reads are named here, with every other
 // producer field carried verbatim in the open Attributes pass-through
 // (import_type, full_import_name, resolved_source, component_type_assertion,
-// end_line, …), the same aws_resource/Attributes shape factschema/AGENTS.md
-// prescribes. Naming a per-language field here would silently drop it for every
+// end_line, …), the same aws_resource/Attributes open-object shape used in
+// factschema/aws/v1. Naming a per-language field here would silently drop it for every
 // other language.
 //
 // The three import flags (TypeOnly, Deferred, Inferred) are named because the

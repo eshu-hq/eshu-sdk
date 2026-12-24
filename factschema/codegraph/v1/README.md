@@ -68,8 +68,8 @@ need first.
 
 Standalone: this package has no imports beyond the standard library implied by
 its struct tags — no custom JSON codec, no polymorphic `Attributes`
-pass-through. It carries no dependency on `go/internal/...` — see the module
-`AGENTS.md` for the rule.
+pass-through. It carries no dependency on `go/internal/...` — see the
+repository root `CONTRIBUTING.md` for the standalone-module rule.
 
 ## Required vs. optional fields, per struct
 
@@ -115,8 +115,7 @@ Only the projector reads `default_branch`/`git_refs`
 this schema anyway because the #4573 payload-usage manifest gate only scans
 reducer decode calls — leaving a projector-only field undeclared would silently
 break projector reads on a future schema change with no gate to catch it. This
-mirrors the incident family's SQL-loader-only field precedent documented in
-the parent module's `AGENTS.md`.
+mirrors the incident family's SQL-loader-only field precedent.
 
 ## `parsed_file_data` is an open container, typed key by key (issue #4750)
 

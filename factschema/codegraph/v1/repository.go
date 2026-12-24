@@ -77,7 +77,7 @@ type Repository struct {
 	// repositoryDefaultBranch and written only when a default branch was
 	// resolved. Schema-declared even though only the projector reads it
 	// (go/internal/projector/canonical_*), matching the incident-family
-	// SQL-loader-only field precedent (factschema/AGENTS.md).
+	// SQL-loader-only field precedent.
 	DefaultBranch *string `json:"default_branch,omitempty"`
 
 	// imports_map (the repository-level import graph the parser resolved,

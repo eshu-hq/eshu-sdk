@@ -1,15 +1,14 @@
 # Contributing to eshu-sdk
 
-There's no separate `CONTRIBUTING.md` or `SECURITY.md` in this repo, so
-[AGENTS.md](../../AGENTS.md) is the contribution rulebook. This page is
-the friendly version; AGENTS.md wins if they ever disagree.
+See the root [CONTRIBUTING.md](../../CONTRIBUTING.md) for the complete
+contributor guide. This page summarizes the day-to-day commands and module rules.
 
 ## Setup
 
-- Go 1.26.12 or newer.
-- Work on a named branch in an isolated worktree. Check `pwd` before
-  writing and `git symbolic-ref -q HEAD` before committing.
-- Read the scoped `AGENTS.md` in each module or family before editing it.
+- Go 1.26.12 or newer (matching each module's `go.mod`).
+- Work on a named feature branch from an up-to-date `main`.
+- Optional: run `./scripts/dev/bootstrap-hooks.sh` to enable local pre-commit
+  hygiene hooks.
 
 ## Before you push
 
@@ -17,21 +16,28 @@ the friendly version; AGENTS.md wins if they ever disagree.
 make pre-push
 ```
 
-That builds, tests, vets, and lints all three modules, and checks tidy
-state, generation drift, and the 500-line file cap — with `GOWORK=off`
-so each module proves it stands alone. For a single module, run its
-`GOWORK=off go test ./... -count=1` and `go vet ./...`. For factschema
-payload changes, also run `go generate ./...` and inspect the drift.
+That builds, tests, vets, and lints all four modules (`apicontract/`,
+`collector/`, `factschema/`, and `wirecontract/`), and checks tidy state,
+generation drift, and the 500-line file cap — with `GOWORK=off` so each module
+proves it stands alone. For a single module, run its
+`GOWORK=off go test ./... -count=1` and `go vet ./...`. For `factschema`
+payload changes, also run `go generate ./...` and inspect drift with
+`make generate-check`.
+
+For full CI parity (race detection, coverage floors, `govulncheck`,
+`shellcheck`, `shape`, and `actionlint`), run `make ci`.
 
 ## Ground rules
 
-- TDD: a bug fix starts with a failing regression; a new guard needs a
-  seeded RED/GREEN check.
-- Keep checked-in schemas and fixtures aligned with the public wire contract.
-- Keep `collector/`, `factschema/`, and `wirecontract/` as separate
-  modules. Don't add a root module, workspace, replacement directive,
+- Start bug fixes with a failing regression test; pair new CI/script guards with
+  a failing/passing check.
+- Keep checked-in schemas, fixtures, and goldens aligned with the public wire
+  contract.
+- Keep `apicontract/`, `collector/`, `factschema/`, and `wirecontract/` as
+  separate modules. Do not add a root module, workspace, `replace` directive,
   or a dependency on Eshu core internals.
-- Use `rg` for searches. Keep every tracked file under 500 lines. No AI attribution.
-- Never claim release or production acceptance without consumer and
-  deployment proof. Check the [compatibility policy](../compatibility.md)
-  and the [release checklist](../release.md).
+- Keep every tracked file under 500 lines (`make file-cap`) and include the MIT
+  SPDX header on new Go source files.
+- Never claim release or production acceptance without consumer and deployment
+  proof. Check the [compatibility policy](../compatibility.md) and the
+  [release checklist](../release.md).

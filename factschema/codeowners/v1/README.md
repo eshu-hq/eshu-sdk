@@ -50,7 +50,7 @@ outside this module and outside this phase.
 
 Standalone: this package has no imports beyond the standard library implied
 by its struct tags. It carries no dependency on `go/internal/...` — see the
-module `AGENTS.md` for the rule.
+repository root `CONTRIBUTING.md` for the standalone-module rule.
 
 ## Required vs. optional fields
 

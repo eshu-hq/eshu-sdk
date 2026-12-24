@@ -1,0 +1,103 @@
+# Contributing to eshu-sdk
+
+Thank you for contributing to `eshu-sdk`. This repository publishes four
+independently versioned Go modules that define Eshu's shared collector,
+fact-schema, and API wire contracts without importing Eshu core internals:
+
+- `apicontract/` (`github.com/eshu-hq/eshu-sdk/apicontract`)
+- `collector/` (`github.com/eshu-hq/eshu-sdk/collector`)
+- `factschema/` (`github.com/eshu-hq/eshu-sdk/factschema`)
+- `wirecontract/` (`github.com/eshu-hq/eshu-sdk/wirecontract`)
+
+For a compact quick-reference version of these rules, see
+[docs/contributing/README.md](docs/contributing/README.md).
+
+## Prerequisites
+
+- **Go 1.26.12 or newer** (matches the `go` directive in each module's `go.mod`).
+- **golangci-lint v2.12.2** for local `make lint` parity with CI.
+- **ripgrep (`rg`)**, **shellcheck**, and **actionlint** for full `make ci` checks.
+- **Optional pre-commit hooks:** install `pre-commit` and run
+  `./scripts/dev/bootstrap-hooks.sh` to enable local hygiene checks.
+
+## Repository layout and module rules
+
+- Keep `apicontract/`, `collector/`, `factschema/`, and `wirecontract/` as four
+  independent Go modules. Do not add a root `go.mod`, a `go.work` workspace,
+  `replace` directives, or imports of `github.com/eshu-hq/eshu/go/internal/...`.
+- Always run Go commands with `GOWORK=off` inside each module directory so each
+  module proves it builds and passes tests on its own.
+- Every new Go source file must include the repository SPDX header:
+
+  ```go
+  // SPDX-License-Identifier: MIT
+  // Copyright (c) 2025-2026 eshu-hq
+  ```
+
+- Keep every tracked file under 500 lines (`make file-cap`).
+
+## Running tests locally
+
+Run focused tests for a single module:
+
+```sh
+(cd apicontract  && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
+(cd collector    && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
+(cd factschema   && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
+(cd wirecontract && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
+```
+
+Run runnable GoDoc examples across all four modules:
+
+```sh
+for mod in apicontract collector factschema wirecontract; do
+  (cd "$mod" && GOWORK=off go test -v -run '^Example' ./...)
+done
+```
+
+If you change any payload struct in `factschema`, regenerate the checked-in JSON
+Schemas and verify there is no drift:
+
+```sh
+(cd factschema && GOWORK=off go generate ./...)
+make generate-check
+```
+
+## Before opening a pull request
+
+Run the standard pre-push gate:
+
+```sh
+make pre-push
+```
+
+`make pre-push` runs `build`, `test`, `vet`, `lint`, `tidy-check`,
+`generate-check`, `file-cap`, and `git diff --check` across all four modules
+with `GOWORK=off`.
+
+For full local parity with CI (including race detection, coverage floors,
+`govulncheck`, `shellcheck`, `shape` guards, and `actionlint`), run:
+
+```sh
+make ci
+```
+
+## Pull request expectations
+
+- **Start bug fixes with a regression test** that fails before your fix and
+  passes after it.
+- **Keep wire contracts and generated artifacts in sync:** update checked-in
+  JSON Schemas, fixture packs, and golden files whenever a payload contract
+  changes.
+- **Respect canonical ownership of wire shapes:** `wirecontract` and
+  `apicontract` mirror wire shapes owned by
+  [Eshu core](https://github.com/eshu-hq/eshu) (`go/internal/query/querycontract`
+  and `go/internal/mcp/contract/`). Changes to core-owned wire shapes belong in
+  Eshu core first, followed by a synced update here verified by
+  `scripts/ci/test-wirecontract-core-pin.sh`.
+- **Keep PRs focused and well-described:** explain what changed, why it changed,
+  and which local verification commands passed.
+- **Do not claim release or production acceptance** without the consumer and
+  deployment proof described in the
+  [compatibility policy](docs/compatibility.md) and
+  [release checklist](docs/release.md).

@@ -16,7 +16,7 @@
 // fully-populated shape key sets core-vs-port on the four wire types
 // (Guard B, which catches additive omitempty drift that remarshal-equality
 // cannot see), so the SDK side drifts only by failing that gate (see
-// README.md and AGENTS.md; core-side regeneration is core's own suite, and
+// README.md; core-side regeneration is core's own suite, and
 // core drift arrives here as a linked follow-up, never in the same change).
 //
 // What it deliberately does not publish, and why:
@@ -37,7 +37,7 @@
 //
 // Sync rule: a core change to any ported shape or entry must update the
 // goldens and this package in a linked follow-up in eshu-hq/eshu; only the
-// SDK side fails closed in this repo (see README.md and AGENTS.md).
+// SDK side fails closed in this repo (see README.md).
 // Registry gaps the client reads but the core registry does
 // not cover yet (ESHU_SERVICE_URL, ESHU_REMOTE_TIMEOUT_SECONDS) stay out of
 // ClientEntries until the registry owns them; see README.md.
