@@ -13,6 +13,9 @@ publication and production consumer support are separate states.
   `graph/edgetype`, `status` (+ 8 subpackages), `telemetrycontract`
   (+ `observability`, `thirdparty`), `governanceaudit`,
   `codeprovenance`, `buildinfo`, and `tfstatewarning`.
+- Additive stdlib-only query-surface contracts ported from Eshu core:
+  `auth` (+ `session`) and `querycontract` (+ `fields`, `pagination`,
+  `rowvalue`).
 - Dependency guard proving the module closure contains no Eshu core,
   tree-sitter, HCL, parser, collector-ingestion, reducer, projector,
   storage, or queue package.
