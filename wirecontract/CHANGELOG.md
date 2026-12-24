@@ -19,6 +19,15 @@ release approval: `wirecontract/vX.Y.Z`.
 
 ## [Unreleased]
 
+## [0.1.0] - Prepared (unpublished)
+
+Stable (non-RC) cut of the `wirecontract` line. Prepared source only: no `wirecontract/v0.1.0` tag exists until the
+`release` workflow creates it after merge, and nothing here claims consumer qualification or deployed
+acceptance (see [compatibility](../docs/compatibility.md)).
+
+It follows `wirecontract/v0.1.0-rc.1` and adds the shared HTTP wire helpers (`httpwire`, `resultshape`) for
+eshu-hq/eshu-sdk#144; the core-pinned wire shapes are unchanged.
+
 ### Changed
 
 - Raise the minimum Go toolchain directive in `go.mod` from `1.26.11` to
@@ -26,6 +35,12 @@ release approval: `wirecontract/vX.Y.Z`.
 
 ### Added
 
+- Shared HTTP wire helpers for eshu-api and eshu-mcp (eshu-hq/eshu-sdk#144):
+  `httpwire` (`WriteJSON`, `AcceptsEnvelope`, `CorrelationID`, `EnvelopeMIME`,
+  `JSONContentType`, with a shared golden that pins core's encoder bytes —
+  HTML escaping off, trailing newline — closing the eshu-api/eshu-mcp
+  `writeJSON` drift) and `resultshape` (the MCP `tools/call` result layout,
+  hoisted from eshu-mcp). Both are standard library only.
 - Initial module (Refs eshu-hq/eshu#9509, part of #6707): publishes the API
   wire shapes a thin Tier-2 CLI needs — response/truth/error envelopes,
   query profiles, graph backends, freshness causes, the MCP tool-definition

@@ -14,6 +14,21 @@ strings free of provider response bodies and raw URLs. Callers must still
 redact source-specific data and supply short, fixed `Operation` tokens rather
 than request paths, IDs, or credentials.
 
+Hardening options for single-shot collectors that the extension host retries by
+releasing the claim (they leave `MaxRetries` at zero):
+
+- `JSONRequest.MaxResponseBytes` caps the body read by `Out` or `Decode`; a longer
+  body fails with `ErrResponseTooLarge`, which `ClassifyProviderFailure` treats as
+  terminal. Zero keeps the unbounded legacy read.
+- `ParseRetryAfter` never returns more than `MaxRetryAfter` (24h).
+- `ParseBaseURL` accepts only `http` and `https` and never quotes the input in an
+  error, because a base URL may carry a credential.
+- `NoRedirectHTTPClient` refuses redirects; set `StatusPolicy.TerminalRedirects`
+  so the resulting 3xx is a terminal failure.
+
+These cover the Jira and PagerDuty `internal/httpx` forks, which can import
+`transport` instead of carrying a copy.
+
 The source package was Eshu `go/internal/collector/sdk` at the commit recorded
 in [provenance](../../docs/provenance.md). Its `Version = "v0.1.0"` constant
 is an inherited internal contract marker. It does not select a version for

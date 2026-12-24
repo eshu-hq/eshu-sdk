@@ -3,12 +3,13 @@
 This module publishes the zero-parser shared runtime and query contracts a
 standalone Eshu API server needs: truth and scope lifecycles, the graph
 edge-type registry and read-side graph leaf, operator status report
-shapes, governance audit events, and the frozen telemetry vocabulary. It
+shapes, governance audit events, auth/session context and admission
+contracts, query wire/port primitives, and the frozen telemetry vocabulary. It
 never imports Eshu core, sibling `eshu-sdk` modules, parsers, collectors,
 the reducer, or storage code; the only external dependency is the
 OpenTelemetry API (`go.opentelemetry.io/otel`, `attribute`/`codes`/`trace`).
 
-Ported from Eshu core `go/internal/{truth,scope,graph,governanceaudit,status,telemetry,codeprovenance,buildinfo,tfstatewarning}`
+Ported from Eshu core `go/internal/{truth,scope,graph,governanceaudit,status,telemetry,codeprovenance,buildinfo,tfstatewarning,query/auth,query/querycontract}`
 at the core commit recorded in
 [docs/provenance.md](../docs/provenance.md) (Refs eshu-hq/eshu-sdk#143,
 epic eshu-hq/eshu#13254). Core adopts these packages by alias in the
@@ -40,11 +41,23 @@ independently.
 - `governanceaudit/`, `codeprovenance/`, `buildinfo/`,
   `tfstatewarning/` — audit events, code provenance methods, build
   version reporting, and Terraform state warning classification.
+- `auth/`, `auth/session/` — request-scoped auth context, permission-catalog
+  gates, sign-in policy/audit-append/login admission ports, MFA recovery
+  code issuance, and browser-session cookie/timeout contracts.
+- `querycontract/` plus `fields`, `pagination`, `rowvalue` — response/error
+  envelopes, truth/freshness/profile vocabularies, capability registry,
+  bounded graph-read error mapping, repository-access authorization,
+  collector-list readiness, `GraphQuery`/`ContentStore` read ports, sparse
+  field projection, cursor pagination, and row-value decoding.
 
 ## What stays out
 
 - Graph schema DDL, batch writers, and index guards: core owns writes.
 - Telemetry `Instruments`, providers, exporters, and registration: core
   owns runtime wiring; this module carries names only.
-- Content artifacts, recovery handlers, query handlers, auth, queue, and
-  storage: server internals, never a shared contract.
+- `core/auth` database/keyring/provider wiring and route-policy ledgers:
+  core owns auth implementation; this module carries shared `auth`
+  context/admission and `auth/session` contracts only.
+- Query HTTP handlers, content artifacts, recovery handlers, queue, and
+  storage/graph drivers: server internals, never a shared contract (this
+  module carries `querycontract` wire shapes and read ports only).

@@ -50,6 +50,10 @@ type StatusPolicy struct {
 	AuthDeniedClass FailureClass
 	NotFoundClass   FailureClass
 	GoneClass       FailureClass
+	// TerminalRedirects classifies a 3xx status as terminal. Set it with
+	// NoRedirectHTTPClient: a provider API that redirects is misconfigured,
+	// not transient. Zero keeps the legacy retryable decision.
+	TerminalRedirects bool
 }
 
 // ClassifyStatus returns the bounded failure decision for an HTTP status code.
@@ -68,6 +72,9 @@ func (p StatusPolicy) ClassifyStatus(status int) Classification {
 			return Classification{Class: FailureRetryable}
 		}
 		if status >= http.StatusBadRequest {
+			return Classification{Class: FailureTerminal, Terminal: true}
+		}
+		if status >= http.StatusMultipleChoices && p.TerminalRedirects {
 			return Classification{Class: FailureTerminal, Terminal: true}
 		}
 		return Classification{Class: FailureRetryable}
@@ -225,6 +232,11 @@ func ClassifyProviderFailure(provider string, err error, policy StatusPolicy, fa
 	var failure ProviderFailure
 	if errors.As(err, &failure) {
 		return failure
+	}
+	// A body past the response cap is a property of the request, not a
+	// transient fault: retrying downloads up to the cap again.
+	if errors.Is(err, ErrResponseTooLarge) {
+		return withCarriedOperation(NewProviderFailure(provider, FailureTerminal, true, err), err)
 	}
 	var httpErr HTTPError
 	if errors.As(err, &httpErr) {
