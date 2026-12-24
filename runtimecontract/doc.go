@@ -17,6 +17,16 @@
 //   - telemetrycontract (with observability and thirdparty): the frozen
 //     telemetry name/attribute vocabulary and structured logging helpers.
 //     Instruments and provider wiring stay in core.
+//   - auth and auth/session: request-scoped auth context, permission-catalog
+//     gates, sign-in policy/audit-append/login admission ports, MFA recovery
+//     code generation, and browser-session cookie/timeout contracts. Keyring,
+//     database, and route-policy wiring stay in core.
+//   - querycontract (with fields, pagination, and rowvalue): shared query
+//     wire envelopes, truth/freshness/profile vocabularies, capability
+//     registry, bounded graph-read error mapping, repository-access
+//     authorization, collector-list readiness, GraphQuery/ContentStore read
+//     ports, sparse field projection, cursor pagination, and row decoding.
+//     Query HTTP handlers and storage/graph drivers stay in core.
 //
 // The module must never depend on Eshu core, on any sibling eshu-sdk
 // module, or on parser/collector/reducer/storage code. The dependency
