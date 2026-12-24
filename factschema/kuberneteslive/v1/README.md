@@ -72,7 +72,7 @@ Standalone: no struct in this package imports anything beyond the Go
 standard library's implicit `encoding/json` struct-tag contract (there is no
 explicit import — every field decodes/encodes through plain JSON tags, no
 custom `UnmarshalJSON`/`MarshalJSON`). This package carries no dependency on
-`go/internal/...` — see the module `AGENTS.md` for the rule.
+`go/internal/...` — see the repository root `CONTRIBUTING.md` for the standalone-module rule.
 
 ## Required vs. optional fields, per struct
 
@@ -187,7 +187,7 @@ emission path — see the module `README.md`'s no-observability-change note.
   `target_secret_name`, `remote_refs[].secret_key`, and `secret_type`. The
   `collector` module's redaction scanner rejects any key containing `secret`
   today, so a fixture carrying them would fail core's
-  `TestFixturePackPayloadsAgreeWithConformance`. See `AGENTS.md`. `EnvKeys` are environment variable NAMES
+  `TestFixturePackPayloadsAgreeWithConformance`. `EnvKeys` are environment variable NAMES
   only — values are never collected, matching the collector's redaction
   contract.
 

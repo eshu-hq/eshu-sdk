@@ -1,5 +1,6 @@
 .gocache-*/
 .gotmp-*/
 coverage.out
+**/coverage.out
 gosec-*.sarif
 gosec-*.log

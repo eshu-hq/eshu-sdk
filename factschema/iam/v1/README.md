@@ -42,8 +42,8 @@ the contract most callers need first.
 ## Dependencies
 
 Standalone: this package imports nothing beyond the Go standard library and
-carries no dependency on `go/internal/...` — see the module `AGENTS.md` for
-the rule.
+carries no dependency on `go/internal/...` — see the repository root
+`CONTRIBUTING.md` for the standalone-module rule.
 
 ## Required vs. optional fields, per struct
 

@@ -87,5 +87,6 @@ the same reducer-consumed family, not because it shares a collector.
 
 ## Contract Rules
 
-See `AGENTS.md` in this directory for the full rule set (required-field
-derivation, schema regeneration, and the join-key rationale per kind).
+Required-field derivation, schema regeneration, and join-key conventions follow
+the parent module contract in [factschema/README.md](../../README.md) and the
+repository root [CONTRIBUTING.md](../../../CONTRIBUTING.md).

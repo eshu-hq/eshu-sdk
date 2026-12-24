@@ -51,7 +51,7 @@ callers need first.
 Standalone: none of these structs import anything beyond the standard
 `encoding/json` tags on their own fields (no custom `UnmarshalJSON`/
 `MarshalJSON`). This package carries no dependency on `go/internal/...` — see
-the module `AGENTS.md` for the rule.
+the repository root `CONTRIBUTING.md` for the standalone-module rule.
 
 ## Required vs. optional fields, per struct
 
