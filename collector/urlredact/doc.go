@@ -19,6 +19,15 @@
 // is the same credential as its literal spelling. BoundaryDepth names the two
 // depths a scan can read at.
 //
+// Userinfo is read the way net/url reads it: only inside an authority. A value
+// such as "svc:/user:PW@h.internal/x" or "svc:///user:PW@h/x" has an empty
+// authority and carries the text in its path, so CarriesUserinfo reports false.
+// That boundary is deliberate and shared with Eshu core's urlredact, which owns
+// the rule: an "@" after the first "/" is left alone so a purl such as
+// "pkg:npm/lodash@4.17.21" is not flagged. Any change to it lands in core first
+// and moves the copies together (this package, eshu-cli, and the mirror in
+// collector/validation.go).
+//
 // The package makes no judgement about what a value looks like: there is no
 // entropy check and no secret-pattern list. It asks the shared name predicate
 // about the left half of a pair, exactly as every other redaction walk does.

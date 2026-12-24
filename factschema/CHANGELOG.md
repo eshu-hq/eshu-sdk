@@ -32,8 +32,8 @@ Stable (non-RC) cut of the `factschema` line. Prepared source only: no `factsche
 `release` workflow creates it after merge, and nothing here claims consumer qualification or deployed
 acceptance (see [compatibility](../docs/compatibility.md)).
 
-It promotes the `0.1.0-rc.30` payload set unchanged: no schema, stable-key, or fixture change since
-`0.1.0-rc.30`. Consumers pinned to an `rc` tag keep working; the stable tag only removes the prerelease
+It promotes the `0.1.0-rc.30` payload set: no payload schema, stable-key, or fixture-data change since
+`0.1.0-rc.30`; source changes since are doc comments, `CONTRIBUTING.md`, and runnable examples. Consumers pinned to an `rc` tag keep working; the stable tag only removes the prerelease
 marker so satellites can share one non-RC pin (eshu-hq/eshu-sdk#144).
 
 ## [0.1.0-rc.30] - 2026-12-20

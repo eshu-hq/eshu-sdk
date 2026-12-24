@@ -111,14 +111,19 @@ type JSONRequest struct {
 	MaxResponseBytes int64
 }
 
+// ErrInvalidBaseURL marks a base URL that net/url could not parse. It is the
+// wrapped cause of that ParseBaseURL error, so a caller matches it with
+// errors.Is. It stands in for the *url.Error, which quotes the whole input.
+var ErrInvalidBaseURL = errors.New("malformed URL")
+
 // ParseBaseURL validates a provider base URL: http or https, a host, and no
 // embedded credentials. No error it returns quotes the input, because a
 // base_url may carry a credential and net/url copies the offending value into
-// its messages.
+// its messages. A parse failure wraps ErrInvalidBaseURL instead.
 func ParseBaseURL(provider string, rawURL string) (*url.URL, error) {
 	base, err := url.Parse(strings.TrimRight(strings.TrimSpace(rawURL), "/"))
 	if err != nil {
-		return nil, fmt.Errorf("parse %s base_url: malformed URL", strings.TrimSpace(provider))
+		return nil, fmt.Errorf("parse %s base_url: %w", strings.TrimSpace(provider), ErrInvalidBaseURL)
 	}
 	if base.Scheme == "" || base.Host == "" {
 		return nil, fmt.Errorf("%s base_url must include scheme and host", strings.TrimSpace(provider))

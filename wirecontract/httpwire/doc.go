@@ -9,8 +9,8 @@
 // eshu-mcp each hand-copied them, and the copies drifted: eshu-api wrote
 // json.Marshal bytes (HTML-escaped, no trailing newline) while eshu-mcp and core
 // wrote an Encoder with HTML escaping off and a trailing newline. WriteJSON pins
-// the core bytes; testdata/write_json_golden.json is the shared golden both
-// satellites run against.
+// the core bytes, and testdata/write_json_golden.json holds them. A satellite
+// that adopts WriteJSON inherits those bytes and drops its own copy.
 //
 // The package is standard library only and carries no Eshu-internal import, so
 // wirecontract keeps its zero-dependency promise.

@@ -23,7 +23,8 @@ Stable (non-RC) cut of the `apicontract` line. Prepared source only: no `apicont
 `release` workflow creates it after merge, and nothing here claims consumer qualification or deployed
 acceptance (see [compatibility](../docs/compatibility.md)).
 
-The public surface is the `0.1.0-rc.1` surface: no exported identifier or wire value changes.
+The public surface is the `0.1.0-rc.1` surface: no exported identifier or wire value changes. Source changes
+since `0.1.0-rc.1` are the Go toolchain directive and a runnable example.
 
 ### Changed
 

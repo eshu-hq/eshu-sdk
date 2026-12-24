@@ -314,8 +314,9 @@ func validateSourceURI(raw string) error {
 // authority: an "@" ahead of the first "/". It only selects whether there is
 // an authority worth handing back to net/url — an "@" after the first "/"
 // (a purl version, a path segment) is left alone. This mirrors
-// go/internal/urlredact; the sdk module cannot import it across the module
-// boundary.
+// go/internal/urlredact. The sdk collector/urlredact package holds the same
+// rule, but it imports this package for IsSensitiveKeyName, so this package
+// cannot import it back without a cycle; the two copies must change together.
 func opaqueHasAuthority(opaque string) bool {
 	if opaque == "" {
 		return false
@@ -350,8 +351,9 @@ func uriErrorReason(err error) error {
 // verbatim; the input-quoting shapes map onto fixed text, and anything
 // unrecognized — including a message a future Go version adds — fails closed
 // to a generic reason rather than gamble that it carries no input. This
-// mirrors go/internal/urlredact.ParseErrorReason; the sdk module cannot
-// import it across the module boundary.
+// mirrors go/internal/urlredact.ParseErrorReason and
+// collector/urlredact.ParseErrorReason; this package cannot import the latter
+// (urlredact imports this package), so the copies must change together.
 func uriParseReason(err error) string {
 	var escapeErr url.EscapeError
 	if errors.As(err, &escapeErr) {

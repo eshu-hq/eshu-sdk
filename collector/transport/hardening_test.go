@@ -129,6 +129,9 @@ func TestParseBaseURLNeverEchoesInput(t *testing.T) {
 			t.Errorf("ParseBaseURL(%q) error %q echoes the input", raw, err)
 		}
 	}
+	if _, err := ParseBaseURL("jira", "https://host:notaport/x?token=SECRET"); !errors.Is(err, ErrInvalidBaseURL) {
+		t.Errorf("ParseBaseURL(unparseable) error = %v, want it to wrap ErrInvalidBaseURL", err)
+	}
 	if _, err := ParseBaseURL("jira", "https://example.test/"); err != nil {
 		t.Errorf("ParseBaseURL(valid) error = %v, want nil", err)
 	}

@@ -35,6 +35,8 @@ type Options struct {
 
 // Report describes what Install wrote.
 type Report struct {
+	// BinaryName and ManifestName are the file names written, after defaults.
+	BinaryName, ManifestName       string
 	BinarySHA256, ManifestSHA256   string
 	BinaryChanged, ManifestChanged bool
 }
@@ -42,8 +44,8 @@ type Report struct {
 // String renders the two operator lines a seed command prints.
 func (r Report) String() string {
 	return fmt.Sprintf("seeded %s sha256:%s changed=%t\nseeded %s sha256:%s changed=%t\n",
-		DefaultBinaryName, r.BinarySHA256, r.BinaryChanged,
-		DefaultManifestName, r.ManifestSHA256, r.ManifestChanged)
+		r.BinaryName, r.BinarySHA256, r.BinaryChanged,
+		r.ManifestName, r.ManifestSHA256, r.ManifestChanged)
 }
 
 // Install writes the executable (mode 0755) and manifest (mode 0644) into
@@ -77,7 +79,7 @@ func Install(opts Options) (Report, error) {
 	if manifestName == "" {
 		manifestName = DefaultManifestName
 	}
-	var report Report
+	report := Report{BinaryName: binaryName, ManifestName: manifestName}
 	report.BinarySHA256, report.BinaryChanged, err = installFile(filepath.Join(dest, binaryName), 0o755, binary)
 	if err != nil {
 		return Report{}, err

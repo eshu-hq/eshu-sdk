@@ -207,6 +207,27 @@ func TestInstallIsIdempotentAndAtomic(t *testing.T) {
 	}
 }
 
+func TestInstallReportUsesConfiguredNames(t *testing.T) {
+	t.Parallel()
+
+	dest := filepath.Join(t.TempDir(), "out")
+	report, err := Install(Options{
+		Dest: dest, ExecutablePath: writeFile(t, "b"), Manifest: []byte("m"),
+		BinaryName: "eshu-loki", ManifestName: "loki.yaml",
+	})
+	if err != nil {
+		t.Fatalf("Install() error = %v", err)
+	}
+	for _, name := range []string{"eshu-loki", "loki.yaml"} {
+		if _, err := os.Stat(filepath.Join(dest, name)); err != nil {
+			t.Errorf("expected %s installed: %v", name, err)
+		}
+		if !strings.Contains(report.String(), "seeded "+name+" sha256:") {
+			t.Errorf("report %q does not name %s", report.String(), name)
+		}
+	}
+}
+
 func TestInstallErrorsNeverEchoPaths(t *testing.T) {
 	t.Parallel()
 

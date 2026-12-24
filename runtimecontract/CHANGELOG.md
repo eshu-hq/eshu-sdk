@@ -13,7 +13,9 @@ Stable (non-RC) cut of the `runtimecontract` line. Prepared source only: no `run
 `release` workflow creates it after merge, and nothing here claims consumer qualification or deployed
 acceptance (see [compatibility](../docs/compatibility.md)).
 
-It promotes `0.1.0-rc.1` with no exported API change and adds the package-internal seam test
+It promotes `0.1.0-rc.1` and carries everything merged since: the zero-parser `auth`, `session`, and
+`querycontract` packages (eshu-hq/eshu-sdk#147), which add exported API. This change adds no exported API and adds
+the package-internal seam test
 `TestServeHTTPRenderFailureHidesBackendText` (eshu-hq/eshu-sdk#152): it drives the real `status` HTTP handler
 through the unexported `render` seam and proves the response carries only `RenderFailureMessage` while the
 renderer error is still logged server-side.

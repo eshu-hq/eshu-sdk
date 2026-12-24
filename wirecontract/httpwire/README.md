@@ -12,8 +12,8 @@ HTTP wire helpers shared by Eshu's read surfaces (eshu-api, eshu-mcp):
 The bytes are core's (`querycontract.WriteJSON`). eshu-api previously used
 `json.Marshal`, which escapes `<`, `>`, `&` and writes no trailing newline;
 adopting `WriteJSON` changes those bytes, so a satellite's own goldens may need
-a refresh when it moves over. `testdata/write_json_golden.json` is the shared
-golden.
+a refresh when it moves over. `testdata/write_json_golden.json` holds the
+canonical bytes this module's tests pin.
 
 Standard library only. Run `GOWORK=off go test -race ./httpwire` from
 `wirecontract/`.

@@ -49,7 +49,8 @@ shared bootstrap helpers collectors hand-copied (eshu-hq/eshu-sdk#144):
 
 ### Changed
 
-- `transport.ParseBaseURL` accepts only `http` and `https` and no longer quotes the input in a parse error.
+- `transport.ParseBaseURL` accepts only `http` and `https`, and a parse failure now wraps the new
+  `ErrInvalidBaseURL` instead of the `*url.Error`, which quoted the whole input (a base URL may carry a credential).
 - `transport.ParseRetryAfter` never returns more than 24 hours.
 
 The `0.2.0 in-tree` and `0.1.0 in-tree` entries further down belong to the original in-tree module; their
