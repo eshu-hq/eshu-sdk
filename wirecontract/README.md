@@ -43,6 +43,18 @@ The published surface includes:
   environment registry (`ClientEntries`) with the same pure validation the
   core runs, plus `New`, `Lookup`, `Covers`, and `Entries`.
 
+## Shared HTTP helpers (subpackages)
+
+These are not core-pinned wire shapes; they are the response and request
+helpers eshu-api and eshu-mcp each hand-copied, hoisted so both import one
+definition. Both are standard library only.
+
+- [`httpwire`](httpwire/README.md): `WriteJSON`, `AcceptsEnvelope`,
+  `CorrelationID`, and the `EnvelopeMIME` / `JSONContentType` constants. The
+  shared golden pins core's encoder bytes (HTML escaping off, trailing newline).
+- [`resultshape`](resultshape/README.md): the MCP `tools/call` result layout
+  (`Dual`, `Structured`), `Parse`, `OrDual`, and the context override.
+
 ## What stays out
 
 - Envelope constructors, the capability matrix, and profile ceilings: the
