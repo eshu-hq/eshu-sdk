@@ -113,6 +113,23 @@ AC3 adoption change in `eshu-hq/eshu` pinning that tag and aliasing the
 core packages. Issue eshu-hq/eshu-sdk#143 stays open until AC3 merges.
 No consumer qualification or deployed acceptance is claimed here.
 
+## Non-RC cut preparation (Refs eshu-hq/eshu-sdk#144)
+
+Every module's `CHANGELOG.md` carries a non-RC heading so the `release` workflow's
+verify job can tag the five modules from one merged commit M: `## [0.1.0]` for
+`apicontract`, `factschema`, `runtimecontract`, and `wirecontract`, and `## [0.2.0]`
+for `collector`. Each is marked "Prepared (unpublished)"; none of the five tags
+exists, and none claims consumer qualification or deployed acceptance. The
+collector changelog already held `[0.2.0]` and `[0.1.0]` headings for the original
+in-tree module, so those two are relabeled `[0.2.0 in-tree]` and `[0.1.0 in-tree]`:
+the verifier matches `## [0.2.0]` whole, and an old heading must not satisfy it for
+this module.
+
+Run the workflow once per module with the merged commit M as `commit`, as in
+"Releasing a module tag". Cutting a tag stays a separate release ruling. The
+satellite repins (eshu-api, eshu-mcp, and the collectors) follow the published
+tags and are not part of this repository's change.
+
 ## Current RC4/RC10 state
 
 Git tags in this checkout reach `collector/v0.1.0-rc.4` and

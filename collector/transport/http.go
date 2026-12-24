@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"net/url"
 	"path"
@@ -19,6 +20,15 @@ import (
 )
 
 const defaultHTTPTimeout = 30 * time.Second
+
+// MaxRetryAfter bounds provider retry guidance so a hostile or misconfigured
+// Retry-After header cannot park a claim for an unbounded time.
+const MaxRetryAfter = 24 * time.Hour
+
+// ErrResponseTooLarge marks a response body that exceeded
+// JSONRequest.MaxResponseBytes. ClassifyProviderFailure treats it as terminal:
+// retrying downloads up to the cap again and fails the same way.
+var ErrResponseTooLarge = errors.New("response body exceeds size cap")
 
 // ErrStatusHandled lets a caller mark a non-2xx response as provider-specific
 // partial coverage instead of a request failure.
@@ -95,16 +105,32 @@ type JSONRequest struct {
 	OnRetry     func(*http.Response, int)
 	StatusError func(*http.Response) error
 	Decode      func(io.Reader) error
+	// MaxResponseBytes caps one response body read by Out or Decode. Zero keeps
+	// the legacy unbounded read; set it so a hostile or misbehaving endpoint
+	// cannot make the process allocate without bound. A body past the cap fails
+	// the request with ErrResponseTooLarge.
+	MaxResponseBytes int64
 }
 
-// ParseBaseURL validates a provider base URL and rejects embedded credentials.
+// ErrInvalidBaseURL marks a base URL that net/url could not parse. It is the
+// wrapped cause of that ParseBaseURL error, so a caller matches it with
+// errors.Is. It stands in for the *url.Error, which quotes the whole input.
+var ErrInvalidBaseURL = errors.New("malformed URL")
+
+// ParseBaseURL validates a provider base URL: http or https, a host, and no
+// embedded credentials. No error it returns quotes the input, because a
+// base_url may carry a credential and net/url copies the offending value into
+// its messages. A parse failure wraps ErrInvalidBaseURL instead.
 func ParseBaseURL(provider string, rawURL string) (*url.URL, error) {
 	base, err := url.Parse(strings.TrimRight(strings.TrimSpace(rawURL), "/"))
 	if err != nil {
-		return nil, fmt.Errorf("parse %s base_url: %w", strings.TrimSpace(provider), err)
+		return nil, fmt.Errorf("parse %s base_url: %w", strings.TrimSpace(provider), ErrInvalidBaseURL)
 	}
 	if base.Scheme == "" || base.Host == "" {
 		return nil, fmt.Errorf("%s base_url must include scheme and host", strings.TrimSpace(provider))
+	}
+	if base.Scheme != "http" && base.Scheme != "https" {
+		return nil, fmt.Errorf("%s base_url must use http or https", strings.TrimSpace(provider))
 	}
 	if base.User != nil {
 		return nil, fmt.Errorf("%s base_url must not include credentials", strings.TrimSpace(provider))
@@ -120,14 +146,27 @@ func DefaultHTTPClient(timeout time.Duration) *http.Client {
 	return &http.Client{Timeout: timeout}
 }
 
-// ParseRetryAfter parses a Retry-After seconds or HTTP-date header value.
+// NoRedirectHTTPClient returns the default bounded client with redirects
+// refused: a redirect response comes back as the final response, so a provider
+// cannot send a second request to a host the operator did not configure. Pair
+// it with StatusPolicy.TerminalRedirects so the 3xx becomes a terminal failure.
+func NoRedirectHTTPClient(timeout time.Duration) *http.Client {
+	client := DefaultHTTPClient(timeout)
+	client.CheckRedirect = func(*http.Request, []*http.Request) error {
+		return http.ErrUseLastResponse
+	}
+	return client
+}
+
+// ParseRetryAfter parses a Retry-After seconds or HTTP-date header value. The
+// result never exceeds MaxRetryAfter.
 func ParseRetryAfter(raw string, now time.Time) time.Duration {
 	trimmed := strings.TrimSpace(raw)
 	if trimmed == "" {
 		return 0
 	}
 	if seconds, err := strconv.Atoi(trimmed); err == nil && seconds > 0 {
-		return time.Duration(seconds) * time.Second
+		return clampRetryAfter(time.Duration(seconds) * time.Second)
 	}
 	if now.IsZero() {
 		now = time.Now()
@@ -135,10 +174,17 @@ func ParseRetryAfter(raw string, now time.Time) time.Duration {
 	if value, err := http.ParseTime(trimmed); err == nil {
 		delay := value.Sub(now)
 		if delay > 0 {
-			return delay
+			return clampRetryAfter(delay)
 		}
 	}
 	return 0
+}
+
+func clampRetryAfter(delay time.Duration) time.Duration {
+	if delay > MaxRetryAfter || delay < 0 {
+		return MaxRetryAfter
+	}
+	return delay
 }
 
 // ParseRetryAfterHeader parses a Retry-After header against the current time.
@@ -271,16 +317,28 @@ func withRequestOperation(err error, operation string) error {
 }
 
 func decodeBody(request JSONRequest, body io.Reader) error {
+	if request.Decode == nil && request.Out == nil {
+		return nil
+	}
+	// The cap reads one byte past MaxResponseBytes so a body of exactly the cap
+	// passes and a longer one is told apart from a decode error. A cap of
+	// math.MaxInt64 cannot be exceeded, and adding one would overflow to a
+	// negative limit that reads as an empty body, so it is left uncapped.
+	var limited *io.LimitedReader
+	if request.MaxResponseBytes > 0 && request.MaxResponseBytes < math.MaxInt64 {
+		limited = &io.LimitedReader{R: body, N: request.MaxResponseBytes + 1}
+		body = limited
+	}
+	var err error
 	if request.Decode != nil {
-		if err := request.Decode(body); err != nil {
-			return HTTPError{Provider: request.Provider, Message: "decode response", Operation: request.Operation, Cause: err}
-		}
-		return nil
+		err = request.Decode(body)
+	} else {
+		err = json.NewDecoder(body).Decode(request.Out)
 	}
-	if request.Out == nil {
-		return nil
+	if limited != nil && limited.N <= 0 {
+		err = ErrResponseTooLarge
 	}
-	if err := json.NewDecoder(body).Decode(request.Out); err != nil {
+	if err != nil {
 		return HTTPError{Provider: request.Provider, Message: "decode response", Operation: request.Operation, Cause: err}
 	}
 	return nil

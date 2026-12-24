@@ -35,6 +35,12 @@
 //   - Server, storage, reducer, graph, queue, and supervisor surfaces: never
 //     a client contract.
 //
+// The httpwire and resultshape subpackages are the one deliberate exception to
+// "no server surfaces": they hold the response writer, content negotiation,
+// correlation-ID, and MCP result-layout helpers that eshu-api and eshu-mcp
+// otherwise hand-copy (eshu-hq/eshu-sdk#144). They are not core-pinned wire
+// shapes, are standard library only, and are covered by their own goldens.
+//
 // Sync rule: a core change to any ported shape or entry must update the
 // goldens and this package in a linked follow-up in eshu-hq/eshu; only the
 // SDK side fails closed in this repo (see README.md).
