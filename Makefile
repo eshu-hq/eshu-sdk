@@ -10,6 +10,7 @@ COVERAGE_FLOOR_APICONTRACT ?= 0.0
 COVERAGE_FLOOR_COLLECTOR ?= 85.0
 COVERAGE_FLOOR_FACTSCHEMA ?= 48.3
 COVERAGE_FLOOR_WIRECONTRACT ?= 89.0
+COVERAGE_FLOOR_RUNTIMECONTRACT ?= 90.0
 
 .PHONY: build test vet lint tidy-check generate-check file-cap race coverage govulncheck shellcheck shape actionlint gosec ci pre-push
 
@@ -18,30 +19,35 @@ build:
 	cd collector && GOWORK=off $(GO) build ./...
 	cd factschema && GOWORK=off $(GO) build ./...
 	cd wirecontract && GOWORK=off $(GO) build ./...
+	cd runtimecontract && GOWORK=off $(GO) build ./...
 
 test:
 	cd apicontract && GOWORK=off $(GO) test ./... -count=1
 	cd collector && GOWORK=off $(GO) test ./... -count=1
 	cd factschema && GOWORK=off $(GO) test ./... -count=1
 	cd wirecontract && GOWORK=off $(GO) test ./... -count=1
+	cd runtimecontract && GOWORK=off $(GO) test ./... -count=1
 
 vet:
 	cd apicontract && GOWORK=off $(GO) vet ./...
 	cd collector && GOWORK=off $(GO) vet ./...
 	cd factschema && GOWORK=off $(GO) vet ./...
 	cd wirecontract && GOWORK=off $(GO) vet ./...
+	cd runtimecontract && GOWORK=off $(GO) vet ./...
 
 lint:
 	cd apicontract && GOWORK=off golangci-lint run ./...
 	cd collector && GOWORK=off golangci-lint run ./...
 	cd factschema && GOWORK=off golangci-lint run ./...
 	cd wirecontract && GOWORK=off golangci-lint run ./...
+	cd runtimecontract && GOWORK=off golangci-lint run ./...
 
 tidy-check:
 	bash scripts/ci/tidy-check.sh apicontract
 	bash scripts/ci/tidy-check.sh collector
 	bash scripts/ci/tidy-check.sh factschema
 	bash scripts/ci/tidy-check.sh wirecontract
+	bash scripts/ci/tidy-check.sh runtimecontract
 
 generate-check:
 	cd factschema && GOWORK=off $(GO) generate ./...
@@ -62,6 +68,8 @@ race:
 	cd factschema && bash ../scripts/ci/check-coverage.sh coverage.out $(COVERAGE_FLOOR_FACTSCHEMA)
 	cd wirecontract && GOWORK=off $(GO) test -race ./... -count=1 -coverprofile=coverage.out
 	cd wirecontract && bash ../scripts/ci/check-coverage.sh coverage.out $(COVERAGE_FLOOR_WIRECONTRACT)
+	cd runtimecontract && GOWORK=off $(GO) test -race ./... -count=1 -coverprofile=coverage.out
+	cd runtimecontract && bash ../scripts/ci/check-coverage.sh coverage.out $(COVERAGE_FLOOR_RUNTIMECONTRACT)
 
 coverage: race
 
@@ -70,6 +78,7 @@ govulncheck:
 	cd collector && GOWORK=off govulncheck ./...
 	cd factschema && GOWORK=off govulncheck ./...
 	cd wirecontract && GOWORK=off govulncheck ./...
+	cd runtimecontract && GOWORK=off govulncheck ./...
 
 shellcheck:
 	git ls-files '*.sh' | xargs shellcheck --severity=warning
@@ -86,6 +95,7 @@ shape:
 	bash scripts/ci/test-wirecontract-core-pin.sh
 	bash scripts/ci/test-release-verify.sh
 	bash scripts/ci/test-release-tag-prove.sh
+	bash scripts/ci/test-runtimecontract-depguard.sh
 
 actionlint:
 	actionlint -no-color .github/workflows/*.yml
@@ -99,6 +109,7 @@ gosec:
 	cd collector && GOWORK=off gosec -fmt sarif -out ../gosec-collector.sarif ./... || true
 	cd factschema && GOWORK=off gosec -fmt sarif -out ../gosec-factschema.sarif ./... || true
 	cd wirecontract && GOWORK=off gosec -fmt sarif -out ../gosec-wirecontract.sarif ./... || true
+	cd runtimecontract && GOWORK=off gosec -fmt sarif -out ../gosec-runtimecontract.sarif ./... || true
 	@printf '%s\n' 'gosec: advisory only, see gosec-*.sarif (untracked, do not commit)'
 
 # Full local parity with the CI lanes (minus the satellite consumer-compat
