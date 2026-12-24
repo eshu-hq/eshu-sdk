@@ -3,7 +3,12 @@
 
 package collector
 
-import "testing"
+import (
+	"errors"
+	"net/url"
+	"strings"
+	"testing"
+)
 
 // TestValidatePayloadKeysRejectsSensitiveLookingKeys locks the baseline
 // behavior of the sensitive-key heuristic validatePayload/validatePayloadKeys
@@ -273,5 +278,65 @@ func TestValidatePayloadKeysBearerTokenAllowlistStaysNarrow(t *testing.T) {
 		if err := ValidateShareSafeKeys(payload); err == nil {
 			t.Fatalf("ValidateShareSafeKeys(%q) error = nil, want a sensitive-key rejection", key)
 		}
+	}
+}
+
+// TestOpaqueHasAuthorityMatchesUrlredactMirror pins the table the
+// collector/urlredact copy of opaqueHasAuthority asserts. urlredact imports
+// this package, so it cannot be called from here; the two copies must change
+// together, and this table fails when only one of them moves.
+func TestOpaqueHasAuthorityMatchesUrlredactMirror(t *testing.T) {
+	t.Parallel()
+
+	for opaque, want := range map[string]bool{
+		"":         false,
+		"abc":      false,
+		"a/b@c":    false,
+		"a@b/c":    true,
+		"a@b":      true,
+		"pass@h:1": true,
+	} {
+		if got := opaqueHasAuthority(opaque); got != want {
+			t.Errorf("opaqueHasAuthority(%q) = %v, want %v", opaque, got, want)
+		}
+	}
+}
+
+// TestUriParseReasonMatchesUrlredactMirror pins the reason table the
+// collector/urlredact.ParseErrorReason copy asserts, including the fail-closed
+// generic reason for a message this table does not know. No case may carry
+// the offending input back out.
+func TestUriParseReasonMatchesUrlredactMirror(t *testing.T) {
+	t.Parallel()
+
+	if got := uriParseReason(url.EscapeError("%zz")); got != "invalid URL escape" {
+		t.Errorf("EscapeError reason = %q", got)
+	}
+	if got := uriParseReason(url.InvalidHostError("bad host!")); got != "invalid character in host name" {
+		t.Errorf("InvalidHostError reason = %q", got)
+	}
+	for _, msg := range []string{
+		"missing protocol scheme",
+		"empty url",
+		"invalid URI for request",
+		"first path segment in URL cannot contain colon",
+		"net/url: invalid control character in URL",
+		"net/url: invalid userinfo",
+		"invalid IP-literal",
+		"missing ']' in host",
+	} {
+		if got := uriParseReason(errors.New(msg)); got != msg {
+			t.Errorf("static message %q mapped to %q", msg, got)
+		}
+	}
+	if got := uriParseReason(errors.New(`invalid port ":SECRET" after host`)); got != "invalid port after host" {
+		t.Errorf("port reason = %q", got)
+	}
+	if got := uriParseReason(errors.New("invalid host: SECRET netip detail")); got != "invalid host" {
+		t.Errorf("host reason = %q", got)
+	}
+	got := uriParseReason(errors.New("some future SECRET message"))
+	if got != "malformed URL" || strings.Contains(got, "SECRET") {
+		t.Errorf("unknown message reason = %q, want the fail-closed generic reason", got)
 	}
 }

@@ -26,6 +26,36 @@ Tags for the new module use the Go subdirectory-module format after separate rel
 
 ## [Unreleased]
 
+## [0.2.0] - Prepared (unpublished)
+
+Stable (non-RC) cut of the `collector` line. Prepared source only: no `collector/v0.2.0` tag exists until the
+`release` workflow creates it after merge, and nothing here claims consumer qualification or deployed
+acceptance (see [compatibility](../docs/compatibility.md)).
+
+It is the stable cut of the `0.2.0-rc.*` line: everything in `0.2.0-rc.1` through `0.2.0-rc.5` below, plus the
+shared bootstrap helpers collectors hand-copied (eshu-hq/eshu-sdk#144):
+
+### Added
+
+- `health`: generic `Monitor[R]` with `ObserveRetryAttempt` (the corrected name for the
+  `ObserveRetryNevertheless` method copied into four collectors) and the saturating `ObserveRetry`.
+- `seed`: the shared `collector seed` subcommand (`ParseArgs`, `ManifestFor`, `StampImageRef`, `Install`, `Run`).
+- `stdio`: `DecodeRequest`, `RequireProtocol`, nested config accessors, `OptionalLimits`, `FirstLine`,
+  `TerminalCause`.
+- `urlredact`: shared URL credential redaction hoisted from eshu-cli (`Query`, `Authority`, `CarriesUserinfo`,
+  `ParseErrorReason`).
+- `transport`: opt-in `JSONRequest.MaxResponseBytes` with terminal `ErrResponseTooLarge`, `MaxRetryAfter`
+  clamp, `NoRedirectHTTPClient`, and `StatusPolicy.TerminalRedirects`.
+
+### Changed
+
+- `transport.ParseBaseURL` accepts only `http` and `https`, and a parse failure now wraps the new
+  `ErrInvalidBaseURL` instead of the `*url.Error`, which quoted the whole input (a base URL may carry a credential).
+- `transport.ParseRetryAfter` never returns more than 24 hours.
+
+The `0.2.0 in-tree` and `0.1.0 in-tree` entries further down belong to the original in-tree module; their
+headings carry that label so the release verifier's `## [0.2.0]` match can only mean this module.
+
 ## [0.2.0-rc.5] - 2026-12-20
 
 ### Changed
@@ -320,7 +350,7 @@ This entry belongs to the new module path, not the historical `v0.2.0` line.
   extension wire contract, admitted only when explicitly configured;
   v1alpha1 default unchanged.
 
-## [0.2.0] - 2026-09-16
+## [0.2.0 in-tree] - 2026-09-16
 
 Historical additive post-`v0.1.0` changes in the original module only. Verified against upstream tag
 `sdk/go/collector/v0.1.0`: no `collector-sdk/v1alpha1` wire-protocol change
@@ -371,7 +401,7 @@ version row for this release.
 - Go directive `1.26.0` → `1.26.5` (toolchain floor only; no language or
   library break for consumers).
 
-## [0.1.0] - 2026-07-06
+## [0.1.0 in-tree] - 2026-07-06
 
 First tagged release of the original in-tree module (`sdk/go/collector/v0.1.0` at `92061fe39`, fetchable via
 the Go module proxy). Content below is the module tree at that tag.

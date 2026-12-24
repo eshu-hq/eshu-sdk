@@ -5,6 +5,8 @@ package wirecontract
 
 import (
 	"encoding/json"
+	"go/parser"
+	"go/token"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -230,5 +232,35 @@ func TestGoModStaysStandalone(t *testing.T) {
 
 	if strings.Contains(string(raw), "github.com/eshu-hq/eshu/go/internal") {
 		t.Fatalf("go.mod must not reference go/internal")
+	}
+}
+
+// TestServerHelperSubpackagesImportOnlyStandardLibrary pins the doc.go
+// exception for httpwire and resultshape: they are the only server-side
+// helpers this module carries, and they stay standard library only, so they
+// cannot drag a core or third-party dependency into a client pin.
+func TestServerHelperSubpackagesImportOnlyStandardLibrary(t *testing.T) {
+	t.Parallel()
+
+	for _, dir := range []string{"httpwire", "resultshape"} {
+		files, err := filepath.Glob(filepath.Join(dir, "*.go"))
+		if err != nil || len(files) == 0 {
+			t.Fatalf("glob %s/*.go = %v, %v; want the package sources", dir, files, err)
+		}
+		for _, file := range files {
+			if strings.HasSuffix(file, "_test.go") {
+				continue
+			}
+			parsed, err := parser.ParseFile(token.NewFileSet(), file, nil, parser.ImportsOnly)
+			if err != nil {
+				t.Fatalf("parse %s: %v", file, err)
+			}
+			for _, spec := range parsed.Imports {
+				path := strings.Trim(spec.Path.Value, `"`)
+				if first, _, _ := strings.Cut(path, "/"); strings.Contains(first, ".") {
+					t.Errorf("%s imports %q; the helper subpackages must stay standard library only", file, path)
+				}
+			}
+		}
 	}
 }
