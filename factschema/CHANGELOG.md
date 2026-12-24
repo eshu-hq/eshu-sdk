@@ -26,6 +26,16 @@ version — pinning this module pins the fixture pack too.
 
 ## [Unreleased]
 
+## [0.1.0] - Prepared (unpublished)
+
+Stable (non-RC) cut of the `factschema` line. Prepared source only: no `factschema/v0.1.0` tag exists until the
+`release` workflow creates it after merge, and nothing here claims consumer qualification or deployed
+acceptance (see [compatibility](../docs/compatibility.md)).
+
+It promotes the `0.1.0-rc.30` payload set unchanged: no schema, stable-key, or fixture change since
+`0.1.0-rc.30`. Consumers pinned to an `rc` tag keep working; the stable tag only removes the prerelease
+marker so satellites can share one non-RC pin (eshu-hq/eshu-sdk#144).
+
 ## [0.1.0-rc.30] - 2026-12-20
 
 Additive minor release on schema major 1: publishes `aws_ssm_host_application` and
@@ -436,64 +446,8 @@ claimed for it.
   collector window builder `ffbeade7d383`, and the collector's unmerged
   `drive/158-nvd-baseline-snapshot-keys` at `6965a17` for the baseline keys.
 
-## [0.1.0-rc.19] - Published (`factschema/v0.1.0-rc.19` at `5537eb64`, 2026-11-08)
-
-Tagged `factschema/v0.1.0-rc.19` at the merge-#85 commit; the Go proxy lists
-`v0.1.0-rc.19` with tag-ref origin `refs/tags/factschema/v0.1.0-rc.19`
-(verified 2026-11-13 for eshu-hq/eshu#10621).
-
-### Added
-
-- `vulnerability.source_snapshot` gains one optional field,
-  `covered_through` (RFC 3339; eshu-hq/eshu#10037 S3a; additive minor, no
-  decode shim). Pointer with omitempty, additive-optional like
-  `cache_expires_at`: a payload written before the window walk carries no key
-  and decodes with a nil field. A rolling-window producer states how far its
-  collection proved coverage; the host advances the stream cursor to that
-  instant only inside the generation's commit transaction. Non-window
-  snapshots omit it. No required field, existing field, stable key, schema
-  version, or wire format changes; the generated schema only gains the
-  optional property, mirrored into the fixture-pack copy in lockstep.
-
-## [0.1.0-rc.18] - Published (`factschema/v0.1.0-rc.18` at `947f8449`, 2026-11-07)
-
-Tagged `factschema/v0.1.0-rc.18` at the merge-#84 commit (which also carries
-collector `v0.2.0-rc.4`); the Go proxy lists `v0.1.0-rc.18` with tag-ref origin
-`refs/tags/factschema/v0.1.0-rc.18` (verified 2026-11-13 for
-eshu-hq/eshu#10621).
-It adds one optional field to one existing kind and rewords one attribution
-line (the counter moves from rc.17 to rc.18; eshu-hq/eshu#9876 and core
-eshu-hq/eshu#9882 item 4.5). No required field, existing field, stable key,
-schema version, or wire format changes; the generated schema only gains one
-optional property. File digests (SHA-256) at this source:
-`schema/reducer_supply_chain_impact_finding.v1.schema.json`
-`733575bfb56dd4fc54dd3eaffd48d3af3724db6cbe17f0d6c6d3db4f7d82b935`,
-`fixturepack/payloads/source_terms_golden.json`
-`d2572732bd167504eaa87e3c60c8dc21d7ce58e88887a116dfd3ee6091564bf8`.
-The release workflow's `expect_file` pair is
-`factschema/schema/reducer_supply_chain_impact_finding.v1.schema.json` with
-the first digest.
-
-### Changed
-
-- `first_epss` source-snapshot attribution is the arbiter-approved line
-  (eshu-hq/eshu#9876): `EPSS scores are provided by FIRST (Forum of Incident
-  Response and Security Teams, Inc.), https://www.first.org/epss`. License
-  stays `NOASSERTION`. Wording only, not legal clearance.
-
-### Added
-
-- `reducer_supply_chain_impact_finding` gains one optional field,
-  `exploited_tier` (core eshu-hq/eshu#9882 item 4.5; additive minor, no decode
-  shim). Pointer with omitempty, additive-optional like
-  `os_package_match_derivation`: a payload written before the tier existed
-  carries no key and decodes with a nil field. Closed vocabulary `kev`,
-  `ssvc_active`, `epss`, `none`. No required field, existing field, stable
-  key, schema version, or wire format changes; the generated schema only gains
-  the optional property.
-
 ## Older entries
 
-Entries `0.1.0-rc.17` and `0.1.0-rc.16` are in
+Entries `0.1.0-rc.19` through `0.1.0-rc.16` are in
 [CHANGELOG-archive-2.md](CHANGELOG-archive-2.md). Entries from `0.1.0-rc.15`
 back to `0.1.0` are in [CHANGELOG-archive.md](CHANGELOG-archive.md).
