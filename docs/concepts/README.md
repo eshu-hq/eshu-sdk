@@ -20,6 +20,13 @@ System v1). It carries the shared `Envelope` and one typed struct per
 fact kind under `<family>/v1`. A missing required field is a classified
 decode error naming the field, never a silent zero.
 
+**`runtimecontract` is the zero-parser shared runtime/query contract:**
+truth and scope lifecycles, the graph edge-type registry and read-side
+graph leaf, operator status report shapes, governance audit events, and
+the frozen telemetry vocabulary, ported byte-for-byte from Eshu core so a
+standalone API server never links a parser, collector, reducer, or
+storage package. Its dependency guard proves that closure in CI.
+
 **`wirecontract` is a byte-pinned copy of the client-facing API shapes:**
 response, truth, and error envelopes, query profiles, freshness values,
 the MCP tool-definition shape, and the client environment registry.

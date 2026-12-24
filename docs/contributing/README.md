@@ -17,7 +17,7 @@ make pre-push
 ```
 
 That builds, tests, vets, and lints all four modules (`apicontract/`,
-`collector/`, `factschema/`, and `wirecontract/`), and checks tidy state,
+`collector/`, `factschema/`, `runtimecontract/`, and `wirecontract/`), and checks tidy state,
 generation drift, and the 500-line file cap — with `GOWORK=off` so each module
 proves it stands alone. For a single module, run its
 `GOWORK=off go test ./... -count=1` and `go vet ./...`. For `factschema`
@@ -33,7 +33,7 @@ For full CI parity (race detection, coverage floors, `govulncheck`,
   a failing/passing check.
 - Keep checked-in schemas, fixtures, and goldens aligned with the public wire
   contract.
-- Keep `apicontract/`, `collector/`, `factschema/`, and `wirecontract/` as
+- Keep `apicontract/`, `collector/`, `factschema/`, `runtimecontract/`, and `wirecontract/` as
   separate modules. Do not add a root module, workspace, `replace` directive,
   or a dependency on Eshu core internals.
 - Keep every tracked file under 500 lines (`make file-cap`) and include the MIT

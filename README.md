@@ -11,7 +11,7 @@ core speak Eshu's data formats without importing core itself. Eshu
 collects facts, small typed records about software systems, from many
 collector programs. Collectors and the core reducer (the part that
 turns facts into a queryable graph) have to agree byte-for-byte on what
-a fact looks like. This repo holds that agreement as four independent
+a fact looks like. This repo holds that agreement as five independent
 Go modules. There's no root module and nothing here runs as a service.
 
 ```mermaid
@@ -19,14 +19,15 @@ flowchart LR
     C["Collector programs<br/>(separate repos)"] -->|"facts, using<br/>collector + factschema"| R["Eshu core reducer"]
     R --> G["Graph and API"]
     G -->|"answers, decoded with<br/>wirecontract"| CLI["Thin command-line clients"]
-    SDK["eshu-sdk (this repo):<br/>collector · factschema · wirecontract"] -.->|"shared types only"| C
+    SDK["eshu-sdk (this repo):<br/>collector · factschema · runtimecontract · wirecontract"] -.->|"shared types only"| C
     SDK -.-> R
     SDK -.-> CLI
 ```
 
 Collectors emit facts shaped by `collector` and `factschema`, and the
 reducer reads those same shapes. API clients decode answers with
-`wirecontract`. You only get types and validators here, no running code.
+`wirecontract`, and standalone API servers share query/runtime types through
+`runtimecontract`. You only get types and validators here, no running code.
 
 ## When it fits, and when it doesn't
 
@@ -41,7 +42,7 @@ what's left out and why.
 
 ## Shortest path in
 
-All four modules need Go 1.26.12 or newer (check the `go` line in each
+All five modules need Go 1.26.12 or newer (check the `go` line in each
 `go.mod`). Pick an exact candidate version from the
 [compatibility policy](docs/compatibility.md) first. Never use
 `@latest` as release evidence.
@@ -50,6 +51,7 @@ All four modules need Go 1.26.12 or newer (check the `go` line in each
 go get github.com/eshu-hq/eshu-sdk/apicontract@<exact-version>
 go get github.com/eshu-hq/eshu-sdk/collector@<exact-version>
 go get github.com/eshu-hq/eshu-sdk/factschema@<exact-version>
+go get github.com/eshu-hq/eshu-sdk/runtimecontract@<exact-version>
 go get github.com/eshu-hq/eshu-sdk/wirecontract@<exact-version>
 ```
 
@@ -72,7 +74,7 @@ old in-core module paths relate to these.
 | [Command behaviour](docs/command.md) | How a collector command swaps one JSON request and result with a core host |
 | [Entrypoint generation](docs/entrypoints.md) | How the SDK renders a stdio collector command from a provider handler |
 | [Conformance grants](docs/conformance-grants.md) | How trusted core fact context lets conformance checks cover reserved fact kinds |
-| [Apicontract README](apicontract/README.md), [Collector README](collector/README.md), [factschema README](factschema/README.md), [wirecontract README](wirecontract/README.md) | The full contract surface for each module |
+| [Apicontract README](apicontract/README.md), [Collector README](collector/README.md), [factschema README](factschema/README.md), [Runtimecontract README](runtimecontract/README.md), [wirecontract README](wirecontract/README.md) | The full contract surface for each module |
 | [Entrypoint generator README](collector/cmd/collector-entrypoints-gen/README.md) | The one runnable tool in the tree |
 | [Identity migration](docs/identity-migration.md) | Where `StableID` came from in core and how it landed in `factschema/identity` |
 | [Contracttest migration](docs/contracttest-migration.md) | How the generic contract helpers moved into `factschema/contracttest` |

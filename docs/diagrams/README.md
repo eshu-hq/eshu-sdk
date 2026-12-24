@@ -15,7 +15,7 @@ flowchart LR
     C["Collector programs<br/>(separate repos)"] -->|"facts, using<br/>collector + factschema"| R["Eshu core reducer"]
     R --> G["Graph and API"]
     G -->|"answers, decoded with<br/>wirecontract"| CLI["Thin command-line clients"]
-    SDK["eshu-sdk (this repo):<br/>collector · factschema · wirecontract"] -.->|"shared types only"| C
+    SDK["eshu-sdk (this repo):<br/>collector · factschema · runtimecontract · wirecontract"] -.->|"shared types only"| C
     SDK -.-> R
     SDK -.-> CLI
 ```
@@ -42,6 +42,7 @@ flowchart TB
         C2["collector/command · transport · entrypoints · marker · conformance"]
         F1["factschema<br/>Envelope + typed payloads per family/v1"]
         F2["factschema/identity · fixturepack · contracttest"]
+        R1["runtimecontract<br/>truth, scope, status, telemetry names, graph leaf"]
         W1["wirecontract<br/>API envelopes, profiles, tool shape, env registry"]
     end
     subgraph core["Eshu core"]

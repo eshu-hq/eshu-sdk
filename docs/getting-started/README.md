@@ -17,6 +17,7 @@ candidate isn't the same thing as an accepted one.
 ```sh
 go get github.com/eshu-hq/eshu-sdk/collector@<exact-version>
 go get github.com/eshu-hq/eshu-sdk/factschema@<exact-version>
+go get github.com/eshu-hq/eshu-sdk/runtimecontract@<exact-version>
 go get github.com/eshu-hq/eshu-sdk/wirecontract@<exact-version>
 ```
 

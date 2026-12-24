@@ -8,7 +8,7 @@ access opens Actions, chooses the `release` workflow, and runs it on `main`
 
 | Input | Value |
 | --- | --- |
-| `module` | `apicontract`, `collector`, `factschema`, or `wirecontract` |
+| `module` | `apicontract`, `collector`, `factschema`, `runtimecontract`, or `wirecontract` |
 | `version` | the tag version, such as `v0.1.0-rc.11`; the tag is `<module>/<version>` |
 | `commit` | the full 40-hex SHA of a commit already on `main` |
 | `expect_file`, `expect_sha256` | optional pair: a file inside the module (repo-relative, starting with `<module>/`) and the SHA-256 it must have |
@@ -102,6 +102,16 @@ out of scope for this lane. No proxy verification, consumer qualification,
 or deployed acceptance is claimed here (historical note: the tag is now cut and
 its proxy origin is recorded in `docs/compatibility.md`; consumer qualification
 and deployed acceptance remain unclaimed).
+
+## Runtimecontract RC1 preparation (Refs eshu-hq/eshu-sdk#143, epic eshu-hq/eshu#13254)
+
+The `runtimecontract` module is source-prepared at `v0.1.0-rc.1`
+(`runtimecontract/CHANGELOG.md`); no tag is cut by the change that adds
+the module. Release order is: SDK source merge, then the AC4
+`runtimecontract/v0.1.0-rc.1` tag through this workflow, then the core
+AC3 adoption change in `eshu-hq/eshu` pinning that tag and aliasing the
+core packages. Issue eshu-hq/eshu-sdk#143 stays open until AC3 merges.
+No consumer qualification or deployed acceptance is claimed here.
 
 ## Current RC4/RC10 state
 

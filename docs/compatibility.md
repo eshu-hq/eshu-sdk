@@ -1,6 +1,6 @@
 # SDK module compatibility and candidate status
 
-The repository contains four independent Go module identities. The published
+The repository contains five independent Go module identities. The published
 Git tags include collector `v0.2.0-rc.4` (at `947f8449`), factschema
 `v0.1.0-rc.30` (at `ec35feff`, release run `50669501756`, proxy-proved 2026-12-20),
 and `wirecontract/v0.1.0-rc.1` (at `3a653648`); earlier candidate tags remain
@@ -13,11 +13,12 @@ and fresh public-proxy resolution before claiming candidate availability.
 | n/a (new identity; MIME-only copy from core-internal `go/internal/query/querycontract`, not a continuation of in-tree `github.com/eshu-hq/eshu/sdk/go/apicontract`) | `github.com/eshu-hq/eshu-sdk/apicontract` | none cut | `apicontract/v0.1.0-rc.1` prepared (tag NOT cut; see `apicontract/CHANGELOG.md`) |
 | `github.com/eshu-hq/eshu/sdk/go/collector@v0.2.0` | `github.com/eshu-hq/eshu-sdk/collector` | `collector/v0.2.0-rc.4` (at `947f8449`; proxy origin `refs/tags/collector/v0.2.0-rc.4` verified 2026-11-13 for eshu-hq/eshu#10621). Earlier: `collector/v0.2.0-rc.3` (at `1d52cade`, adds `collector-sdk/v1alpha3`; release run 41327854308); `collector/v0.2.0-rc.2` (off `main`, at `a663423`); `collector/v0.1.0-rc.5` on the `v0.1.0` line | none pending |
 | `github.com/eshu-hq/eshu/sdk/go/factschema@v0.2.0` | `github.com/eshu-hq/eshu-sdk/factschema` | `factschema/v0.1.0-rc.30` (at `ec35feff`, release run [50669501756](https://github.com/eshu-hq/eshu-sdk/actions/runs/50669501756), proxy origin `refs/tags/factschema/v0.1.0-rc.30` verified 2026-12-20; adds `aws_ssm_host_application`/`aws_ssm_host_platform` via #139 for eshu-hq/eshu-sdk#90 and `DecodeError.Field` population via #138 for eshu-hq/eshu#12437). Earlier: `factschema/v0.1.0-rc.29` (at `fa4efc7`, #140), `factschema/v0.1.0-rc.28` (at `ee3d412b`, #137), `factschema/v0.1.0-rc.19` (at `5537eb64`) | none pending |
+| n/a (new identity; zero-parser shared runtime/query contracts ported from core `go/internal/{truth,scope,graph,status,telemetry,governanceaudit,codeprovenance,buildinfo,tfstatewarning}` for eshu-hq/eshu-sdk#143, epic eshu-hq/eshu#13254) | `github.com/eshu-hq/eshu-sdk/runtimecontract` | none cut | `runtimecontract/v0.1.0-rc.1` prepared (tag NOT cut; see `runtimecontract/CHANGELOG.md`) |
 | `github.com/eshu-hq/eshu/sdk/go/apicontract@v0.1.0` (release-prepared in core, tag NOT cut) | `github.com/eshu-hq/eshu-sdk/wirecontract` | `wirecontract/v0.1.0-rc.1` (at `3a653648`; proxy origin `refs/tags/wirecontract/v0.1.0-rc.1` verified 2026-11-13 for eshu-hq/eshu#10621) | none pending |
 
 The old and new import paths name different Go types. The new `v0.1.0`
 line is a new module identity, not a continuation of the old path's `v0.2.0`
-line or a drop-in replacement. All four modules require Go `1.26.12` or newer.
+line or a drop-in replacement. All five modules require Go `1.26.12` or newer.
 The old `v0.2.0` paths, their source, and their support and security policy
 remain in place until consumer and deployed acceptance authorize a cutover.
 
