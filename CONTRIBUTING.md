@@ -101,3 +101,12 @@ make ci
   deployment proof described in the
   [compatibility policy](docs/compatibility.md) and
   [release checklist](docs/release.md).
+
+## Security and licence
+
+The licence is MIT; see [LICENSE](LICENSE). Report security problems
+privately through [GitHub Private Vulnerability
+Reporting](https://github.com/eshu-hq/eshu/security/advisories/new); see
+the [organization security
+policy](https://github.com/eshu-hq/.github/blob/main/SECURITY.md). Do
+not open a public issue for a vulnerability.

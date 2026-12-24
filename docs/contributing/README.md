@@ -41,3 +41,12 @@ For full CI parity (race detection, coverage floors, `govulncheck`,
 - Never claim release or production acceptance without consumer and deployment
   proof. Check the [compatibility policy](../compatibility.md) and the
   [release checklist](../release.md).
+
+## Security and licence
+
+The licence is MIT; see [LICENSE](../../LICENSE). Report security
+problems privately through [GitHub Private Vulnerability
+Reporting](https://github.com/eshu-hq/eshu/security/advisories/new); see
+the [organization security
+policy](https://github.com/eshu-hq/.github/blob/main/SECURITY.md). Do
+not open a public issue for a vulnerability.

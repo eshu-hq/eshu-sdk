@@ -116,4 +116,9 @@ for prerequisites, per-module test commands, and PR expectations.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and
 [docs/contributing/README.md](docs/contributing/README.md) for contribution
-guidelines. The licence is MIT, in [LICENSE](LICENSE).
+guidelines. The licence is MIT, in [LICENSE](LICENSE). Report security
+problems privately through [GitHub Private Vulnerability
+Reporting](https://github.com/eshu-hq/eshu/security/advisories/new); see
+the [organization security
+policy](https://github.com/eshu-hq/.github/blob/main/SECURITY.md). Do
+not open a public issue for a vulnerability.
