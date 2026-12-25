@@ -1,38 +1,50 @@
 # Getting started with eshu-sdk
 
-There's no root Go module here. Each module builds, tests, and versions
-on its own, with its own `go.mod`, changelog, and tags that look like
-`<module>/vX.Y.Z`. All three need Go 1.26.12 or newer (check the `go`
-line in each `go.mod`).
+There's no root Go module here. Each of the **five** modules builds, tests,
+and versions on its own, with its own `go.mod`, changelog, and tags shaped like
+`<module>/vX.Y.Z`. All five modules require Go `1.26.12` or newer (check the
+`go` line in each `go.mod`).
 
-## 1. Pick an exact version
+All new collectors, API clients, and standalone services should import
+`github.com/eshu-hq/eshu-sdk/*` rather than legacy in-core
+`github.com/eshu-hq/eshu/sdk/go/*` module paths.
 
-Start with the [compatibility policy](../compatibility.md). It lists
-checked tags and prepared next candidates per module. Use an exact
-version and never `@latest` as release evidence, because a downloadable
-candidate isn't the same thing as an accepted one.
+## 1. Pick exact GA versions
 
-## 2. Add the module you need
+Start with the [compatibility policy](../compatibility.md). It lists the
+published GA tags and acceptance states for all five modules. Pin exact
+versions in `go.mod` and never use `@latest` as release evidence.
+
+## 2. Add the modules you need
 
 ```sh
-go get github.com/eshu-hq/eshu-sdk/collector@<exact-version>
-go get github.com/eshu-hq/eshu-sdk/factschema@<exact-version>
-go get github.com/eshu-hq/eshu-sdk/runtimecontract@<exact-version>
-go get github.com/eshu-hq/eshu-sdk/wirecontract@<exact-version>
+go get github.com/eshu-hq/eshu-sdk/apicontract@v0.1.0
+go get github.com/eshu-hq/eshu-sdk/collector@v0.2.0
+go get github.com/eshu-hq/eshu-sdk/factschema@v0.1.0
+go get github.com/eshu-hq/eshu-sdk/runtimecontract@v0.1.0
+go get github.com/eshu-hq/eshu-sdk/wirecontract@v0.1.0
 ```
 
-You rarely need all three. Collectors use `collector` + `factschema`;
-thin API clients use only `wirecontract`. See
-[Reference](../reference/README.md) for the full module table.
+You rarely need all five:
+
+- **Out-of-tree collectors:** `collector` + `factschema`.
+- **Thin API clients / CLIs:** `wirecontract` (plus `apicontract` if you check
+  `EnvelopeMIMEType`).
+- **Standalone API/runtime services:** `runtimecontract` + `wirecontract` +
+  `apicontract`.
+
+See [Reference](../reference/README.md) for the full five-module table.
 
 ## 3. Make a first import
 
 ```go
 import (
+    "github.com/eshu-hq/eshu-sdk/apicontract"
     "github.com/eshu-hq/eshu-sdk/collector"
     "github.com/eshu-hq/eshu-sdk/collector/command"
     "github.com/eshu-hq/eshu-sdk/factschema"
-    awsv1 "github.com/eshu-hq/eshu-sdk/factschema/aws/v1"
+    servicecatalogv1 "github.com/eshu-hq/eshu-sdk/factschema/servicecatalog/v1"
+    "github.com/eshu-hq/eshu-sdk/runtimecontract/truth"
     "github.com/eshu-hq/eshu-sdk/wirecontract"
 )
 ```
@@ -41,15 +53,13 @@ Build it. If that compiles, you're wired up.
 
 ## 4. Check the version before you rely on it
 
-Before you depend on a version, recheck its tag and where it came from
-through the public Go proxy, then build a fresh consumer with
-`GOWORK=off` and no `replace` directive. That proves the published
-module works on its own instead of quietly leaning on a local checkout.
+Before you depend on a version in a release, recheck its tag and origin through
+the public Go proxy, then build a fresh consumer with `GOWORK=off` and no
+`replace` directive. That proves the published module works on its own instead
+of quietly leaning on a local checkout.
 
-The [provenance note](../provenance.md) records the Eshu commit the code
-came from (`eb62fa3056f5ed3518bb5aa676bf2e3adc96c1d5`), and the
-[evidence notes](../evidence) hold the recorded consumer proofs for
-specific candidates.
+The [provenance note](../provenance.md) and [evidence notes](../evidence)
+record historical extraction lineage and consumer proofs.
 
 ## Where to go next
 
