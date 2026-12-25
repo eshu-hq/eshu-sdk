@@ -91,12 +91,12 @@ make ci
 - **Keep wire contracts and generated artifacts in sync:** update checked-in
   JSON Schemas, fixture packs, and golden files whenever a payload contract
   changes.
-- **Respect canonical ownership of wire shapes:** `wirecontract` and
-  `apicontract` mirror wire shapes owned by
-  [Eshu core](https://github.com/eshu-hq/eshu) (`go/internal/query/querycontract`
-  and `go/internal/mcp/contract/`). Changes to core-owned wire shapes belong in
-  Eshu core first, followed by a synced update here verified by
-  `scripts/ci/test-wirecontract-core-pin.sh`.
+- **Respect canonical ownership of wire shapes:** `wirecontract` mirrors wire
+  shapes pinned byte-for-byte against
+  [Eshu core](https://github.com/eshu-hq/eshu) (`sdk/go/apicontract`), verified
+  by `scripts/ci/test-wirecontract-core-pin.sh`, and `apicontract` freezes
+  `EnvelopeMIMEType`. Coordinate wire-shape changes across Eshu core and
+  `eshu-sdk` so golden pins stay in sync.
 - **Keep PRs focused and well-described:** explain what changed, why it changed,
   and which local verification commands passed.
 - **Do not claim release or production acceptance** without the consumer and
@@ -104,9 +104,9 @@ make ci
   [compatibility policy](docs/compatibility.md) and
   [release checklist](docs/release.md).
 
-## Security and licence
+## Security and license
 
-The licence is MIT; see [LICENSE](LICENSE). Report security problems
+The license is MIT; see [LICENSE](LICENSE). Report security problems
 privately through [GitHub Private Vulnerability
 Reporting](https://github.com/eshu-hq/eshu/security/advisories/new); see
 the [organization security

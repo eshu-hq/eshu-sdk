@@ -4,12 +4,14 @@
 
 | Module | Reach for it when | Typical imports |
 | --- | --- | --- |
+| `github.com/eshu-hq/eshu-sdk/apicontract` | You need the frozen HTTP API envelope media type constant (`EnvelopeMIMEType`) with zero third-party dependencies | `apicontract` |
 | `github.com/eshu-hq/eshu-sdk/collector` | You're writing or hosting an out-of-tree collector and need the request/result records, validators, paging for large results, `transport` HTTP helpers, the `command.Run` stdio runner, or the `entrypoints` generator | `collector`, `collector/transport`, `collector/command` |
 | `github.com/eshu-hq/eshu-sdk/factschema` | You produce or decode fact payloads and want a typed struct per fact kind, the shared `Envelope`, checked-in JSON Schemas, stable fact IDs from `identity`, shared fixtures from `fixturepack`, or assertions from `contracttest` | `factschema`, `factschema/aws/v1` and the other `<family>/v1` packages |
-| `github.com/eshu-hq/eshu-sdk/runtimecontract` | You're building a standalone Eshu API/query server and need the shared runtime contracts (truth, scope, status, telemetry names, graph read-side leaf) without any parser, collector, or reducer code | `runtimecontract` |
+| `github.com/eshu-hq/eshu-sdk/runtimecontract` | You're building a standalone Eshu API/query server and need the shared runtime contracts (truth, scope, status, telemetry names, graph read-side leaf) without any parser, collector, or reducer code | `runtimecontract/truth`, `runtimecontract/scope` |
 | `github.com/eshu-hq/eshu-sdk/wirecontract` | You're building a thin client that decodes Eshu API answers and needs the envelopes, query profiles, freshness values, the MCP tool-definition shape, or the client env registry | `wirecontract` |
 
 Each module has its own README with the full surface:
+[apicontract](../../apicontract/README.md),
 [collector](../../collector/README.md),
 [factschema](../../factschema/README.md),
 [runtimecontract](../../runtimecontract/README.md), and
@@ -19,6 +21,7 @@ Each module has its own README with the full surface:
 
 | Module | Go | Third-party dependencies |
 | --- | --- | --- |
+| `apicontract` | 1.26.12+ | none (standard library only) |
 | `collector` | 1.26.12+ | `gopkg.in/yaml.v3` |
 | `factschema` | 1.26.12+ | `github.com/invopop/jsonschema` |
 | `runtimecontract` | 1.26.12+ | `go.opentelemetry.io/otel` API only |

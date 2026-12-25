@@ -1,64 +1,78 @@
 # eshu-sdk
 
-Status: pre-release. The modules here ship only as release candidates
-(versions with an `-rc` suffix). A candidate you can download isn't
-automatically one a production Eshu system accepts. The
-[compatibility policy](docs/compatibility.md) says, per module, what's
-actually been checked.
+> **New to Eshu?** Start at [eshu-hq/eshu](https://github.com/eshu-hq/eshu) ([Start Here](https://github.com/eshu-hq/eshu/blob/main/docs/public/start-here.md) · [Glossary](https://github.com/eshu-hq/eshu/blob/main/docs/public/glossary.md) · [Repository Map](https://github.com/eshu-hq/eshu/blob/main/REPOSITORIES.md)).
+
+Status: all five Go modules have stable GA tags (`apicontract/v0.1.0`,
+`collector/v0.2.0`, `factschema/v0.1.0`, `runtimecontract/v0.1.0`, and
+`wirecontract/v0.1.0`). See the [compatibility policy](docs/compatibility.md)
+for exact versions, consumer qualification rules, and release-candidate
+history.
 
 In short: these are the shared Go libraries that let code outside Eshu
-core speak Eshu's data formats without importing core itself. Eshu
-collects facts, small typed records about software systems, from many
-collector programs. Collectors and the core reducer (the part that
-turns facts into a queryable graph) have to agree byte-for-byte on what
-a fact looks like. This repo holds that agreement as five independent
-Go modules. There's no root module and nothing here runs as a service.
+core speak Eshu's data formats without importing core itself. Eshu is a
+**self-hosted context graph** that collects facts — small typed records about
+software systems — from many collector programs. Collectors and the core
+reducer (the part that turns facts into a queryable graph) have to agree
+byte-for-byte on what a fact looks like. This repo holds that agreement as
+**five independent Go modules**. There's no root module and nothing here runs
+as a service.
 
 ```mermaid
 flowchart LR
     C["Collector programs<br/>(separate repos)"] -->|"facts, using<br/>collector + factschema"| R["Eshu core reducer"]
-    R --> G["Graph and API"]
-    G -->|"answers, decoded with<br/>wirecontract"| CLI["Thin command-line clients"]
-    SDK["eshu-sdk (this repo):<br/>collector · factschema · runtimecontract · wirecontract"] -.->|"shared types only"| C
+    R --> G["Graph and API<br/>(runtimecontract + apicontract)"]
+    G -->|"answers, decoded with<br/>wirecontract + apicontract"| CLI["Thin command-line clients"]
+    SDK["eshu-sdk (this repo):<br/>apicontract · collector · factschema · runtimecontract · wirecontract"] -.->|"shared types only"| C
     SDK -.-> R
+    SDK -.-> G
     SDK -.-> CLI
 ```
 
 Collectors emit facts shaped by `collector` and `factschema`, and the
 reducer reads those same shapes. API clients decode answers with
-`wirecontract`, and standalone API servers share query/runtime types through
-`runtimecontract`. You only get types and validators here, no running code.
+`wirecontract` and share the API envelope MIME type via `apicontract`, while
+standalone API servers share query/runtime types through `runtimecontract`.
+You only get types and validators here, no running services.
 
 ## When it fits, and when it doesn't
 
-Reach for these modules when you're writing a collector, a reducer, or
-a client that has to produce or consume Eshu fact or API formats from
-outside core.
+Reach for these modules when you're writing a collector, a reducer, a
+standalone API server, or a client that has to produce or consume Eshu fact or
+API formats from outside core. New collectors and clients should import
+`github.com/eshu-hq/eshu-sdk/*`.
 
-Don't use them to reach into core behaviour. Admission, grants, graph
+Don't use them to reach into core behavior. Admission, grants, graph
 writes, queues, and durable state stay in core on purpose. The package
 comment in [wirecontract/doc.go](wirecontract/doc.go) lists exactly
 what's left out and why.
 
 ## Shortest path in
 
-All five modules need Go 1.26.12 or newer (check the `go` line in each
-`go.mod`). Pick an exact candidate version from the
-[compatibility policy](docs/compatibility.md) first. Never use
-`@latest` as release evidence.
+All five modules require Go `1.26.12` or newer (check the `go` line in each
+`go.mod`). Pin exact module versions from the
+[compatibility policy](docs/compatibility.md); never use `@latest` as release
+evidence.
+
+| Module | Latest GA tag | Purpose |
+| --- | --- | --- |
+| `github.com/eshu-hq/eshu-sdk/apicontract` | `apicontract/v0.1.0` | Shared API envelope MIME type constant (`EnvelopeMIMEType`) |
+| `github.com/eshu-hq/eshu-sdk/collector` | `collector/v0.2.0` | Out-of-tree collector request/result protocol, paging, validation, redaction, conformance |
+| `github.com/eshu-hq/eshu-sdk/factschema` | `factschema/v0.1.0` | Canonical typed fact payload structs, JSON Schemas, fixtures, and `StableID` helpers |
+| `github.com/eshu-hq/eshu-sdk/runtimecontract` | `runtimecontract/v0.1.0` | Zero-parser shared runtime, auth/session, truth, scope, and query contracts |
+| `github.com/eshu-hq/eshu-sdk/wirecontract` | `wirecontract/v0.1.0` | HTTP API wire envelopes, query profiles, MCP tool-definition shape, and client env registry |
 
 ```sh
-go get github.com/eshu-hq/eshu-sdk/apicontract@<exact-version>
-go get github.com/eshu-hq/eshu-sdk/collector@<exact-version>
-go get github.com/eshu-hq/eshu-sdk/factschema@<exact-version>
-go get github.com/eshu-hq/eshu-sdk/runtimecontract@<exact-version>
-go get github.com/eshu-hq/eshu-sdk/wirecontract@<exact-version>
+go get github.com/eshu-hq/eshu-sdk/apicontract@v0.1.0
+go get github.com/eshu-hq/eshu-sdk/collector@v0.2.0
+go get github.com/eshu-hq/eshu-sdk/factschema@v0.1.0
+go get github.com/eshu-hq/eshu-sdk/runtimecontract@v0.1.0
+go get github.com/eshu-hq/eshu-sdk/wirecontract@v0.1.0
 ```
 
 Then import what you need. [Getting started](docs/getting-started/README.md)
 has the per-module imports and the version check worth doing before
-you rely on a tag. [Reference](docs/reference/README.md) covers how the
-old in-core module paths relate to these.
+you rely on a tag. [Reference](docs/reference/README.md) covers all five
+modules and how legacy in-core module paths relate to these.
 
 ## Documentation
 
@@ -67,45 +81,44 @@ old in-core module paths relate to these.
 | [Docs index](docs/README.md) | Every docs section and detailed contract page, grouped |
 | [Getting started](docs/getting-started/README.md) | Pick an exact version, `go get` it, and make a first import |
 | [Guides](docs/guides/README.md) | Wire up a collector; decode facts and API answers |
-| [Concepts](docs/concepts/README.md) | The three contracts and where each one stops |
-| [Reference](docs/reference/README.md) | Module table, imports, dependencies, and versioning as it's actually practised |
+| [Concepts](docs/concepts/README.md) | The five SDK contract modules and where each one stops |
+| [Reference](docs/reference/README.md) | Module table, imports, dependencies, and versioning as it's practiced |
 | [Diagrams](docs/diagrams/README.md) | Every diagram, each with a plain-text version |
-| [Compatibility policy](docs/compatibility.md) | Candidate tags, checked versions, and acceptance state per module |
-| [Command behaviour](docs/command.md) | How a collector command swaps one JSON request and result with a core host |
+| [Compatibility policy](docs/compatibility.md) | GA tags, checked versions, and acceptance state per module |
+| [Command behavior](docs/command.md) | How a collector command swaps one JSON request and result with a core host |
 | [Entrypoint generation](docs/entrypoints.md) | How the SDK renders a stdio collector command from a provider handler |
 | [Conformance grants](docs/conformance-grants.md) | How trusted core fact context lets conformance checks cover reserved fact kinds |
 | [Apicontract README](apicontract/README.md), [Collector README](collector/README.md), [factschema README](factschema/README.md), [Runtimecontract README](runtimecontract/README.md), [wirecontract README](wirecontract/README.md) | The full contract surface for each module |
 | [Entrypoint generator README](collector/cmd/collector-entrypoints-gen/README.md) | The one runnable tool in the tree |
-| [Identity migration](docs/identity-migration.md) | Where `StableID` came from in core and how it landed in `factschema/identity` |
-| [Contracttest migration](docs/contracttest-migration.md) | How the generic contract helpers moved into `factschema/contracttest` |
-| [Migration evidence](docs/sdk-migration-evidence.md) and [evidence notes](docs/evidence) | Recorded comparisons and consumer proofs for specific candidates |
-| [Provenance](docs/provenance.md) | Which Eshu commit this code came from, file by file |
-| [Release checklist](docs/release.md) | How a tag gets cut and proved in CI |
 
-## Canonical wire-shape source
+## Canonical wire-shape contracts
 
-- **Canonical source of truth** for HTTP/API and MCP wire shapes is **Eshu core**
-  ([`eshu-hq/eshu`](https://github.com/eshu-hq/eshu)):
-  `go/internal/query/querycontract` owns the HTTP API envelopes, truth,
-  freshness, and query profiles; `go/internal/mcp/contract/` and
-  `go/internal/mcp/result/shape/` own the MCP wire shapes.
-- **Mirrors and consumers:**
-  - `eshu-sdk` (`wirecontract` and `apicontract`) publishes the **pinned Go
-    client mirror** of core wire shapes and `EnvelopeMIMEType` (verified
-    byte-for-byte via golden tests in `scripts/ci/test-wirecontract-core-pin.sh`;
-    not the upstream source).
-  - `eshu-mcp` (`contracts/shared-shapes/v1`) publishes the pinned MCP
-    shared-shapes reference mirror.
-  - `eshu-api` is the HTTP API server implementation serving core-derived
-    OpenAPI and contract mirrors.
+- **`eshu-sdk` (`wirecontract`, `apicontract`, and `runtimecontract`)**
+  publishes the pinned Go contract modules: `wirecontract` is byte-pinned to
+  core `sdk/go/apicontract` via golden tests
+  (`scripts/ci/test-wirecontract-core-pin.sh`), `apicontract` freezes
+  `EnvelopeMIMEType`, and `runtimecontract` publishes shared zero-parser
+  runtime and query contracts.
+- **`eshu-mcp` (`contracts/shared-shapes/v1`)** publishes the pinned MCP
+  shared-shapes reference mirror.
+- **`eshu-api`** is the HTTP API server implementation consuming these contract
+  modules and serving OpenAPI specifications.
+- **[`eshu-hq/eshu`](https://github.com/eshu-hq/eshu)** owns the core platform
+  pipeline (ingestion, reducer, graph projection) and deployment-wide OpenAPI
+  specifications.
 
 ## Related repos
 
-[Eshu core](https://github.com/eshu-hq/eshu) owns the original payload
-contract and the host, reducer, and API that use these modules.
-Collector repos and thin API clients sit on the other side and import
-them. See [Start Here](https://github.com/eshu-hq/eshu/blob/main/docs/public/start-here.md)
-and the 31-repo [Repository Map](https://github.com/eshu-hq/eshu/blob/main/REPOSITORIES.md) for the full layout.
+[Eshu core](https://github.com/eshu-hq/eshu) owns the host, ingester, and
+reducer pipeline that consume facts shaped by these modules.
+[eshu-api](https://github.com/eshu-hq/eshu-api),
+[eshu-mcp](https://github.com/eshu-hq/eshu-mcp),
+[eshu-cli](https://github.com/eshu-hq/eshu-cli), and out-of-tree collector
+repos import these modules. See
+[Start Here](https://github.com/eshu-hq/eshu/blob/main/docs/public/start-here.md),
+the [Glossary](https://github.com/eshu-hq/eshu/blob/main/docs/public/glossary.md),
+and the [Repository Map](https://github.com/eshu-hq/eshu/blob/main/REPOSITORIES.md)
+for the full layout.
 
 ## Development
 
@@ -114,11 +127,22 @@ checks tidy state, generation drift, and the file cap, with `GOWORK=off`
 so each module proves it stands alone. See [CONTRIBUTING.md](CONTRIBUTING.md)
 for prerequisites, per-module test commands, and PR expectations.
 
-## Contributing, security, and licence
+## Maintainer & Migration History
+
+Historical records for maintainers auditing module extraction, provenance, and
+release procedures:
+
+- [Release checklist](docs/release.md) — how a tag gets cut and proved in CI
+- [Identity migration](docs/identity-migration.md) — where `StableID` came from in core and how it landed in `factschema/identity`
+- [Contracttest migration](docs/contracttest-migration.md) — how the generic contract helpers moved into `factschema/contracttest`
+- [Migration evidence](docs/sdk-migration-evidence.md) and [evidence notes](docs/evidence) — recorded comparisons and consumer proofs for historical release candidates
+- [Provenance](docs/provenance.md) — source commit provenance, file by file
+
+## Contributing, security, and license
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and
 [docs/contributing/README.md](docs/contributing/README.md) for contribution
-guidelines. The licence is MIT, in [LICENSE](LICENSE). Report security
+guidelines. The license is MIT, in [LICENSE](LICENSE). Report security
 problems privately through [GitHub Private Vulnerability
 Reporting](https://github.com/eshu-hq/eshu/security/advisories/new); see
 the [organization security

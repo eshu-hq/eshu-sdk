@@ -1,9 +1,9 @@
 # eshu-sdk docs
 
-Welcome. These docs cover the four shared Go modules in this repo —
-`collector`, `factschema`, `runtimecontract`, and `wirecontract`. Start with
-[Getting started](getting-started/README.md) if you just want to add a
-module and make a first import work.
+Welcome. These docs cover the five shared Go modules in this repo —
+`apicontract`, `collector`, `factschema`, `runtimecontract`, and
+`wirecontract`. Start with [Getting started](getting-started/README.md)
+if you just want to add a module and make a first import work.
 
 ## Start here
 
@@ -11,7 +11,7 @@ module and make a first import work.
 | --- | --- |
 | [Getting started](getting-started/README.md) | Pick an exact version, `go get` it, and import it |
 | [Guides](guides/README.md) | Task walkthroughs: wiring a collector, decoding facts, decoding API answers |
-| [Concepts](concepts/README.md) | The four contracts and where each one stops |
+| [Concepts](concepts/README.md) | The five contracts and where each one stops |
 | [Reference](reference/README.md) | Module table, imports, dependencies, and versioning rules |
 | [Architecture](architecture/README.md) | Who imports what, and why nothing here imports Eshu core |
 | [Diagrams](diagrams/README.md) | Every diagram in one place, each with a plain-text version |
@@ -25,18 +25,19 @@ They are the deep detail behind the summaries above.
 
 | Doc | What's in it |
 | --- | --- |
-| [Compatibility policy](compatibility.md) | Candidate tags, checked versions, and acceptance state per module |
-| [Command behaviour](command.md) | How a collector command swaps one JSON request and result with a core host |
+| [Compatibility policy](compatibility.md) | GA tags, checked versions, and acceptance state per module |
+| [Command behavior](command.md) | How a collector command swaps one JSON request and result with a core host |
 | [Entrypoint generation](entrypoints.md) | How the SDK renders a stdio collector command from a provider handler |
 | [Conformance grants](conformance-grants.md) | How trusted core fact context lets conformance checks cover reserved fact kinds |
 | [Identity migration](identity-migration.md) | Where `StableID` came from in core and how it landed in `factschema/identity` |
 | [Contracttest migration](contracttest-migration.md) | How the generic contract helpers moved into `factschema/contracttest` |
-| [Migration evidence](sdk-migration-evidence.md) and [evidence notes](evidence) | Recorded comparisons and consumer proofs for specific candidates |
+| [Migration evidence](sdk-migration-evidence.md) and [evidence notes](evidence) | Recorded comparisons and consumer proofs for historical candidates |
 | [Provenance](provenance.md) | Which Eshu commit this code came from, file by file |
 | [Release checklist](release.md) | How a tag gets cut and proved in CI |
 
 ## Per-module READMEs
 
+- [apicontract README](../apicontract/README.md)
 - [collector README](../collector/README.md)
 - [factschema README](../factschema/README.md)
 - [runtimecontract README](../runtimecontract/README.md)

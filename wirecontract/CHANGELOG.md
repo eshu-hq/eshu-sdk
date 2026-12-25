@@ -19,10 +19,10 @@ release approval: `wirecontract/vX.Y.Z`.
 
 ## [Unreleased]
 
-## [0.1.0] - Prepared (unpublished)
+## [0.1.0] - 2026-12-24
 
-Stable (non-RC) cut of the `wirecontract` line. Prepared source only: no `wirecontract/v0.1.0` tag exists until the
-`release` workflow creates it after merge, and nothing here claims consumer qualification or deployed
+Published stable (non-RC) tag `wirecontract/v0.1.0` at commit `2ed3d06` (PR #153).
+Tag publication does not by itself claim consumer qualification or deployed
 acceptance (see [compatibility](../docs/compatibility.md)).
 
 It follows `wirecontract/v0.1.0-rc.1` and adds the shared HTTP wire helpers (`httpwire`, `resultshape`) for

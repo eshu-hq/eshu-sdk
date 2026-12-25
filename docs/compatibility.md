@@ -1,28 +1,28 @@
-# SDK module compatibility and candidate status
+# SDK module compatibility and release status
 
-The repository contains five independent Go module identities. The published
-Git tags include collector `v0.2.0-rc.4` (at `947f8449`), factschema
-`v0.1.0-rc.30` (at `ec35feff`, release run `50669501756`, proxy-proved 2026-12-20),
-and `wirecontract/v0.1.0-rc.1` (at `3a653648`); earlier candidate tags remain
-immutable, and the public Go proxy lists each tag with its tag ref as origin.
-None of these tags qualifies an Eshu consumer on its own: recheck tag origin
-and fresh public-proxy resolution before claiming candidate availability.
+The repository contains five independent Go module identities. All five
+modules now have published stable GA Git tags cut at commit `2ed3d06`
+(2026-12-24, PR #153): `apicontract/v0.1.0`, `collector/v0.2.0`,
+`factschema/v0.1.0`, `runtimecontract/v0.1.0`, and `wirecontract/v0.1.0`.
+Earlier release-candidate tags (`-rc`) remain immutable on the repository and
+Go proxy for historical consumers. None of these tags qualifies a deployed
+consumer/core pair on its own: pin exact versions and verify consumer and
+runtime gates before declaring a deployed pair accepted.
 
-| Existing supported module | New module identity | Latest checked Git tag | Prepared next candidate |
-| --- | --- | --- | --- |
-| n/a (new identity; MIME-only copy from core-internal `go/internal/query/querycontract`, not a continuation of in-tree `github.com/eshu-hq/eshu/sdk/go/apicontract`) | `github.com/eshu-hq/eshu-sdk/apicontract` | none cut | `apicontract/v0.1.0` prepared (tag NOT cut; non-RC heading in `apicontract/CHANGELOG.md`; earlier candidate `v0.1.0-rc.1` also uncut) |
-| `github.com/eshu-hq/eshu/sdk/go/collector@v0.2.0` | `github.com/eshu-hq/eshu-sdk/collector` | `collector/v0.2.0-rc.4` (at `947f8449`; proxy origin `refs/tags/collector/v0.2.0-rc.4` verified 2026-11-13 for eshu-hq/eshu#10621). Earlier: `collector/v0.2.0-rc.3` (at `1d52cade`, adds `collector-sdk/v1alpha3`; release run 41327854308); `collector/v0.2.0-rc.2` (off `main`, at `a663423`); `collector/v0.1.0-rc.5` on the `v0.1.0` line | `collector/v0.2.0` prepared (tag NOT cut; non-RC heading in `collector/CHANGELOG.md`) |
-| `github.com/eshu-hq/eshu/sdk/go/factschema@v0.2.0` | `github.com/eshu-hq/eshu-sdk/factschema` | `factschema/v0.1.0-rc.30` (at `ec35feff`, release run [50669501756](https://github.com/eshu-hq/eshu-sdk/actions/runs/50669501756), proxy origin `refs/tags/factschema/v0.1.0-rc.30` verified 2026-12-20; adds `aws_ssm_host_application`/`aws_ssm_host_platform` via #139 for eshu-hq/eshu-sdk#90 and `DecodeError.Field` population via #138 for eshu-hq/eshu#12437). Earlier: `factschema/v0.1.0-rc.29` (at `fa4efc7`, #140), `factschema/v0.1.0-rc.28` (at `ee3d412b`, #137), `factschema/v0.1.0-rc.19` (at `5537eb64`) | `factschema/v0.1.0` prepared (tag NOT cut; non-RC heading in `factschema/CHANGELOG.md`, no payload change since `rc.30`) |
-| n/a (new identity; zero-parser shared runtime/query contracts ported from core `go/internal/{truth,scope,graph,status,telemetry,governanceaudit,codeprovenance,buildinfo,tfstatewarning}` for eshu-hq/eshu-sdk#143, epic eshu-hq/eshu#13254) | `github.com/eshu-hq/eshu-sdk/runtimecontract` | none cut | `runtimecontract/v0.1.0` prepared (tag NOT cut; non-RC heading in `runtimecontract/CHANGELOG.md`; earlier candidate `v0.1.0-rc.1` also uncut) |
-| `github.com/eshu-hq/eshu/sdk/go/apicontract@v0.1.0` (release-prepared in core, tag NOT cut) | `github.com/eshu-hq/eshu-sdk/wirecontract` | `wirecontract/v0.1.0-rc.1` (at `3a653648`; proxy origin `refs/tags/wirecontract/v0.1.0-rc.1` verified 2026-11-13 for eshu-hq/eshu#10621) | `wirecontract/v0.1.0` prepared (tag NOT cut; non-RC heading in `wirecontract/CHANGELOG.md`) |
+| Legacy in-core module (if any) | Standalone SDK module identity | Latest GA Git tag | Minimum Go version | Earlier release-candidate tags |
+| --- | --- | --- | --- | --- |
+| n/a (new standalone module for `EnvelopeMIMEType`, separate from legacy in-tree `github.com/eshu-hq/eshu/sdk/go/apicontract`) | `github.com/eshu-hq/eshu-sdk/apicontract` | `apicontract/v0.1.0` (at `2ed3d06`, 2026-12-24) | `1.26.12` | `apicontract/v0.1.0-rc.1` |
+| `github.com/eshu-hq/eshu/sdk/go/collector@v0.2.0` | `github.com/eshu-hq/eshu-sdk/collector` | `collector/v0.2.0` (at `2ed3d06`, 2026-12-24) | `1.26.12` | `collector/v0.2.0-rc.1`, `rc.2`, `rc.3`, `rc.4`, `rc.5`; `collector/v0.1.0-rc.1`, `rc.2`, `rc.3`, `rc.4`, `rc.5` (all verified on `origin`) |
+| `github.com/eshu-hq/eshu/sdk/go/factschema@v0.2.0` | `github.com/eshu-hq/eshu-sdk/factschema` | `factschema/v0.1.0` (at `2ed3d06`, 2026-12-24) | `1.26.12` | `factschema/v0.1.0-rc.1`..`rc.30` |
+| n/a (new standalone zero-parser shared runtime, auth/session, truth, scope, and query contracts module; eshu-hq/eshu-sdk#143) | `github.com/eshu-hq/eshu-sdk/runtimecontract` | `runtimecontract/v0.1.0` (at `2ed3d06`, 2026-12-24) | `1.26.12` | `runtimecontract/v0.1.0-rc.1` |
+| `github.com/eshu-hq/eshu/sdk/go/apicontract` (legacy in-core wire shapes) | `github.com/eshu-hq/eshu-sdk/wirecontract` | `wirecontract/v0.1.0` (at `2ed3d06`, 2026-12-24) | `1.26.12` | `wirecontract/v0.1.0-rc.1` |
 
-The old and new import paths name different Go types. The new `v0.1.0`
-line is a new module identity, not a continuation of the old path's `v0.2.0`
-line or a drop-in replacement. All five modules require Go `1.26.12` or newer.
-The old `v0.2.0` paths, their source, and their support and security policy
-remain in place until consumer and deployed acceptance authorize a cutover.
+All new collectors, clients, and standalone services should import
+`github.com/eshu-hq/eshu-sdk/*`. The old and new import paths name different Go
+types and are not drop-in replacements. All five modules require Go `1.26.12`
+or newer.
 
-## Scope of the candidates
+## Scope and release-candidate history
 
 The candidate includes the current collector contracts and tooling: transport,
 conformance, public `Request`, bounded `command.Run`, neutral entrypoint
@@ -178,11 +178,11 @@ directive (the RC4/RC7 proof records a scratch consumer pinning
 vet, and run, and the RC10 proof records scratch consumers pinning
 `factschema v0.1.0-rc.10` through the same steps).
 
-| State | Evidence required | Recorded snapshot |
+| State | Evidence required | Current status |
 | --- | --- | --- |
-| Candidate available | Merged core compatibility mapping, exact reviewed and merged source commit, green CI, separate tag approval, immutable directory-prefixed tag, and fresh proxy resolution | Collector `v0.2.0-rc.4`, factschema `v0.1.0-rc.19`, and wirecontract `v0.1.0-rc.1` Git tags exist and are proxy-verified as above (origins checked 2026-11-13 for eshu-hq/eshu#10621) |
-| Qualified consumer/core pair | Exact candidate pin plus contract and runtime gates for that consumer and core version | RC10 consumer NOT_CHECKED: core PR eshu-hq/eshu#9435 carries the RC10 pin and core `main` still pins factschema RC7; `eshu-collector-kubernetes-live` still pins collector RC3 plus factschema RC6 and its `StillBlocked` pin records the pre-fix expectation; wirecontract pair parity pinned, NOT qualified (module-pair scope): `github.com/eshu-hq/eshu-sdk/wirecontract` at this source pins byte-identical JSON to core `sdk/go/apicontract` via committed `wirecontract/testdata/golden/*.json` and green `TestGoldenEnvelopeBytes`, `TestGoldenErrorEnvelope`, `TestGoldenToolDefinition`, `TestClientEntriesMatchGolden`, `TestValidateVectors` — unverified against a core consumer gate; consumer qualification and Tier-2 CLI repoint (Box 3) follow the published tag |
-| Deployed accepted pair | Matching deployment, reducer, graph, API/MCP, retry, operator, and rollback evidence | RC10 deployment NOT_CHECKED; wirecontract deployment NOT_CHECKED |
+| Release tag available | Merged compatibility mapping, reviewed source commit, green CI, immutable directory-prefixed tag, and fresh public Go proxy resolution | All five GA tags exist at `2ed3d06` (2026-12-24): `apicontract/v0.1.0`, `collector/v0.2.0`, `factschema/v0.1.0`, `runtimecontract/v0.1.0`, and `wirecontract/v0.1.0` |
+| Qualified consumer/core pair | Exact module pin plus contract and runtime gates for that consumer and core version | Tracked per consumer repository (`eshu-cli`, `eshu-api`, `eshu-mcp`, and extracted collectors pin exact GA versions in `go.mod` and prove compatibility through their own CI gates) |
+| Deployed accepted pair | Matching deployment, reducer, graph, API/MCP, retry, operator, and rollback evidence | `NOT_CHECKED` — deployed acceptance requires per-release deployment, reducer, graph, API/MCP, retry, operator, and rollback evidence outside this repository |
 
 Use exact versions in consumer `go.mod` files; do not use `@latest`, a workspace,
 or a `replace` directive as release evidence. Before a tag, bind approval to

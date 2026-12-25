@@ -26,10 +26,10 @@ version — pinning this module pins the fixture pack too.
 
 ## [Unreleased]
 
-## [0.1.0] - Prepared (unpublished)
+## [0.1.0] - 2026-12-24
 
-Stable (non-RC) cut of the `factschema` line. Prepared source only: no `factschema/v0.1.0` tag exists until the
-`release` workflow creates it after merge, and nothing here claims consumer qualification or deployed
+Published stable (non-RC) tag `factschema/v0.1.0` at commit `2ed3d06` (PR #153).
+Tag publication does not by itself claim consumer qualification or deployed
 acceptance (see [compatibility](../docs/compatibility.md)).
 
 It promotes the `0.1.0-rc.30` payload set: no payload schema, stable-key, or fixture-data change since
