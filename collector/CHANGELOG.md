@@ -15,9 +15,8 @@ and this module follows the versioning rule in
 a breaking change to the `collector-sdk/v1alpha1` wire protocol or the public
 Go API is a major bump, an additive backward-compatible change is a minor
 bump, and a docs-only or internal change is a patch for stable releases.
-Core Eshu pins the `v0.2.0` prerelease line (`v0.2.0-rc.2`), so new
-candidates continue there; the latest published `v0.1.0` candidate is
-`v0.1.0-rc.5`. See
+The stable `collector/v0.2.0` tag is published; earlier `v0.2.0-rc.*` and
+`v0.1.0-rc.*` tags remain immutable on the repository and Go proxy. See
 [SDK Compatibility](https://github.com/eshu-hq/eshu/blob/eb62fa3056/docs/public/extend/sdk-compatibility.md) for how
 this module version lines up with core Eshu releases and the wire protocol.
 
@@ -26,10 +25,10 @@ Tags for the new module use the Go subdirectory-module format after separate rel
 
 ## [Unreleased]
 
-## [0.2.0] - Prepared (unpublished)
+## [0.2.0] - 2026-12-24
 
-Stable (non-RC) cut of the `collector` line. Prepared source only: no `collector/v0.2.0` tag exists until the
-`release` workflow creates it after merge, and nothing here claims consumer qualification or deployed
+Published stable (non-RC) tag `collector/v0.2.0` at commit `2ed3d06` (PR #153).
+Tag publication does not by itself claim consumer qualification or deployed
 acceptance (see [compatibility](../docs/compatibility.md)).
 
 It is the stable cut of the `0.2.0-rc.*` line: everything in `0.2.0-rc.1` through `0.2.0-rc.5` below, plus the

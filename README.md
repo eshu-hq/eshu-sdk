@@ -94,13 +94,13 @@ modules and how legacy in-core module paths relate to these.
 ## Canonical wire-shape contracts
 
 - **`eshu-sdk` (`wirecontract`, `apicontract`, and `runtimecontract`)**
-  publishes the pinned Go contract modules for HTTP API envelopes,
-  `EnvelopeMIMEType`, shared runtime/query types, and MCP tool-definition
-  shapes (verified via golden tests in `scripts/ci/test-wirecontract-core-pin.sh`).
+  publishes the pinned Go contract modules: `wirecontract` is byte-pinned to
+  core `sdk/go/apicontract` via golden tests
+  (`scripts/ci/test-wirecontract-core-pin.sh`), `apicontract` freezes
+  `EnvelopeMIMEType`, and `runtimecontract` publishes shared zero-parser
+  runtime and query contracts.
 - **`eshu-mcp` (`contracts/shared-shapes/v1`)** publishes the pinned MCP
-  shared-shapes reference mirror (228 registered MCP tools, 224 advertised in
-  production, default surface `full`, with the 3-tool router `find_tool`,
-  `call_tool`, `batch_call_tools`).
+  shared-shapes reference mirror.
 - **`eshu-api`** is the HTTP API server implementation consuming these contract
   modules and serving OpenAPI specifications.
 - **[`eshu-hq/eshu`](https://github.com/eshu-hq/eshu)** owns the core platform

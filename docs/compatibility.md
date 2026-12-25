@@ -12,7 +12,7 @@ runtime gates before declaring a deployed pair accepted.
 | Legacy in-core module (if any) | Standalone SDK module identity | Latest GA Git tag | Minimum Go version | Earlier release-candidate tags |
 | --- | --- | --- | --- | --- |
 | n/a (new standalone module for `EnvelopeMIMEType`, separate from legacy in-tree `github.com/eshu-hq/eshu/sdk/go/apicontract`) | `github.com/eshu-hq/eshu-sdk/apicontract` | `apicontract/v0.1.0` (at `2ed3d06`, 2026-12-24) | `1.26.12` | `apicontract/v0.1.0-rc.1` |
-| `github.com/eshu-hq/eshu/sdk/go/collector@v0.2.0` | `github.com/eshu-hq/eshu-sdk/collector` | `collector/v0.2.0` (at `2ed3d06`, 2026-12-24) | `1.26.12` | `collector/v0.2.0-rc.1`..`rc.5`, `collector/v0.1.0-rc.1`..`rc.5` |
+| `github.com/eshu-hq/eshu/sdk/go/collector@v0.2.0` | `github.com/eshu-hq/eshu-sdk/collector` | `collector/v0.2.0` (at `2ed3d06`, 2026-12-24) | `1.26.12` | `collector/v0.2.0-rc.1`, `rc.2`, `rc.3`, `rc.4`, `rc.5`; `collector/v0.1.0-rc.1`, `rc.2`, `rc.3`, `rc.4`, `rc.5` (all verified on `origin`) |
 | `github.com/eshu-hq/eshu/sdk/go/factschema@v0.2.0` | `github.com/eshu-hq/eshu-sdk/factschema` | `factschema/v0.1.0` (at `2ed3d06`, 2026-12-24) | `1.26.12` | `factschema/v0.1.0-rc.1`..`rc.30` |
 | n/a (new standalone zero-parser shared runtime, auth/session, truth, scope, and query contracts module; eshu-hq/eshu-sdk#143) | `github.com/eshu-hq/eshu-sdk/runtimecontract` | `runtimecontract/v0.1.0` (at `2ed3d06`, 2026-12-24) | `1.26.12` | `runtimecontract/v0.1.0-rc.1` |
 | `github.com/eshu-hq/eshu/sdk/go/apicontract` (legacy in-core wire shapes) | `github.com/eshu-hq/eshu-sdk/wirecontract` | `wirecontract/v0.1.0` (at `2ed3d06`, 2026-12-24) | `1.26.12` | `wirecontract/v0.1.0-rc.1` |
@@ -182,7 +182,7 @@ vet, and run, and the RC10 proof records scratch consumers pinning
 | --- | --- | --- |
 | Release tag available | Merged compatibility mapping, reviewed source commit, green CI, immutable directory-prefixed tag, and fresh public Go proxy resolution | All five GA tags exist at `2ed3d06` (2026-12-24): `apicontract/v0.1.0`, `collector/v0.2.0`, `factschema/v0.1.0`, `runtimecontract/v0.1.0`, and `wirecontract/v0.1.0` |
 | Qualified consumer/core pair | Exact module pin plus contract and runtime gates for that consumer and core version | Tracked per consumer repository (`eshu-cli`, `eshu-api`, `eshu-mcp`, and extracted collectors pin exact GA versions in `go.mod` and prove compatibility through their own CI gates) |
-| Deployed accepted pair | Matching deployment, reducer, graph, API/MCP, retry, operator, and rollback evidence | Verified per deployment release via hosted rollout proof |
+| Deployed accepted pair | Matching deployment, reducer, graph, API/MCP, retry, operator, and rollback evidence | `NOT_CHECKED` — deployed acceptance requires per-release deployment, reducer, graph, API/MCP, retry, operator, and rollback evidence outside this repository |
 
 Use exact versions in consumer `go.mod` files; do not use `@latest`, a workspace,
 or a `replace` directive as release evidence. Before a tag, bind approval to

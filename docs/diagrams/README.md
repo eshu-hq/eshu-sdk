@@ -7,30 +7,34 @@ keeps the first diagram only.
 ## Where the SDK sits
 
 Collectors emit facts shaped by `collector` and `factschema`, the
-reducer reads those same shapes, and API clients decode answers with
-`wirecontract`. You only get types and validators here, no running code.
+reducer reads those same shapes, standalone API servers share
+query/runtime types via `runtimecontract` and `apicontract`, and API
+clients decode answers with `wirecontract` and `apicontract`. You only
+get types and validators here, no running services.
 
 ```mermaid
 flowchart LR
     C["Collector programs<br/>(separate repos)"] -->|"facts, using<br/>collector + factschema"| R["Eshu core reducer"]
-    R --> G["Graph and API"]
-    G -->|"answers, decoded with<br/>wirecontract"| CLI["Thin command-line clients"]
-    SDK["eshu-sdk (this repo):<br/>collector · factschema · runtimecontract · wirecontract"] -.->|"shared types only"| C
+    R --> G["Graph and API<br/>(runtimecontract + apicontract)"]
+    G -->|"answers, decoded with<br/>wirecontract + apicontract"| CLI["Thin command-line clients"]
+    SDK["eshu-sdk (this repo):<br/>apicontract · collector · factschema · runtimecontract · wirecontract"] -.->|"shared types only"| C
     SDK -.-> R
+    SDK -.-> G
     SDK -.-> CLI
 ```
 
 Text version: Collector programs send facts (shaped by `collector` +
 `factschema`) to the Eshu core reducer. The reducer feeds the graph
-and API. Thin clients decode API answers with `wirecontract`. This
-repo supplies shared types to all three sides and runs nothing itself.
+and API (which use `runtimecontract` + `apicontract`). Thin clients
+decode API answers with `wirecontract` + `apicontract`. This repo
+supplies shared types to all sides and runs nothing itself.
 
 ## Who imports what
 
 A collector builds its result with `collector` and fills fact payloads
 from `factschema`. Core reads the same two modules on its side of the
-wire. A client decodes API answers with `wirecontract`, which core
-doesn't import at all.
+wire. Standalone API servers import `runtimecontract` and `apicontract`.
+A client decodes API answers with `wirecontract` and `apicontract`.
 
 ```mermaid
 flowchart TB
@@ -38,6 +42,7 @@ flowchart TB
         CH["collector handler code"]
     end
     subgraph sdk["eshu-sdk"]
+        A1["apicontract<br/>EnvelopeMIMEType"]
         C1["collector<br/>request/result, validators, paging"]
         C2["collector/command · transport · entrypoints · marker · conformance"]
         F1["factschema<br/>Envelope + typed payloads per family/v1"]
@@ -56,7 +61,10 @@ flowchart TB
     HOST --> C1
     RED --> F1
     RED --> F2
+    API --> A1
+    API --> R1
     API -.->|"shapes pinned by golden files"| W1
+    CLI --> A1
     CLI --> W1
     C2 -.-> CH
 ```
@@ -64,9 +72,10 @@ flowchart TB
 Text version: Collector handler code imports `collector` and
 `factschema`. In core, the extension host imports `collector` and the
 reducer imports `factschema` (including `identity`, `fixturepack`,
-`contracttest`). The API/MCP surface does not import `wirecontract`;
-its shapes are pinned to it by golden files. Thin clients import
-`wirecontract`. The `collector` subpackages support the handler code.
+`contracttest`). The API/MCP surface uses `apicontract` and
+`runtimecontract`, and its wire shapes are pinned to `wirecontract` by
+golden files. Thin clients import `apicontract` and `wirecontract`. The
+`collector` subpackages support the handler code.
 
 ## How a call moves
 

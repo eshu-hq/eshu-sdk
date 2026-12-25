@@ -37,19 +37,26 @@ See [Reference](../reference/README.md) for the full five-module table.
 
 ## 3. Make a first import
 
+Save a minimal `main.go` using blank imports to confirm every module you added
+resolves and compiles cleanly:
+
 ```go
+package main
+
 import (
-    "github.com/eshu-hq/eshu-sdk/apicontract"
-    "github.com/eshu-hq/eshu-sdk/collector"
-    "github.com/eshu-hq/eshu-sdk/collector/command"
-    "github.com/eshu-hq/eshu-sdk/factschema"
-    servicecatalogv1 "github.com/eshu-hq/eshu-sdk/factschema/servicecatalog/v1"
-    "github.com/eshu-hq/eshu-sdk/runtimecontract/truth"
-    "github.com/eshu-hq/eshu-sdk/wirecontract"
+	_ "github.com/eshu-hq/eshu-sdk/apicontract"
+	_ "github.com/eshu-hq/eshu-sdk/collector"
+	_ "github.com/eshu-hq/eshu-sdk/collector/command"
+	_ "github.com/eshu-hq/eshu-sdk/factschema"
+	_ "github.com/eshu-hq/eshu-sdk/factschema/servicecatalog/v1"
+	_ "github.com/eshu-hq/eshu-sdk/runtimecontract/truth"
+	_ "github.com/eshu-hq/eshu-sdk/wirecontract"
 )
+
+func main() {}
 ```
 
-Build it. If that compiles, you're wired up.
+Run `GOWORK=off go build ./...`. If that compiles, you're wired up.
 
 ## 4. Check the version before you rely on it
 

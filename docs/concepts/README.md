@@ -1,11 +1,16 @@
 # Concepts
 
-This repo is a set of agreements, not a program. Four Go modules pin
-down the shapes that collectors, the Eshu core reducer, and thin API
-clients swap with each other. Each side imports the shapes it needs and
-nobody has to import Eshu core to get them.
+This repo is a set of agreements, not a program. Five Go modules pin
+down the shapes that collectors, the Eshu core reducer, standalone API
+servers, and thin API clients swap with each other. Each side imports
+the shapes it needs and nobody has to import Eshu core to get them.
 
-## The four contracts
+## The five contracts
+
+**`apicontract` freezes the HTTP API envelope media type (`EnvelopeMIMEType`).**
+It has zero third-party dependencies (standard library only) so API servers,
+SDK clients, and MCP surfaces agree on the exact envelope MIME type string
+without pulling in larger runtime or schema modules.
 
 **`collector` is the deal between an out-of-tree collector and its host.**
 It defines the request and result records, the validators that fail
@@ -34,7 +39,7 @@ Golden files pin every JSON field to core bytes.
 
 ## Where each contract stops
 
-Don't use these modules to reach into core behaviour. Admission, grants,
+Don't use these modules to reach into core behavior. Admission, grants,
 graph writes, queues, and durable state stay in core on purpose. The
 package comment in `wirecontract/doc.go` lists exactly what's left out
 of `wirecontract` and why; [Conformance grants](../conformance-grants.md)
@@ -44,6 +49,8 @@ explains the one trusted-context seam in `collector`.
 
 A collector emits facts shaped by `collector` and `factschema`; the
 reducer reads those same shapes and turns them into a queryable graph;
-API clients decode the answers with `wirecontract`. You only get types
-and validators here — no running code, no service. The diagrams are in
+standalone API servers share runtime/query contracts through
+`runtimecontract` and `apicontract`; and API clients decode answers with
+`wirecontract` and `apicontract`. You only get types and validators here
+— no running code, no service. The diagrams are in
 [Diagrams](../diagrams/README.md).
