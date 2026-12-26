@@ -12,6 +12,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/eshu-hq/eshu-sdk/collector/marker"
 	"github.com/eshu-hq/eshu-sdk/collector/redact"
@@ -198,5 +199,47 @@ func TestFingerprintAndFingerprintJoined(t *testing.T) {
 	}
 	if redact.FingerprintJoined("a", "") == redact.Fingerprint("a") {
 		t.Fatal("FingerprintJoined(\"a\", \"\") unexpectedly collapsed trailing empty part")
+	}
+}
+
+type ptrTextMarshaler struct {
+	text string
+}
+
+func (p *ptrTextMarshaler) MarshalText() ([]byte, error) {
+	return []byte(p.text), nil
+}
+
+func TestScalarTypedNilTextMarshalerMatchesNil(t *testing.T) {
+	t.Parallel()
+	key := testKey(t)
+
+	wantNil := redact.Scalar(nil, "sensitive_output", "attr.timestamp", key)
+
+	var nilTime *time.Time
+	gotNilTime := redact.Scalar(nilTime, "sensitive_output", "attr.timestamp", key)
+	if gotNilTime != wantNil {
+		t.Fatalf("Scalar((*time.Time)(nil)) = %+v, want %+v", gotNilTime, wantNil)
+	}
+
+	var nilPtr *ptrTextMarshaler
+	gotNilPtr := redact.Scalar(nilPtr, "sensitive_output", "attr.timestamp", key)
+	if gotNilPtr != wantNil {
+		t.Fatalf("Scalar((*ptrTextMarshaler)(nil)) = %+v, want %+v", gotNilPtr, wantNil)
+	}
+
+	// Positive pair: non-nil pointers still marshal their text representation.
+	now := time.Date(2026, 12, 26, 0, 0, 0, 0, time.UTC)
+	gotTime := redact.Scalar(&now, "sensitive_output", "attr.timestamp", key)
+	wantTime := redact.String("2026-12-26T00:00:00Z", "sensitive_output", "attr.timestamp", key)
+	if gotTime != wantTime {
+		t.Fatalf("Scalar(&time.Time) = %+v, want %+v", gotTime, wantTime)
+	}
+
+	nonNilPtr := &ptrTextMarshaler{text: "ptr-secret"}
+	gotPtr := redact.Scalar(nonNilPtr, "sensitive_output", "attr.timestamp", key)
+	wantPtr := redact.String("ptr-secret", "sensitive_output", "attr.timestamp", key)
+	if gotPtr != wantPtr {
+		t.Fatalf("Scalar(&ptrTextMarshaler) = %+v, want %+v", gotPtr, wantPtr)
 	}
 }

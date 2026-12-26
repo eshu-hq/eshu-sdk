@@ -297,4 +297,17 @@ func TestRequestAndPagingTypedSentinels(t *testing.T) {
 	if !errors.As(err, &ve) || ve.Field != "facts" {
 		t.Fatalf("SplitFacts(oversized) ValidationError = %#v, want Field=facts", ve)
 	}
+
+	unmarshalable := Fact{Kind: "k", StableKey: "sk", Payload: map[string]any{"bad": func() {}}}
+	_, err = SplitFacts([]Fact{unmarshalable}, 1024)
+	if !errors.Is(err, ErrInvalidPayload) {
+		t.Fatalf("SplitFacts(unmarshalable) = %v, want ErrInvalidPayload", err)
+	}
+	var marshalVE *ValidationError
+	if !errors.As(err, &marshalVE) || marshalVE.Field != "facts" {
+		t.Fatalf("SplitFacts(unmarshalable) ValidationError = %#v, want Field=facts", marshalVE)
+	}
+	if !strings.HasPrefix(err.Error(), `marshal fact "k": `) {
+		t.Fatalf("SplitFacts(unmarshalable).Error() = %q, want prefix %q", err.Error(), `marshal fact "k": `)
+	}
 }

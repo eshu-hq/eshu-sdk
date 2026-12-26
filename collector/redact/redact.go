@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"math"
+	"reflect"
 	"strconv"
 	"strings"
 
@@ -43,7 +44,8 @@ func Bytes(raw []byte, reason string, source string, key Key) Value {
 
 // Scalar redacts a sensitive scalar into a deterministic non-secret marker.
 //
-// Supported scalar inputs are nil, strings, bytes, booleans, integers, unsigned
+// Supported scalar inputs are nil (including typed-nil pointers implementing
+// encoding.TextMarshaler), strings, bytes, booleans, integers, unsigned
 // integers, floats, json.Number, and values implementing encoding.TextMarshaler.
 // Unsupported values still produce a marker from a fixed "unsupported" token
 // and context without serializing the value, so accidental structs, slices, or
@@ -158,6 +160,9 @@ func scalarBytes(raw any) ([]byte, bool) {
 	case json.Number:
 		return []byte(typed.String()), true
 	case textMarshaler:
+		if rv := reflect.ValueOf(typed); rv.Kind() == reflect.Pointer && rv.IsNil() {
+			return []byte(""), true
+		}
 		encoded, err := typed.MarshalText()
 		return encoded, err == nil
 	default:

@@ -185,7 +185,9 @@ write_checker "$WORK/green" "$ROOT/apicontract" "$ROOT/wirecontract" "$ROOT/runt
 
 # --- RED 1: seeded MIME drift in apicontract must fail closed. ---
 cp -R "$ROOT/apicontract" "$WORK/red-api"
-sed -i 's|application/eshu.envelope+json|application/eshu.envelope+drifted|' "$WORK/red-api/mime.go"
+sed 's|application/eshu.envelope+json|application/eshu.envelope+drifted|' \
+  "$WORK/red-api/mime.go" > "$WORK/red-api/mime.go.tmp"
+mv "$WORK/red-api/mime.go.tmp" "$WORK/red-api/mime.go"
 write_checker "$WORK/red-mime" "$WORK/red-api" "$ROOT/wirecontract" "$ROOT/runtimecontract"
 if (cd "$WORK/red-mime" && GOWORK=off go run .) >/dev/null 2>&1; then
   echo "FAIL: seeded MIME drift in apicontract was not caught" >&2
@@ -194,7 +196,9 @@ fi
 
 # --- RED 2: seeded HTML-escaping drift in httpwire.WriteJSON must fail closed. ---
 cp -R "$ROOT/wirecontract" "$WORK/red-wire"
-sed -i 's|enc.SetEscapeHTML(false)|enc.SetEscapeHTML(true)|' "$WORK/red-wire/httpwire/httpwire.go"
+sed 's|enc.SetEscapeHTML(false)|enc.SetEscapeHTML(true)|' \
+  "$WORK/red-wire/httpwire/httpwire.go" > "$WORK/red-wire/httpwire/httpwire.go.tmp"
+mv "$WORK/red-wire/httpwire/httpwire.go.tmp" "$WORK/red-wire/httpwire/httpwire.go"
 write_checker "$WORK/red-json" "$ROOT/apicontract" "$WORK/red-wire" "$ROOT/runtimecontract"
 if (cd "$WORK/red-json" && GOWORK=off go run .) >/dev/null 2>&1; then
   echo "FAIL: seeded WriteJSON HTML-escape drift in httpwire was not caught" >&2

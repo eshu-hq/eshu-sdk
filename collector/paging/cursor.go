@@ -101,6 +101,9 @@ func validateCursor(cursor Cursor) error {
 			if size <= 0 {
 				return fmt.Errorf("%w: page_sizes[%d] must be positive", ErrInvalidCursor, i)
 			}
+			if size > cursor.TotalFacts-sum {
+				return fmt.Errorf("%w: page_sizes sum exceeds total_facts %d", ErrInvalidCursor, cursor.TotalFacts)
+			}
 			sum += size
 		}
 		if sum != cursor.TotalFacts {

@@ -58,10 +58,9 @@ truth; reducers admit user-facing truth.
   a-z and keeps every other byte, so a non-ASCII letter such as U+0130 or the
   Kelvin sign U+212A never folds onto an ASCII letter (#9584). It equals
   `strings.ToLower` on every ASCII input. `ContainsNonASCII` reports a name
-  that holds any non-ASCII byte; the ingester counts those rows.
-  (#9584) names the
-  callers outside this package that were converted and the known folds not
-  yet converted (#9622).
+  that holds any non-ASCII byte; the ingester counts those rows. Callers
+  outside this package that require ASCII-only folding use `LowerASCII`
+  directly rather than `strings.ToLower`.
 - `NormalizePyPIName` and `PyPINameSeparatorRun` are the one PEP 503 fold.
   `SwiftOSVSourceLocation` is the name the vulnerability planner sends OSV for
   a stored swift location: `host/path` with no scheme, credentials, port,
@@ -118,8 +117,7 @@ truth; reducers admit user-facing truth.
   unique across nuget.org", and a recorded registry read (2026-11-07) shows
   the search API answering `packageid:newtonsoft.json` and
   `packageid:Newtonsoft.Json` with the same record while the flat container
-  serves only the lowercased blob: see
-  (#9594).
+  serves only the lowercased blob.
   Under that fold U+0130 stays apart from "i" (it lowercases to "i" plus
   U+0307; [UnicodeData](https://www.unicode.org/Public/UNIDATA/UnicodeData.txt):
   `0130` maps up to `0049 0307`, `212A` maps down to `006B`), so Eshu and the

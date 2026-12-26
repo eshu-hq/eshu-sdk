@@ -117,7 +117,7 @@ func SplitFacts(facts []Fact, maxPageBytes int64) ([][]Fact, error) {
 	for _, fact := range facts {
 		size, err := FactWireBytes(fact)
 		if err != nil {
-			return nil, err
+			return nil, validationErrorf("facts", ErrInvalidPayload, "%v", err)
 		}
 		if int64(size) > maxPageBytes {
 			return nil, validationErrorf(

@@ -82,39 +82,60 @@ func CanonicalFactOrder(facts []collector.Fact) []collector.Fact {
 	if len(facts) == 0 {
 		return nil
 	}
-	type indexedFact struct {
+	ordered := make([]collector.Fact, len(facts))
+	copy(ordered, facts)
+	sort.SliceStable(ordered, func(i, j int) bool {
+		if ordered[i].Kind != ordered[j].Kind {
+			return ordered[i].Kind < ordered[j].Kind
+		}
+		return ordered[i].StableKey < ordered[j].StableKey
+	})
+
+	// Marshal wire JSON only for adjacent runs tied on (Kind, StableKey).
+	for start := 0; start < len(ordered); {
+		end := start + 1
+		for end < len(ordered) &&
+			ordered[end].Kind == ordered[start].Kind &&
+			ordered[end].StableKey == ordered[start].StableKey {
+			end++
+		}
+		if end-start > 1 {
+			sortFactTieRun(ordered[start:end])
+		}
+		start = end
+	}
+	return ordered
+}
+
+func sortFactTieRun(run []collector.Fact) {
+	type tiedFact struct {
 		fact collector.Fact
 		wire string
 	}
-	items := make([]indexedFact, len(facts))
-	for i, fact := range facts {
+	items := make([]tiedFact, len(run))
+	for i, fact := range run {
 		var wire string
 		if raw, err := json.Marshal(fact); err == nil {
 			wire = string(raw)
 		}
-		items[i] = indexedFact{fact: fact, wire: wire}
+		items[i] = tiedFact{fact: fact, wire: wire}
 	}
 	sort.SliceStable(items, func(i, j int) bool {
-		if items[i].fact.Kind != items[j].fact.Kind {
-			return items[i].fact.Kind < items[j].fact.Kind
-		}
-		if items[i].fact.StableKey != items[j].fact.StableKey {
-			return items[i].fact.StableKey < items[j].fact.StableKey
-		}
 		return items[i].wire < items[j].wire
 	})
-	ordered := make([]collector.Fact, len(items))
 	for i := range items {
-		ordered[i] = items[i].fact
+		run[i] = items[i].fact
 	}
-	return ordered
 }
 
 // PageDigest computes a payload-inclusive SHA-256 digest ("sha256:<hex>") over
 // facts in canonical order, hashing each fact's kind, stable key, and canonical
 // payload JSON. Any payload marshal failure fails closed.
 func PageDigest(facts []collector.Fact) (string, error) {
-	ordered := CanonicalFactOrder(facts)
+	return pageDigestOrdered(CanonicalFactOrder(facts))
+}
+
+func pageDigestOrdered(ordered []collector.Fact) (string, error) {
 	hasher := sha256.New()
 	writeDigestField(hasher, []byte("collector.paging.digest.v2"))
 	var countBuf [8]byte
@@ -182,7 +203,8 @@ func SplitFactsWithBounds(facts []collector.Fact, maxPageBytes int64, maxPages i
 	for _, fact := range facts {
 		size, err := collector.FactWireBytes(fact)
 		if err != nil {
-			return nil, err
+			// Delegate to collector.SplitFacts so ValidationError and ErrInvalidPayload match identically.
+			return collector.SplitFacts([]collector.Fact{fact}, maxPageBytes)
 		}
 		if int64(size) > maxPageBytes {
 			// Delegate to collector.SplitFacts so ErrPageBoundExceeded and message format match identically.
@@ -226,7 +248,7 @@ func PaginateResult(result collector.Result, opts Options) (collector.Result, er
 	out.Page = nil
 
 	if opts.Continuation != nil {
-		return resumePaginatedResult(out, opts, maxPageBytes)
+		return resumePaginatedResult(out, opts, maxPageBytes, maxPages)
 	}
 	return firstPaginatedResult(out, opts, maxPageBytes, maxPages)
 }
@@ -255,7 +277,7 @@ func firstPaginatedResult(out collector.Result, opts Options, maxPageBytes int64
 	if out.ProtocolVersion != collector.ProtocolVersionV1Alpha3 {
 		return collector.Result{}, fmt.Errorf("%w: multi-page result (%d pages) requires %s", collector.ErrInvalidPage, len(pages), collector.ProtocolVersionV1Alpha3)
 	}
-	digest, err := PageDigest(ordered)
+	digest, err := pageDigestOrdered(ordered)
 	if err != nil {
 		return collector.Result{}, err
 	}
@@ -294,7 +316,7 @@ func firstPaginatedResult(out collector.Result, opts Options, maxPageBytes int64
 	return out, nil
 }
 
-func resumePaginatedResult(out collector.Result, opts Options, maxPageBytes int64) (collector.Result, error) {
+func resumePaginatedResult(out collector.Result, opts Options, maxPageBytes int64, maxPages int) (collector.Result, error) {
 	if out.ProtocolVersion != collector.ProtocolVersionV1Alpha3 {
 		return collector.Result{}, fmt.Errorf("%w: continuation requires %s", ErrInvalidCursor, collector.ProtocolVersionV1Alpha3)
 	}
@@ -310,12 +332,15 @@ func resumePaginatedResult(out collector.Result, opts Options, maxPageBytes int6
 	if len(cursor.PageSizes) == 0 {
 		return collector.Result{}, fmt.Errorf("%w: cursor missing page_sizes", ErrInvalidCursor)
 	}
+	if len(cursor.PageSizes) > maxPages {
+		return collector.Result{}, fmt.Errorf("%w: %d pages exceeds limit %d", ErrPageLimitExceeded, len(cursor.PageSizes), maxPages)
+	}
 	if out.Claim.GenerationID != "" && out.Claim.GenerationID != cursor.GenerationID {
 		return collector.Result{}, fmt.Errorf("%w: cursor generation does not match claim generation", ErrInvalidCursor)
 	}
 
 	ordered := CanonicalFactOrder(out.Facts)
-	digest, err := PageDigest(ordered)
+	digest, err := pageDigestOrdered(ordered)
 	if err != nil {
 		return collector.Result{}, err
 	}
@@ -324,11 +349,17 @@ func resumePaginatedResult(out collector.Result, opts Options, maxPageBytes int6
 	}
 
 	pageIdx := cursor.NextPage
+	if pageIdx < 0 || pageIdx >= len(cursor.PageSizes) {
+		return collector.Result{}, fmt.Errorf("%w: next_page %d out of range for %d pages", ErrInvalidCursor, pageIdx, len(cursor.PageSizes))
+	}
 	start := 0
 	for i := 0; i < pageIdx; i++ {
 		start += cursor.PageSizes[i]
 	}
 	end := start + cursor.PageSizes[pageIdx]
+	if start < 0 || end < start || end > len(ordered) {
+		return collector.Result{}, fmt.Errorf("%w: page slice [%d:%d] out of range for %d facts", ErrInvalidCursor, start, end, len(ordered))
+	}
 	pageFacts := ordered[start:end]
 
 	// Guard against a lowered maxPageBytes ceiling on resume.
