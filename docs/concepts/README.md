@@ -1,11 +1,12 @@
 # Concepts
 
-This repo is a set of agreements, not a program. Five Go modules pin
-down the shapes that collectors, the Eshu core reducer, standalone API
-servers, and thin API clients swap with each other. Each side imports
-the shapes it needs and nobody has to import Eshu core to get them.
+This repo is a set of agreements, not a program. Six Go modules pin
+down the shapes and pure-Go contracts that collectors, `eshu-parser`, the
+Eshu core reducer, standalone API servers, and thin API clients swap with
+each other. Each side imports the contracts it needs and nobody has to import
+Eshu core to get them.
 
-## The five contracts
+## The six contracts
 
 **`apicontract` freezes the HTTP API envelope media type (`EnvelopeMIMEType`).**
 It is deprecated for new callers in favor of `wirecontract/httpwire.EnvelopeMIME`
@@ -28,6 +29,16 @@ System v1). It carries the shared `Envelope`, shared `identity` and
 `packageidentity` normalizers, and one typed struct per fact kind under
 `<family>/v1`. A missing required field is a classified decode error
 naming the field, never a silent zero.
+
+**`parsercontract` is the pure-Go parser/core shared contract** (ADR-0003).
+It holds the pure-Go analysis engines (`cfg`, `taint`, `summary`,
+`interproc`, `valueflow`), body-fingerprint wire codec and token-level math,
+the TOML bounds guard (`toml/bounds`), shared path and line-ending rules
+(`pathrule`, `lineending`), manifest helpers (`manifest/composer`,
+`manifest/maven`, `manifest/python`), Packer detection predicates (`packer`),
+and static Terraform resource classifiers (`terraform/resource`). Its
+dependency guard keeps tree-sitter, CGO, and `hashicorp/hcl/v2` out of Eshu
+core closures; only stdlib and `github.com/pelletier/go-toml/v2` are allowed.
 
 **`runtimecontract` is the zero-parser shared runtime/query contract:**
 truth and scope lifecycles, the graph edge-type registry and read-side

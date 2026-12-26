@@ -1,12 +1,13 @@
 # Contributing to eshu-sdk
 
-Thank you for contributing to `eshu-sdk`. This repository publishes five
+Thank you for contributing to `eshu-sdk`. This repository publishes six
 independently versioned Go modules that define Eshu's shared collector,
-fact-schema, API wire, and shared runtime/query contracts without importing Eshu core internals:
+fact-schema, parser/core, API wire, and shared runtime/query contracts without importing Eshu core internals:
 
 - `apicontract/` (`github.com/eshu-hq/eshu-sdk/apicontract`)
 - `collector/` (`github.com/eshu-hq/eshu-sdk/collector`)
 - `factschema/` (`github.com/eshu-hq/eshu-sdk/factschema`)
+- `parsercontract/` (`github.com/eshu-hq/eshu-sdk/parsercontract`)
 - `runtimecontract/` (`github.com/eshu-hq/eshu-sdk/runtimecontract`)
 - `wirecontract/` (`github.com/eshu-hq/eshu-sdk/wirecontract`)
 
@@ -23,7 +24,7 @@ For a compact quick-reference version of these rules, see
 
 ## Repository layout and module rules
 
-- Keep `apicontract/`, `collector/`, `factschema/`, `runtimecontract/`, and `wirecontract/` as five
+- Keep `apicontract/`, `collector/`, `factschema/`, `parsercontract/`, `runtimecontract/`, and `wirecontract/` as six
   independent Go modules. Do not add a root `go.mod`, a `go.work` workspace,
   `replace` directives, or imports of `github.com/eshu-hq/eshu/go/internal/...`.
 - Always run Go commands with `GOWORK=off` inside each module directory so each
@@ -42,17 +43,18 @@ For a compact quick-reference version of these rules, see
 Run focused tests for a single module:
 
 ```sh
-(cd apicontract  && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
-(cd collector    && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
-(cd factschema   && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
+(cd apicontract    && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
+(cd collector      && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
+(cd factschema     && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
+(cd parsercontract && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
 (cd runtimecontract && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
-(cd wirecontract && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
+(cd wirecontract   && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
 ```
 
-Run runnable GoDoc examples across all five modules:
+Run runnable GoDoc examples across all six modules:
 
 ```sh
-for mod in apicontract collector factschema runtimecontract wirecontract; do
+for mod in apicontract collector factschema parsercontract runtimecontract wirecontract; do
   (cd "$mod" && GOWORK=off go test -v -run '^Example' ./...)
 done
 ```
@@ -74,7 +76,7 @@ make pre-push
 ```
 
 `make pre-push` runs `build`, `test`, `vet`, `lint`, `tidy-check`,
-`generate-check`, `file-cap`, and `git diff --check` across all five modules
+`generate-check`, `file-cap`, and `git diff --check` across all six modules
 with `GOWORK=off`.
 
 For full local parity with CI (including race detection, coverage floors,

@@ -1,28 +1,32 @@
 # SDK module compatibility and release status
 
-The repository contains five independent Go module identities. The initial
-stable GA Git tags were cut at commit `2ed3d06` (2026-12-24, PR #153):
-`apicontract/v0.1.0`, `collector/v0.2.0`, `factschema/v0.1.0`,
-`runtimecontract/v0.1.0`, and `wirecontract/v0.1.0`. Wave 0 (eshu-hq/eshu-sdk#156)
-prepares the next releases on `main`: `apicontract/v0.1.1` (deprecated in favor
-of `wirecontract/httpwire.EnvelopeMIME`), `wirecontract/v0.2.0`,
-`factschema/v0.2.0`, and `collector/v0.3.0`, while `runtimecontract` remains at
-`v0.1.0`. Earlier release-candidate tags (`-rc`) remain immutable on the
-repository and Go proxy for historical consumers. None of these tags qualifies
-a deployed consumer/core pair on its own: pin exact versions and verify
-consumer and runtime gates before declaring a deployed pair accepted.
+The repository contains six independent Go module identities (ADR-0003). The
+initial stable GA Git tags for the first five modules were cut at commit
+`2ed3d06` (2026-12-24, PR #153): `apicontract/v0.1.0`, `collector/v0.2.0`,
+`factschema/v0.1.0`, `runtimecontract/v0.1.0`, and `wirecontract/v0.1.0`.
+Wave 0 (eshu-hq/eshu-sdk#156) published `apicontract/v0.1.1` (deprecated in
+favor of `wirecontract/httpwire.EnvelopeMIME`), `wirecontract/v0.2.0`,
+`factschema/v0.2.0`, and `collector/v0.3.0`, while `runtimecontract` remains
+at `v0.1.0`. Wave 0B (eshu-hq/eshu-sdk#159) adds `parsercontract`, prepared
+for `v0.1.0-rc.1` / `v0.1.0` (no tag cut yet; `v0.1.0` is cut only after
+Eshu core and `eshu-parser` are both green on the same release candidate).
+Earlier release-candidate tags (`-rc`) remain immutable on the repository and
+Go proxy for historical consumers. None of these tags qualifies a deployed
+consumer/core pair on its own: pin exact versions and verify consumer and
+runtime gates before declaring a deployed pair accepted.
 
 | Legacy in-core module (if any) | Standalone SDK module identity | Latest GA Git tag (and prepared next release) | Minimum Go version | Earlier release-candidate tags |
 | --- | --- | --- | --- | --- |
-| n/a (new standalone module for `EnvelopeMIMEType`, separate from legacy in-tree `github.com/eshu-hq/eshu/sdk/go/apicontract`) | `github.com/eshu-hq/eshu-sdk/apicontract` **(deprecated: use `wirecontract/httpwire.EnvelopeMIME`)** | `apicontract/v0.1.0` (at `2ed3d06`, 2026-12-24); `apicontract/v0.1.1` prepared (deprecation notice + CI parity guard) | `1.26.12` | `apicontract/v0.1.0-rc.1` |
-| `github.com/eshu-hq/eshu/sdk/go/collector@v0.2.0` | `github.com/eshu-hq/eshu-sdk/collector` | `collector/v0.2.0` (at `2ed3d06`, 2026-12-24); `collector/v0.3.0` prepared (typed validation errors, `collector/redact`, `collector/paging`) | `1.26.12` | `collector/v0.2.0-rc.1`, `rc.2`, `rc.3`, `rc.4`, `rc.5`; `collector/v0.1.0-rc.1`, `rc.2`, `rc.3`, `rc.4`, `rc.5` (all verified on `origin`) |
-| `github.com/eshu-hq/eshu/sdk/go/factschema@v0.2.0` | `github.com/eshu-hq/eshu-sdk/factschema` | `factschema/v0.1.0` (at `2ed3d06`, 2026-12-24); `factschema/v0.2.0` prepared (`factschema/packageidentity`, `refoverlay/v1` rename, AWS SSM doc fix) | `1.26.12` | `factschema/v0.1.0-rc.1`..`rc.30` |
+| n/a (new standalone module for `EnvelopeMIMEType`, separate from legacy in-tree `github.com/eshu-hq/eshu/sdk/go/apicontract`) | `github.com/eshu-hq/eshu-sdk/apicontract` **(deprecated: use `wirecontract/httpwire.EnvelopeMIME`)** | `apicontract/v0.1.1` (deprecation notice + CI parity guard) | `1.26.12` | `apicontract/v0.1.0-rc.1` |
+| `github.com/eshu-hq/eshu/sdk/go/collector@v0.2.0` | `github.com/eshu-hq/eshu-sdk/collector` | `collector/v0.3.0` (typed validation errors, `collector/redact`, `collector/paging`) | `1.26.12` | `collector/v0.2.0-rc.1`..`rc.5`; `collector/v0.1.0-rc.1`..`rc.5` |
+| `github.com/eshu-hq/eshu/sdk/go/factschema@v0.2.0` | `github.com/eshu-hq/eshu-sdk/factschema` | `factschema/v0.2.0` (`factschema/packageidentity`, `refoverlay/v1` rename, AWS SSM doc fix) | `1.26.12` | `factschema/v0.1.0-rc.1`..`rc.30` |
+| n/a (new standalone pure-Go parser/core shared contract module; eshu-hq/eshu-sdk#159, ADR-0003) | `github.com/eshu-hq/eshu-sdk/parsercontract` | Prepared (unpublished): `v0.1.0-rc.1` / `v0.1.0` (tag `v0.1.0` only after core and `eshu-parser` are green on the same rc) | `1.26.12` | none yet |
 | n/a (new standalone zero-parser shared runtime, auth/session, truth, scope, and query contracts module; eshu-hq/eshu-sdk#143) | `github.com/eshu-hq/eshu-sdk/runtimecontract` | `runtimecontract/v0.1.0` (at `2ed3d06`, 2026-12-24) | `1.26.12` | `runtimecontract/v0.1.0-rc.1` |
-| `github.com/eshu-hq/eshu/sdk/go/apicontract` (legacy in-core wire shapes) | `github.com/eshu-hq/eshu-sdk/wirecontract` | `wirecontract/v0.1.0` (at `2ed3d06`, 2026-12-24); `wirecontract/v0.2.0` prepared (`NewRegistry`, deprecated `New` forwarder) | `1.26.12` | `wirecontract/v0.1.0-rc.1` |
+| `github.com/eshu-hq/eshu/sdk/go/apicontract` (legacy in-core wire shapes) | `github.com/eshu-hq/eshu-sdk/wirecontract` | `wirecontract/v0.2.0` (`NewRegistry`, deprecated `New` forwarder) | `1.26.12` | `wirecontract/v0.1.0-rc.1` |
 
-All new collectors, clients, and standalone services should import
+All new collectors, clients, parsers, and standalone services should import
 `github.com/eshu-hq/eshu-sdk/*`. The old and new import paths name different Go
-types and are not drop-in replacements. All five modules require Go `1.26.12`
+types and are not drop-in replacements. All six modules require Go `1.26.12`
 or newer.
 
 ## Scope and release-candidate history
