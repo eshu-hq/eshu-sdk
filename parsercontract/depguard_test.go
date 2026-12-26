@@ -21,16 +21,16 @@ const modulePath = "github.com/eshu-hq/eshu-sdk/parsercontract"
 
 func listDeps(t *testing.T, testDeps bool) []string {
 	t.Helper()
-	args := []string{"list", "-deps"}
+	var cmd *exec.Cmd
 	if testDeps {
-		args = append(args, "-test")
+		cmd = exec.Command("go", "list", "-deps", "-test", "-f", "{{.ImportPath}}", "./...")
+	} else {
+		cmd = exec.Command("go", "list", "-deps", "-f", "{{.ImportPath}}", "./...")
 	}
-	args = append(args, "-f", "{{.ImportPath}}", "./...")
-	cmd := exec.Command("go", args...) //nolint:gosec // fixed argv, no shell
 	cmd.Env = append(cmd.Environ(), "GOWORK=off")
 	out, err := cmd.Output()
 	if err != nil {
-		t.Fatalf("go %s: %v", strings.Join(args, " "), err)
+		t.Fatalf("go list -deps (testDeps=%t): %v", testDeps, err)
 	}
 	return strings.Fields(string(out))
 }
