@@ -18,14 +18,14 @@ var errCanonicalPayloadRequired = errors.New("canonical JSON payload required")
 func validateFactPayload(fact Fact) error {
 	raw, err := json.Marshal(fact.Payload)
 	if err != nil {
-		return fmt.Errorf("must be JSON serializable: %w", err)
+		return validationErrorf("payload", ErrInvalidPayload, "must be JSON serializable: %v", err)
 	}
 	if err := walkFactPayload(fact.Payload, "", fact.Kind, fact.SchemaVersion, 0); !errors.Is(err, errCanonicalPayloadRequired) {
 		return err
 	}
 	canonical, err := decodeCanonicalPayload(raw)
 	if err != nil {
-		return err
+		return newValidationError("payload", ErrInvalidPayload, err.Error())
 	}
 	return walkFactPayload(canonical, "", fact.Kind, fact.SchemaVersion, 0)
 }
@@ -37,20 +37,20 @@ func walkFactPayload(value any, path, kind, schema string, depth int) error {
 			childPath := payloadKeyPath(path, key)
 			if depth == 0 && key == "tag_value_fingerprints" && kind == "azure_tag_observation" && schema == "1.0.0" {
 				if err := validateAzureTagFingerprints(child); err != nil {
-					return fmt.Errorf("%s: %w", childPath, err)
+					return wrapPayloadFieldError(childPath, err)
 				}
 				continue
 			}
 			if depth == 0 {
 				if handled, err := validateKubernetesPostureField(child, key, kind, schema); handled {
 					if err != nil {
-						return fmt.Errorf("%s: %w", childPath, err)
+						return wrapPayloadFieldError(childPath, err)
 					}
 					continue
 				}
 				if handled, err := validateKubernetesLiveField(child, key, childPath, kind, schema); handled {
 					if err != nil {
-						return fmt.Errorf("%s: %w", childPath, err)
+						return wrapPayloadFieldError(childPath, err)
 					}
 					continue
 				}
@@ -153,7 +153,7 @@ func validAzureTagMarker(value string) bool {
 // names is still rejected here and in validatePayloadKeys.
 func rejectSensitivePayloadKey(key string, value any, path string) error {
 	if sensitiveQueryPattern.MatchString(key) && !redactionSafeValue(key, value) {
-		return fmt.Errorf("sensitive-looking key %q must be redacted before emission", path)
+		return validationErrorf(path, ErrSensitivePayloadKey, "sensitive-looking key %q must be redacted before emission", path)
 	}
 	return nil
 }

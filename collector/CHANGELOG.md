@@ -25,6 +25,27 @@ Tags for the new module use the Go subdirectory-module format after separate rel
 
 ## [Unreleased]
 
+## [0.3.0] - Prepared (unpublished)
+
+### Added
+
+- Export typed validation error `*ValidationError` (`Field`, `Err`, `Message`)
+  and 10 sentinel errors (`ErrUnsupportedProtocol`, `ErrInvalidClaim`,
+  `ErrInvalidFact`, `ErrInvalidPayload`, `ErrSensitivePayloadKey`,
+  `ErrInvalidSourceRef`, `ErrInvalidStatus`, `ErrInvalidPage`,
+  `ErrPageBoundExceeded`, `ErrInvalidRequest`) across `ValidateResult`,
+  `Request.Validate`, `PageBoundForStdout`, and `SplitFacts` while preserving
+  existing error strings and credential-redaction invariants
+  (eshu-hq/eshu-sdk#156).
+- `redact`: shared redaction helpers aliasing `marker.Key`, `marker.Value`, and
+  `marker.Prefix`, plus `Scalar`, shape-based `IsRedactedValue`, `Fingerprint`,
+  and `FingerprintJoined` (imports stdlib + `collector/marker` only).
+- `paging`: shared `collector-sdk/v1alpha3` pagination primitives
+  (`CanonicalFactOrder`, payload-inclusive `PageDigest`, strict versioned
+  `Cursor` codec, `SplitFactsWithLimit`, `SplitFactsWithBounds`, and
+  `PaginateResult` with digest/ceiling verification and standalone-valid
+  statuses; imports stdlib + root `collector` only).
+
 ## [0.2.0] - 2026-12-24
 
 Published stable (non-RC) tag `collector/v0.2.0` at commit `2ed3d06` (PR #153).

@@ -5,6 +5,8 @@ package apicontract
 
 // EnvelopeMIMEType selects the stable Eshu response envelope.
 //
+// Deprecated: Use github.com/eshu-hq/eshu-sdk/wirecontract/httpwire.EnvelopeMIME instead.
+//
 // The value is copied from Eshu core
 // (go/internal/query/querycontract http.go); core is the provenance of
 // record. This module depends on nothing core-internal: the string is

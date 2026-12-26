@@ -17,9 +17,11 @@ import (
 )
 
 // EnvelopeMIMEType selects the stable Eshu response envelope. The value is
-// duplicated locally (it also lives in the apicontract module) because the
-// modules version independently; the contract tests pin the exact bytes so
-// the copies cannot drift silently. Never import apicontract here.
+// duplicated locally (it also lives in wirecontract/httpwire as EnvelopeMIME
+// and in the deprecated apicontract module) because the modules version
+// independently; scripts/ci/test-httpwire-parity.sh pins byte-for-byte parity
+// across all three copies so they cannot drift silently. Never import
+// apicontract or wirecontract here.
 const EnvelopeMIMEType = "application/eshu.envelope+json"
 
 // AcceptsEnvelope reports whether a request negotiated the Eshu envelope.

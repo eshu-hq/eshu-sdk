@@ -9,8 +9,8 @@ import "strings"
 // (eshu-hq/eshu#9556, accepted record #9302). Inventory-sourced platform
 // evidence carries the inventory capture time; DescribeInstanceInformation
 // evidence carries only its observation time with that provenance — the
-// collector enforces the provenance vocabulary and capture_time pairing via
-// ValidateSSMHostPlatformProvenance. DecodeSSMHostPlatform and the v1.0.0
+// AWS cloud collector (eshu-collector-aws-cloud) enforces the provenance
+// vocabulary and capture_time pairing via ValidateSSMHostPlatformProvenance. DecodeSSMHostPlatform and the v1.0.0
 // JSON Schema remain presence-only (accepting a superset of source_type
 // strings and optional capture_time) to stay byte-identical with Eshu core's
 // mirror.
@@ -69,15 +69,15 @@ type SSMHostPlatform struct {
 
 	// SourceType is the platform evidence provenance (expected to be
 	// SSMHostPlatformSourceInventory or
-	// SSMHostPlatformSourceDescribeInstanceInformation; enforced by the
-	// collector rather than the presence-only decoder or open v1.0.0 schema).
-	// Required.
+	// SSMHostPlatformSourceDescribeInstanceInformation; enforced by
+	// eshu-collector-aws-cloud rather than the presence-only decoder or open
+	// v1.0.0 schema). Required.
 	SourceType string `json:"source_type"`
 
 	// CaptureTime is the SSM inventory capture time (RFC 3339) for
 	// inventory-sourced platform evidence. Optional: omitted for
 	// DescribeInstanceInformation observations, which have no inventory
-	// capture time — the satellite emitter enforces that pairing via
+	// capture time — eshu-collector-aws-cloud enforces that pairing via
 	// ValidateSSMHostPlatformProvenance before building platform facts, while
 	// DecodeSSMHostPlatform remains presence-only.
 	CaptureTime *string `json:"capture_time,omitempty"`

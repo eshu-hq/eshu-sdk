@@ -26,6 +26,30 @@ version — pinning this module pins the fixture pack too.
 
 ## [Unreleased]
 
+## [0.2.0] - Prepared (unpublished)
+
+### Added
+
+- `packageidentity`: hoist canonical package identity normalization from Eshu
+  core (`go/internal/packageidentity`, stdlib-only, zero `factschema` root or
+  external imports), including ASCII-only folding (`LowerASCII`,
+  `ContainsNonASCII`, `NormalizePyPIName`), OS distro aliases, `DefaultRegistry`,
+  `PackageIDFromPURL`, `ConsumptionKeys*`, `Manifest*`, `Swift*`, `Visibility`,
+  and the pre-#9584 ASCII key golden tests (eshu-hq/eshu-sdk#156).
+
+### Changed
+
+- Rename Go package path `factschema/ref_overlay/v1` to
+  `factschema/refoverlay/v1` (pre-v1 Go naming cleanup; eshu-hq/eshu-sdk#156).
+  Wire fact kinds (`ref_overlay.branch_observation`, `config_key_divergence`),
+  schema filenames, and JSON Schema `$id` values are unchanged.
+
+### Fixed
+
+- Update stale AWS SSM doc comments in `aws/v1/ssm_host_application.go` and
+  `aws/v1/ssm_host_platform.go` to cite `eshu-collector-aws-cloud` instead of
+  the collector SDK module.
+
 ## [0.1.0] - 2026-12-24
 
 Published stable (non-RC) tag `factschema/v0.1.0` at commit `2ed3d06` (PR #153).

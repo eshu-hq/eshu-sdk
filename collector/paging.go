@@ -28,11 +28,11 @@ const pageEnvelopeHeadroomBytes = int64(64 * 1024)
 // itself.
 func PageBoundForStdout(stdoutLimitBytes int64) (int64, error) {
 	if stdoutLimitBytes <= 0 {
-		return 0, fmt.Errorf("stdout limit must be positive")
+		return 0, newValidationError("stdout_limit_bytes", ErrInvalidPage, "stdout limit must be positive")
 	}
 	bound := stdoutLimitBytes - pageEnvelopeHeadroomBytes
 	if bound <= 0 {
-		return 0, fmt.Errorf("stdout limit %d leaves no page bytes after %d headroom", stdoutLimitBytes, pageEnvelopeHeadroomBytes)
+		return 0, validationErrorf("stdout_limit_bytes", ErrInvalidPage, "stdout limit %d leaves no page bytes after %d headroom", stdoutLimitBytes, pageEnvelopeHeadroomBytes)
 	}
 	return bound, nil
 }
@@ -60,27 +60,27 @@ func (v Validator) validateResultPage(result Result) error {
 		return nil
 	}
 	if v.protocolVersion != ProtocolVersionV1Alpha3 {
-		return fmt.Errorf("page requires protocol_version %q", ProtocolVersionV1Alpha3)
+		return validationErrorf("page", ErrInvalidPage, "page requires protocol_version %q", ProtocolVersionV1Alpha3)
 	}
 	if page.PageIndex < 0 {
-		return fmt.Errorf("page.page_index must be >= 0")
+		return newValidationError("page.page_index", ErrInvalidPage, "page.page_index must be >= 0")
 	}
 	if page.TotalFacts < 0 {
-		return fmt.Errorf("page.total_facts must be >= 0")
+		return newValidationError("page.total_facts", ErrInvalidPage, "page.total_facts must be >= 0")
 	}
 	if page.More {
 		if strings.TrimSpace(page.Cursor) == "" {
-			return fmt.Errorf("page.cursor is required for continuation")
+			return newValidationError("page.cursor", ErrInvalidPage, "page.cursor is required for continuation")
 		}
 		switch result.State {
 		case ResultComplete, ResultPartial:
 		default:
-			return fmt.Errorf("%s result must not request continuation", result.State)
+			return validationErrorf("page.more", ErrInvalidPage, "%s result must not request continuation", result.State)
 		}
 		return nil
 	}
 	if strings.TrimSpace(page.Cursor) != "" {
-		return fmt.Errorf("page.cursor must be empty on the final page")
+		return newValidationError("page.cursor", ErrInvalidPage, "page.cursor must be empty on the final page")
 	}
 	return nil
 }
@@ -93,10 +93,10 @@ func (v Validator) validateResultPage(result Result) error {
 // bound fails closed as well.
 func SplitFacts(facts []Fact, maxPageBytes int64) ([][]Fact, error) {
 	if len(facts) == 0 {
-		return nil, fmt.Errorf("at least one fact is required to page")
+		return nil, newValidationError("facts", ErrInvalidPage, "at least one fact is required to page")
 	}
 	if maxPageBytes <= 0 {
-		return nil, fmt.Errorf("page bound must be positive")
+		return nil, newValidationError("max_page_bytes", ErrInvalidPage, "page bound must be positive")
 	}
 	pages := make([][]Fact, 0, 1)
 	// current grows by append from nil so each page retains backing
@@ -120,7 +120,9 @@ func SplitFacts(facts []Fact, maxPageBytes int64) ([][]Fact, error) {
 			return nil, err
 		}
 		if int64(size) > maxPageBytes {
-			return nil, fmt.Errorf(
+			return nil, validationErrorf(
+				"facts",
+				ErrPageBoundExceeded,
 				"fact %q stable key %q is %d bytes, above page bound %d",
 				fact.Kind, fact.StableKey, size, maxPageBytes,
 			)

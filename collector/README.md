@@ -78,6 +78,16 @@ markers. Its zero `Key` preserves legacy behavior but production collectors
 should construct a nonzero key before acquiring source data. See
 [redaction markers](marker/README.md).
 
+`redact/` extends `marker/` with shared type identity (`Key`, `Value`,
+`Prefix` aliased directly), `Scalar` redaction, shape-based `IsRedactedValue`
+detection, and unkeyed SHA-256 `Fingerprint` / `FingerprintJoined` helpers.
+See [redaction helpers](redact/README.md).
+
+`paging/` implements versioned `collector-sdk/v1alpha3` result pagination
+(`CanonicalFactOrder`, `PageDigest`, versioned `Cursor` codec,
+`SplitFactsWithLimit`, `SplitFactsWithBounds`, and `PaginateResult`). See
+[pagination helpers](paging/README.md).
+
 `transport/` is a separate, standard-library-only helper package for bounded
 HTTP requests, TLS trust, retry-status decisions, and safe provider failures.
 Its inherited `Version = "v0.1.0"` is an internal contract marker, not the

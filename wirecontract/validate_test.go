@@ -58,9 +58,9 @@ func validateVectors() map[string]struct {
 // strict handling, or per-type value checks fails here.
 func TestValidateVectors(t *testing.T) {
 	t.Parallel()
-	reg, err := New(ClientEntries())
+	reg, err := NewRegistry(ClientEntries())
 	if err != nil {
-		t.Fatalf("New(ClientEntries()): %v", err)
+		t.Fatalf("NewRegistry(ClientEntries()): %v", err)
 	}
 	for name, vec := range validateVectors() {
 		t.Run(name, func(t *testing.T) {
@@ -92,9 +92,9 @@ func TestClientRegistryVocabularySplitDocumentsExclusion(t *testing.T) {
 	if _, err := ParseQueryProfile("local_full_stack"); err != nil {
 		t.Fatalf("ParseQueryProfile(local_full_stack) = %v, want nil", err)
 	}
-	reg, err := New(ClientEntries())
+	reg, err := NewRegistry(ClientEntries())
 	if err != nil {
-		t.Fatalf("New(ClientEntries()): %v", err)
+		t.Fatalf("NewRegistry(ClientEntries()): %v", err)
 	}
 	for _, value := range []string{"local_full_stack", "  production  "} {
 		findings := reg.Validate(map[string]string{"ESHU_QUERY_PROFILE": value}, false)
@@ -166,10 +166,10 @@ func TestNewRejectsCanonicalShadowingAlias(t *testing.T) {
 		{Name: "ESHU_X_ONE", Type: VarString, Subsystem: "api", Aliases: []string{"ESHU_X_TWO"}},
 		{Name: "ESHU_X_TWO", Type: VarString, Subsystem: "api"},
 	}
-	if _, err := New(entries); err == nil {
-		t.Fatal("New() with canonical shadowing an earlier alias = nil, want an error")
+	if _, err := NewRegistry(entries); err == nil {
+		t.Fatal("NewRegistry() with canonical shadowing an earlier alias = nil, want an error")
 	} else if !strings.Contains(err.Error(), "shadows alias") {
-		t.Fatalf("New() error = %q, want the shadows-alias refusal", err.Error())
+		t.Fatalf("NewRegistry() error = %q, want the shadows-alias refusal", err.Error())
 	}
 }
 
@@ -177,14 +177,36 @@ func TestNewRejectsCanonicalShadowingAlias(t *testing.T) {
 // who never set a client variable gets no findings, not a nil-map surprise.
 func TestValidateEmptyEnvIsClean(t *testing.T) {
 	t.Parallel()
-	reg, err := New(ClientEntries())
+	reg, err := NewRegistry(ClientEntries())
 	if err != nil {
-		t.Fatalf("New(ClientEntries()): %v", err)
+		t.Fatalf("NewRegistry(ClientEntries()): %v", err)
 	}
 	if findings := reg.Validate(map[string]string{}, false); len(findings) != 0 {
 		t.Fatalf("empty env yields %d findings, want 0: %+v", len(findings), findings)
 	}
 	if findings := reg.Validate(map[string]string{}, true); len(findings) != 0 {
 		t.Fatalf("empty env in strict mode yields %d findings, want 0: %+v", len(findings), findings)
+	}
+}
+
+// TestNewForwardsToNewRegistry keeps the deprecated New constructor covered
+// for backward compatibility on both success and validation failure paths.
+func TestNewForwardsToNewRegistry(t *testing.T) {
+	t.Parallel()
+	//nolint:staticcheck // SA1019: intentionally exercising the deprecated New forwarder.
+	reg, err := New(ClientEntries())
+	if err != nil {
+		t.Fatalf("New(ClientEntries()): %v", err)
+	}
+	want, err := NewRegistry(ClientEntries())
+	if err != nil {
+		t.Fatalf("NewRegistry(ClientEntries()): %v", err)
+	}
+	if !reflect.DeepEqual(reg.Entries(), want.Entries()) {
+		t.Fatalf("New(ClientEntries()).Entries() differs from NewRegistry(ClientEntries()).Entries()")
+	}
+	//nolint:staticcheck // SA1019: intentionally exercising the deprecated New forwarder.
+	if _, err := New([]Entry{{Name: ""}}); err == nil {
+		t.Fatal("New() with empty entry name = nil, want error")
 	}
 }

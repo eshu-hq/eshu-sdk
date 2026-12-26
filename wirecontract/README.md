@@ -41,7 +41,8 @@ The published surface includes:
 - `ToolDefinition` — the advertised MCP tool shape, decoded from `tools/list`.
 - `Entry`, `Finding`, `Registry`, and `Validate` — the client-scoped
   environment registry (`ClientEntries`) with the same pure validation the
-  core runs, plus `New`, `Lookup`, `Covers`, and `Entries`.
+  core runs, plus `NewRegistry` (and deprecated `New` forwarder), `Lookup`,
+  `Covers`, and `Entries`.
 
 ## Shared HTTP helpers (subpackages)
 

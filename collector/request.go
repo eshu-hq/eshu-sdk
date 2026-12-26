@@ -3,10 +3,7 @@
 
 package collector
 
-import (
-	"errors"
-	"strings"
-)
+import "strings"
 
 // Request is one core-owned claim and the contract/configuration given to a collector.
 // Config is opaque to the SDK. The command.Run decoder preserves numbers as
@@ -31,17 +28,17 @@ func (r Request) Validate() error {
 	switch r.ProtocolVersion {
 	case ProtocolVersionV1Alpha1, ProtocolVersionV1Alpha2, ProtocolVersionV1Alpha3:
 	default:
-		return errors.New("request protocol is unsupported")
+		return newValidationError("protocol_version", ErrUnsupportedProtocol, "request protocol is unsupported")
 	}
 	if r.Contract.ProtocolVersion != r.ProtocolVersion {
-		return errors.New("request and contract protocols differ")
+		return newValidationError("contract.protocol_version", ErrInvalidRequest, "request and contract protocols differ")
 	}
 	if r.Continuation != nil {
 		if r.ProtocolVersion != ProtocolVersionV1Alpha3 {
-			return errors.New("request continuation requires collector-sdk/v1alpha3")
+			return newValidationError("continuation", ErrInvalidRequest, "request continuation requires collector-sdk/v1alpha3")
 		}
 		if strings.TrimSpace(r.Continuation.Cursor) == "" {
-			return errors.New("request continuation cursor is required")
+			return newValidationError("continuation.cursor", ErrInvalidRequest, "request continuation cursor is required")
 		}
 	}
 	return validateClaim(r.Claim)

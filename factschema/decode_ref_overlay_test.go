@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"testing"
 
-	refOverlayV1 "github.com/eshu-hq/eshu-sdk/factschema/ref_overlay/v1"
+	refOverlayV1 "github.com/eshu-hq/eshu-sdk/factschema/refoverlay/v1"
 )
 
 // TestDecodeRefOverlayBranchObservation_RoundTrip proves the typed seam

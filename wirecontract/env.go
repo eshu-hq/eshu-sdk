@@ -89,9 +89,9 @@ type Registry struct {
 	prefixes map[string]struct{}
 }
 
-// New builds a Registry from entries, rejecting duplicate names or aliases so a
-// declaration mistake fails fast rather than silently shadowing.
-func New(entries []Entry) (*Registry, error) {
+// NewRegistry builds a Registry from entries, rejecting duplicate names or
+// aliases so a declaration mistake fails fast rather than silently shadowing.
+func NewRegistry(entries []Entry) (*Registry, error) {
 	r := &Registry{
 		byName:   make(map[string]*Entry, len(entries)),
 		byAlias:  make(map[string]*Entry),
@@ -133,6 +133,13 @@ func New(entries []Entry) (*Registry, error) {
 		}
 	}
 	return r, nil
+}
+
+// New builds a Registry from entries.
+//
+// Deprecated: Use NewRegistry instead.
+func New(entries []Entry) (*Registry, error) {
+	return NewRegistry(entries)
 }
 
 // Entries returns the registered entries sorted by subsystem then name.
@@ -357,7 +364,7 @@ func min3(a, b, c int) int {
 // stay out until the registry owns them.
 var clientEntries = []Entry{
 	// Kept in Registry.Entries order (subsystem, then name) so the table
-	// round-trips through New(...).Entries() unchanged.
+	// round-trips through NewRegistry(...).Entries() unchanged.
 	{Name: "ESHU_API_KEY", Type: VarString, Subsystem: "api", Description: "Bearer token for API authentication. Setting it (or `ESHU_SCOPED_TOKENS_FILE`/`ESHU_AUTH_RESOURCE_URI`) also enables read enforcement: headerless requests to non-public routes are rejected with 401. With none of the three set the read surface is open (local/demo dev-mode)."},
 	{Name: "ESHU_HOME", Type: VarString, Subsystem: "api", Description: "Root directory for persisted API key and configuration (defaults to ~/.eshu)."},
 	{Name: "ESHU_QUERY_PROFILE", Type: VarEnum, Default: "production", Subsystem: "api", Allowed: []string{"production", "local_authoritative", "local_lightweight"}, Description: "Query execution profile."},
