@@ -6,22 +6,7 @@ package composer
 import (
 	"encoding/json"
 	"regexp"
-
-	"github.com/eshu-hq/eshu-sdk/parsercontract/pathrule"
 )
-
-// FixtureDirPattern is pathrule.FixtureDirPattern: whole directory segments
-// named test, tests, fixtures, testdata, or examples, in any ASCII letter
-// case. A composer.json under such a directory is test scaffolding or sample
-// code, not a published package (#8223).
-const FixtureDirPattern = pathrule.FixtureDirPattern
-
-// InFixtureDir reports whether the repository-relative slash path sits under a
-// directory matching FixtureDirPattern. The final element is a file name and
-// never counts.
-func InFixtureDir(relativePath string) bool {
-	return pathrule.InFixtureDir(relativePath)
-}
 
 // packageNamePattern is composer's own package-name grammar (the "name"
 // property of the composer.json schema): lowercase vendor/name, each part

@@ -5,6 +5,7 @@
 // eshu-parser and Eshu core: PEP 503 package-name normalization
 // (NormalizePEP503Name), bounded pyproject.toml project-name extraction
 // (ExtractPyProjectPackageName, guarded by parsercontract/toml/bounds before
-// go-toml/v2 unmarshaling), and pip requirement specifier option stripping
+// go-toml/v2 unmarshaling — the single owner called by both eshu-parser and
+// core producer readers), and pip requirement specifier option stripping
 // (StripTrailingPipOptions, SanitizePipRequirementSpecifier).
 package python

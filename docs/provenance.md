@@ -98,9 +98,11 @@ Ported from Eshu core `origin/main` commit `4cf1194e9b`. Every ported
 pure-Go contract preserves byte-identical outputs, verified by committed
 golden parity tests (`analysis/summary/golden_parity_test.go`,
 `analysis/interproc/golden_parity_test.go`,
-`fingerprint/golden_parity_test.go`) and exhaustive embedded-schema
-classifier comparison (9,028 distinct Terraform resource and data-source
-types, 0 mismatches). Dependency closure is restricted to the Go standard
+`fingerprint/golden_parity_test.go`) and verbatim classifier port
+(`terraform/resource/classify.go`, `categories.go`) cross-checked in the
+`eshu-hq/eshu-sdk#159` extraction PR against every resource and data-source
+type in core `4cf1194e9b`'s embedded schemas (9,028 distinct types, 0
+mismatches). Dependency closure is restricted to the Go standard
 library plus `github.com/pelletier/go-toml/v2` (`depguard_test.go` and
 `scripts/ci/check-parsercontract-deps.sh`).
 
@@ -111,7 +113,7 @@ library plus `github.com/pelletier/go-toml/v2` (`depguard_test.go` and
 | `go/internal/parser/shared/toml/nesting/` | `parsercontract/toml/bounds/` | Package renamed `nesting` to `bounds`; all hostile-input tests (`bounds_test`, `check_test`, `generator_test`, `hostile_size_*`, `keywork_oracle_test`, `keywork_test`, `steptracker_test`) ported whole |
 | `go/internal/parser/shared/fixture_dir.go`, `go/internal/parser/yaml/ansible/detect.go` (`IsExcludedYAMLPath`) | `parsercontract/pathrule/` | Pure stdlib path predicates only |
 | `go/internal/parser/shared/line_endings.go` (`NormalizeLineEndings`) | `parsercontract/lineending/` | Pure `NormalizeLineEndings` + tests and benchmark (`ReadSource` cache stays in core/parser) |
-| `go/internal/parser/php/composer/` (`ValidPackageName`, `ManifestName`, `FixtureDirPattern`, `InFixtureDir`) | `parsercontract/manifest/composer/` | Pure package-name validation, manifest name extraction, and `pathrule.FixtureDirPattern` re-export |
+| `go/internal/parser/php/composer/` (`ValidPackageName`, `ManifestName`) | `parsercontract/manifest/composer/` | Pure package-name validation and manifest name extraction (fixture-dir predicates live solely in `parsercontract/pathrule`) |
 | `go/internal/parser/maven/` (`ExtractPackageCoordinate` + XML helpers) | `parsercontract/manifest/maven/` | Pure XML coordinate extraction only (`Parse` / runtime evidence stay in `eshu-parser`) |
 | `go/internal/parser/pythondep/` (`NormalizePEP503Name`, `ExtractPyProjectPackageName`, `StripTrailingPipOptions`, `SanitizePipRequirementSpecifier`) | `parsercontract/manifest/python/` | Uses `github.com/pelletier/go-toml/v2` + `parsercontract/toml/bounds`; full dependency/lockfile parsers stay in `eshu-parser` |
 | `go/internal/parser/packer/detect.go` (`IsHCLPath`, `IsJSONDocument`) | `parsercontract/packer/` | Pure detection predicates only (zero `hashicorp/hcl/v2`, zero `go-cty`) |

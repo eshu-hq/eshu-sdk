@@ -71,6 +71,16 @@ func TestExtractPyProjectPackageName(t *testing.T) {
 			want: "",
 		},
 		{
+			name: "root dotted key not matched outside table header",
+			body: "project.name = \"Dotted_Pkg\"\n",
+			want: "",
+		},
+		{
+			name: "quoted poetry table key",
+			body: "[tool.\"poetry\"]\n\"name\" = \"Quoted_Poetry_Pkg\"\n",
+			want: "quoted-poetry-pkg",
+		},
+		{
 			name: "hostile deep nesting rejected fail-closed",
 			body: "a = " + strings.Repeat("[", 100) + strings.Repeat("]", 100) + "\n[project]\nname = \"foo\"\n",
 			want: "",
