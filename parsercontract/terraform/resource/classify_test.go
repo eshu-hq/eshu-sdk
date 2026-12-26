@@ -3,7 +3,13 @@
 
 package resource
 
-import "testing"
+import (
+	"bufio"
+	"compress/gzip"
+	"os"
+	"strings"
+	"testing"
+)
 
 func TestClassifyResourceCategory(t *testing.T) {
 	t.Parallel()
@@ -202,5 +208,49 @@ func TestClassifyCommonAWSResourceTypesAvoidsGenericInfrastructure(t *testing.T)
 				t.Fatalf("ClassifyResourceCategory(%q) = %q, want %q", tc.resourceType, got, tc.wantCategory)
 			}
 		})
+	}
+}
+
+// TestClassifyEmbeddedSchemaCorpusParity pins ClassifyResourceService and
+// ClassifyResourceCategory against all 9,028 distinct resource and data-source
+// types in core commit 4cf1194e9b's embedded Terraform provider schemas.
+func TestClassifyEmbeddedSchemaCorpusParity(t *testing.T) {
+	t.Parallel()
+
+	f, err := os.Open("testdata/embedded_schema_types_golden.tsv.gz")
+	if err != nil {
+		t.Fatalf("open golden corpus: %v", err)
+	}
+	defer func() { _ = f.Close() }()
+
+	gr, err := gzip.NewReader(f)
+	if err != nil {
+		t.Fatalf("open gzip reader: %v", err)
+	}
+	defer func() { _ = gr.Close() }()
+
+	scanner := bufio.NewScanner(gr)
+	const wantRows = 9028
+	rows := 0
+	for scanner.Scan() {
+		line := scanner.Text()
+		parts := strings.Split(line, "\t")
+		if len(parts) != 3 {
+			t.Fatalf("row %d: malformed golden line %q", rows+1, line)
+		}
+		rt, wantService, wantCategory := parts[0], parts[1], parts[2]
+		if got := ClassifyResourceService(rt); got != wantService {
+			t.Fatalf("ClassifyResourceService(%q) = %q, want %q", rt, got, wantService)
+		}
+		if got := ClassifyResourceCategory(rt); got != wantCategory {
+			t.Fatalf("ClassifyResourceCategory(%q) = %q, want %q", rt, got, wantCategory)
+		}
+		rows++
+	}
+	if err := scanner.Err(); err != nil {
+		t.Fatalf("scan golden corpus: %v", err)
+	}
+	if rows != wantRows {
+		t.Fatalf("golden corpus row count = %d, want %d", rows, wantRows)
 	}
 }

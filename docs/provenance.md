@@ -98,11 +98,11 @@ Ported from Eshu core `origin/main` commit `4cf1194e9b`. Every ported
 pure-Go contract preserves byte-identical outputs, verified by committed
 golden parity tests (`analysis/summary/golden_parity_test.go`,
 `analysis/interproc/golden_parity_test.go`,
-`fingerprint/golden_parity_test.go`) and verbatim classifier port
-(`terraform/resource/classify.go`, `categories.go`) cross-checked in the
-`eshu-hq/eshu-sdk#159` extraction PR against every resource and data-source
-type in core `4cf1194e9b`'s embedded schemas (9,028 distinct types, 0
-mismatches). Dependency closure is restricted to the Go standard
+`fingerprint/golden_parity_test.go`) and committed exhaustive classifier
+parity (`terraform/resource/classify_test.go` against
+`terraform/resource/testdata/embedded_schema_types_golden.tsv.gz`: all 9,028
+distinct resource and data-source types from core `4cf1194e9b`'s embedded
+schemas, 0 mismatches). Dependency closure is restricted to the Go standard
 library plus `github.com/pelletier/go-toml/v2` (`depguard_test.go` and
 `scripts/ci/check-parsercontract-deps.sh`).
 
