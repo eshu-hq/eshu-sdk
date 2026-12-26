@@ -20,4 +20,5 @@ Keep it short. Link to code and docs instead of restating them.
 
 | ADR | Decision | Status |
 | --- | --- | --- |
-| [ADR-0001](ADR-0001-three-independent-modules.md) | Three independent Go modules; no root module, no Eshu core import | accepted |
+| [ADR-0001](ADR-0001-three-independent-modules.md) | Three independent Go modules; no root module, no Eshu core import | superseded by [ADR-0002](ADR-0002-five-independent-ga-modules.md) |
+| [ADR-0002](ADR-0002-five-independent-ga-modules.md) | Five independent GA Go modules; no root module, no Eshu core import | accepted |

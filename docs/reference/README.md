@@ -24,7 +24,7 @@ Each module has its own README with the full surface:
 | `apicontract` | 1.26.12+ | none (standard library only) |
 | `collector` | 1.26.12+ | `gopkg.in/yaml.v3` |
 | `factschema` | 1.26.12+ | `github.com/invopop/jsonschema` |
-| `runtimecontract` | 1.26.12+ | `go.opentelemetry.io/otel` API only |
+| `runtimecontract` | 1.26.12+ | `go.opentelemetry.io/otel` and `go.opentelemetry.io/otel/trace` (API only); test-only: `github.com/stretchr/testify` (enforced test-only by [`runtimecontract/depguard_test.go`](../../runtimecontract/depguard_test.go) and [`scripts/ci/check-runtimecontract-deps.sh`](../../scripts/ci/check-runtimecontract-deps.sh)) |
 | `wirecontract` | 1.26.12+ | none (standard library only) |
 
 Check each module's `go.mod` for the exact requirements. Nothing here
@@ -42,11 +42,12 @@ generator, `collector/cmd/collector-entrypoints-gen`, documented in
 Tags don't move once they're published. A fix ships as the next
 version, so if you pin a tag you keep getting exactly that code.
 
-Watch out for the old paths. Code that still imports
-`github.com/eshu-hq/eshu/sdk/go/...` is using the in-core modules, and
-those types are not interchangeable with the ones here, even where the
-names match. The new modules aren't drop-in replacements yet, and the
-old paths stay put until consumer and deployed acceptance say otherwise.
+`github.com/eshu-hq/eshu-sdk/*` is the canonical GA SDK for all new
+collectors, clients, and standalone services. Legacy
+`github.com/eshu-hq/eshu/sdk/go/*` paths remain only as legacy
+compatibility and gate inputs in Eshu core; they define distinct Go
+types and are not drop-in replacements for the standalone SDK modules,
+even where type names match.
 
 Don't copy a "latest version" number out of any README, this one
 included. Check the [compatibility policy](../compatibility.md) and the
