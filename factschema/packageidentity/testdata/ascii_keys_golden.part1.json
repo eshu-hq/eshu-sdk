@@ -1,0 +1,450 @@
+{
+  "consumption_keys": {
+    ".net|AutoMapper.Extensions.Microsoft.DependencyInjection": [
+      {
+        "Ecosystem": "nuget",
+        "PackageName": "automapper.extensions.microsoft.dependencyinjection"
+      }
+    ],
+    "apk|musl": [
+      {
+        "Ecosystem": "os",
+        "PackageName": "musl"
+      }
+    ],
+    "cargo|Serde_JSON": [
+      {
+        "Ecosystem": "cargo",
+        "PackageName": "serde_json"
+      }
+    ],
+    "composer|Symfony/Console": [
+      {
+        "Ecosystem": "composer",
+        "PackageName": "symfony/console"
+      }
+    ],
+    "composer|single-segment": [
+      {
+        "Ecosystem": "composer",
+        "PackageName": "single-segment"
+      }
+    ],
+    "crates.io|tokio": [
+      {
+        "Ecosystem": "cargo",
+        "PackageName": "tokio"
+      }
+    ],
+    "dart|http": [
+      {
+        "Ecosystem": "pub",
+        "PackageName": "http"
+      }
+    ],
+    "debian|libc6": [
+      {
+        "Ecosystem": "os",
+        "PackageName": "libc6"
+      }
+    ],
+    "dotnet|Microsoft.Extensions.Logging": [
+      {
+        "Ecosystem": "nuget",
+        "PackageName": "microsoft.extensions.logging"
+      }
+    ],
+    "gem|activesupport": [
+      {
+        "Ecosystem": "rubygems",
+        "PackageName": "activesupport"
+      }
+    ],
+    "generic|Some/Thing": [
+      {
+        "Ecosystem": "generic",
+        "PackageName": "Some/Thing"
+      },
+      {
+        "Ecosystem": "generic",
+        "PackageName": "some/thing"
+      }
+    ],
+    "golang|golang.org/x/mod": [
+      {
+        "Ecosystem": "gomod",
+        "PackageName": "golang.org/x/mod"
+      }
+    ],
+    "gomod|github.com/Azure/azure-sdk-for-go": [
+      {
+        "Ecosystem": "gomod",
+        "PackageName": "github.com/Azure/azure-sdk-for-go"
+      },
+      {
+        "Ecosystem": "gomod",
+        "PackageName": "github.com/azure/azure-sdk-for-go"
+      }
+    ],
+    "gomod|github.com/Masterminds/semver/v3": [
+      {
+        "Ecosystem": "gomod",
+        "PackageName": "github.com/Masterminds/semver/v3"
+      },
+      {
+        "Ecosystem": "gomod",
+        "PackageName": "github.com/masterminds/semver/v3"
+      }
+    ],
+    "gomod|github.com/aws/aws-sdk-go-v2/service/s3": [
+      {
+        "Ecosystem": "gomod",
+        "PackageName": "github.com/aws/aws-sdk-go-v2/service/s3"
+      }
+    ],
+    "gomod|gopkg.in/yaml.v3": [
+      {
+        "Ecosystem": "gomod",
+        "PackageName": "gopkg.in/yaml.v3"
+      }
+    ],
+    "go|github.com/BurntSushi/toml": [
+      {
+        "Ecosystem": "gomod",
+        "PackageName": "github.com/BurntSushi/toml"
+      },
+      {
+        "Ecosystem": "gomod",
+        "PackageName": "github.com/burntsushi/toml"
+      }
+    ],
+    "gradle|com.Google.Guava:Guava": [
+      {
+        "Ecosystem": "maven",
+        "PackageName": "com.Google.Guava/Guava"
+      },
+      {
+        "Ecosystem": "maven",
+        "PackageName": "com.google.guava:guava"
+      }
+    ],
+    "hexpm|ecto_sql": [
+      {
+        "Ecosystem": "hex",
+        "PackageName": "ecto_sql"
+      }
+    ],
+    "hex|Acme:Plug": [
+      {
+        "Ecosystem": "hex",
+        "PackageName": "Acme/plug"
+      },
+      {
+        "Ecosystem": "hex",
+        "PackageName": "acme:plug"
+      }
+    ],
+    "hex|Phoenix": [
+      {
+        "Ecosystem": "hex",
+        "PackageName": "phoenix"
+      }
+    ],
+    "hex|acme/Cowboy": [
+      {
+        "Ecosystem": "hex",
+        "PackageName": "acme/cowboy"
+      }
+    ],
+    "java|org.springframework.boot:spring-boot-starter-web": [
+      {
+        "Ecosystem": "maven",
+        "PackageName": "org.springframework.boot/spring-boot-starter-web"
+      },
+      {
+        "Ecosystem": "maven",
+        "PackageName": "org.springframework.boot:spring-boot-starter-web"
+      }
+    ],
+    "made-up|Package": null,
+    "maven|io.netty/netty-all": [
+      {
+        "Ecosystem": "maven",
+        "PackageName": "io.netty/netty-all"
+      }
+    ],
+    "maven|junit": [
+      {
+        "Ecosystem": "maven",
+        "PackageName": "junit"
+      }
+    ],
+    "maven|org.apache.maven/maven-core": [
+      {
+        "Ecosystem": "maven",
+        "PackageName": "org.apache.maven/maven-core"
+      }
+    ],
+    "maven|org.apache.maven:maven-core": [
+      {
+        "Ecosystem": "maven",
+        "PackageName": "org.apache.maven/maven-core"
+      },
+      {
+        "Ecosystem": "maven",
+        "PackageName": "org.apache.maven:maven-core"
+      }
+    ],
+    "node|lodash.merge": [
+      {
+        "Ecosystem": "npm",
+        "PackageName": "lodash.merge"
+      }
+    ],
+    "npm|": null,
+    "npm|   ": null,
+    "npm| left-pad ": [
+      {
+        "Ecosystem": "npm",
+        "PackageName": "left-pad"
+      }
+    ],
+    "npm|@Babel/Core": [
+      {
+        "Ecosystem": "npm",
+        "PackageName": "@babel/core"
+      }
+    ],
+    "npm|@types/node": [
+      {
+        "Ecosystem": "npm",
+        "PackageName": "@types/node"
+      }
+    ],
+    "npm|React-DOM": [
+      {
+        "Ecosystem": "npm",
+        "PackageName": "react-dom"
+      }
+    ],
+    "npm|react": [
+      {
+        "Ecosystem": "npm",
+        "PackageName": "react"
+      }
+    ],
+    "nuget|Newtonsoft.Json": [
+      {
+        "Ecosystem": "nuget",
+        "PackageName": "newtonsoft.json"
+      }
+    ],
+    "nuget|Serilog": [
+      {
+        "Ecosystem": "nuget",
+        "PackageName": "serilog"
+      }
+    ],
+    "os|OpenSSL": [
+      {
+        "Ecosystem": "os",
+        "PackageName": "openssl"
+      }
+    ],
+    "packagist|monolog/monolog": [
+      {
+        "Ecosystem": "composer",
+        "PackageName": "monolog/monolog"
+      }
+    ],
+    "php|laravel/framework": [
+      {
+        "Ecosystem": "composer",
+        "PackageName": "laravel/framework"
+      }
+    ],
+    "pip|Flask-SQLAlchemy": [
+      {
+        "Ecosystem": "pypi",
+        "PackageName": "flask-sqlalchemy"
+      }
+    ],
+    "pub.dev|provider": [
+      {
+        "Ecosystem": "pub",
+        "PackageName": "provider"
+      }
+    ],
+    "pub|Flutter_Bloc": [
+      {
+        "Ecosystem": "pub",
+        "PackageName": "flutter_bloc"
+      }
+    ],
+    "pypi|Django": [
+      {
+        "Ecosystem": "pypi",
+        "PackageName": "django"
+      }
+    ],
+    "pypi|Friendly_Bard...Plugin": [
+      {
+        "Ecosystem": "pypi",
+        "PackageName": "friendly-bard-plugin"
+      },
+      {
+        "Ecosystem": "pypi",
+        "PackageName": "friendly_bard...plugin"
+      }
+    ],
+    "pypi|PyYAML": [
+      {
+        "Ecosystem": "pypi",
+        "PackageName": "pyyaml"
+      }
+    ],
+    "pypi|ruamel.yaml.clib": [
+      {
+        "Ecosystem": "pypi",
+        "PackageName": "ruamel-yaml-clib"
+      },
+      {
+        "Ecosystem": "pypi",
+        "PackageName": "ruamel.yaml.clib"
+      }
+    ],
+    "pypi|typing_extensions": [
+      {
+        "Ecosystem": "pypi",
+        "PackageName": "typing-extensions"
+      },
+      {
+        "Ecosystem": "pypi",
+        "PackageName": "typing_extensions"
+      }
+    ],
+    "python|zope.interface": [
+      {
+        "Ecosystem": "pypi",
+        "PackageName": "zope-interface"
+      },
+      {
+        "Ecosystem": "pypi",
+        "PackageName": "zope.interface"
+      }
+    ],
+    "rubygems|Rails": [
+      {
+        "Ecosystem": "rubygems",
+        "PackageName": "rails"
+      }
+    ],
+    "ruby|Nokogiri": [
+      {
+        "Ecosystem": "rubygems",
+        "PackageName": "nokogiri"
+      }
+    ],
+    "rust|regex-syntax": [
+      {
+        "Ecosystem": "cargo",
+        "PackageName": "regex-syntax"
+      }
+    ],
+    "spm|Alamofire": [
+      {
+        "Ecosystem": "swift",
+        "PackageName": "alamofire"
+      }
+    ],
+    "swift|github.com/Apple/swift-nio": [
+      {
+        "Ecosystem": "swift",
+        "PackageName": "github.com/apple/swift-nio"
+      }
+    ],
+    "typescript|@angular/CLI": [
+      {
+        "Ecosystem": "npm",
+        "PackageName": "@angular/cli"
+      }
+    ]
+  },
+  "manifest_entity_names": {
+    ".net|AutoMapper.Extensions.Microsoft.DependencyInjection": [
+      "automapper.extensions.microsoft.dependencyinjection"
+    ],
+    "apk|musl": [
+      "musl"
+    ],
+    "cargo|Serde_JSON": [
+      "serde_json"
+    ],
+    "composer|Symfony/Console": [
+      "symfony/console"
+    ],
+    "composer|single-segment": [
+      "single-segment"
+    ],
+    "crates.io|tokio": [
+      "tokio"
+    ],
+    "dart|http": [
+      "http"
+    ],
+    "debian|libc6": [
+      "libc6"
+    ],
+    "dotnet|Microsoft.Extensions.Logging": [
+      "microsoft.extensions.logging"
+    ],
+    "gem|activesupport": [
+      "activesupport"
+    ],
+    "generic|Some/Thing": [
+      "Some/Thing",
+      "some/thing"
+    ],
+    "golang|golang.org/x/mod": [
+      "golang.org/x/mod"
+    ],
+    "gomod|github.com/Azure/azure-sdk-for-go": [
+      "github.com/Azure/azure-sdk-for-go",
+      "github.com/azure/azure-sdk-for-go"
+    ],
+    "gomod|github.com/Masterminds/semver/v3": [
+      "github.com/Masterminds/semver/v3",
+      "github.com/masterminds/semver/v3"
+    ],
+    "gomod|github.com/aws/aws-sdk-go-v2/service/s3": [
+      "github.com/aws/aws-sdk-go-v2/service/s3"
+    ],
+    "gomod|gopkg.in/yaml.v3": [
+      "gopkg.in/yaml.v3"
+    ],
+    "go|github.com/BurntSushi/toml": [
+      "github.com/BurntSushi/toml",
+      "github.com/burntsushi/toml"
+    ],
+    "gradle|com.Google.Guava:Guava": [
+      "com.Google.Guava/Guava",
+      "com.Google.Guava:Guava",
+      "com.google.guava:guava"
+    ],
+    "hexpm|ecto_sql": [
+      "ecto_sql"
+    ],
+    "hex|Acme:Plug": [
+      "Acme/plug",
+      "acme:plug"
+    ],
+    "hex|Phoenix": [
+      "phoenix"
+    ],
+    "hex|acme/Cowboy": [
+      "acme/cowboy"
+    ],
+    "java|org.springframework.boot:spring-boot-starter-web": [
+      "org.springframework.boot/spring-boot-starter-web",
+      "org.springframework.boot:spring-boot-starter-web"
+    ],

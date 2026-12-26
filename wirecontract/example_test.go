@@ -32,7 +32,7 @@ func Example() {
 		panic(err)
 	}
 
-	reg, err := wirecontract.New(wirecontract.ClientEntries())
+	reg, err := wirecontract.NewRegistry(wirecontract.ClientEntries())
 	if err != nil {
 		panic(err)
 	}

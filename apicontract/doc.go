@@ -4,6 +4,8 @@
 // Package apicontract publishes the Eshu API wire constants a thin client or
 // gate needs, without importing Eshu internals.
 //
+// Deprecated: Use github.com/eshu-hq/eshu-sdk/wirecontract/httpwire.EnvelopeMIME instead.
+//
 // It carries the canonical response-envelope media type from
 // go/internal/query/querycontract (http.go) in Eshu core. The value is
 // frozen: changing the string breaks envelope negotiation for every client

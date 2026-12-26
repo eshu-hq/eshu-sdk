@@ -22,7 +22,7 @@ import (
 	ociregistryv1 "github.com/eshu-hq/eshu-sdk/factschema/ociregistry/v1"
 	packageregistryv1 "github.com/eshu-hq/eshu-sdk/factschema/packageregistry/v1"
 	reducerderivedv1 "github.com/eshu-hq/eshu-sdk/factschema/reducerderived/v1"
-	refOverlayV1 "github.com/eshu-hq/eshu-sdk/factschema/ref_overlay/v1"
+	refOverlayV1 "github.com/eshu-hq/eshu-sdk/factschema/refoverlay/v1"
 	runtimedeclarationv1 "github.com/eshu-hq/eshu-sdk/factschema/runtimedeclaration/v1"
 	sbomv1 "github.com/eshu-hq/eshu-sdk/factschema/sbom/v1"
 	scannerworkerv1 "github.com/eshu-hq/eshu-sdk/factschema/scannerworker/v1"

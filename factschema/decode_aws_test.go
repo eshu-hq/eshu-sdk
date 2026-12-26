@@ -253,7 +253,7 @@ func TestAWSProducerTailContractsEncodeAndDecode(t *testing.T) {
 // missing observation time) fails closed as a classified *DecodeError naming
 // the field — never a silent zero-value struct. The ambiguous leg (undated
 // zero-row responses, partial pages, stale captures) is a capture-level
-// verdict, proved by the sdk/go/collector AssessSSMHostCapture tests.
+// verdict, proved by the eshu-collector-aws-cloud AssessSSMHostCapture tests.
 func TestSSMHostKindsEncodeAndDecode(t *testing.T) {
 	t.Parallel()
 
@@ -319,7 +319,8 @@ func TestSSMHostKindsEncodeAndDecode(t *testing.T) {
 }
 
 // Source-type allowlist and DII/capture-time pairing enforcement live in
-// sdk/go/collector (poll allowlist plus ValidateSSMHostPlatformProvenance),
+// eshu-collector-aws-cloud (poll allowlist plus
+// ValidateSSMHostPlatformProvenance),
 // not in decode: decode stays presence-only per the present-but-empty
 // invariant proved by TestDecodeEachKind_PresentButEmptyRequiredFieldDecodes
 // (eshu-hq/eshu#9571 P2-1).

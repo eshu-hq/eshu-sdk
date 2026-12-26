@@ -17,6 +17,17 @@ separate release approval: `apicontract/vX.Y.Z`.
 
 ## [Unreleased]
 
+## [0.1.1] - Prepared (unpublished)
+
+### Deprecated
+
+- Mark package `apicontract` and `EnvelopeMIMEType` deprecated in favor of
+  `github.com/eshu-hq/eshu-sdk/wirecontract/httpwire.EnvelopeMIME`
+  (eshu-hq/eshu-sdk#156). The constant value remains frozen and
+  byte-parity across `apicontract`, `wirecontract/httpwire`, and
+  `runtimecontract/querycontract` is enforced by
+  `scripts/ci/test-httpwire-parity.sh`.
+
 ## [0.1.0] - 2026-12-24
 
 Published stable (non-RC) tag `apicontract/v0.1.0` at commit `2ed3d06` (PR #153).

@@ -95,6 +95,8 @@ jobs:
           bash scripts/ci/test-wrapper-inputs.sh
       - name: Wirecontract core-pin drift guard
         run: bash scripts/ci/test-wirecontract-core-pin.sh
+      - name: Cross-module HTTP wire parity guard (seeded RED/GREEN)
+        run: bash scripts/ci/test-httpwire-parity.sh
       - name: Release workflow guards (verifier, tagger, proof, workflow shape)
         run: |
           bash scripts/ci/test-release-verify.sh

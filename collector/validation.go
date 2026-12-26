@@ -90,7 +90,7 @@ func (v Validator) ValidateResult(result Result) (ValidationReport, error) {
 		key := fact.Kind + "\x00" + fact.StableKey
 		if existing, ok := seen[key]; ok {
 			if !equalFact(existing, fact) {
-				return report, fmt.Errorf("fact %q has conflicting duplicate stable key %q", fact.Kind, fact.StableKey)
+				return report, validationErrorf("facts", ErrInvalidFact, "fact %q has conflicting duplicate stable key %q", fact.Kind, fact.StableKey)
 			}
 			report.DuplicateCount++
 			continue
@@ -110,22 +110,22 @@ func (v Validator) ValidateResult(result Result) (ValidationReport, error) {
 
 func (v Validator) validateResultEnvelope(result Result) error {
 	if strings.TrimSpace(result.ProtocolVersion) != v.protocolVersion {
-		return fmt.Errorf("protocol_version %q is unsupported", result.ProtocolVersion)
+		return validationErrorf("protocol_version", ErrUnsupportedProtocol, "protocol_version %q is unsupported", result.ProtocolVersion)
 	}
 	if !validResultState(result.State) {
-		return fmt.Errorf("state %q is unsupported", result.State)
+		return validationErrorf("state", ErrInvalidStatus, "state %q is unsupported", result.State)
 	}
 	if err := validateClaim(result.Claim); err != nil {
 		return err
 	}
 	if strings.TrimSpace(result.Generation.ID) == "" {
-		return fmt.Errorf("generation.id is required")
+		return newValidationError("generation.id", ErrInvalidClaim, "generation.id is required")
 	}
 	if result.Generation.ObservedAt.IsZero() {
-		return fmt.Errorf("generation.observed_at is required")
+		return newValidationError("generation.observed_at", ErrInvalidClaim, "generation.observed_at is required")
 	}
 	if result.Generation.ID != result.Claim.GenerationID {
-		return fmt.Errorf("generation.id %q does not match claim generation %q", result.Generation.ID, result.Claim.GenerationID)
+		return validationErrorf("generation.id", ErrInvalidClaim, "generation.id %q does not match claim generation %q", result.Generation.ID, result.Claim.GenerationID)
 	}
 	return nil
 }
@@ -146,14 +146,14 @@ func validateClaim(claim Claim) error {
 	}
 	for field, value := range required {
 		if strings.TrimSpace(value) == "" {
-			return fmt.Errorf("%s is required", field)
+			return validationErrorf(field, ErrInvalidClaim, "%s is required", field)
 		}
 	}
 	if claim.Attempt < 1 {
-		return fmt.Errorf("claim.attempt must be >= 1")
+		return newValidationError("claim.attempt", ErrInvalidClaim, "claim.attempt must be >= 1")
 	}
 	if claim.Deadline.IsZero() {
-		return fmt.Errorf("claim.deadline is required")
+		return newValidationError("claim.deadline", ErrInvalidClaim, "claim.deadline is required")
 	}
 	if err := validateScopeQueries(claim.ScopeQueries); err != nil {
 		return err
@@ -167,11 +167,11 @@ func validateClaim(claim Claim) error {
 // mirroring how the host never validates query contents.
 func validateScopeCVEIDs(ids []string) error {
 	if len(ids) > MaxScopeCVEIDs {
-		return fmt.Errorf("claim.scope_cve_ids has %d entries, above the limit %d", len(ids), MaxScopeCVEIDs)
+		return validationErrorf("claim.scope_cve_ids", ErrInvalidClaim, "claim.scope_cve_ids has %d entries, above the limit %d", len(ids), MaxScopeCVEIDs)
 	}
 	for i, id := range ids {
 		if strings.TrimSpace(id) == "" {
-			return fmt.Errorf("claim.scope_cve_ids[%d] is required", i)
+			return validationErrorf(fmt.Sprintf("claim.scope_cve_ids[%d]", i), ErrInvalidClaim, "claim.scope_cve_ids[%d] is required", i)
 		}
 	}
 	return nil
@@ -181,14 +181,14 @@ func validateScopeCVEIDs(ids []string) error {
 // most MaxScopeQueries entries, each with a non-blank package_name and version.
 func validateScopeQueries(queries []ScopeQuery) error {
 	if len(queries) > MaxScopeQueries {
-		return fmt.Errorf("claim.scope_queries has %d entries, above the limit %d", len(queries), MaxScopeQueries)
+		return validationErrorf("claim.scope_queries", ErrInvalidClaim, "claim.scope_queries has %d entries, above the limit %d", len(queries), MaxScopeQueries)
 	}
 	for i, query := range queries {
 		if strings.TrimSpace(query.Package) == "" {
-			return fmt.Errorf("claim.scope_queries[%d].package_name is required", i)
+			return validationErrorf(fmt.Sprintf("claim.scope_queries[%d].package_name", i), ErrInvalidClaim, "claim.scope_queries[%d].package_name is required", i)
 		}
 		if strings.TrimSpace(query.Version) == "" {
-			return fmt.Errorf("claim.scope_queries[%d].version is required", i)
+			return validationErrorf(fmt.Sprintf("claim.scope_queries[%d].version", i), ErrInvalidClaim, "claim.scope_queries[%d].version is required", i)
 		}
 	}
 	return nil
@@ -196,48 +196,48 @@ func validateScopeQueries(queries []ScopeQuery) error {
 
 func (v Validator) validateFact(result Result, fact Fact) error {
 	if !factKindPattern.MatchString(strings.TrimSpace(fact.Kind)) {
-		return fmt.Errorf("fact.kind %q is invalid", fact.Kind)
+		return validationErrorf("fact.kind", ErrInvalidFact, "fact.kind %q is invalid", fact.Kind)
 	}
 	spec, ok := v.facts[fact.Kind]
 	if !ok {
-		return fmt.Errorf("fact.kind %q is not declared by contract", fact.Kind)
+		return validationErrorf("fact.kind", ErrInvalidFact, "fact.kind %q is not declared by contract", fact.Kind)
 	}
 	if !semverPattern.MatchString(strings.TrimSpace(fact.SchemaVersion)) {
-		return fmt.Errorf("fact.schema_version %q must be semantic version", fact.SchemaVersion)
+		return validationErrorf("fact.schema_version", ErrInvalidFact, "fact.schema_version %q must be semantic version", fact.SchemaVersion)
 	}
 	if _, ok := spec.schemaVersions[fact.SchemaVersion]; !ok {
-		return fmt.Errorf("fact %q schema_version %q is not declared", fact.Kind, fact.SchemaVersion)
+		return validationErrorf("fact.schema_version", ErrInvalidFact, "fact %q schema_version %q is not declared", fact.Kind, fact.SchemaVersion)
 	}
 	if _, ok := spec.sourceConfidence[fact.SourceConfidence]; !ok || fact.SourceConfidence == SourceConfidenceUnknown {
-		return fmt.Errorf("fact %q source_confidence %q is not declared", fact.Kind, fact.SourceConfidence)
+		return validationErrorf("fact.source_confidence", ErrInvalidFact, "fact %q source_confidence %q is not declared", fact.Kind, fact.SourceConfidence)
 	}
 	if strings.TrimSpace(fact.StableKey) == "" {
-		return fmt.Errorf("fact %q stable_key is required", fact.Kind)
+		return validationErrorf("fact.stable_key", ErrInvalidFact, "fact %q stable_key is required", fact.Kind)
 	}
 	if strings.ContainsAny(fact.StableKey, "\n\r\t") {
-		return fmt.Errorf("fact %q stable_key contains whitespace control characters", fact.Kind)
+		return validationErrorf("fact.stable_key", ErrInvalidFact, "fact %q stable_key contains whitespace control characters", fact.Kind)
 	}
 	if fact.ObservedAt.IsZero() {
-		return fmt.Errorf("fact %q observed_at is required", fact.Kind)
+		return validationErrorf("fact.observed_at", ErrInvalidFact, "fact %q observed_at is required", fact.Kind)
 	}
 	if fact.Tombstone && !spec.tombstoneAllowed {
-		return fmt.Errorf("fact %q does not allow tombstones", fact.Kind)
+		return validationErrorf("fact.tombstone", ErrInvalidFact, "fact %q does not allow tombstones", fact.Kind)
 	}
 	if err := validateSourceRef(result, fact); err != nil {
 		return err
 	}
 	if len(fact.Payload) == 0 {
-		return fmt.Errorf("fact %q payload is required", fact.Kind)
+		return validationErrorf("fact.payload", ErrInvalidPayload, "fact %q payload is required", fact.Kind)
 	}
 	if err := validateFactPayload(fact); err != nil {
 		return fmt.Errorf("fact %q payload: %w", fact.Kind, err)
 	}
 	for _, redaction := range fact.Redactions {
 		if strings.TrimSpace(redaction.Field) == "" {
-			return fmt.Errorf("fact %q redaction field is required", fact.Kind)
+			return validationErrorf("fact.redactions.field", ErrInvalidFact, "fact %q redaction field is required", fact.Kind)
 		}
 		if strings.TrimSpace(redaction.Reason) == "" {
-			return fmt.Errorf("fact %q redaction reason is required", fact.Kind)
+			return validationErrorf("fact.redactions.reason", ErrInvalidFact, "fact %q redaction reason is required", fact.Kind)
 		}
 	}
 	return nil
@@ -255,20 +255,20 @@ func validateSourceRef(result Result, fact Fact) error {
 	}
 	for field, value := range required {
 		if strings.TrimSpace(value) == "" {
-			return fmt.Errorf("fact %q %s is required", fact.Kind, field)
+			return validationErrorf(field, ErrInvalidSourceRef, "fact %q %s is required", fact.Kind, field)
 		}
 	}
 	if ref.SourceSystem != result.Claim.SourceSystem {
-		return fmt.Errorf("fact %q source_ref.source_system %q does not match claim source_system %q", fact.Kind, ref.SourceSystem, result.Claim.SourceSystem)
+		return validationErrorf("source_ref.source_system", ErrInvalidSourceRef, "fact %q source_ref.source_system %q does not match claim source_system %q", fact.Kind, ref.SourceSystem, result.Claim.SourceSystem)
 	}
 	if ref.ScopeID != result.Claim.Scope.ID {
-		return fmt.Errorf("fact %q source_ref.scope_id %q does not match claim scope %q", fact.Kind, ref.ScopeID, result.Claim.Scope.ID)
+		return validationErrorf("source_ref.scope_id", ErrInvalidSourceRef, "fact %q source_ref.scope_id %q does not match claim scope %q", fact.Kind, ref.ScopeID, result.Claim.Scope.ID)
 	}
 	if ref.GenerationID != result.Generation.ID {
-		return fmt.Errorf("fact %q source_ref.generation_id %q does not match generation %q", fact.Kind, ref.GenerationID, result.Generation.ID)
+		return validationErrorf("source_ref.generation_id", ErrInvalidSourceRef, "fact %q source_ref.generation_id %q does not match generation %q", fact.Kind, ref.GenerationID, result.Generation.ID)
 	}
 	if ref.FactKey != fact.StableKey {
-		return fmt.Errorf("fact %q source_ref.fact_key %q does not match stable_key %q", fact.Kind, ref.FactKey, fact.StableKey)
+		return validationErrorf("source_ref.fact_key", ErrInvalidSourceRef, "fact %q source_ref.fact_key %q does not match stable_key %q", fact.Kind, ref.FactKey, fact.StableKey)
 	}
 	return validateSourceURI(ref.URI)
 }
@@ -276,14 +276,14 @@ func validateSourceRef(result Result, fact Fact) error {
 func validateSourceURI(raw string) error {
 	trimmed := strings.TrimSpace(raw)
 	if strings.HasPrefix(trimmed, "/") || strings.HasPrefix(strings.ToLower(trimmed), "file:") {
-		return fmt.Errorf("source_ref.uri must not contain host-local file paths")
+		return newValidationError("source_ref.uri", ErrInvalidSourceRef, "source_ref.uri must not contain host-local file paths")
 	}
 	parsed, err := url.Parse(trimmed)
 	if err != nil {
-		return fmt.Errorf("source_ref.uri is invalid: %w", uriErrorReason(err))
+		return validationErrorf("source_ref.uri", ErrInvalidSourceRef, "source_ref.uri is invalid: %v", uriErrorReason(err))
 	}
 	if parsed.User != nil {
-		return fmt.Errorf("source_ref.uri must not contain credentials")
+		return newValidationError("source_ref.uri", ErrInvalidSourceRef, "source_ref.uri must not contain credentials")
 	}
 	if opaqueHasAuthority(parsed.Opaque) {
 		// url.Parse only surfaces userinfo inside an authority, and a value
@@ -295,15 +295,15 @@ func validateSourceURI(raw string) error {
 		// decider of what a credential is.
 		authority, err := url.Parse("//" + trimmed)
 		if err != nil {
-			return fmt.Errorf("source_ref.uri is invalid: %w", uriErrorReason(err))
+			return validationErrorf("source_ref.uri", ErrInvalidSourceRef, "source_ref.uri is invalid: %v", uriErrorReason(err))
 		}
 		if authority.User != nil {
-			return fmt.Errorf("source_ref.uri must not contain credentials")
+			return newValidationError("source_ref.uri", ErrInvalidSourceRef, "source_ref.uri must not contain credentials")
 		}
 	}
 	for key := range parsed.Query() {
 		if sensitiveQueryPattern.MatchString(key) {
-			return fmt.Errorf("source_ref.uri query key %q is not allowed", key)
+			return validationErrorf("source_ref.uri", ErrInvalidSourceRef, "source_ref.uri query key %q is not allowed", key)
 		}
 	}
 	return nil
@@ -386,7 +386,7 @@ func uriParseReason(err error) string {
 
 func validatePayload(payload map[string]any) error {
 	if _, err := json.Marshal(payload); err != nil {
-		return fmt.Errorf("must be JSON serializable: %w", err)
+		return validationErrorf("payload", ErrInvalidPayload, "must be JSON serializable: %v", err)
 	}
 	return validatePayloadKeys("", payload)
 }
@@ -400,7 +400,7 @@ func validatePayloadKeys(prefix string, value any) error {
 				path = prefix + "." + key
 			}
 			if sensitiveQueryPattern.MatchString(key) && !redactionSafeValue(key, child) {
-				return fmt.Errorf("sensitive-looking key %q must be redacted before emission", path)
+				return validationErrorf(path, ErrSensitivePayloadKey, "sensitive-looking key %q must be redacted before emission", path)
 			}
 			if err := validatePayloadKeys(path, child); err != nil {
 				return err
@@ -418,19 +418,19 @@ func validatePayloadKeys(prefix string, value any) error {
 
 func validateStatus(state ResultState, status Status) error {
 	if !validStatusClass(status.Class) {
-		return fmt.Errorf("status.class %q is unsupported", status.Class)
+		return validationErrorf("status.class", ErrInvalidStatus, "status.class %q is unsupported", status.Class)
 	}
 	if status.Class == StatusFailure && strings.TrimSpace(status.FailureClass) == "" {
-		return fmt.Errorf("status.failure_class is required for failure status")
+		return newValidationError("status.failure_class", ErrInvalidStatus, "status.failure_class is required for failure status")
 	}
 	if status.RetryAfterSeconds < 0 {
-		return fmt.Errorf("status.retry_after_seconds must be >= 0")
+		return newValidationError("status.retry_after_seconds", ErrInvalidStatus, "status.retry_after_seconds must be >= 0")
 	}
 	if status.WarningCount < 0 || status.FactCount < 0 || status.SourceLatencyMS < 0 {
-		return fmt.Errorf("status counts and latency must be >= 0")
+		return newValidationError("status", ErrInvalidStatus, "status counts and latency must be >= 0")
 	}
 	if state == ResultRetryable && status.Class == StatusFailure && status.RetryAfterSeconds == 0 {
-		return fmt.Errorf("retryable status requires retry_after_seconds")
+		return newValidationError("status.retry_after_seconds", ErrInvalidStatus, "retryable status requires retry_after_seconds")
 	}
 	return nil
 }
@@ -439,7 +439,7 @@ func validateStateFactAllowance(state ResultState, factCount int) error {
 	switch state {
 	case ResultUnchanged, ResultRetryable, ResultTerminal:
 		if factCount > 0 {
-			return fmt.Errorf("%s result must not include facts", state)
+			return validationErrorf("facts", ErrInvalidStatus, "%s result must not include facts", state)
 		}
 	}
 	return nil
@@ -453,14 +453,14 @@ func validateStateStatuses(state ResultState, statuses []Status) error {
 				return nil
 			}
 		}
-		return fmt.Errorf("%s result requires a failure status", state)
+		return validationErrorf("statuses", ErrInvalidStatus, "%s result requires a failure status", state)
 	case ResultPartial:
 		for _, status := range statuses {
 			if status.Partial || status.Class == StatusWarning {
 				return nil
 			}
 		}
-		return fmt.Errorf("partial result requires a partial or warning status")
+		return newValidationError("statuses", ErrInvalidStatus, "partial result requires a partial or warning status")
 	}
 	return nil
 }

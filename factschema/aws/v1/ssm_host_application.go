@@ -15,8 +15,8 @@ import (
 // #9302). Custom inventory, file and network entries, registry contents, and
 // arbitrary command output are excluded at the collector boundary: the poll
 // allowlist (SSMHostInventoryLimits.AllowedSourceTypes, enforced by
-// AssessSSMHostCapture in the collector) rejects any other source type as
-// partial that never supersedes. DecodeSSMHostApplication and the v1.0.0 JSON
+// AssessSSMHostCapture in the AWS cloud collector, eshu-collector-aws-cloud)
+// rejects any other source type as partial that never supersedes. DecodeSSMHostApplication and the v1.0.0 JSON
 // Schema remain presence-only (accepting any string for source_type) to stay
 // byte-identical with Eshu core's mirror and preserve the present-but-empty
 // decode invariant.
@@ -62,8 +62,9 @@ type SSMHostApplication struct {
 	ResourceType string `json:"resource_type"`
 
 	// SourceType is the SSM inventory source type (expected to be
-	// SSMInventoryTypeApplication; enforced by the collector's poll allowlist
-	// rather than the presence-only decoder or open v1.0.0 schema). Required.
+	// SSMInventoryTypeApplication; enforced by eshu-collector-aws-cloud's poll
+	// allowlist rather than the presence-only decoder or open v1.0.0 schema).
+	// Required.
 	SourceType string `json:"source_type"`
 
 	// SchemaVersion is the inventory schema version the row was read under.

@@ -8,22 +8,26 @@ the shapes it needs and nobody has to import Eshu core to get them.
 ## The five contracts
 
 **`apicontract` freezes the HTTP API envelope media type (`EnvelopeMIMEType`).**
-It has zero third-party dependencies (standard library only) so API servers,
-SDK clients, and MCP surfaces agree on the exact envelope MIME type string
-without pulling in larger runtime or schema modules.
+It is deprecated for new callers in favor of `wirecontract/httpwire.EnvelopeMIME`
+(the media type string remains frozen so existing imports keep working). It has
+zero third-party dependencies (standard library only).
 
 **`collector` is the deal between an out-of-tree collector and its host.**
 It defines the request and result records, the validators that fail
-closed, and the paging helpers (`PageBoundForStdout`, `FactWireBytes`,
-`SplitFacts`) that size every page against the host's bound. Around
-that core sit `transport` for HTTP work, `command` for running one
-bounded request over stdio, `entrypoints` for generating a collector
-command from a manifest, plus `marker` and `conformance`.
+closed with typed validation errors, and the paging helpers
+(`PageBoundForStdout`, `FactWireBytes`, `SplitFacts`) that size every
+page against the host's bound. Around that core sit `transport` for HTTP
+work, `command` for running one bounded request over stdio, `entrypoints`
+for generating a collector command from a manifest, `health`, `seed`,
+`stdio`, `urlredact`, `marker`, `redact` (HMAC markers, scalar redaction,
+and SHA-256 fingerprints), `paging` (`v1alpha3` paged emission, canonical
+ordering, digests, and versioned cursors), and `conformance`.
 
 **`factschema` is the collector-to-reducer payload contract** (Contract
-System v1). It carries the shared `Envelope` and one typed struct per
-fact kind under `<family>/v1`. A missing required field is a classified
-decode error naming the field, never a silent zero.
+System v1). It carries the shared `Envelope`, shared `identity` and
+`packageidentity` normalizers, and one typed struct per fact kind under
+`<family>/v1`. A missing required field is a classified decode error
+naming the field, never a silent zero.
 
 **`runtimecontract` is the zero-parser shared runtime/query contract:**
 truth and scope lifecycles, the graph edge-type registry and read-side
@@ -50,7 +54,8 @@ explains the one trusted-context seam in `collector`.
 A collector emits facts shaped by `collector` and `factschema`; the
 reducer reads those same shapes and turns them into a queryable graph;
 standalone API servers share runtime/query contracts through
-`runtimecontract` and `apicontract`; and API clients decode answers with
-`wirecontract` and `apicontract`. You only get types and validators here
+`runtimecontract` and `wirecontract/httpwire`; and API clients decode
+answers with `wirecontract` (with `apicontract` retained only as a
+deprecated compatibility alias). You only get types and validators here
 — no running code, no service. The diagrams are in
 [Diagrams](../diagrams/README.md).

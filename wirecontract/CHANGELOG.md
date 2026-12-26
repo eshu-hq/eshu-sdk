@@ -19,6 +19,18 @@ release approval: `wirecontract/vX.Y.Z`.
 
 ## [Unreleased]
 
+## [0.2.0] - Prepared (unpublished)
+
+### Added
+
+- Export `NewRegistry(entries []Entry) (*Registry, error)` as the canonical
+  constructor for `Registry` (eshu-hq/eshu-sdk#156).
+
+### Deprecated
+
+- Mark `New` deprecated as a one-line forwarder to `NewRegistry` so existing
+  callers keep compiling without change.
+
 ## [0.1.0] - 2026-12-24
 
 Published stable (non-RC) tag `wirecontract/v0.1.0` at commit `2ed3d06` (PR #153).

@@ -103,9 +103,9 @@ func TestValidFreshnessCausePinsClosedEnum(t *testing.T) {
 func TestRegistryEntriesCoversLookup(t *testing.T) {
 	t.Parallel()
 
-	reg, err := New(ClientEntries())
+	reg, err := NewRegistry(ClientEntries())
 	if err != nil {
-		t.Fatalf("New(ClientEntries()): %v", err)
+		t.Fatalf("NewRegistry(ClientEntries()): %v", err)
 	}
 
 	entries := reg.Entries()

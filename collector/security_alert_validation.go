@@ -6,7 +6,6 @@ package collector
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"regexp"
 	"time"
 )
@@ -107,14 +106,14 @@ func admitSecretScanningRootField(value any, key, path, kind, schema string) (sk
 		return false, nil
 	}
 	if _, ok := secretScanningRootKeys[key]; !ok {
-		return false, fmt.Errorf("key %q is not declared by %s schema version 1; secret scanning alerts admit only declared metadata fields", path, kind)
+		return false, validationErrorf(path, ErrInvalidPayload, "key %q is not declared by %s schema version 1; secret scanning alerts admit only declared metadata fields", path, kind)
 	}
 	if err := validateSecretScanningFlatValue(value); err != nil {
-		return false, fmt.Errorf("%s: %w", path, err)
+		return false, wrapPayloadFieldError(path, err)
 	}
 	if _, ok := secretScanningDetectorFields[key]; ok && securityAlertSchemaV1.MatchString(schema) {
 		if err := validateStringOrNull(value); err != nil {
-			return false, fmt.Errorf("%s: %w", path, err)
+			return false, wrapPayloadFieldError(path, err)
 		}
 		return true, nil
 	}
@@ -162,7 +161,7 @@ func validateSecretScanningFlatValue(value any) error {
 // value.
 func rejectSecretScanningRawValueKey(kind, key, path string) error {
 	if kind == securityAlertSecretScanningKind && secretScanningRawValueKeyPattern.MatchString(key) {
-		return fmt.Errorf("key %q may carry a raw secret; secret scanning alerts are metadata only", path)
+		return validationErrorf(path, ErrSensitivePayloadKey, "key %q may carry a raw secret; secret scanning alerts are metadata only", path)
 	}
 	return nil
 }

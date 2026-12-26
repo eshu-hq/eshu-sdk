@@ -1,0 +1,12 @@
+    "pub": "pub",
+    "pub.dev": "pub",
+    "pypi": "pypi",
+    "python": "pypi",
+    "ruby": "rubygems",
+    "rubygems": "rubygems",
+    "rust": "cargo",
+    "spm": "swift",
+    "swift": "swift",
+    "typescript": "npm"
+  }
+}

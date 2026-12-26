@@ -8,7 +8,7 @@ decodes through the parent `factschema` package's kind-keyed seams
 (`factschema.DecodeRefOverlayBranchObservation`,
 `factschema.DecodeConfigKeyDivergence`) and receives a validated struct.
 
-- Go import path: `github.com/eshu-hq/eshu-sdk/factschema/ref_overlay/v1`
+- Go import path: `github.com/eshu-hq/eshu-sdk/factschema/refoverlay/v1`
 - Module: `github.com/eshu-hq/eshu-sdk/factschema` (no `go/internal` imports)
 
 ## Purpose

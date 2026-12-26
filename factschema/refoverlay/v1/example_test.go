@@ -7,7 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	refoverlayv1 "github.com/eshu-hq/eshu-sdk/factschema/ref_overlay/v1"
+	refoverlayv1 "github.com/eshu-hq/eshu-sdk/factschema/refoverlay/v1"
 )
 
 func Example() {
