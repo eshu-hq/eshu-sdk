@@ -44,6 +44,10 @@ func TestRequestContinuationValidate(t *testing.T) {
 			r.ProtocolVersion = ProtocolVersionV1Alpha2
 			r.Contract.ProtocolVersion = ProtocolVersionV1Alpha2
 		},
+		"v1alpha4 continuation": func(r *Request) {
+			r.ProtocolVersion = ProtocolVersionV1Alpha4
+			r.Contract.ProtocolVersion = ProtocolVersionV1Alpha4
+		},
 		"contract mismatch": func(r *Request) { r.Contract.ProtocolVersion = ProtocolVersionV1Alpha1 },
 	}
 	for name, mutate := range cases {

@@ -25,6 +25,23 @@ Tags for the new module use the Go subdirectory-module format after separate rel
 
 ## [Unreleased]
 
+## [0.4.0] - Prepared (unpublished)
+
+### Added
+
+- `ProtocolVersionV1Alpha4` (`collector-sdk/v1alpha4`): additive NDJSON
+  streaming wire protocol for out-of-tree collectors whose output stream does
+  not fit one JSON stdout blob and cannot repeat collection via v1alpha3
+  paging. `Request.Validate` admits `v1alpha4` while keeping continuation
+  cursors strictly `v1alpha3`-only; `v1alpha1`, `v1alpha2`, and `v1alpha3`
+  validation and schemas are unchanged.
+- `stream`: NDJSON line-delimited framing (`FrameType`, `Frame`, `Terminal`
+  with bounded share-safe `Metadata`), thread-safe `Emitter` with per-frame
+  byte budgets and immediate flushing, satellite entrypoint `Run`, and
+  bounded incremental host reader `Read` enforcing monotonic 1-based sequence
+  numbers, exact fact/status counts, and a single closing terminal frame
+  (imports stdlib + root `collector` only).
+
 ## [0.3.0] - Prepared (unpublished)
 
 ### Added
