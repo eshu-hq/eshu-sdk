@@ -56,7 +56,7 @@ jobs:
     permissions:
       contents: read
       actions: write
-    uses: eshu-hq/.github/.github/workflows/go-multi-module-ci.yml@c379f72a7c088ba1b7a9a45374170e3d327f2945
+    uses: eshu-hq/.github/.github/workflows/go-multi-module-ci.yml@fecda785da16a7f265ee1cde2752434ca263118e
     with:
       modules: '["apicontract", "collector", "factschema", "parsercontract", "runtimecontract", "wirecontract"]'
       coverage-floors: '{"apicontract": 0.0, "collector": 85.0, "factschema": 48.3, "parsercontract": 92.0, "runtimecontract": 90.0, "wirecontract": 89.0}'
