@@ -91,3 +91,30 @@ contract leaves).
 Tests added by this port (direct package tests where core covers the
 same code through the status root) are named in each file's header
 comment.
+
+## Parsercontract port (eshu-hq/eshu-sdk#159, ADR-0003)
+
+Ported from Eshu core `origin/main` commit `4cf1194e9b`. Every ported
+pure-Go contract preserves byte-identical outputs, verified by committed
+golden parity tests (`analysis/summary/golden_parity_test.go`,
+`analysis/interproc/golden_parity_test.go`,
+`fingerprint/golden_parity_test.go`) and committed exhaustive classifier
+parity (`terraform/resource/classify_test.go` against
+`terraform/resource/testdata/embedded_schema_types_golden.tsv.gz`: all 9,028
+distinct resource and data-source types from core `4cf1194e9b`'s embedded
+schemas, 0 mismatches). Dependency closure is restricted to the Go standard
+library plus `github.com/pelletier/go-toml/v2` (`depguard_test.go` and
+`scripts/ci/check-parsercontract-deps.sh`).
+
+| Source directory (core at `4cf1194e9b`) | Destination | Permitted source transformation |
+| --- | --- | --- |
+| `go/internal/parser/{cfg,taint,summary,interproc,valueflow}/` | `parsercontract/analysis/{cfg,taint,summary,interproc,valueflow}/` | Import prefix rewrite only; added `golden_parity_test.go` in `summary` and `interproc` |
+| `go/internal/parser/fingerprint/` (codec, keys, `Stats`, token-level math only) | `parsercontract/fingerprint/` | Excluded tree-sitter AST walking (`collectLeaves`, `FingerprintBody(ies)`, `Attach*`); exported pure token math (`HashTokens`, `SplitMix64`, `ShingleHash`, `RenamedShingles`, `ShingleIDs`, `MinHash`) alongside `Encode*`/`Decode*`/`BandHashes`/`Stats`; added `golden_parity_test.go` |
+| `go/internal/parser/shared/toml/nesting/` | `parsercontract/toml/bounds/` | Package renamed `nesting` to `bounds`; all hostile-input tests (`bounds_test`, `check_test`, `generator_test`, `hostile_size_*`, `keywork_oracle_test`, `keywork_test`, `steptracker_test`) ported whole |
+| `go/internal/parser/shared/fixture_dir.go`, `go/internal/parser/yaml/ansible/detect.go` (`IsExcludedYAMLPath`) | `parsercontract/pathrule/` | Pure stdlib path predicates only |
+| `go/internal/parser/shared/line_endings.go` (`NormalizeLineEndings`) | `parsercontract/lineending/` | Pure `NormalizeLineEndings` + tests and benchmark (`ReadSource` cache stays in core/parser) |
+| `go/internal/parser/php/composer/` (`ValidPackageName`, `ManifestName`) | `parsercontract/manifest/composer/` | Pure package-name validation and manifest name extraction (fixture-dir predicates live solely in `parsercontract/pathrule`) |
+| `go/internal/parser/maven/` (`ExtractPackageCoordinate` + XML helpers) | `parsercontract/manifest/maven/` | Pure XML coordinate extraction only (`Parse` / runtime evidence stay in `eshu-parser`) |
+| `go/internal/parser/pythondep/` (`NormalizePEP503Name`, `ExtractPyProjectPackageName`, `StripTrailingPipOptions`, `SanitizePipRequirementSpecifier`) | `parsercontract/manifest/python/` | Uses `github.com/pelletier/go-toml/v2` + `parsercontract/toml/bounds`; full dependency/lockfile parsers stay in `eshu-parser` |
+| `go/internal/parser/packer/detect.go` (`IsHCLPath`, `IsJSONDocument`) | `parsercontract/packer/` | Pure detection predicates only (zero `hashicorp/hcl/v2`, zero `go-cty`) |
+| `go/internal/terraformschema/` (`ClassifyResourceCategory`, `ClassifyResourceService`, `terraformResourceServicePart`, `categories.go`, `classify_test.go`) | `parsercontract/terraform/resource/` | Static classifier only; `LoadProviderSchema`, `InferIdentityKeys`, `EmbeddedSchemasFS`, and `schemas/*.json.gz` stay in core `internal/terraformschema` |

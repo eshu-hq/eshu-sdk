@@ -8,7 +8,7 @@ access opens Actions, chooses the `release` workflow, and runs it on `main`
 
 | Input | Value |
 | --- | --- |
-| `module` | `apicontract`, `collector`, `factschema`, `runtimecontract`, or `wirecontract` |
+| `module` | `apicontract`, `collector`, `factschema`, `parsercontract`, `runtimecontract`, or `wirecontract` |
 | `version` | the tag version, such as `v0.1.0-rc.11`; the tag is `<module>/<version>` |
 | `commit` | the full 40-hex SHA of a commit already on `main` |
 | `expect_file`, `expect_sha256` | optional pair: a file inside the module (repo-relative, starting with `<module>/`) and the SHA-256 it must have |
@@ -113,7 +113,16 @@ AC3 adoption change in `eshu-hq/eshu` pinning that tag and aliasing the
 core packages. Issue eshu-hq/eshu-sdk#143 stays open until AC3 merges.
 No consumer qualification or deployed acceptance is claimed here.
 
-## Non-RC cut preparation (Refs eshu-hq/eshu-sdk#144)
+## Parsercontract v0.1.0 preparation (Refs eshu-hq/eshu-sdk#159)
+
+The `parsercontract` module is source-prepared at `v0.1.0`
+(`parsercontract/CHANGELOG.md`); no tag is cut by the change that adds
+the module. Once the PR merges on `main` with green `ci-complete`, cut
+`parsercontract/v0.1.0` through the `release` workflow (`module=parsercontract`,
+`version=v0.1.0`, `commit=<merged-sha>`) and verify proxy resolution before
+core (`eshu-hq/eshu#13355`) and `eshu-parser` pin it.
+
+## Non-RC cut preparation (Refs eshu-hq/eshu-sdk#144, historical five-module cut)
 
 Every module's `CHANGELOG.md` carries a non-RC heading so the `release` workflow's
 verify job can tag the five modules from one merged commit M: `## [0.1.0]` for

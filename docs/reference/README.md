@@ -7,6 +7,7 @@
 | `github.com/eshu-hq/eshu-sdk/apicontract` | You need the frozen HTTP API envelope media type constant (`EnvelopeMIMEType`) with zero third-party dependencies | `apicontract` |
 | `github.com/eshu-hq/eshu-sdk/collector` | You're writing or hosting an out-of-tree collector and need the request/result records, validators, paging for large results, `transport` HTTP helpers, the `command.Run` stdio runner, or the `entrypoints` generator | `collector`, `collector/transport`, `collector/command` |
 | `github.com/eshu-hq/eshu-sdk/factschema` | You produce or decode fact payloads and want a typed struct per fact kind, the shared `Envelope`, checked-in JSON Schemas, stable fact IDs from `identity`, shared fixtures from `fixturepack`, or assertions from `contracttest` | `factschema`, `factschema/aws/v1` and the other `<family>/v1` packages |
+| `github.com/eshu-hq/eshu-sdk/parsercontract` | You're building `eshu-parser` or Eshu core (reducer, relationships, storage, replay) and need the shared pure-Go analysis engines, fingerprint codec/math, TOML bounds guard, manifest helpers, path/line-ending rules, Packer detection predicates, or Terraform resource classifier without tree-sitter or HCL | `parsercontract/analysis/interproc`, `parsercontract/fingerprint`, `parsercontract/toml/bounds`, `parsercontract/terraform/resource` |
 | `github.com/eshu-hq/eshu-sdk/runtimecontract` | You're building a standalone Eshu API/query server and need the shared runtime contracts (truth, scope, status, telemetry names, graph read-side leaf) without any parser, collector, or reducer code | `runtimecontract/truth`, `runtimecontract/scope` |
 | `github.com/eshu-hq/eshu-sdk/wirecontract` | You're building a thin client that decodes Eshu API answers and needs the envelopes, query profiles, freshness values, the MCP tool-definition shape, or the client env registry | `wirecontract` |
 
@@ -14,6 +15,7 @@ Each module has its own README with the full surface:
 [apicontract](../../apicontract/README.md),
 [collector](../../collector/README.md),
 [factschema](../../factschema/README.md),
+[parsercontract](../../parsercontract/README.md),
 [runtimecontract](../../runtimecontract/README.md), and
 [wirecontract](../../wirecontract/README.md).
 
@@ -24,6 +26,7 @@ Each module has its own README with the full surface:
 | `apicontract` | 1.26.12+ | none (standard library only) |
 | `collector` | 1.26.12+ | `gopkg.in/yaml.v3` |
 | `factschema` | 1.26.12+ | `github.com/invopop/jsonschema` |
+| `parsercontract` | 1.26.12+ | `github.com/pelletier/go-toml/v2` (enforced by [`parsercontract/depguard_test.go`](../../parsercontract/depguard_test.go) and [`scripts/ci/check-parsercontract-deps.sh`](../../scripts/ci/check-parsercontract-deps.sh)) |
 | `runtimecontract` | 1.26.12+ | `go.opentelemetry.io/otel` and `go.opentelemetry.io/otel/trace` (API only); test-only: `github.com/stretchr/testify` (enforced test-only by [`runtimecontract/depguard_test.go`](../../runtimecontract/depguard_test.go) and [`scripts/ci/check-runtimecontract-deps.sh`](../../scripts/ci/check-runtimecontract-deps.sh)) |
 | `wirecontract` | 1.26.12+ | none (standard library only) |
 

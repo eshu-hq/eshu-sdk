@@ -2,10 +2,10 @@
 
 ## Status
 
-Accepted. Supersedes
-[ADR-0001](ADR-0001-three-independent-modules.md). Recorded in
-[AGENTS.md](../../AGENTS.md), [provenance](../provenance.md), and the
-[compatibility policy](../compatibility.md).
+Superseded by [ADR-0003](ADR-0003-six-independent-ga-modules.md) (which adds
+`parsercontract` as the sixth independent Go module). Historical record of
+the five-module GA milestone; previously superseded
+[ADR-0001](ADR-0001-three-independent-modules.md).
 
 ## Context
 
