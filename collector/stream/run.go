@@ -45,6 +45,7 @@ type Emitter struct {
 	seq           int
 	factCount     int
 	statusCount   int
+	statuses      statusTracker
 	closed        bool
 }
 
@@ -123,6 +124,7 @@ func (e *Emitter) EmitStatus(status collector.Status) error {
 	}
 	e.seq = nextSeq
 	e.statusCount++
+	e.statuses.observe(status)
 	return nil
 }
 
@@ -155,6 +157,9 @@ func (e *Emitter) EmitTerminal(terminal Terminal) error {
 	terminal.FactCount = e.factCount
 	terminal.StatusCount = e.statusCount
 	if err := terminal.Validate(); err != nil {
+		return err
+	}
+	if err := e.statuses.validateForState(terminal.State); err != nil {
 		return err
 	}
 	if e.seq == math.MaxInt {
@@ -291,6 +296,10 @@ func Run(ctx context.Context, reader io.Reader, writer io.Writer, handler Handle
 	if callCtx.Err() != nil {
 		_ = emitter.Close()
 		return ErrCanceled
+	}
+	if !claimsEqual(terminal.Claim, request.Claim) {
+		_ = emitter.Close()
+		return ErrClaimMismatch
 	}
 	return emitter.EmitTerminal(terminal)
 }

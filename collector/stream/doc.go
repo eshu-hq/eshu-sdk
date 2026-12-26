@@ -4,6 +4,12 @@
 // Package stream implements the additive collector-sdk/v1alpha4 NDJSON
 // streaming wire protocol for out-of-tree Eshu collectors.
 //
+// Admission boundary: collector-sdk/v1alpha4 is admitted on this streaming
+// collector/stream surface (together with collector.Request.Validate and
+// collector.Validator.NewStreamValidator). Single-shot and paged surfaces —
+// collector/command, collector/entrypoints, collector/conformance, and the
+// published v1alpha1–v1alpha3 JSON schemas — remain scoped to v1alpha1–v1alpha3.
+//
 // Streaming collectors (such as git repository collectors whose fact and
 // content streams exceed a single JSON stdout response and cannot safely repeat
 // collection via collector-sdk/v1alpha3 pagination) read one JSON
@@ -13,12 +19,16 @@
 //
 // Every frame carries a strictly monotonic 1-based sequence number. The closing
 // terminal frame records the exact fact and status frame counts, claim,
-// generation, result state, and optional share-safe bounded metadata.
+// generation, result state, and optional share-safe bounded metadata. Both
+// Emitter.EmitTerminal and Read enforce result-state status requirements
+// (matching collector.Validator) and claim binding.
 //
 // Satellite collectors invoke Run with a Handler that streams records through
 // the mutex-protected Emitter. Core hosts consume stdout incrementally with
-// Read, enforcing per-frame byte limits without buffering the entire stream in
-// memory.
+// Read, pairing ReadOptions.ExpectedClaim with
+// collector.Validator.NewStreamValidator(claim) so ValidateFact and
+// ValidateStatus validate every frame inline without buffering the full stream
+// in memory.
 //
 // This package imports only the Go standard library and
 // github.com/eshu-hq/eshu-sdk/collector.

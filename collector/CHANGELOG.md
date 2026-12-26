@@ -30,17 +30,20 @@ Tags for the new module use the Go subdirectory-module format after separate rel
 ### Added
 
 - `ProtocolVersionV1Alpha4` (`collector-sdk/v1alpha4`): additive NDJSON
-  streaming wire protocol for out-of-tree collectors whose output stream does
-  not fit one JSON stdout blob and cannot repeat collection via v1alpha3
-  paging. `Request.Validate` admits `v1alpha4` while keeping continuation
-  cursors strictly `v1alpha3`-only; `v1alpha1`, `v1alpha2`, and `v1alpha3`
-  validation and schemas are unchanged.
-- `stream`: NDJSON line-delimited framing (`FrameType`, `Frame`, `Terminal`
-  with bounded share-safe `Metadata`), thread-safe `Emitter` with per-frame
-  byte budgets and immediate flushing, satellite entrypoint `Run`, and
-  bounded incremental host reader `Read` enforcing monotonic 1-based sequence
-  numbers, exact fact/status counts, and a single closing terminal frame
-  (imports stdlib + root `collector` only).
+  streaming wire protocol admitted on `collector/stream` (and
+  `Request.Validate` / `Validator.NewStreamValidator`); `collector/command`,
+  `collector/entrypoints`, `collector/conformance`, and published
+  `v1alpha1`–`v1alpha3` schemas remain scoped to single-shot/paged
+  `v1alpha1`–`v1alpha3`, and continuation cursors remain `v1alpha3`-only.
+- `Validator.NewStreamValidator` (`StreamValidator`): incremental per-fact and
+  per-status validation seam (`ValidateFact`, `ValidateStatus`, `Finalize`)
+  reusing `Validator`'s contract, `source_ref`, redaction, duplicate-key, and
+  state-status rules without buffering fact payloads in memory.
+- `stream`: NDJSON framing (`FrameType`, `Frame`, `Terminal` with bounded
+  share-safe `Metadata`), thread-safe `Emitter`, satellite `Run`, and bounded
+  incremental host `Read` enforcing monotonic 1-based sequences, claim binding
+  (`ExpectedClaim` / `ErrClaimMismatch`), state-status rules, exact counts,
+  and a single closing terminal frame (imports stdlib + root `collector`).
 
 ## [0.3.0] - Prepared (unpublished)
 

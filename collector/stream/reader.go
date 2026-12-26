@@ -18,11 +18,15 @@ import (
 
 const maxReadBufferBytes = 64 << 10
 
-// ReadOptions sets explicit byte budgets for Read.
+// ReadOptions sets explicit byte budgets and optional claim binding for Read.
 type ReadOptions struct {
 	// MaxFrameBytes bounds each NDJSON line read from stdout (including its
 	// trailing newline). Must be positive and less than math.MaxInt64.
 	MaxFrameBytes int64
+	// ExpectedClaim optionally binds the closing Terminal.Claim to the
+	// host-issued Claim. When non-nil, Read rejects any terminal whose claim
+	// disagrees with ErrClaimMismatch.
+	ExpectedClaim *collector.Claim
 }
 
 // FactFunc handles one streamed fact frame immediately as it arrives.
@@ -37,9 +41,14 @@ type StatusFunc func(collector.Status) error
 // in memory. Read verifies strict 1-based monotonic sequence numbers, invokes
 // onFact and onStatus immediately as frames arrive (nil callbacks are treated
 // as no-ops while counts and framing remain enforced), validates the single
-// closing Terminal frame, verifies exact FactCount and StatusCount agreement,
-// and fails closed on EOF without a terminal frame or any trailing data after
-// the terminal frame.
+// closing Terminal frame (including result-state status requirements and
+// opts.ExpectedClaim when set), verifies exact FactCount and StatusCount
+// agreement, and fails closed on EOF without a terminal frame or any trailing
+// data after the terminal frame.
+//
+// Because Read verifies EOF after the closing terminal frame, a child process
+// that keeps stdout open after writing its terminal frame will block Read until
+// stdout closes or the process exits.
 func Read(ctx context.Context, reader io.Reader, opts ReadOptions, onFact FactFunc, onStatus StatusFunc) (Terminal, error) {
 	if ctx == nil || reader == nil || opts.MaxFrameBytes <= 0 || opts.MaxFrameBytes == math.MaxInt64 {
 		return Terminal{}, ErrInvalidOptions
@@ -52,6 +61,7 @@ func Read(ctx context.Context, reader io.Reader, opts ReadOptions, onFact FactFu
 	expectedSeq := 1
 	factCount := 0
 	statusCount := 0
+	var statuses statusTracker
 
 	for {
 		if ctx.Err() != nil {
@@ -91,6 +101,7 @@ func Read(ctx context.Context, reader io.Reader, opts ReadOptions, onFact FactFu
 			}
 		case FrameStatus:
 			statusCount++
+			statuses.observe(*frame.Status)
 			if onStatus != nil {
 				if err := onStatus(*frame.Status); err != nil {
 					return Terminal{}, fmt.Errorf("status callback: %w", err)
@@ -103,6 +114,12 @@ func Read(ctx context.Context, reader io.Reader, opts ReadOptions, onFact FactFu
 					"%w: declared facts=%d statuses=%d, observed facts=%d statuses=%d",
 					ErrCountMismatch, term.FactCount, term.StatusCount, factCount, statusCount,
 				)
+			}
+			if err := statuses.validateForState(term.State); err != nil {
+				return Terminal{}, err
+			}
+			if opts.ExpectedClaim != nil && !claimsEqual(term.Claim, *opts.ExpectedClaim) {
+				return Terminal{}, ErrClaimMismatch
 			}
 			if hasNewline {
 				if _, err := br.ReadByte(); err == nil {

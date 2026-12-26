@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/eshu-hq/eshu-sdk/collector"
@@ -64,6 +65,8 @@ var (
 	ErrTrailingFrame = errors.New("stream trailing data after terminal frame")
 	// ErrCountMismatch reports a disagreement between emitted and declared frame counts.
 	ErrCountMismatch = errors.New("stream frame count mismatch")
+	// ErrClaimMismatch reports a terminal claim that disagrees with the expected request claim.
+	ErrClaimMismatch = errors.New("stream claim mismatch")
 	// ErrWriteFailed reports an underlying writer or flush failure.
 	ErrWriteFailed = errors.New("stream write failed")
 	// ErrReadFailed reports an underlying reader failure.
@@ -126,7 +129,7 @@ func (f Frame) Validate() error {
 		}
 		return f.Terminal.Validate()
 	default:
-		return fmt.Errorf("%w: unsupported frame type %q", ErrInvalidFrame, f.Type)
+		return fmt.Errorf("%w: unsupported frame type", ErrInvalidFrame)
 	}
 }
 
@@ -179,7 +182,7 @@ func validateStatusFrame(status collector.Status) error {
 	switch status.Class {
 	case collector.StatusProgress, collector.StatusWarning, collector.StatusFailure, collector.StatusComplete:
 	default:
-		return fmt.Errorf("%w: status.class %q is unsupported", collector.ErrInvalidStatus, status.Class)
+		return fmt.Errorf("%w: unsupported status class", collector.ErrInvalidStatus)
 	}
 	if status.Class == collector.StatusFailure && strings.TrimSpace(status.FailureClass) == "" {
 		return fmt.Errorf("%w: status.failure_class is required for failure status", collector.ErrInvalidStatus)
@@ -188,6 +191,65 @@ func validateStatusFrame(status collector.Status) error {
 		return fmt.Errorf("%w: status counts and latency must be >= 0", collector.ErrInvalidStatus)
 	}
 	return nil
+}
+
+// statusTracker summarizes emitted or received status frames in O(1) memory so
+// Emitter.EmitTerminal and Read can enforce the same result-state status rules
+// as collector.Validator without buffering every status.
+type statusTracker struct {
+	hasFailure          bool
+	hasZeroRetryFailure bool
+	hasPartialOrWarning bool
+}
+
+func (s *statusTracker) observe(status collector.Status) {
+	if status.Class == collector.StatusFailure {
+		s.hasFailure = true
+		if status.RetryAfterSeconds == 0 {
+			s.hasZeroRetryFailure = true
+		}
+	}
+	if status.Partial || status.Class == collector.StatusWarning {
+		s.hasPartialOrWarning = true
+	}
+}
+
+func (s statusTracker) validateForState(state collector.ResultState) error {
+	switch state {
+	case collector.ResultRetryable:
+		if s.hasZeroRetryFailure {
+			return fmt.Errorf("%w: %w: retryable failure status requires retry_after_seconds", ErrInvalidTerminal, collector.ErrInvalidStatus)
+		}
+		if !s.hasFailure {
+			return fmt.Errorf("%w: %w: retryable result requires a failure status", ErrInvalidTerminal, collector.ErrInvalidStatus)
+		}
+	case collector.ResultTerminal:
+		if !s.hasFailure {
+			return fmt.Errorf("%w: %w: terminal result requires a failure status", ErrInvalidTerminal, collector.ErrInvalidStatus)
+		}
+	case collector.ResultPartial:
+		if !s.hasPartialOrWarning {
+			return fmt.Errorf("%w: %w: partial result requires a partial or warning status", ErrInvalidTerminal, collector.ErrInvalidStatus)
+		}
+	}
+	return nil
+}
+
+func claimsEqual(a, b collector.Claim) bool {
+	return a.ComponentID == b.ComponentID &&
+		a.InstanceID == b.InstanceID &&
+		a.CollectorKind == b.CollectorKind &&
+		a.SourceSystem == b.SourceSystem &&
+		a.Scope == b.Scope &&
+		a.SourceRunID == b.SourceRunID &&
+		a.GenerationID == b.GenerationID &&
+		a.WorkItemID == b.WorkItemID &&
+		a.FencingToken == b.FencingToken &&
+		a.Attempt == b.Attempt &&
+		a.Deadline.Equal(b.Deadline) &&
+		a.ConfigHandle == b.ConfigHandle &&
+		slices.Equal(a.ScopeQueries, b.ScopeQueries) &&
+		slices.Equal(a.ScopeCVEIDs, b.ScopeCVEIDs)
 }
 
 func validResultState(state collector.ResultState) bool {

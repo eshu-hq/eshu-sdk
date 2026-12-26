@@ -29,10 +29,18 @@ func ExampleRun() {
 		Deadline:      time.Now().UTC().Add(time.Hour),
 		ConfigHandle:  "cfg-1",
 	}
+	contract := collector.Contract{
+		ProtocolVersion: collector.ProtocolVersionV1Alpha4,
+		Facts: []collector.FactDeclaration{{
+			Kind:             "git.file",
+			SchemaVersions:   []string{"1.0.0"},
+			SourceConfidence: []collector.SourceConfidence{collector.SourceConfidenceObserved},
+		}},
+	}
 	reqBytes, err := json.Marshal(collector.Request{
 		ProtocolVersion: collector.ProtocolVersionV1Alpha4,
 		Claim:           claim,
-		Contract:        collector.Contract{ProtocolVersion: collector.ProtocolVersionV1Alpha4},
+		Contract:        contract,
 	})
 	if err != nil {
 		panic(err)
@@ -78,16 +86,28 @@ func ExampleRun() {
 		panic(err)
 	}
 
-	var keys []string
-	term, err := stream.Read(context.Background(), &stdout, stream.ReadOptions{
-		MaxFrameBytes: stream.DefaultMaxFrameBytes,
-	}, func(f collector.Fact) error {
-		keys = append(keys, f.StableKey)
-		return nil
-	}, nil)
+	sv, err := collector.NewValidator(contract).NewStreamValidator(claim)
 	if err != nil {
 		panic(err)
 	}
-	fmt.Printf("state=%s facts=%d keys=%v\n", term.State, term.FactCount, keys)
-	// Output: state=complete facts=1 keys=[main.go]
+	var keys []string
+	term, err := stream.Read(context.Background(), &stdout, stream.ReadOptions{
+		MaxFrameBytes: stream.DefaultMaxFrameBytes,
+		ExpectedClaim: &claim,
+	}, func(f collector.Fact) error {
+		if err := sv.ValidateFact(f); err != nil {
+			return err
+		}
+		keys = append(keys, f.StableKey)
+		return nil
+	}, sv.ValidateStatus)
+	if err != nil {
+		panic(err)
+	}
+	report, err := sv.Finalize(term.State, term.Generation)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("state=%s facts=%d validated=%d keys=%v\n", term.State, term.FactCount, report.FactCount, keys)
+	// Output: state=complete facts=1 validated=1 keys=[main.go]
 }
