@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted. Recorded in [AGENTS.md](../../AGENTS.md),
+Superseded by [ADR-0002](ADR-0002-five-independent-ga-modules.md).
+Originally accepted and recorded in [AGENTS.md](../../AGENTS.md),
 [provenance](../provenance.md), and the
 [compatibility policy](../compatibility.md).
 
