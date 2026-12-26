@@ -19,6 +19,18 @@ const (
 	// write into resumed calls. Hosts admit it only when explicitly
 	// configured; the v1alpha1 default is unchanged.
 	ProtocolVersionV1Alpha3 = "collector-sdk/v1alpha3"
+	// ProtocolVersionV1Alpha4 is the fourth collector extension wire
+	// contract. It streams line-delimited NDJSON frames over stdout (fact
+	// frames, status frames, and a single closing terminal frame; see
+	// package collector/stream) for collectors whose output stream does not
+	// fit one JSON blob and cannot repeat collection via v1alpha3 paging.
+	// It is admitted on the streaming collector/stream surface only;
+	// collector/command, collector/entrypoints, collector/conformance, and
+	// the published v1alpha1–v1alpha3 JSON schemas remain scoped to
+	// single-shot/paged v1alpha1–v1alpha3. Continuation cursors remain
+	// v1alpha3-only. Hosts admit it only when explicitly configured; the
+	// v1alpha1 default is unchanged.
+	ProtocolVersionV1Alpha4 = "collector-sdk/v1alpha4"
 )
 
 const (

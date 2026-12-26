@@ -13,6 +13,9 @@ internal durable fact envelope.
 - Paged wire protocol: `collector-sdk/v1alpha3` (optional `Result.Page`
   continuation and `Request.Continuation` resume cursor; v1alpha1 and v1alpha2
   single-shot records are unchanged)
+- Streaming wire protocol: `collector-sdk/v1alpha4` (line-delimited NDJSON
+  `fact`, `status`, and closing `terminal` frames via `collector/stream`;
+  continuation cursors remain `v1alpha3`-only)
 - JSON Schema artifact: `schema/collector-sdk-v1alpha1.schema.json`
 - JSON Schema artifacts (paged): `schema/collector-sdk-v1alpha3.schema.json`
   (result) and `schema/collector-request-v1alpha3.schema.json` (request)
@@ -87,6 +90,11 @@ See [redaction helpers](redact/README.md).
 (`CanonicalFactOrder`, `PageDigest`, versioned `Cursor` codec,
 `SplitFactsWithLimit`, `SplitFactsWithBounds`, and `PaginateResult`). See
 [pagination helpers](paging/README.md).
+
+`stream/` implements the additive `collector-sdk/v1alpha4` NDJSON streaming
+wire protocol (`Frame`, `Terminal`, thread-safe `Emitter`, satellite `Run`,
+and bounded incremental host `Read`; imports stdlib + root `collector` only).
+See [streaming protocol](stream/README.md).
 
 `transport/` is a separate, standard-library-only helper package for bounded
 HTTP requests, TLS trust, retry-status decisions, and safe provider failures.
