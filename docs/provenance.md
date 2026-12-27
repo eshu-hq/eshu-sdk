@@ -118,3 +118,24 @@ library plus `github.com/pelletier/go-toml/v2` (`depguard_test.go` and
 | `go/internal/parser/pythondep/` (`NormalizePEP503Name`, `ExtractPyProjectPackageName`, `StripTrailingPipOptions`, `SanitizePipRequirementSpecifier`) | `parsercontract/manifest/python/` | Uses `github.com/pelletier/go-toml/v2` + `parsercontract/toml/bounds`; full dependency/lockfile parsers stay in `eshu-parser` |
 | `go/internal/parser/packer/detect.go` (`IsHCLPath`, `IsJSONDocument`) | `parsercontract/packer/` | Pure detection predicates only (zero `hashicorp/hcl/v2`, zero `go-cty`) |
 | `go/internal/terraformschema/` (`ClassifyResourceCategory`, `ClassifyResourceService`, `terraformResourceServicePart`, `categories.go`, `classify_test.go`) | `parsercontract/terraform/resource/` | Static classifier only; `LoadProviderSchema`, `InferIdentityKeys`, `EmbeddedSchemasFS`, and `schemas/*.json.gz` stay in core `internal/terraformschema` |
+
+## Terraformschema port (eshu-hq/eshu-sdk#168, ADR-0004)
+
+Ported from Eshu core `origin/main` commit `21406ab79f`. The 21 bundles came
+from `go/internal/terraformschema/schemas/`, last changed in `fe5a6a7c5f`.
+Each was re-slimmed through `cmd/slimschema` at the same provider version.
+The slimmer proved its resource, data-source, sensitive and write-only counts
+equal to the source bundle's. The 12 new bundles were generated on
+2026-12-27 with Terraform `v1.14.9` from the pins in
+`terraformschema/terraform_providers/`. Their versions come from the
+resolved lock files. Dependency closure: standard library only
+(`depguard_test.go`, `scripts/ci/check-terraformschema-deps.sh`).
+
+| Source (core at `21406ab79f`) | Destination | Permitted source transformation |
+| --- | --- | --- |
+| `go/internal/terraformschema/schema.go` (`LoadProviderSchema`, `LoadProviderSchemaFromFS`, `ProviderSchemaInfo`, `AttributeSchema`, `InferIdentityKeys`) | `terraformschema/loader.go`, `types.go`, `identity.go`, `convert.go` | Same per-file contract and fields; adds data sources, `Sensitive`/`WriteOnly`/`Contains*` flags, and never picks a redacted identity key |
+| `go/internal/terraformschema/embed.go`, `paths.go` | `terraformschema/embed.go`, `paths.go` | Embeds `index.json` too; `ESHU_TERRAFORM_SCHEMA_DIR` override kept |
+| `go/internal/terraformschema/{identity,loader,clone_semantics,paths}_test.go` | `terraformschema/{identity,loader,paths,resolve}_test.go` | Identity cases ported verbatim; loader and clone cases rewritten against the new types |
+| `go/internal/terraformschema/schemas/<provider>-<version>.json.gz` (21 files) | `terraformschema/schemas/<namespace>.<type>.v<major>.json.gz` | Slimmed (descriptions, optionality, provider config, functions, ephemeral and identity schemas dropped); version moved from the file name to `index.json` |
+| `scripts/generate_terraform_provider_schema.sh`, `scripts/package_terraform_schemas.sh`, `terraform_providers/<provider>/versions.tf`, `.github/workflows/refresh-terraform-schemas.yml` | same paths under this repo (`terraform_providers/` moved into `terraformschema/` and keyed by bundle id) | Packaging no longer deletes other versions, checks the lock-file major and provider key, and upserts `index.json`; provider blocks removed from pins |
+| new | `terraformschema/source.go`, `version.go`, `registry.go`, `resolve.go`, `query.go`, `internal/bundle/`, `cmd/slimschema/` | Multi-major registry and resolver, provider-source and major-version parsing, bundle codec and packaging CLI |

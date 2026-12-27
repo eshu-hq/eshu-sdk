@@ -69,7 +69,8 @@ independently with `GOWORK=off`.
 - Full HCL/JSON Packer parsing (`hashicorp/hcl/v2`, `go-cty`): stays in
   `eshu-parser`.
 - Terraform provider schema loading (`LoadProviderSchema`,
-  `InferIdentityKeys`, `EmbeddedSchemasFS`, `schemas/*.json.gz`): stays in
-  Eshu core `internal/terraformschema`.
+  `InferIdentityKeys`, `EmbeddedSchemasFS`, `schemas/*.json.gz`): lives in
+  the sibling [`terraformschema`](../terraformschema/README.md) module
+  (ADR-0004), which replaces Eshu core `internal/terraformschema`.
 - Parser registry, content-store policy catalog, and git workspace
   collection: stay in `eshu-parser` / `eshu-collector-git` / Eshu core.

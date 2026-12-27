@@ -34,8 +34,8 @@ git init -q --bare "$tmp/origin.git"
 git clone -q "$tmp/origin.git" "$tmp/work" 2>/dev/null
 cd "$tmp/work" || exit 1
 git checkout -q -b main
-mkdir factschema collector parsercontract runtimecontract wirecontract badpath
-for m in factschema collector parsercontract runtimecontract wirecontract; do
+mkdir factschema collector parsercontract runtimecontract terraformschema wirecontract badpath
+for m in factschema collector parsercontract runtimecontract terraformschema wirecontract; do
   printf 'module github.com/eshu-hq/eshu-sdk/%s\n\ngo 1.26.10\n' "$m" >"$m/go.mod"
 done
 printf 'module github.com/eshu-hq/eshu-sdk/other\n\ngo 1.26.10\n' >badpath/go.mod
@@ -47,6 +47,7 @@ printf '# Changelog\n\n## [Unreleased]\n\n## [0.1.0-rc.11] - Prepared (unpublish
 printf '# Changelog\n\n## [0.1.0-rc.1] - 2026-10-01\n' >collector/CHANGELOG.md
 printf '# Changelog\n\n## [0.1.0-rc.1] - 2026-10-01\n' >parsercontract/CHANGELOG.md
 printf '# Changelog\n\n## [0.1.0-rc.1] - 2026-10-01\n' >runtimecontract/CHANGELOG.md
+printf '# Changelog\n\n## [0.1.0] - 2026-12-27\n' >terraformschema/CHANGELOG.md
 git add -A
 git commit -q -m "main commit"
 main_sha="$(git rev-parse HEAD)"
@@ -105,6 +106,7 @@ run pass "all checks pass" "" verify factschema v0.1.0-rc.11 "$main_sha"
 run pass "a prefix of another entry is its own entry (rc.1)" "" verify collector v0.1.0-rc.1 "$main_sha"
 run pass "runtimecontract is a releaseable module" "" verify runtimecontract v0.1.0-rc.1 "$main_sha"
 run pass "parsercontract is a releaseable module" "" verify parsercontract v0.1.0-rc.1 "$main_sha"
+run pass "terraformschema is a releaseable module" "" verify terraformschema v0.1.0 "$main_sha"
 
 sha256_text() { if command -v sha256sum >/dev/null 2>&1; then sha256sum | cut -d' ' -f1; else shasum -a 256 | cut -d' ' -f1; fi; }
 good="$(printf 'golden bytes\n' | sha256_text)"

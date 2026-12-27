@@ -2,7 +2,10 @@
 
 ## Status
 
-Accepted. Supersedes
+Superseded by [ADR-0004](ADR-0004-seven-independent-ga-modules.md) (which adds
+`terraformschema` as the seventh independent Go module and moves Terraform
+provider schema loading and the embedded bundles out of Eshu core).
+Previously superseded
 [ADR-0002](ADR-0002-five-independent-ga-modules.md). Recorded in
 [AGENTS.md](../../AGENTS.md), [provenance](../provenance.md), and the
 [compatibility policy](../compatibility.md).

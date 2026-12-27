@@ -1,8 +1,8 @@
 # Getting started with eshu-sdk
 
-There's no root Go module here. Each of the **six** modules builds, tests,
+There's no root Go module here. Each of the **seven** modules builds, tests,
 and versions on its own, with its own `go.mod`, changelog, and tags shaped like
-`<module>/vX.Y.Z`. All six modules require Go `1.26.12` or newer (check the
+`<module>/vX.Y.Z`. All seven modules require Go `1.26.12` or newer (check the
 `go` line in each `go.mod`).
 
 All new collectors, API clients, and standalone services should import
@@ -12,7 +12,7 @@ All new collectors, API clients, and standalone services should import
 ## 1. Pick exact GA versions
 
 Start with the [compatibility policy](../compatibility.md). It lists the
-published GA tags, prepared candidates, and acceptance states for all six
+published GA tags, prepared candidates, and acceptance states for all seven
 modules. Pin exact versions in `go.mod` and never use `@latest` as release
 evidence.
 
@@ -26,17 +26,19 @@ go get github.com/eshu-hq/eshu-sdk/runtimecontract@v0.1.0
 go get github.com/eshu-hq/eshu-sdk/wirecontract@v0.1.0
 ```
 
-You rarely need all six:
+You rarely need all seven:
 
 - **Out-of-tree collectors:** `collector` + `factschema`.
 - **Parsers and core reducer/relationships/storage:** `parsercontract` (once
   tagged; see [compatibility policy](../compatibility.md)).
+- **Terraform provider schema lookups (core relationships, Terraform-state
+  collector):** `terraformschema` (once tagged).
 - **Thin API clients / CLIs:** `wirecontract` (plus `apicontract` if you check
   `EnvelopeMIMEType`).
 - **Standalone API/runtime services:** `runtimecontract` + `wirecontract` +
   `apicontract`.
 
-See [Reference](../reference/README.md) for the full six-module table.
+See [Reference](../reference/README.md) for the full seven-module table.
 
 ## 3. Make a first import
 

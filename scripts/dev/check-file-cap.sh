@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Check every repository source file, including tracked files hidden by ignore rules.
+# Gzip artifacts (*.gz, marked binary in .gitattributes) are skipped: their
+# newline bytes are compressed data, not lines. Every text file stays capped.
 set -euo pipefail
 
 root=$(git rev-parse --show-toplevel)
@@ -17,6 +19,9 @@ cat "$tmp_dir/git-files" "$tmp_dir/rg-files" | LC_ALL=C sort -z -u > "$tmp_dir/f
 bad=0
 while IFS= read -r -d '' path; do
     [[ -f "$path" ]] || continue
+    case "$path" in
+        *.gz) continue ;;
+    esac
     if ! lines=$(awk 'END { print NR }' < "$path"); then
         printf 'file-cap: cannot read %q\n' "$path" >&2
         exit 1

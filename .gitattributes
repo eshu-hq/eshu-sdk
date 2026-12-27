@@ -1,0 +1,2 @@
+# Gzip schema bundles are binary: no diff, no EOL conversion, no line census.
+*.gz binary
