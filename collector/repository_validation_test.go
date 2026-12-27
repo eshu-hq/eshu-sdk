@@ -67,6 +67,50 @@ func TestRepositoryImportsMapAdmitsSymbolNamesToFilePaths(t *testing.T) {
 	}
 }
 
+func TestRepositoryImportsMapTypedNilParityWithWireNull(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		name    string
+		payload map[string]any
+	}{
+		{
+			name: "typed-nil map path value",
+			payload: map[string]any{
+				"imports_map": map[string]any{"sym": map[string]any(nil)},
+			},
+		},
+		{
+			name: "typed-nil string-map path value",
+			payload: map[string]any{
+				"imports_map": map[string]any{"sym": map[string]string(nil)},
+			},
+		},
+		{
+			name: "typed-nil string slice as imports_map",
+			payload: map[string]any{
+				"imports_map": []string(nil),
+			},
+		},
+		{
+			name: "typed-nil any slice as imports_map",
+			payload: map[string]any{
+				"imports_map": []any(nil),
+			},
+		},
+	}
+
+	for _, tc := range cases {
+		tc := tc
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			if err := validateFactPayload(testRepositoryFact("repository", "1.0.0", tc.payload)); err != nil {
+				t.Fatalf("validateFactPayload(%s) error = %v, want nil (wire null parity)", tc.name, err)
+			}
+		})
+	}
+}
+
 func TestRepositoryImportsMapFailsClosedOnUnsafeShapesAndScopes(t *testing.T) {
 	t.Parallel()
 
@@ -106,6 +150,22 @@ func TestRepositoryImportsMapFailsClosedOnUnsafeShapesAndScopes(t *testing.T) {
 			schema: "1.0.0",
 			payload: map[string]any{
 				"imports_map": "not-a-map",
+			},
+		},
+		{
+			name:   "non-nil empty slice imports_map",
+			kind:   "repository",
+			schema: "1.0.0",
+			payload: map[string]any{
+				"imports_map": []string{},
+			},
+		},
+		{
+			name:   "non-nil empty map path value",
+			kind:   "repository",
+			schema: "1.0.0",
+			payload: map[string]any{
+				"imports_map": map[string]any{"sym": map[string]any{}},
 			},
 		},
 		{

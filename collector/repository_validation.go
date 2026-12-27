@@ -4,6 +4,7 @@
 package collector
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"regexp"
@@ -80,23 +81,37 @@ func validateRepositoryImportsMapPaths(value any) error {
 	}
 }
 
+// isKnownNonObject mirrors isKnownNonString: typed-nil slices marshal to JSON
+// null (which validateRepositoryImportsMap admits), so they return false and
+// defer to the canonical wire check rather than diverging natively.
 func isKnownNonObject(value any) bool {
-	switch value.(type) {
-	case string, bool, []any, []string,
+	switch typed := value.(type) {
+	case string, bool, json.Number,
 		float64, float32, int, int8, int16, int32, int64,
 		uint, uint8, uint16, uint32, uint64:
 		return true
+	case []any:
+		return typed != nil
+	case []string:
+		return typed != nil
 	default:
 		return false
 	}
 }
 
+// isKnownNonSlice mirrors isKnownNonString: typed-nil maps marshal to JSON
+// null (which validateRepositoryImportsMapPaths admits), so they return false
+// and defer to the canonical wire check rather than diverging natively.
 func isKnownNonSlice(value any) bool {
-	switch value.(type) {
-	case string, bool, map[string]any, map[string]string,
+	switch typed := value.(type) {
+	case string, bool, json.Number,
 		float64, float32, int, int8, int16, int32, int64,
 		uint, uint8, uint16, uint32, uint64:
 		return true
+	case map[string]any:
+		return typed != nil
+	case map[string]string:
+		return typed != nil
 	default:
 		return false
 	}
