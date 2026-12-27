@@ -13,7 +13,7 @@ import (
 // versionTerm matches one Terraform version-constraint term: an optional
 // operator, an optional "v", one to three numeric components, and optional
 // pre-release and build suffixes.
-var versionTerm = regexp.MustCompile(`^(=|!=|>=|<=|>|<|~>)?\s*v?(0|[1-9][0-9]*)(?:\.(0|[1-9][0-9]*))?(?:\.(0|[1-9][0-9]*))?(-[0-9a-z.-]+)?(?:\+[0-9a-z.-]+)?$`)
+var versionTerm = regexp.MustCompile(`^(=|!=|>=|<=|>|<|~>)?\s*v?(0|[1-9][0-9]*)(?:\.(0|[1-9][0-9]*))?(?:\.(0|[1-9][0-9]*))?(-[0-9a-z-]+(?:\.[0-9a-z-]+)*)?(?:\+[0-9a-z-]+(?:\.[0-9a-z-]+)*)?$`)
 
 // ParseMajorVersion extracts the single provider major version that a version
 // or version constraint pins. It returns (major, true) only when every

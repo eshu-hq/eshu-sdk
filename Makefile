@@ -117,8 +117,8 @@ shape:
 	bash scripts/ci/test-runtimecontract-depguard.sh
 	bash scripts/ci/test-parsercontract-depguard.sh
 	bash scripts/ci/test-terraformschema-depguard.sh
-	bash scripts/ci/test-package-terraform-schemas.sh
-	bash scripts/ci/test-file-cap-binary.sh
+	bash scripts/test-package-terraform-schemas.sh
+	bash scripts/dev/test-file-cap-binary.sh
 
 actionlint:
 	actionlint -no-color .github/workflows/*.yml

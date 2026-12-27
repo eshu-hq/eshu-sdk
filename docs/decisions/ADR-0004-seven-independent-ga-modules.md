@@ -90,7 +90,7 @@ directive, or build-time import of Eshu core or a sibling `eshu-sdk` module.
   keeps the closure stdlib-only and CGO-free.
 - `scripts/dev/check-file-cap.sh` skips `*.gz` (binary in `.gitattributes`):
   compressed bytes contain newline bytes that are not lines.
-  `scripts/ci/test-file-cap-binary.sh` proves the exemption and that text
+  `scripts/dev/test-file-cap-binary.sh` proves the exemption and that text
   files stay capped.
 - A seventh tag line joins the CI, coverage floor (90.0), Dependabot, and
   release verification matrix, and a quarterly

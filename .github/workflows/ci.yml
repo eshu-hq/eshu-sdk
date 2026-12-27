@@ -108,9 +108,9 @@ jobs:
       - name: Terraformschema dependency guard (seeded RED/GREEN)
         run: bash scripts/ci/test-terraformschema-depguard.sh
       - name: Terraform schema packaging guard (sibling majors, fail-closed)
-        run: bash scripts/ci/test-package-terraform-schemas.sh
+        run: bash scripts/test-package-terraform-schemas.sh
       - name: File-cap gzip exemption (seeded RED/GREEN)
-        run: bash scripts/ci/test-file-cap-binary.sh
+        run: bash scripts/dev/test-file-cap-binary.sh
 
   ci-complete:
     if: always()

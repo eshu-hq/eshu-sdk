@@ -9,7 +9,7 @@
 #   SEED   with the exemption removed, the same .json.gz fails, proving the
 #          GREEN case exercises the exemption rather than passing by accident
 #
-# Run: bash scripts/ci/test-file-cap-binary.sh
+# Run: bash scripts/dev/test-file-cap-binary.sh
 
 set -euo pipefail
 

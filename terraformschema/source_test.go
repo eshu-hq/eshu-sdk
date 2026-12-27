@@ -124,7 +124,7 @@ func TestParseMajorVersion(t *testing.T) {
 	for _, in := range []string{
 		"", "   ", ">= 5.0", "~> 5", ">= 5.0, < 7.0", "< 6.0", "<= 6.1", "!= 5.0",
 		"5.x", "latest", "~>", ">= 6.0, < 5.0", ">= 5.0, < 6.0.0-beta", "< 0.0.0",
-		"5..0", "1.2.3.4", "abc, 5.0.0",
+		"5..0", "5.0.0-.", "5.0.0-..", "5.0.0+.", "1.2.3.4", "abc, 5.0.0",
 	} {
 		if got, found := ParseMajorVersion(in); found {
 			t.Errorf("ParseMajorVersion(%q) = %d,true want false", in, got)

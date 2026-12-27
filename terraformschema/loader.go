@@ -13,6 +13,7 @@ import (
 	"io/fs"
 	"os"
 	"path"
+	"path/filepath"
 	"strings"
 
 	"github.com/eshu-hq/eshu-sdk/terraformschema/internal/bundle"
@@ -28,7 +29,19 @@ const maxDecompressedBytes = 64 << 20
 // file does not exist or carries no provider schemas, and a wrapped error when
 // the file cannot be read, decompressed or decoded.
 func LoadProviderSchema(schemaPath string) (*ProviderSchemaInfo, error) {
-	data, err := os.ReadFile(schemaPath) // #nosec G304 -- caller-chosen schema path; read-only
+	if strings.TrimSpace(schemaPath) == "" {
+		return nil, nil
+	}
+	clean := filepath.Clean(schemaPath)
+	root, err := os.OpenRoot(filepath.Dir(clean))
+	if err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("read schema %q: %w", schemaPath, err)
+	}
+	defer func() { _ = root.Close() }()
+	data, err := root.ReadFile(filepath.Base(clean))
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
 			return nil, nil

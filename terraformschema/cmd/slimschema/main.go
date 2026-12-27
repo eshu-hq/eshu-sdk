@@ -122,7 +122,13 @@ func pack(o options) (string, error) {
 }
 
 func readRaw(path string) ([]byte, error) {
-	f, err := os.Open(path) // #nosec G304 -- operator-chosen input file
+	clean := filepath.Clean(path)
+	root, err := os.OpenRoot(filepath.Dir(clean))
+	if err != nil {
+		return nil, fmt.Errorf("open raw schema: %w", err)
+	}
+	defer func() { _ = root.Close() }()
+	f, err := root.Open(filepath.Base(clean))
 	if err != nil {
 		return nil, fmt.Errorf("open raw schema: %w", err)
 	}
@@ -147,7 +153,7 @@ func readRaw(path string) ([]byte, error) {
 }
 
 func readIndex(dir string) ([]bundle.Entry, error) {
-	data, err := os.ReadFile(filepath.Join(dir, bundle.IndexFile)) // #nosec G304 -- operator-chosen bundle dir
+	data, err := fs.ReadFile(os.DirFS(dir), bundle.IndexFile)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, nil
 	}
@@ -172,9 +178,6 @@ func writeAtomic(dir, name string, data []byte) error {
 	}
 	if err := tmp.Close(); err != nil {
 		return fmt.Errorf("close %s: %w", name, err)
-	}
-	if err := os.Chmod(tmpName, 0o644); err != nil { // #nosec G302 -- committed, world-readable bundle
-		return fmt.Errorf("chmod %s: %w", name, err)
 	}
 	if err := os.Rename(tmpName, filepath.Join(dir, name)); err != nil {
 		return fmt.Errorf("rename %s: %w", name, err)

@@ -14,11 +14,11 @@
 #   OVERRIDE --version packages without a lock file
 #   USAGE   --version with several ids exits 2
 #
-# Run: bash scripts/ci/test-package-terraform-schemas.sh
+# Run: bash scripts/test-package-terraform-schemas.sh
 
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PACKAGE="$ROOT/scripts/package_terraform_schemas.sh"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
