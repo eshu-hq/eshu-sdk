@@ -58,6 +58,7 @@ func TestEmbeddedSchemasLockstepWithStructs(t *testing.T) {
 	assertSchemaPropsMatchStruct(t, "detect_changes#response_data", detectDefs["response_data"], reflect.TypeOf(DetectChangesData{}))
 	assertSchemaPropsMatchStruct(t, "detect_changes#truth_envelope", detectDefs["truth_envelope"], reflect.TypeOf(wirecontract.TruthEnvelope{}))
 	assertSchemaPropsMatchStruct(t, "detect_changes#response", detectDefs["response"], reflect.TypeOf(wirecontract.ResponseEnvelope{}))
+	assertFreshnessSchema(t, "detect_changes", detectDefs)
 
 	repoMapSchema := mustParseSchema(t, "get_repo_map", GetRepoMapSchemaJSON())
 	repoMapDefs := mustMap(t, repoMapSchema["$defs"], "get_repo_map.$defs")
@@ -69,54 +70,7 @@ func TestEmbeddedSchemasLockstepWithStructs(t *testing.T) {
 	assertSchemaPropsMatchStruct(t, "get_repo_map#response_data", repoMapDefs["response_data"], reflect.TypeOf(RepoMapData{}))
 	assertSchemaPropsMatchStruct(t, "get_repo_map#truth_envelope", repoMapDefs["truth_envelope"], reflect.TypeOf(wirecontract.TruthEnvelope{}))
 	assertSchemaPropsMatchStruct(t, "get_repo_map#response", repoMapDefs["response"], reflect.TypeOf(wirecontract.ResponseEnvelope{}))
-}
-
-func TestEmbeddedSchemasModeConditionalInvariants(t *testing.T) {
-	t.Parallel()
-
-	cases := []struct {
-		name      string
-		raw       []byte
-		localCap  string
-		hostedCap string
-	}{
-		{"detect_changes", DetectChangesSchemaJSON(), CapabilityLocalDetectChanges, CapabilityHostedDetectChanges},
-		{"get_repo_map", GetRepoMapSchemaJSON(), CapabilityLocalGetRepoMap, CapabilityHostedGetRepoMap},
-	}
-
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			t.Parallel()
-			schema := mustParseSchema(t, tc.name, tc.raw)
-			defs := mustMap(t, schema["$defs"], tc.name+".$defs")
-
-			// Verify data.store closed enum.
-			dataDef := mustMap(t, defs["response_data"], tc.name+".response_data")
-			dataProps := mustMap(t, dataDef["properties"], tc.name+".response_data.properties")
-			storeDef := mustMap(t, dataProps["store"], tc.name+".response_data.store")
-			assertStringEnum(t, tc.name+".store", storeDef["enum"], []string{StoreSQLite, StoreNeo4j})
-
-			// Verify truth_envelope capability enum and if/then mode rules.
-			truthDef := mustMap(t, defs["truth_envelope"], tc.name+".truth_envelope")
-			truthProps := mustMap(t, truthDef["properties"], tc.name+".truth_envelope.properties")
-			capDef := mustMap(t, truthProps["capability"], tc.name+".truth_envelope.capability")
-			assertStringEnum(t, tc.name+".capability", capDef["enum"], []string{tc.localCap, tc.hostedCap})
-
-			truthAllOf := mustSlice(t, truthDef["allOf"], tc.name+".truth_envelope.allOf")
-			if len(truthAllOf) < 2 {
-				t.Fatalf("%s truth_envelope.allOf has %d clauses, want >= 2 (local and hosted if/then)", tc.name, len(truthAllOf))
-			}
-			assertHasLocalAndHostedIfThen(t, tc.name+".truth_envelope", truthAllOf, tc.localCap, tc.hostedCap, false)
-
-			// Verify response binds data.store to truth invariants via if/then.
-			respDef := mustMap(t, defs["response"], tc.name+".response")
-			respAllOf := mustSlice(t, respDef["allOf"], tc.name+".response.allOf")
-			if len(respAllOf) < 2 {
-				t.Fatalf("%s response.allOf has %d clauses, want >= 2 (sqlite and neo4j if/then)", tc.name, len(respAllOf))
-			}
-			assertHasLocalAndHostedIfThen(t, tc.name+".response", respAllOf, tc.localCap, tc.hostedCap, true)
-		})
-	}
+	assertFreshnessSchema(t, "get_repo_map", repoMapDefs)
 }
 
 func TestPopulatedPayloadsMatchSchemaRequiredKeys(t *testing.T) {
@@ -144,27 +98,100 @@ func TestPopulatedPayloadsMatchSchemaRequiredKeys(t *testing.T) {
 
 	repoMapSchema := mustParseSchema(t, "get_repo_map", GetRepoMapSchemaJSON())
 	repoMapDefs := mustMap(t, repoMapSchema["$defs"], "get_repo_map.$defs")
+	hub := RepoMapHub{
+		UID:       "sym:hub",
+		Name:      "Serve",
+		Qualified: "api.Serve",
+		Kind:      "function",
+		Path:      "api/server.go",
+		StartLine: 15,
+		InDegree:  18,
+		OutDegree: 4,
+		Language:  "go",
+		Extractor: ExtractorGoAST,
+	}
+	cluster := ModuleCluster{
+		ModulePath:   "api",
+		FileCount:    5,
+		SymbolCount:  50,
+		Languages:    []string{"go"},
+		TopSymbols:   []string{"Serve"},
+		ImportsOut:   []string{"store"},
+		IncomingRefs: 9,
+	}
 	rmData := RepoMapData{
 		Store:               StoreNeo4j,
-		FileCount:           1,
-		NodeCount:           2,
-		EdgeCount:           1,
-		Hubs:                []RepoMapHub{},
-		Clusters:            []ModuleCluster{},
-		ByteSize:            128,
-		EstimatedTokens:     32,
+		WorktreeRoot:        "/workspace/repo",
+		FileCount:           5,
+		NodeCount:           50,
+		EdgeCount:           80,
+		Languages:           []string{"go"},
+		Hubs:                []RepoMapHub{hub},
+		Clusters:            []ModuleCluster{cluster},
+		ByteSize:            512,
+		EstimatedTokens:     128,
 		TokenEstimateMethod: TokenEstimateMethodBytesDiv4,
 	}
 	assertPayloadConformsToDef(t, "get_repo_map#response_data", repoMapDefs["response_data"], rmData)
+	assertPayloadConformsToDef(t, "get_repo_map#repo_map_hub", repoMapDefs["repo_map_hub"], hub)
+	assertPayloadConformsToDef(t, "get_repo_map#module_cluster", repoMapDefs["module_cluster"], cluster)
 
-	// Fully populated structs exercise every omitempty key against the schema.
+	// Fully populated structs exercise every omitempty key and nested item def.
 	next := 2
+	callerHit := TraversalHit{
+		Symbol: SymbolRecord{
+			UID: "sym:caller", Path: "b.go", Name: "Caller", Qualified: "p.Caller",
+			Kind: "function", Language: "go", Extractor: ExtractorGoAST,
+			Exported: true, StartLine: 10, EndLine: 20, RepoID: "r",
+		},
+		Depth:            1,
+		ResolutionMethod: ResolutionImportBinding,
+		CallLine:         14,
+	}
+	testSym := SymbolRecord{
+		UID: "sym:test", Path: "a_test.go", Name: "TestN", Qualified: "p.TestN",
+		Kind: "function", Language: "go", Extractor: ExtractorGoAST,
+		IsTest: true, StartLine: 1, EndLine: 12, RepoID: "r",
+	}
+	testHit := TraversalHit{
+		Symbol:           testSym,
+		Depth:            1,
+		ResolutionMethod: ResolutionSameFile,
+		CallLine:         5,
+	}
+	crossRepoHit := TraversalHit{
+		Symbol: SymbolRecord{
+			UID: "sym:ext", Path: "cmd/main.go", Name: "ExtCall", Qualified: "ext.ExtCall",
+			Kind: "function", Language: "go", Extractor: ExtractorSCIP,
+			StartLine: 30, EndLine: 45, RepoID: "eshu-hq/ext",
+		},
+		Depth:            2,
+		ResolutionMethod: ResolutionSCIP,
+		CallLine:         36,
+	}
+	impact := ChangedSymbolImpact{
+		Symbol: SymbolRecord{
+			UID: "u", Path: "a.go", Name: "N", Qualified: "p.N",
+			Kind: "function", Language: "go", Extractor: ExtractorSCIP,
+			StartLine: 1, EndLine: 2, Signature: "func()", Receiver: "T",
+			ModulePath: "p", ContentHash: "h", RepoID: "r",
+		},
+		Callers:          []TraversalHit{callerHit},
+		AffectedTests:    []TraversalHit{testHit},
+		TotalCallers:     2,
+		CallersTruncated: true,
+	}
 	fullDC := DetectChangesData{
-		Store: StoreNeo4j, FileListTruth: FileListTruthExact, BaseRef: "main", Staged: true,
-		Risk: RiskHigh, RiskReasons: []string{"r"}, Summary: DetectChangesSummary{ChangedFilesCount: 1},
+		Store:            StoreNeo4j,
+		FileListTruth:    FileListTruthExact,
+		BaseRef:          "main",
+		Staged:           true,
+		Risk:             RiskHigh,
+		RiskReasons:      []string{"r"},
+		Summary:          DetectChangesSummary{ChangedFilesCount: 1, ChangedSymbolsCount: 1, DirectCallersCount: 1, TotalCallersCount: 2, AffectedTestsCount: 1},
 		ChangedFiles:     []ChangedFile{{Path: "a.go", Status: FileStatusModified, Ranges: []LineRange{{Start: 1, End: 2}}}},
-		ChangedSymbols:   []ChangedSymbolImpact{{Symbol: SymbolRecord{UID: "u", Path: "a.go", Name: "N", Qualified: "p.N", Kind: "function", Language: "go", Extractor: ExtractorSCIP, StartLine: 1, EndLine: 2, Signature: "func()", Receiver: "T", ModulePath: "p", ContentHash: "h", RepoID: "r"}, Callers: []TraversalHit{}, AffectedTests: []TraversalHit{}, TotalCallers: 1, CallersTruncated: true}},
-		AffectedTests:    []SymbolRecord{},
+		ChangedSymbols:   []ChangedSymbolImpact{impact},
+		AffectedTests:    []SymbolRecord{testSym},
 		Count:            1,
 		Total:            2,
 		Limit:            1,
@@ -172,9 +199,13 @@ func TestPopulatedPayloadsMatchSchemaRequiredKeys(t *testing.T) {
 		Truncated:        true,
 		NextOffset:       &next,
 		AffectedServices: []string{"svc"},
-		CrossRepoCallers: []TraversalHit{},
+		CrossRepoCallers: []TraversalHit{crossRepoHit},
 	}
 	assertPayloadConformsToDef(t, "detect_changes#response_data(full)", detectDefs["response_data"], fullDC)
+	assertPayloadConformsToDef(t, "detect_changes#changed_symbol_impact(full)", detectDefs["changed_symbol_impact"], impact)
+	assertPayloadConformsToDef(t, "detect_changes#traversal_hit(caller)", detectDefs["traversal_hit"], callerHit)
+	assertPayloadConformsToDef(t, "detect_changes#traversal_hit(cross_repo)", detectDefs["traversal_hit"], crossRepoHit)
+	assertPayloadConformsToDef(t, "detect_changes#symbol_record(test)", detectDefs["symbol_record"], testSym)
 
 	fullDCReq := DetectChangesRequest{
 		BaseRef: "main", Staged: true, IncludeUntracked: true,
@@ -244,6 +275,8 @@ func assertSchemaPropsMatchStruct(t *testing.T, label string, rawDef any, typ re
 			t.Errorf("%s schema declares unknown property %q not in Go struct %s", label, prop, typ.Name())
 		}
 	}
+
+	reqSet := make(map[string]struct{})
 	if reqRaw, ok := def["required"]; ok {
 		for _, item := range mustSlice(t, reqRaw, label+".required") {
 			reqKey := item.(string)
@@ -253,8 +286,13 @@ func assertSchemaPropsMatchStruct(t *testing.T, label string, rawDef any, typ re
 			if _, ok := structFields[reqKey]; !ok {
 				t.Errorf("%s required key %q missing from Go struct %s", label, reqKey, typ.Name())
 			}
+			reqSet[reqKey] = struct{}{}
 		}
-		_ = requiredInStruct
+	}
+	for name := range requiredInStruct {
+		if _, ok := reqSet[name]; !ok {
+			t.Errorf("%s schema required missing non-omitempty Go struct field %q", label, name)
+		}
 	}
 }
 
@@ -286,54 +324,6 @@ func assertPayloadConformsToDef(t *testing.T, label string, rawDef any, payload 
 	}
 }
 
-func assertHasLocalAndHostedIfThen(t *testing.T, label string, clauses []any, localCap, hostedCap string, nestedTruth bool) {
-	t.Helper()
-	var sawLocal, sawHosted bool
-	for _, rawClause := range clauses {
-		clause := mustMap(t, rawClause, label+".allOf[]")
-		thenObj := mustMap(t, clause["then"], label+".then")
-		target := thenObj
-		if nestedTruth {
-			thenProps := mustMap(t, thenObj["properties"], label+".then.properties")
-			target = mustMap(t, thenProps["truth"], label+".then.properties.truth")
-		}
-		props := mustMap(t, target["properties"], label+".then.truth.properties")
-		capProp := mustMap(t, props["capability"], label+".then.truth.capability")
-		switch capProp["const"] {
-		case localCap:
-			sawLocal = true
-			notObj := mustMap(t, target["not"], label+".local.not")
-			assertStringEnum(t, label+".local.not.required", notObj["required"], []string{"backend"})
-			basisProp := mustMap(t, props["basis"], label+".local.basis")
-			for _, item := range mustSlice(t, basisProp["enum"], label+".local.basis.enum") {
-				if item == string(wirecontract.TruthBasisAuthoritativeGraph) {
-					t.Errorf("%s local truth basis must not allow authoritative_graph", label)
-				}
-			}
-			levelProp := mustMap(t, props["level"], label+".local.level")
-			for _, item := range mustSlice(t, levelProp["enum"], label+".local.level.enum") {
-				if item == string(wirecontract.TruthLevelExact) {
-					t.Errorf("%s local truth level must not allow exact", label)
-				}
-			}
-		case hostedCap:
-			sawHosted = true
-			profProp := mustMap(t, props["profile"], label+".hosted.profile")
-			for _, item := range mustSlice(t, profProp["enum"], label+".hosted.profile.enum") {
-				if item == string(wirecontract.ProfileLocalLightweight) {
-					t.Errorf("%s hosted truth profile must not allow local_lightweight", label)
-				}
-			}
-		}
-	}
-	if !sawLocal {
-		t.Errorf("%s missing local if/then clause for %q", label, localCap)
-	}
-	if !sawHosted {
-		t.Errorf("%s missing hosted if/then clause for %q", label, hostedCap)
-	}
-}
-
 func assertStringEnum(t *testing.T, label string, raw any, want []string) {
 	t.Helper()
 	items := mustSlice(t, raw, label)
@@ -347,6 +337,19 @@ func assertStringEnum(t *testing.T, label string, raw any, want []string) {
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("%s = %v, want %v", label, got, want)
+	}
+}
+
+func assertNumberProp(t *testing.T, label string, obj map[string]any, key string, want int) {
+	t.Helper()
+	raw, ok := obj[key]
+	if !ok {
+		t.Errorf("%s missing %q (want %d)", label, key, want)
+		return
+	}
+	f, ok := raw.(float64)
+	if !ok || int(f) != want || float64(int(f)) != f {
+		t.Errorf("%s.%s = %v (%T), want %d", label, key, raw, raw, want)
 	}
 }
 

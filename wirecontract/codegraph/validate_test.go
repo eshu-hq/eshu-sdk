@@ -66,6 +66,18 @@ func TestValidateDetectChangesRequest(t *testing.T) {
 		{name: "excessive offset", req: DetectChangesRequest{Offset: MaxDetectChangesOffset + 1}},
 		{name: "too many fields", req: DetectChangesRequest{Fields: tooManyFields}},
 		{name: "blank field entry", req: DetectChangesRequest{Fields: []string{"risk", "   "}}},
+		{name: "base_ref option injection long flag", req: DetectChangesRequest{BaseRef: "--exec=id"}},
+		{name: "base_ref option injection short flag", req: DetectChangesRequest{BaseRef: "-c"}},
+		{name: "base_ref leading space option injection", req: DetectChangesRequest{BaseRef: " -c"}},
+		{name: "base_ref newline control char", req: DetectChangesRequest{BaseRef: "main\n--foo"}},
+		{name: "base_ref embedded space", req: DetectChangesRequest{BaseRef: "a b"}},
+		{name: "base_ref DEL control char", req: DetectChangesRequest{BaseRef: "\x7f"}},
+		{name: "base_ref NUL control char", req: DetectChangesRequest{BaseRef: "main\x00"}},
+		{name: "commit_range option injection long flag", req: DetectChangesRequest{CommitRange: "--exec=id"}},
+		{name: "commit_range option injection short flag", req: DetectChangesRequest{CommitRange: "-c"}},
+		{name: "commit_range newline control char", req: DetectChangesRequest{CommitRange: "main\n--foo"}},
+		{name: "commit_range embedded space", req: DetectChangesRequest{CommitRange: "a b"}},
+		{name: "commit_range DEL control char", req: DetectChangesRequest{CommitRange: "a..b\x7f"}},
 		{name: "changed_file empty path", req: DetectChangesRequest{ChangedFiles: []ChangedFile{{Path: " ", Status: FileStatusModified}}}},
 		{name: "changed_file bad status", req: DetectChangesRequest{ChangedFiles: []ChangedFile{{Path: "a.go", Status: "copied"}}}},
 		{name: "changed_file start < 1", req: DetectChangesRequest{ChangedFiles: []ChangedFile{{Path: "a.go", Status: FileStatusModified, Ranges: []LineRange{{Start: 0, End: 2}}}}}},
@@ -215,6 +227,7 @@ func TestValidateTruthEnvelopesValid(t *testing.T) {
 			}
 			hostedNoBackend := newValidHostedTruth(vc.hostedCap)
 			hostedNoBackend.Backend = ""
+			hostedNoBackend.Freshness.State = wirecontract.FreshnessStale
 			hostedNoBackend.Freshness.Cause = wirecontract.FreshnessCauseReducerBacklog
 			if err := vc.fn(hostedNoBackend, StoreNeo4j); err != nil {
 				t.Errorf("hosted valid with empty backend and valid freshness cause failed: %v", err)
@@ -290,7 +303,14 @@ func TestValidateTruthEnvelopesRejectsInvalid(t *testing.T) {
 				}()},
 				{name: "invalid freshness cause", store: StoreSQLite, truth: func() *wirecontract.TruthEnvelope {
 					tr := newValidLocalTruth(vc.localCap)
+					tr.Freshness.State = wirecontract.FreshnessStale
 					tr.Freshness.Cause = wirecontract.FreshnessCause("made_up_cause")
+					return tr
+				}()},
+				{name: "fresh state forbids non-empty freshness cause", store: StoreSQLite, truth: func() *wirecontract.TruthEnvelope {
+					tr := newValidLocalTruth(vc.localCap)
+					tr.Freshness.State = wirecontract.FreshnessFresh
+					tr.Freshness.Cause = wirecontract.FreshnessCauseReducerBacklog
 					return tr
 				}()},
 			}

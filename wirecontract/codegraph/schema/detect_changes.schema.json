@@ -18,7 +18,7 @@
       "additionalProperties": false,
       "required": ["path", "status", "ranges"],
       "properties": {
-        "path": { "type": "string", "minLength": 1 },
+        "path": { "type": "string", "minLength": 1, "pattern": "\\S" },
         "status": {
           "type": "string",
           "enum": ["added", "modified", "deleted", "renamed", "untracked"]
@@ -244,7 +244,11 @@
         "max_callers_per_symbol": { "type": "integer", "default": 15, "minimum": 1, "maximum": 50 },
         "limit": { "type": "integer", "default": 50, "minimum": 1, "maximum": 200 },
         "offset": { "type": "integer", "default": 0, "minimum": 0, "maximum": 10000 },
-        "fields": { "type": "array", "maxItems": 64, "items": { "type": "string" } },
+        "fields": {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "type": "string", "minLength": 1, "pattern": "\\S" }
+        },
         "repo_id": { "type": "string" },
         "changed_files": {
           "type": "array",
@@ -315,6 +319,80 @@
           },
           "then": {
             "properties": {
+              "data": {
+                "properties": {
+                  "changed_symbols": {
+                    "items": {
+                      "properties": {
+                        "symbol": {
+                          "properties": {
+                            "extractor": {
+                              "enum": ["go_ast", "tree_sitter", "lexical"]
+                            }
+                          }
+                        },
+                        "callers": {
+                          "items": {
+                            "properties": {
+                              "resolution_method": {
+                                "enum": [
+                                  "same_file",
+                                  "import_binding",
+                                  "scope_unique_name",
+                                  "repo_unique_name"
+                                ]
+                              },
+                              "symbol": {
+                                "properties": {
+                                  "extractor": {
+                                    "enum": ["go_ast", "tree_sitter", "lexical"]
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "affected_tests": {
+                          "items": {
+                            "properties": {
+                              "resolution_method": {
+                                "enum": [
+                                  "same_file",
+                                  "import_binding",
+                                  "scope_unique_name",
+                                  "repo_unique_name"
+                                ]
+                              },
+                              "symbol": {
+                                "properties": {
+                                  "extractor": {
+                                    "enum": ["go_ast", "tree_sitter", "lexical"]
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "affected_tests": {
+                    "items": {
+                      "properties": {
+                        "extractor": {
+                          "enum": ["go_ast", "tree_sitter", "lexical"]
+                        }
+                      }
+                    }
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    { "required": ["affected_services"] },
+                    { "required": ["cross_repo_callers"] }
+                  ]
+                }
+              },
               "truth": {
                 "properties": {
                   "profile": { "const": "local_lightweight" },

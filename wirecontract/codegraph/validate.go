@@ -32,6 +32,12 @@ func ValidateDetectChangesRequest(req DetectChangesRequest) error {
 	if req.Offset < 0 || req.Offset > MaxDetectChangesOffset {
 		return fmt.Errorf("%w: offset %d out of range [0, %d]", ErrInvalidArgument, req.Offset, MaxDetectChangesOffset)
 	}
+	if err := validateGitRef("base_ref", req.BaseRef); err != nil {
+		return err
+	}
+	if err := validateGitRef("commit_range", req.CommitRange); err != nil {
+		return err
+	}
 	if err := validateFields(req.Fields); err != nil {
 		return err
 	}
@@ -68,6 +74,22 @@ func ValidateDetectChangesTruth(truth *wirecontract.TruthEnvelope, store string)
 // get_repo_map across local SQLite and hosted Neo4j modes.
 func ValidateRepoMapTruth(truth *wirecontract.TruthEnvelope, store string) error {
 	return validateTruth(truth, store, CapabilityLocalGetRepoMap, CapabilityHostedGetRepoMap)
+}
+
+func validateGitRef(field, value string) error {
+	trimmed := strings.TrimSpace(value)
+	if trimmed == "" {
+		return nil
+	}
+	if strings.HasPrefix(trimmed, "-") {
+		return fmt.Errorf("%w: %s must not start with '-'", ErrInvalidArgument, field)
+	}
+	for _, r := range trimmed {
+		if r <= 0x20 || r == 0x7f {
+			return fmt.Errorf("%w: %s contains disallowed whitespace or control character", ErrInvalidArgument, field)
+		}
+	}
+	return nil
 }
 
 func validateFields(fields []string) error {
@@ -173,6 +195,9 @@ func validateFreshness(f wirecontract.TruthFreshness) error {
 	case wirecontract.FreshnessFresh, wirecontract.FreshnessStale, wirecontract.FreshnessBuilding, wirecontract.FreshnessUnavailable:
 	default:
 		return fmt.Errorf("%w: invalid freshness.state %q", ErrInvalidTruth, f.State)
+	}
+	if f.State == wirecontract.FreshnessFresh && f.Cause != "" {
+		return fmt.Errorf("%w: freshness.state %q must not carry freshness.cause %q", ErrInvalidTruth, f.State, f.Cause)
 	}
 	if f.Cause != "" && !wirecontract.ValidFreshnessCause(f.Cause) {
 		return fmt.Errorf("%w: invalid freshness.cause %q", ErrInvalidTruth, f.Cause)
