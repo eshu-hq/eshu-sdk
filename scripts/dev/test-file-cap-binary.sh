@@ -53,7 +53,7 @@ seed_gz "$repo/bundle.json.gz"
 if run_cap "$repo"; then
   pass "GREEN .json.gz with 500+ newline bytes is exempt"
 else
-  fail "GREEN .json.gz should be exempt (see $repo.out)"
+  fail "GREEN .json.gz should be exempt ($(cat "$repo.out"))"
 fi
 
 expect_red() {
@@ -66,7 +66,7 @@ expect_red() {
   elif grep -qF "$name" "$repo.out"; then
     pass "RED $label: $name with $count lines fails and is named"
   else
-    fail "RED $label: failed without naming $name (see $repo.out)"
+    fail "RED $label: failed without naming $name ($(cat "$repo.out"))"
   fi
 }
 expect_red text big.txt 500

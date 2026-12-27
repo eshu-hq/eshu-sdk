@@ -110,7 +110,9 @@ jobs:
       - name: Terraform schema packaging guard (sibling majors, fail-closed)
         run: bash scripts/test-package-terraform-schemas.sh
       - name: File-cap gzip exemption (seeded RED/GREEN)
-        run: bash scripts/dev/test-file-cap-binary.sh
+        run: |
+          command -v rg >/dev/null || (sudo apt-get update && sudo apt-get install --yes ripgrep)
+          bash scripts/dev/test-file-cap-binary.sh
 
   ci-complete:
     if: always()
