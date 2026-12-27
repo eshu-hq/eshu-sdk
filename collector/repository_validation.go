@@ -15,8 +15,8 @@ import (
 var repositorySchemaV1 = regexp.MustCompile(`^1\.[0-9]+\.[0-9]+$`)
 
 const (
-	repositoryFactKind       = "repository"
-	repositoryImportsMapKey  = "imports_map"
+	repositoryFactKind      = "repository"
+	repositoryImportsMapKey = "imports_map"
 )
 
 // validateRepositoryField admits the root imports_map field of version-1
