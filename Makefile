@@ -84,7 +84,7 @@ race:
 	cd wirecontract && bash ../scripts/ci/check-coverage.sh coverage.out $(COVERAGE_FLOOR_WIRECONTRACT)
 	cd runtimecontract && GOWORK=off $(GO) test -race ./... -count=1 -coverprofile=coverage.out
 	cd runtimecontract && bash ../scripts/ci/check-coverage.sh coverage.out $(COVERAGE_FLOOR_RUNTIMECONTRACT)
-	cd terraformschema && GOWORK=off CGO_ENABLED=0 $(GO) test -race ./... -count=1 -coverprofile=coverage.out
+	cd terraformschema && GOWORK=off $(GO) test -race ./... -count=1 -coverprofile=coverage.out
 	cd terraformschema && bash ../scripts/ci/check-coverage.sh coverage.out $(COVERAGE_FLOOR_TERRAFORMSCHEMA)
 
 coverage: race
