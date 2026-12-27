@@ -183,6 +183,13 @@
               ]
             },
             "next_check": { "type": "object" }
+          },
+          "if": {
+            "properties": { "state": { "const": "fresh" } },
+            "required": ["state"]
+          },
+          "then": {
+            "not": { "required": ["cause"] }
           }
         },
         "reason": { "type": "string" },
@@ -237,7 +244,10 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "base_ref": { "type": "string" },
+        "base_ref": {
+          "type": "string",
+          "pattern": "^$|^[^-\\u0000-\\u0020\\u007f][^\\u0000-\\u0020\\u007f]*$"
+        },
         "staged": { "type": "boolean", "default": false },
         "include_untracked": { "type": "boolean", "default": false },
         "max_depth": { "type": "integer", "default": 3, "minimum": 1, "maximum": 6 },
@@ -254,7 +264,10 @@
           "type": "array",
           "items": { "$ref": "#/$defs/changed_file" }
         },
-        "commit_range": { "type": "string" }
+        "commit_range": {
+          "type": "string",
+          "pattern": "^$|^[^-\\u0000-\\u0020\\u007f][^\\u0000-\\u0020\\u007f]*$"
+        }
       }
     },
     "response_data": {
@@ -279,7 +292,10 @@
       "properties": {
         "store": { "type": "string", "enum": ["sqlite", "neo4j"] },
         "file_list_truth": { "type": "string", "const": "exact" },
-        "base_ref": { "type": "string" },
+        "base_ref": {
+          "type": "string",
+          "pattern": "^$|^[^-\\u0000-\\u0020\\u007f][^\\u0000-\\u0020\\u007f]*$"
+        },
         "staged": { "type": "boolean" },
         "risk": { "type": "string", "enum": ["low", "medium", "high"] },
         "risk_reasons": { "type": "array", "items": { "type": "string" } },

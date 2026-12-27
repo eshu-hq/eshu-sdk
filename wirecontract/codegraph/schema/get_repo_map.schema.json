@@ -118,6 +118,13 @@
               ]
             },
             "next_check": { "type": "object" }
+          },
+          "if": {
+            "properties": { "state": { "const": "fresh" } },
+            "required": ["state"]
+          },
+          "then": {
+            "not": { "required": ["cause"] }
           }
         },
         "reason": { "type": "string" },

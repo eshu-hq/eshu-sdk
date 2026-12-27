@@ -77,14 +77,13 @@ func ValidateRepoMapTruth(truth *wirecontract.TruthEnvelope, store string) error
 }
 
 func validateGitRef(field, value string) error {
-	trimmed := strings.TrimSpace(value)
-	if trimmed == "" {
+	if value == "" {
 		return nil
 	}
-	if strings.HasPrefix(trimmed, "-") {
+	if strings.HasPrefix(value, "-") {
 		return fmt.Errorf("%w: %s must not start with '-'", ErrInvalidArgument, field)
 	}
-	for _, r := range trimmed {
+	for _, r := range value {
 		if r <= 0x20 || r == 0x7f {
 			return fmt.Errorf("%w: %s contains disallowed whitespace or control character", ErrInvalidArgument, field)
 		}
