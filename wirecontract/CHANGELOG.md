@@ -19,6 +19,18 @@ release approval: `wirecontract/vX.Y.Z`.
 
 ## [Unreleased]
 
+Preparing additive minor release `wirecontract/v0.3.0` (tag publication is
+owned separately after merge).
+
+### Added
+
+- New stdlib-only subpackage `wirecontract/codegraph` publishing canonical
+  DTOs, closed vocabularies (stores, extractors, risk levels, ADR #2222
+  resolution methods, capabilities, and parameter bounds), pure request and
+  mode-conditional `TruthEnvelope` validators (local SQLite vs hosted Neo4j),
+  and embedded Draft 2020-12 JSON Schemas (`DetectChangesSchemaJSON`,
+  `GetRepoMapSchemaJSON`) for `detect_changes` and `get_repo_map`.
+
 ## [0.2.0] - Prepared (unpublished)
 
 ### Added
