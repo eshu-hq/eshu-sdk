@@ -6,11 +6,14 @@
 // (get_repo_map) surfaces across both local SQLite and hosted Neo4j modes.
 //
 // It carries:
-//   - Canonical request and response DTOs pinned against vendored PR #13400
-//     local payload goldens (testdata/*_local_pr13400.json), with additive
-//     omitempty fields for hosted multi-repo impact (SymbolRecord.RepoID,
-//     DetectChangesRequest.ChangedFiles, DetectChangesRequest.CommitRange,
-//     DetectChangesData.AffectedServices, DetectChangesData.CrossRepoCallers).
+//   - Canonical request and response DTOs hand-transcribed from Eshu core
+//     PR #13400 local shapes (with self-consistency round-trip fixtures in
+//     testdata/*_local_pr13400.json; automated cross-repo core-pin parity is
+//     tracked in eshu-sdk#164 / eshu-mcp#159 once wirecontract/v0.3.0 is
+//     published), plus additive omitempty fields for hosted multi-repo impact
+//     (SymbolRecord.RepoID, DetectChangesRequest.ChangedFiles,
+//     DetectChangesRequest.CommitRange, DetectChangesData.AffectedServices,
+//     DetectChangesData.CrossRepoCallers).
 //   - Closed vocabulary constants for stores, extractors, risk levels,
 //     ADR #2222 resolution methods, capabilities, and parameter bounds.
 //   - Pure request and mode-conditional TruthEnvelope validators enforcing

@@ -25,10 +25,11 @@ type repoMapEnvelope struct {
 	Error *wirecontract.ErrorEnvelope `json:"error"`
 }
 
-// TestPR13400LocalPayloadGoldensRoundTripByteIdentical pins exact JSON wire
-// parity against vendored PR #13400 local payloads: DisallowUnknownFields
-// guarantees every golden key maps onto a struct field, and re-marshaling
-// matches the golden bytes verbatim.
+// TestPR13400LocalPayloadGoldensRoundTripByteIdentical verifies self-consistent
+// strict decode (DisallowUnknownFields) and byte-identical remarshal against
+// hand-transcribed PR #13400 local payload fixtures under testdata/. Automated
+// cross-repo core-pin parity is tracked in eshu-sdk#164 / eshu-mcp#159 once
+// wirecontract/v0.3.0 is published and imported by Eshu core.
 func TestPR13400LocalPayloadGoldensRoundTripByteIdentical(t *testing.T) {
 	t.Parallel()
 
