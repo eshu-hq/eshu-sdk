@@ -10,6 +10,10 @@ favor of `wirecontract/httpwire.EnvelopeMIME`), `wirecontract/v0.2.0`,
 at `v0.1.0`. Wave 0B (eshu-hq/eshu-sdk#159) adds `parsercontract`, prepared
 for `v0.1.0-rc.1` / `v0.1.0` (no tag cut yet; `v0.1.0` is cut only after
 Eshu core and `eshu-parser` are both green on the same release candidate).
+`wirecontract/v0.3.0` (eshu-hq/eshu-sdk#164, PR #165) is prepared on `main`
+with the stdlib-only `wirecontract/codegraph` subpackage (`detect_changes` and
+`get_repo_map` DTOs, validators, and dual local/hosted Draft 2020-12 JSON
+Schemas); tag publication runs separately through `.github/workflows/release.yml`.
 Earlier release-candidate tags (`-rc`) remain immutable on the repository and
 Go proxy for historical consumers. None of these tags qualifies a deployed
 consumer/core pair on its own: pin exact versions and verify consumer and
@@ -22,7 +26,7 @@ runtime gates before declaring a deployed pair accepted.
 | `github.com/eshu-hq/eshu/sdk/go/factschema@v0.2.0` | `github.com/eshu-hq/eshu-sdk/factschema` | `factschema/v0.2.0` (`factschema/packageidentity`, `refoverlay/v1` rename, AWS SSM doc fix) | `1.26.12` | `factschema/v0.1.0-rc.1`..`rc.30` |
 | n/a (new standalone pure-Go parser/core shared contract module; eshu-hq/eshu-sdk#159, ADR-0003) | `github.com/eshu-hq/eshu-sdk/parsercontract` | Prepared (unpublished): `v0.1.0-rc.1` / `v0.1.0` (tag `v0.1.0` only after core and `eshu-parser` are green on the same rc) | `1.26.12` | none yet |
 | n/a (new standalone zero-parser shared runtime, auth/session, truth, scope, and query contracts module; eshu-hq/eshu-sdk#143) | `github.com/eshu-hq/eshu-sdk/runtimecontract` | `runtimecontract/v0.1.0` (at `2ed3d06`, 2026-12-24) | `1.26.12` | `runtimecontract/v0.1.0-rc.1` |
-| `github.com/eshu-hq/eshu/sdk/go/apicontract` (legacy in-core wire shapes) | `github.com/eshu-hq/eshu-sdk/wirecontract` | `wirecontract/v0.2.0` (`NewRegistry`, deprecated `New` forwarder) | `1.26.12` | `wirecontract/v0.1.0-rc.1` |
+| `github.com/eshu-hq/eshu/sdk/go/apicontract` (legacy in-core wire shapes) | `github.com/eshu-hq/eshu-sdk/wirecontract` | `wirecontract/v0.2.0` (`NewRegistry`, deprecated `New` forwarder); `wirecontract/v0.3.0` prepared (`wirecontract/codegraph` DTOs, validators, dual local/hosted Draft 2020-12 JSON Schemas) | `1.26.12` | `wirecontract/v0.1.0-rc.1` |
 
 All new collectors, clients, parsers, and standalone services should import
 `github.com/eshu-hq/eshu-sdk/*`. The old and new import paths name different Go
