@@ -201,10 +201,20 @@ or string fail-closed:
   untyped `nil`.
 - `http_tokens` and `imds_http_tokens`: exact plain Go string `"required"` or
   `"optional"`, or untyped `nil`.
-- `secret_mount_count` and `dns_authorization_count`
-  (`gcp_cloud_resource.attributes`): non-negative whole numeric count (plain Go
+- `secret_mount_count`, `dns_authorization_count`
+  (`gcp_cloud_resource.attributes`), and `dockerfile_dropped_credentials`
+  (`file` `parsed_file_data`): non-negative whole numeric count (plain Go
   integer, finite non-negative whole float, non-negative integer `json.Number`)
   or untyped `nil`.
+
+For `repository` facts whose schema major is `1` (for example `1.0.0`), the
+validator admits the root `imports_map` object when its shape is strictly a
+map of source-code symbol names to arrays of repository-relative file path
+strings (or `null`). Symbol names can legitimately contain substrings such as
+`secret`, `password`, or `token` (for example `read_secret`), while every
+non-string path value, nested object, other fact kind, other schema major,
+nested path, and context-free `ValidateShareSafeKeys` / `IsSensitiveKeyName`
+call still fails closed.
 
 When a component manifest declares `payloadSchemaRef`, the in-tree host and
 `eshu component conform` additionally validate that fact's payload against the

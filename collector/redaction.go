@@ -104,6 +104,11 @@ var redactionSafePayloadKeys = map[string]struct{}{
 	// (eshu-hq/eshu#12265). Value-bound to a non-negative whole numeric count
 	// or untyped nil; see redactionSafeValue.
 	"dns_authorization_count": {},
+	// dockerfile_dropped_credentials is a non-negative integer count of
+	// credential-bearing Dockerfile options dropped during parsing (never the
+	// dropped values themselves; see eshu-parser/dockerfile). Value-bound to a
+	// non-negative whole numeric count or untyped nil; see redactionSafeValue.
+	"dockerfile_dropped_credentials": {},
 }
 
 // redactionValueBoundKeys is the subset of redactionSafePayloadKeys whose
@@ -140,8 +145,9 @@ var redactionIMDSModeBoundKeys = map[string]struct{}{
 // redactionIMDSModeBoundKeys; the drift-pinning test enforces these
 // collections stay in sync so a future entry cannot fail open.
 var redactionCountBoundKeys = map[string]struct{}{
-	"secret_mount_count":      {},
-	"dns_authorization_count": {},
+	"secret_mount_count":             {},
+	"dns_authorization_count":        {},
+	"dockerfile_dropped_credentials": {},
 }
 
 // redactionSafeValue reports whether value falls inside an allowlisted key's

@@ -166,6 +166,7 @@ func TestRedactionSafePayloadKeysClassificationPinned(t *testing.T) {
 		"resource_is_secret":                  redactionValueBoolOnly,
 		"secret_mount_count":                  redactionValueCountOnly,
 		"dns_authorization_count":             redactionValueCountOnly,
+		"dockerfile_dropped_credentials":      redactionValueCountOnly,
 	}
 
 	if len(classification) != len(redactionSafePayloadKeys) {
