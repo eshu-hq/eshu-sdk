@@ -26,6 +26,12 @@ func ValidateDetectChangesData(data DetectChangesData) error {
 	if !isValidRisk(data.Risk) {
 		return fmt.Errorf("%w: unsupported risk %q", ErrInvalidData, data.Risk)
 	}
+	if err := validateGitRef("base_ref", data.BaseRef); err != nil {
+		return fmt.Errorf("%w: %w", ErrInvalidData, err)
+	}
+	if err := validateDetectChangesSummary(data.Summary); err != nil {
+		return err
+	}
 	if err := validateDetectChangesSlicesAndPaging(data); err != nil {
 		return err
 	}
@@ -101,6 +107,19 @@ func ValidateRepoMapData(data RepoMapData) error {
 		if c.Languages == nil || c.TopSymbols == nil {
 			return fmt.Errorf("%w: clusters[%d].languages and top_symbols must not be nil", ErrInvalidData, i)
 		}
+	}
+	return nil
+}
+
+func validateDetectChangesSummary(s DetectChangesSummary) error {
+	if s.ChangedFilesCount < 0 ||
+		s.ChangedSymbolsCount < 0 ||
+		s.DirectCallersCount < 0 ||
+		s.TotalCallersCount < 0 ||
+		s.AffectedTestsCount < 0 ||
+		s.ExportedTouched < 0 ||
+		s.CrossModuleCallers < 0 {
+		return fmt.Errorf("%w: summary counters must be non-negative", ErrInvalidData)
 	}
 	return nil
 }
