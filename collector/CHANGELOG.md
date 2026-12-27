@@ -25,6 +25,8 @@ Tags for the new module use the Go subdirectory-module format after separate rel
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-27
+
 ### Fixed
 
 - Admit root `imports_map` on version-1 `repository` facts when strictly shaped
