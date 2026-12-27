@@ -7,6 +7,15 @@ publication and production consumer support are separate states.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-27
+
+### Added
+
+- `codeprovenance.MethodCompilerTypeCheck` (`"compiler_type_check"`, derived
+  confidence `0.98`, non-inferred, reason `"Resolved by compiler type-checker analysis"`)
+  so compiler type-checked edges such as pure-Go `go/types` no longer overload
+  `MethodDeclared` (`0.95`, equal to `LegacyConfidence`) (eshu-hq/eshu-sdk#167).
+
 ## [0.1.0] - 2026-12-24
 
 Published stable (non-RC) tag `runtimecontract/v0.1.0` at commit `2ed3d06` (PR #153).
