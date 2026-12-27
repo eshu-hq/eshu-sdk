@@ -114,3 +114,20 @@ func TestDependencyGuardTestClosure(t *testing.T) {
 	t.Parallel()
 	checkDeps(t, listDeps(t, true), true)
 }
+
+func TestExactDeadCodeStdlibOnly(t *testing.T) {
+	t.Parallel()
+	cmd := exec.Command("go", "list", "-deps", "-f", "{{.ImportPath}}", "./exactdeadcode") //nolint:gosec // fixed argv, no shell
+	cmd.Env = append(cmd.Environ(), "GOWORK=off")
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatalf("go list -deps ./exactdeadcode: %v", err)
+	}
+	const self = modulePath + "/exactdeadcode"
+	for _, dep := range strings.Fields(string(out)) {
+		if dep == self || isStdlib(dep) {
+			continue
+		}
+		t.Errorf("exactdeadcode must depend only on Go stdlib, found %s", dep)
+	}
+}

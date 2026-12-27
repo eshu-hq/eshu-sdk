@@ -7,6 +7,14 @@ publication and production consumer support are separate states.
 
 ## [Unreleased]
 
+### Added
+
+- `exactdeadcode`: pure-Go, stdlib-only per-scope dead-code evaluator and
+  6-clause fail-closed exactness certifier (`Evaluate`, `CertifyScope`,
+  `ClassifyGoRoots`, `IsGoTestFile`, `ModeledGoFrameworks`) extracted from Eshu
+  core so core `eshu` and `eshu-mcp` share one authoritative exactness
+  predicate (eshu-hq/eshu-mcp#165).
+
 ## [0.2.0] - 2026-12-27
 
 ### Added

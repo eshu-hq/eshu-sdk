@@ -38,9 +38,10 @@ independently.
   `Reader` seam, JSON/text rendering, and the HTTP handler.
 - `telemetrycontract/` plus `observability`, `thirdparty` — span names,
   metric dimension keys, log keys, bootstrap settings, and loggers.
-- `governanceaudit/`, `codeprovenance/`, `buildinfo/`,
-  `tfstatewarning/` — audit events, code provenance methods, build
-  version reporting, and Terraform state warning classification.
+- `governanceaudit/`, `codeprovenance/`, `exactdeadcode/`, `buildinfo/`,
+  `tfstatewarning/` — audit events, code provenance methods, pure-Go per-scope
+  dead-code reachability evaluator and 6-clause fail-closed exactness certifier,
+  build version reporting, and Terraform state warning classification.
 - `auth/`, `auth/session/` — request-scoped auth context, permission-catalog
   gates, sign-in policy/audit-append/login admission ports, MFA recovery
   code issuance, and browser-session cookie/timeout contracts.
