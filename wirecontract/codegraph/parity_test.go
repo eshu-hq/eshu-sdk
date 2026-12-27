@@ -46,6 +46,9 @@ func TestPR13400LocalPayloadGoldensRoundTripByteIdentical(t *testing.T) {
 		if err := ValidateDetectChangesTruth(env.Truth, env.Data.Store); err != nil {
 			t.Fatalf("ValidateDetectChangesTruth(golden) = %v, want nil", err)
 		}
+		if err := ValidateDetectChangesData(env.Data); err != nil {
+			t.Fatalf("ValidateDetectChangesData(golden) = %v, want nil", err)
+		}
 		got := mustMarshalIndentNoEscape(t, env)
 		if !bytes.Equal(got, want) {
 			t.Fatalf("remarshaled detect_changes golden mismatch:\ngot:\n%s\nwant:\n%s", got, want)
@@ -64,6 +67,9 @@ func TestPR13400LocalPayloadGoldensRoundTripByteIdentical(t *testing.T) {
 		}
 		if err := ValidateRepoMapTruth(env.Truth, env.Data.Store); err != nil {
 			t.Fatalf("ValidateRepoMapTruth(golden) = %v, want nil", err)
+		}
+		if err := ValidateRepoMapData(env.Data); err != nil {
+			t.Fatalf("ValidateRepoMapData(golden) = %v, want nil", err)
 		}
 		got := mustMarshalIndentNoEscape(t, env)
 		if !bytes.Equal(got, want) {
