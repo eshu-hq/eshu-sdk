@@ -18,7 +18,9 @@ var (
 )
 
 // ValidateDetectChangesRequest checks request parameter bounds and changed-file
-// entries. Zero values for optional integer fields denote server defaults.
+// entries. Zero values for optional integer fields denote server defaults and
+// are omitted on the wire via omitempty (explicit 0 on the wire is rejected by
+// the Draft 2020-12 schema's minimum: 1 constraint).
 func ValidateDetectChangesRequest(req DetectChangesRequest) error {
 	if req.MaxDepth < 0 || req.MaxDepth > MaxDetectChangesDepth {
 		return fmt.Errorf("%w: max_depth %d out of range [0, %d]", ErrInvalidArgument, req.MaxDepth, MaxDetectChangesDepth)

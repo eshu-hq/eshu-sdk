@@ -1,0 +1,136 @@
+{
+  "data": {
+    "store": "sqlite",
+    "file_list_truth": "exact",
+    "base_ref": "HEAD",
+    "staged": false,
+    "risk": "medium",
+    "risk_reasons": [
+      "exported symbol touched (1)",
+      "direct callers impacted (1)"
+    ],
+    "summary": {
+      "changed_files_count": 1,
+      "changed_symbols_count": 1,
+      "direct_callers_count": 1,
+      "total_callers_count": 1,
+      "affected_tests_count": 1,
+      "exported_touched": 1,
+      "cross_module_callers": 1
+    },
+    "changed_files": [
+      {
+        "path": "pkg/calc/calc.go",
+        "status": "modified",
+        "ranges": [
+          {
+            "start": 5,
+            "end": 9
+          }
+        ]
+      }
+    ],
+    "changed_symbols": [
+      {
+        "symbol": {
+          "uid": "pkg/calc/calc.go:function:Add",
+          "path": "pkg/calc/calc.go",
+          "name": "Add",
+          "qualified": "pkg/calc.Add",
+          "kind": "function",
+          "language": "go",
+          "extractor": "go_ast",
+          "exported": true,
+          "is_test": false,
+          "start_line": 5,
+          "end_line": 9,
+          "signature": "func Add(a, b int) int",
+          "module_path": "pkg/calc",
+          "content_hash": "a1b2c3d4"
+        },
+        "callers": [
+          {
+            "symbol": {
+              "uid": "pkg/app/run.go:function:Run",
+              "path": "pkg/app/run.go",
+              "name": "Run",
+              "qualified": "pkg/app.Run",
+              "kind": "function",
+              "language": "go",
+              "extractor": "go_ast",
+              "exported": true,
+              "is_test": false,
+              "start_line": 7,
+              "end_line": 12,
+              "signature": "func Run() int",
+              "module_path": "pkg/app",
+              "content_hash": "e5f6a7b8"
+            },
+            "depth": 1,
+            "resolution_method": "import_binding",
+            "call_line": 9
+          }
+        ],
+        "affected_tests": [
+          {
+            "symbol": {
+              "uid": "pkg/calc/calc_test.go:function:TestAdd",
+              "path": "pkg/calc/calc_test.go",
+              "name": "TestAdd",
+              "qualified": "pkg/calc.TestAdd",
+              "kind": "function",
+              "language": "go",
+              "extractor": "go_ast",
+              "exported": true,
+              "is_test": true,
+              "start_line": 6,
+              "end_line": 11,
+              "signature": "func TestAdd(t *testing.T)",
+              "module_path": "pkg/calc",
+              "content_hash": "9012abcd"
+            },
+            "depth": 1,
+            "resolution_method": "same_file",
+            "call_line": 8
+          }
+        ],
+        "total_callers": 2
+      }
+    ],
+    "affected_tests": [
+      {
+        "uid": "pkg/calc/calc_test.go:function:TestAdd",
+        "path": "pkg/calc/calc_test.go",
+        "name": "TestAdd",
+        "qualified": "pkg/calc.TestAdd",
+        "kind": "function",
+        "language": "go",
+        "extractor": "go_ast",
+        "exported": true,
+        "is_test": true,
+        "start_line": 6,
+        "end_line": 11,
+        "signature": "func TestAdd(t *testing.T)",
+        "module_path": "pkg/calc",
+        "content_hash": "9012abcd"
+      }
+    ],
+    "count": 1,
+    "total": 1,
+    "limit": 50,
+    "offset": 0,
+    "truncated": false
+  },
+  "truth": {
+    "level": "derived",
+    "capability": "localgraph.detect_changes",
+    "profile": "local_lightweight",
+    "basis": "semantic_facts",
+    "freshness": {
+      "state": "fresh",
+      "observed_at": "2026-12-26T21:00:00Z"
+    },
+    "reason": "changed files from git diff (exact); call-graph blast radius from pure-Go go/ast, no type checking"
+  },
+  "error": null
+}

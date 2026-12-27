@@ -50,9 +50,10 @@ These subpackages are not core-pinned `sdk/go/apicontract` shapes; they are
 standard library only (plus parent `wirecontract` for `codegraph`).
 
 - [`codegraph`](codegraph/README.md): canonical DTOs, closed ADR #2222 and
-  store/extractor/risk vocabularies, mode-conditional truth/request validators,
-  and embedded Draft 2020-12 JSON Schemas for `detect_changes` and
-  `get_repo_map` across local SQLite and hosted Neo4j modes.
+  store/extractor/risk vocabularies, mode-conditional truth validators and
+  request validators, and embedded Draft 2020-12 JSON Schemas for
+  `detect_changes` and `get_repo_map` across local SQLite and hosted Neo4j
+  modes.
 - [`httpwire`](httpwire/README.md): `WriteJSON`, `AcceptsEnvelope`,
   `CorrelationID`, and the `EnvelopeMIME` / `JSONContentType` constants. The
   shared golden pins core's encoder bytes (HTML escaping off, trailing newline).

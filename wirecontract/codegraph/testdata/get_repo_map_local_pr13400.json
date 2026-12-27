@@ -1,0 +1,55 @@
+{
+  "data": {
+    "store": "sqlite",
+    "worktree_root": "/repo",
+    "file_count": 3,
+    "node_count": 4,
+    "edge_count": 2,
+    "languages": [
+      "go"
+    ],
+    "hubs": [
+      {
+        "uid": "pkg/calc/calc.go:function:Add",
+        "name": "Add",
+        "qualified": "pkg/calc.Add",
+        "kind": "function",
+        "path": "pkg/calc/calc.go",
+        "start_line": 5,
+        "in_degree": 2,
+        "out_degree": 0,
+        "language": "go",
+        "extractor": "go_ast"
+      }
+    ],
+    "clusters": [
+      {
+        "module_path": "pkg/calc",
+        "file_count": 2,
+        "symbol_count": 2,
+        "languages": [
+          "go"
+        ],
+        "top_symbols": [
+          "Add"
+        ],
+        "incoming_refs": 1
+      }
+    ],
+    "byte_size": 742,
+    "estimated_tokens": 185,
+    "token_estimate_method": "bytes_div_4"
+  },
+  "truth": {
+    "level": "derived",
+    "capability": "localgraph.get_repo_map",
+    "profile": "local_lightweight",
+    "basis": "semantic_facts",
+    "freshness": {
+      "state": "fresh",
+      "observed_at": "2026-12-26T21:00:00Z"
+    },
+    "reason": "ranked hub and module cluster summary from pure-Go go/ast, no type checking"
+  },
+  "error": null
+}

@@ -6,9 +6,9 @@
 // (get_repo_map) surfaces across both local SQLite and hosted Neo4j modes.
 //
 // It carries:
-//   - Canonical request and response DTOs whose JSON tags match the local
-//     localgraphquery goldens byte-for-byte, with additive omitempty fields
-//     for hosted multi-repo impact (SymbolRecord.RepoID,
+//   - Canonical request and response DTOs pinned against vendored PR #13400
+//     local payload goldens (testdata/*_local_pr13400.json), with additive
+//     omitempty fields for hosted multi-repo impact (SymbolRecord.RepoID,
 //     DetectChangesRequest.ChangedFiles, DetectChangesRequest.CommitRange,
 //     DetectChangesData.AffectedServices, DetectChangesData.CrossRepoCallers).
 //   - Closed vocabulary constants for stores, extractors, risk levels,
