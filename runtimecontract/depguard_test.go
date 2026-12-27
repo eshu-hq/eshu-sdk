@@ -114,3 +114,41 @@ func TestDependencyGuardTestClosure(t *testing.T) {
 	t.Parallel()
 	checkDeps(t, listDeps(t, true), true)
 }
+
+func TestExactDeadCodeStdlibOnly(t *testing.T) {
+	t.Parallel()
+	cmd := exec.Command("go", "list", "-deps", "-f", "{{.ImportPath}} {{len .CgoFiles}}", "./exactdeadcode")
+	cmd.Env = append(cmd.Environ(), "GOWORK=off", "CGO_ENABLED=1")
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatalf("go list -deps ./exactdeadcode: %v", err)
+	}
+	const self = modulePath + "/exactdeadcode"
+	foundSelf := false
+	for _, line := range strings.Split(strings.TrimSpace(string(out)), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) != 2 {
+			continue
+		}
+		dep, cgoCount := fields[0], fields[1]
+		if dep == self {
+			foundSelf = true
+		}
+		if dep == "runtime/cgo" || (dep == self && cgoCount != "0") {
+			t.Errorf("exactdeadcode must have zero CgoFiles and no runtime/cgo dependency, found %s (CgoFiles=%s)", dep, cgoCount)
+		}
+		if dep == self || isStdlib(dep) {
+			continue
+		}
+		t.Errorf("exactdeadcode must depend only on Go stdlib, found %s", dep)
+	}
+	if !foundSelf {
+		t.Fatalf("expected %s in go list -deps output", self)
+	}
+
+	buildCmd := exec.Command("go", "build", "./exactdeadcode")
+	buildCmd.Env = append(buildCmd.Environ(), "GOWORK=off", "CGO_ENABLED=0")
+	if buildOut, buildErr := buildCmd.CombinedOutput(); buildErr != nil {
+		t.Fatalf("CGO_ENABLED=0 go build ./exactdeadcode failed: %v\n%s", buildErr, string(buildOut))
+	}
+}
