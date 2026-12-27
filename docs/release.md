@@ -8,7 +8,7 @@ access opens Actions, chooses the `release` workflow, and runs it on `main`
 
 | Input | Value |
 | --- | --- |
-| `module` | `apicontract`, `collector`, `factschema`, `parsercontract`, `runtimecontract`, or `wirecontract` |
+| `module` | `apicontract`, `collector`, `factschema`, `parsercontract`, `runtimecontract`, `terraformschema`, or `wirecontract` |
 | `version` | the tag version, such as `v0.1.0-rc.11`; the tag is `<module>/<version>` |
 | `commit` | the full 40-hex SHA of a commit already on `main` |
 | `expect_file`, `expect_sha256` | optional pair: a file inside the module (repo-relative, starting with `<module>/`) and the SHA-256 it must have |
@@ -121,6 +121,20 @@ the module. Once the PR merges on `main` with green `ci-complete`, cut
 `parsercontract/v0.1.0` through the `release` workflow (`module=parsercontract`,
 `version=v0.1.0`, `commit=<merged-sha>`) and verify proxy resolution before
 core (`eshu-hq/eshu#13355`) and `eshu-parser` pin it.
+
+## Terraformschema v0.1.0 preparation (Refs eshu-hq/eshu-sdk#168)
+
+The `terraformschema` module is source-prepared at `v0.1.0`
+(`terraformschema/CHANGELOG.md`, `## [0.1.0] - 2026-12-27`). No tag is cut by
+the change that adds the module. After the PR merges on `main` with a green
+`ci-complete`, cut `terraformschema/v0.1.0` through the `release` workflow
+(`module=terraformschema`, `version=v0.1.0`, `commit=<merged-sha>`). Pass
+`expect_file=terraformschema/schemas/index.json` with its SHA-256 at that
+commit to pin the bundle manifest. Verify proxy resolution before Eshu core
+(Wave 1) pins it. Bundle refreshes arrive as PRs from
+`.github/workflows/refresh-terraform-schemas.yml`. Each refresh needs a
+`CHANGELOG.md` entry and its own minor or patch tag. No consumer
+qualification or deployed acceptance is claimed here.
 
 ## Non-RC cut preparation (Refs eshu-hq/eshu-sdk#144, historical five-module cut)
 

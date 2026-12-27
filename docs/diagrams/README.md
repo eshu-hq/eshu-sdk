@@ -17,7 +17,7 @@ flowchart LR
     C["Collector programs<br/>(separate repos)"] -->|"facts, using<br/>collector + factschema"| R["Eshu core reducer"]
     R --> G["Graph and API<br/>(runtimecontract + apicontract)"]
     G -->|"answers, decoded with<br/>wirecontract + apicontract"| CLI["Thin command-line clients"]
-    SDK["eshu-sdk (this repo):<br/>apicontract · collector · factschema · parsercontract · runtimecontract · wirecontract"] -.->|"shared types only"| C
+    SDK["eshu-sdk (this repo):<br/>apicontract · collector · factschema · parsercontract · runtimecontract · terraformschema · wirecontract"] -.->|"shared types only"| C
     SDK -.-> R
     SDK -.-> G
     SDK -.-> CLI
@@ -49,6 +49,7 @@ flowchart TB
         F2["factschema/identity · fixturepack · contracttest"]
         P1["parsercontract<br/>analysis, fingerprint, toml/bounds, manifest, pathrule, lineending, packer, terraform/resource"]
         R1["runtimecontract<br/>truth, scope, status, telemetry names, graph leaf"]
+        T1["terraformschema<br/>embedded provider schema bundles, multi-major resolver"]
         W1["wirecontract<br/>API envelopes, profiles, tool shape, env registry"]
     end
     subgraph core["Eshu core"]
@@ -63,6 +64,8 @@ flowchart TB
     RED --> F1
     RED --> F2
     RED --> P1
+    RED --> T1
+    CH -.->|"Terraform-state collector"| T1
     API --> A1
     API --> R1
     API -.->|"shapes pinned by golden files"| W1
@@ -76,7 +79,9 @@ Text version: Collector handler code imports `collector` and
 reducer imports `factschema` (including `identity`, `fixturepack`,
 `contracttest`). The API/MCP surface uses `apicontract` and
 `runtimecontract`, and its wire shapes are pinned to `wirecontract` by
-golden files. Thin clients import `apicontract` and `wirecontract`. The
+golden files. The reducer (relationship extraction) and the
+Terraform-state collector import `terraformschema` for provider schemas. Thin
+clients import `apicontract` and `wirecontract`. The
 `collector` subpackages support the handler code.
 
 ## How a call moves

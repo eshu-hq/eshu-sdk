@@ -1,6 +1,6 @@
 # SDK module compatibility and release status
 
-The repository contains six independent Go module identities (ADR-0003). The
+The repository contains seven independent Go module identities (ADR-0004). The
 initial stable GA Git tags for the first five modules were cut at commit
 `2ed3d06` (2026-12-24, PR #153): `apicontract/v0.1.0`, `collector/v0.2.0`,
 `factschema/v0.1.0`, `runtimecontract/v0.1.0`, and `wirecontract/v0.1.0`.
@@ -10,6 +10,9 @@ favor of `wirecontract/httpwire.EnvelopeMIME`), `wirecontract/v0.2.0`,
 at `v0.1.0`. Wave 0B (eshu-hq/eshu-sdk#159) adds `parsercontract`, prepared
 for `v0.1.0-rc.1` / `v0.1.0` (no tag cut yet; `v0.1.0` is cut only after
 Eshu core and `eshu-parser` are both green on the same release candidate).
+Wave 0 of eshu-hq/eshu-sdk#168 adds `terraformschema`, prepared for `v0.1.0`
+(no tag cut yet; Eshu core adopts it in Wave 1, replacing
+`go/internal/terraformschema`).
 `wirecontract/v0.3.0` (eshu-hq/eshu-sdk#164, PR #165) is prepared on `main`
 with the stdlib-only `wirecontract/codegraph` subpackage (`detect_changes` and
 `get_repo_map` DTOs, validators, and dual local/hosted Draft 2020-12 JSON
@@ -25,12 +28,13 @@ runtime gates before declaring a deployed pair accepted.
 | `github.com/eshu-hq/eshu/sdk/go/collector@v0.2.0` | `github.com/eshu-hq/eshu-sdk/collector` | `collector/v0.3.0` (typed validation errors, `collector/redact`, `collector/paging`) | `1.26.12` | `collector/v0.2.0-rc.1`..`rc.5`; `collector/v0.1.0-rc.1`..`rc.5` |
 | `github.com/eshu-hq/eshu/sdk/go/factschema@v0.2.0` | `github.com/eshu-hq/eshu-sdk/factschema` | `factschema/v0.2.0` (`factschema/packageidentity`, `refoverlay/v1` rename, AWS SSM doc fix) | `1.26.12` | `factschema/v0.1.0-rc.1`..`rc.30` |
 | n/a (new standalone pure-Go parser/core shared contract module; eshu-hq/eshu-sdk#159, ADR-0003) | `github.com/eshu-hq/eshu-sdk/parsercontract` | Prepared (unpublished): `v0.1.0-rc.1` / `v0.1.0` (tag `v0.1.0` only after core and `eshu-parser` are green on the same rc) | `1.26.12` | none yet |
+| `github.com/eshu-hq/eshu/go/internal/terraformschema` (core-internal, never a module) | `github.com/eshu-hq/eshu-sdk/terraformschema` | Prepared (unpublished): `v0.1.0` (33 bundles, 29 providers; tag only after the PR merges with green `ci-complete`) | `1.26.12` | none yet |
 | n/a (new standalone zero-parser shared runtime, auth/session, truth, scope, and query contracts module; eshu-hq/eshu-sdk#143) | `github.com/eshu-hq/eshu-sdk/runtimecontract` | `runtimecontract/v0.1.0` (at `2ed3d06`, 2026-12-24) | `1.26.12` | `runtimecontract/v0.1.0-rc.1` |
 | `github.com/eshu-hq/eshu/sdk/go/apicontract` (legacy in-core wire shapes) | `github.com/eshu-hq/eshu-sdk/wirecontract` | `wirecontract/v0.2.0` (`NewRegistry`, deprecated `New` forwarder); `wirecontract/v0.3.0` prepared (`wirecontract/codegraph` DTOs, validators, dual local/hosted Draft 2020-12 JSON Schemas) | `1.26.12` | `wirecontract/v0.1.0-rc.1` |
 
 All new collectors, clients, parsers, and standalone services should import
 `github.com/eshu-hq/eshu-sdk/*`. The old and new import paths name different Go
-types and are not drop-in replacements. All six modules require Go `1.26.12`
+types and are not drop-in replacements. All seven modules require Go `1.26.12`
 or newer.
 
 ## Scope and release-candidate history

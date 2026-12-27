@@ -4,3 +4,8 @@ coverage.out
 **/coverage.out
 gosec-*.sarif
 gosec-*.log
+# Terraform schema generation scratch (scripts/generate_terraform_provider_schema.sh)
+.terraform/
+.terraform.lock.hcl
+*.terraform.lock.hcl
+terraformschema/schemas_raw/
