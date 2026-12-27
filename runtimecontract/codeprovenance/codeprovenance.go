@@ -19,6 +19,10 @@ const (
 	// MethodSCIP marks an edge resolved by SCIP semantic symbol analysis, with
 	// both endpoints bound by symbol to file and line.
 	MethodSCIP Method = "scip"
+	// MethodCompilerTypeCheck marks an edge resolved by a compiler type-checker
+	// (for example Go's go/types), proving call targets, symbol references, or
+	// structural interface implementations against full package type information.
+	MethodCompilerTypeCheck Method = "compiler_type_check"
 	// MethodDeclared marks an edge explicitly declared in source and bound by
 	// the parser (for example a Python metaclass), with no heuristic resolution.
 	MethodDeclared Method = "declared"
@@ -61,6 +65,7 @@ const LegacyConfidence = 0.95
 // lives in exactly one place and cannot drift per call site.
 var confidenceByMethod = map[Method]float64{
 	MethodSCIP:                   0.99,
+	MethodCompilerTypeCheck:      0.98,
 	MethodDeclared:               0.95,
 	MethodSameFile:               0.95,
 	MethodImportBinding:          0.90,
@@ -74,6 +79,7 @@ var confidenceByMethod = map[Method]float64{
 // explanation in place of the previous single fixed reason string.
 var reasonByMethod = map[Method]string{
 	MethodSCIP:                   "Resolved by SCIP semantic symbol analysis",
+	MethodCompilerTypeCheck:      "Resolved by compiler type-checker analysis",
 	MethodDeclared:               "Relationship explicitly declared in source",
 	MethodSameFile:               "Resolved within the caller's file by lexical scope or unique name",
 	MethodImportBinding:          "Resolved by following an explicit import or package binding",

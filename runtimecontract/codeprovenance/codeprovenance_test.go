@@ -13,6 +13,7 @@ func TestConfidenceMatchesADRTierTable(t *testing.T) {
 		want   float64
 	}{
 		{MethodSCIP, 0.99},
+		{MethodCompilerTypeCheck, 0.98},
 		{MethodDeclared, 0.95},
 		{MethodSameFile, 0.95},
 		{MethodImportBinding, 0.90},
@@ -43,9 +44,9 @@ func TestValidAndClassified(t *testing.T) {
 	t.Parallel()
 
 	classified := []Method{
-		MethodSCIP, MethodDeclared, MethodSameFile, MethodImportBinding,
-		MethodTypeInferred, MethodScopeUniqueName, MethodCrossRepoExportPackage,
-		MethodRepoUniqueName,
+		MethodSCIP, MethodCompilerTypeCheck, MethodDeclared, MethodSameFile,
+		MethodImportBinding, MethodTypeInferred, MethodScopeUniqueName,
+		MethodCrossRepoExportPackage, MethodRepoUniqueName,
 	}
 	for _, method := range classified {
 		if !Valid(method) {
@@ -74,9 +75,9 @@ func TestReasonIsNonEmptyForEveryVocabularyValue(t *testing.T) {
 	t.Parallel()
 
 	all := []Method{
-		MethodSCIP, MethodDeclared, MethodSameFile, MethodImportBinding,
-		MethodTypeInferred, MethodScopeUniqueName, MethodCrossRepoExportPackage,
-		MethodRepoUniqueName, MethodUnspecified,
+		MethodSCIP, MethodCompilerTypeCheck, MethodDeclared, MethodSameFile,
+		MethodImportBinding, MethodTypeInferred, MethodScopeUniqueName,
+		MethodCrossRepoExportPackage, MethodRepoUniqueName, MethodUnspecified,
 	}
 	for _, method := range all {
 		if Reason(method) == "" {
@@ -96,6 +97,53 @@ func TestEveryConfidenceTierHasAReason(t *testing.T) {
 	for method := range confidenceByMethod {
 		if _, ok := reasonByMethod[method]; !ok {
 			t.Errorf("method %q has a confidence tier but no reason", method)
+		}
+	}
+}
+
+func TestCompilerTypeCheckProvenanceDistinction(t *testing.T) {
+	t.Parallel()
+
+	if MethodCompilerTypeCheck != "compiler_type_check" {
+		t.Fatalf("MethodCompilerTypeCheck = %q, want %q", MethodCompilerTypeCheck, "compiler_type_check")
+	}
+	if Confidence(MethodCompilerTypeCheck) <= LegacyConfidence {
+		t.Errorf("Confidence(MethodCompilerTypeCheck) = %v, want > LegacyConfidence (%v)", Confidence(MethodCompilerTypeCheck), LegacyConfidence)
+	}
+	if Confidence(MethodCompilerTypeCheck) >= Confidence(MethodSCIP) {
+		t.Errorf("Confidence(MethodCompilerTypeCheck) = %v, want < Confidence(MethodSCIP) (%v)", Confidence(MethodCompilerTypeCheck), Confidence(MethodSCIP))
+	}
+	if Reason(MethodCompilerTypeCheck) == Reason(MethodDeclared) {
+		t.Errorf("Reason(MethodCompilerTypeCheck) = %q, must differ from MethodDeclared reason", Reason(MethodCompilerTypeCheck))
+	}
+}
+
+func TestIsInferred(t *testing.T) {
+	t.Parallel()
+
+	notInferred := []Method{
+		MethodSCIP,
+		MethodCompilerTypeCheck,
+		MethodDeclared,
+		MethodSameFile,
+		MethodImportBinding,
+		MethodUnspecified,
+	}
+	for _, method := range notInferred {
+		if IsInferred(method) {
+			t.Errorf("IsInferred(%q) = true, want false", method)
+		}
+	}
+
+	inferred := []Method{
+		MethodTypeInferred,
+		MethodScopeUniqueName,
+		MethodCrossRepoExportPackage,
+		MethodRepoUniqueName,
+	}
+	for _, method := range inferred {
+		if !IsInferred(method) {
+			t.Errorf("IsInferred(%q) = false, want true", method)
 		}
 	}
 }
