@@ -25,6 +25,20 @@ Tags for the new module use the Go subdirectory-module format after separate rel
 
 ## [Unreleased]
 
+### Fixed
+
+- Admit root `imports_map` on version-1 `repository` facts when strictly shaped
+  as `map[string][]string` (or `null`), preventing false-positive
+  `ErrSensitivePayloadKey` rejections when indexed source-code symbol names
+  contain substrings such as `secret`, `password`, or `token` (for example
+  `read_secret`). Non-string path values, nested objects, other fact kinds,
+  other schema majors, nested paths, and context-free `ValidateShareSafeKeys`
+  still fail closed.
+- Add `dockerfile_dropped_credentials` to `redactionCountBoundKeys` (admitting
+  only non-negative whole numeric counts or untyped `nil`) so Dockerfile parse
+  drop counters do not trip the generic sensitive-key heuristic while raw
+  strings remain rejected fail-closed.
+
 ## [0.4.0] - Prepared (unpublished)
 
 ### Added
