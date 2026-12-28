@@ -4,7 +4,7 @@
 
 Status: seven independent Go modules — all seven have published GA tags
 (`collector/v0.4.1`, `factschema/v0.2.0`, `parsercontract/v0.1.0`,
-`runtimecontract/v0.3.0`, `terraformschema/v0.1.0`, `wirecontract/v0.3.0`,
+`runtimecontract/v0.3.1`, `terraformschema/v0.1.0`, `wirecontract/v0.3.0`,
 and deprecated `apicontract/v0.1.1`). See the
 [compatibility policy](docs/compatibility.md) for exact versions, consumer
 qualification rules, and release-candidate history.
@@ -60,7 +60,7 @@ evidence.
 | `github.com/eshu-hq/eshu-sdk/collector` | `collector/v0.4.1` | Out-of-tree collector request/result protocol, paging, streaming, scope cursors, validation, redaction, conformance |
 | `github.com/eshu-hq/eshu-sdk/factschema` | `factschema/v0.2.0` | Canonical typed fact payload structs, JSON Schemas, fixtures, and `StableID` helpers |
 | `github.com/eshu-hq/eshu-sdk/parsercontract` | `parsercontract/v0.1.0` | Pure-Go parser/core analysis engines, fingerprint codec/math, TOML bounds guard, manifest helpers, path/line-ending rules, Packer detection predicates, and Terraform resource classifier |
-| `github.com/eshu-hq/eshu-sdk/runtimecontract` | `runtimecontract/v0.3.0` | Zero-parser shared runtime, auth/session, truth, scope, query, telemetry, and exact dead-code contracts |
+| `github.com/eshu-hq/eshu-sdk/runtimecontract` | `runtimecontract/v0.3.1` | Zero-parser shared runtime, auth/session, truth, scope, query, telemetry, and exact dead-code contracts |
 | `github.com/eshu-hq/eshu-sdk/terraformschema` | `terraformschema/v0.1.0` | Embedded multi-major Terraform provider schema bundles, strict loader, exact/union resolver, sensitive and write-only attributes, identity keys (stdlib only) |
 | `github.com/eshu-hq/eshu-sdk/wirecontract` | `wirecontract/v0.3.0` | HTTP API wire envelopes, `httpwire`, `resultshape`, `codegraph` DTOs/schemas, query profiles, MCP tool-definition shape, and client env registry |
 
@@ -68,7 +68,7 @@ evidence.
 go get github.com/eshu-hq/eshu-sdk/collector@v0.4.1
 go get github.com/eshu-hq/eshu-sdk/factschema@v0.2.0
 go get github.com/eshu-hq/eshu-sdk/parsercontract@v0.1.0
-go get github.com/eshu-hq/eshu-sdk/runtimecontract@v0.3.0
+go get github.com/eshu-hq/eshu-sdk/runtimecontract@v0.3.1
 go get github.com/eshu-hq/eshu-sdk/terraformschema@v0.1.0
 go get github.com/eshu-hq/eshu-sdk/wirecontract@v0.3.0
 # Deprecated (existing consumers only; new code should use wirecontract/httpwire.EnvelopeMIME):

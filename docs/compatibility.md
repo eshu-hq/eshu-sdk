@@ -7,7 +7,7 @@ seven modules have published GA Git tags:
 - `collector/v0.4.1`
 - `factschema/v0.2.0`
 - `parsercontract/v0.1.0`
-- `runtimecontract/v0.3.0`
+- `runtimecontract/v0.3.1`
 - `terraformschema/v0.1.0`
 - `wirecontract/v0.3.0`
 
@@ -23,7 +23,7 @@ runtime gates before declaring a deployed pair accepted.
 | `github.com/eshu-hq/eshu/sdk/go/factschema@v0.2.0` | `github.com/eshu-hq/eshu-sdk/factschema` | `factschema/v0.2.0` (`factschema/packageidentity`, `refoverlay/v1` rename, AWS SSM doc fix) | `1.26.12` | `factschema/v0.1.0`, `factschema/v0.1.0-rc.1`..`rc.30` |
 | n/a (new standalone pure-Go parser/core shared contract module; ADR-0003) | `github.com/eshu-hq/eshu-sdk/parsercontract` | `parsercontract/v0.1.0` (analysis engines, fingerprint codec/math, TOML bounds, path/line-ending rules, manifest helpers, Packer predicates, Terraform resource classifier) | `1.26.12` | none |
 | `github.com/eshu-hq/eshu/go/internal/terraformschema` (core-internal, never a module) | `github.com/eshu-hq/eshu-sdk/terraformschema` | `terraformschema/v0.1.0` (33 embedded bundles, 29 providers, strict loader, exact/union resolver, sensitive/write-only attributes, identity keys) | `1.26.12` | none |
-| n/a (new standalone zero-parser shared runtime, auth/session, truth, scope, query, and exact dead-code contracts module) | `github.com/eshu-hq/eshu-sdk/runtimecontract` | `runtimecontract/v0.3.0` (`exactdeadcode` evaluator/certifier, `MethodCompilerTypeCheck`, status/truth/scope/query/auth/telemetry contracts) | `1.26.12` | `runtimecontract/v0.2.0`, `v0.1.0`, `v0.1.0-rc.1` |
+| n/a (new standalone zero-parser shared runtime, auth/session, truth, scope, query, and exact dead-code contracts module) | `github.com/eshu-hq/eshu-sdk/runtimecontract` | `runtimecontract/v0.3.1` (`exactdeadcode` package-main root & pagination fixes, evaluator/certifier, `MethodCompilerTypeCheck`, status/truth/scope/query/auth/telemetry contracts) | `1.26.12` | `runtimecontract/v0.3.0`, `v0.2.0`, `v0.1.0`, `v0.1.0-rc.1` |
 | `github.com/eshu-hq/eshu/sdk/go/apicontract` (legacy in-core wire shapes) | `github.com/eshu-hq/eshu-sdk/wirecontract` | `wirecontract/v0.3.0` (`wirecontract/codegraph` DTOs, validators, dual local/hosted Draft 2020-12 JSON Schemas; `httpwire`, `resultshape`, `NewRegistry`) | `1.26.12` | `wirecontract/v0.2.0`, `v0.1.0`, `v0.1.0-rc.1` |
 
 All new collectors, clients, parsers, and standalone services should import
@@ -89,7 +89,7 @@ detail lives in each module's `CHANGELOG.md`):
 
 | State | Evidence required | Current status |
 | --- | --- | --- |
-| Release tag available | Merged compatibility mapping, reviewed source commit, green CI, immutable directory-prefixed tag, and fresh public Go proxy resolution | All seven modules have published GA tags: `apicontract/v0.1.1` (deprecated), `collector/v0.4.1`, `factschema/v0.2.0`, `parsercontract/v0.1.0`, `runtimecontract/v0.3.0`, `terraformschema/v0.1.0`, and `wirecontract/v0.3.0` |
+| Release tag available | Merged compatibility mapping, reviewed source commit, green CI, immutable directory-prefixed tag, and fresh public Go proxy resolution | All seven modules have published GA tags: `apicontract/v0.1.1` (deprecated), `collector/v0.4.1`, `factschema/v0.2.0`, `parsercontract/v0.1.0`, `runtimecontract/v0.3.1`, `terraformschema/v0.1.0`, and `wirecontract/v0.3.0` |
 | Qualified consumer/core pair | Exact module pin plus contract and runtime gates for that consumer and core version | Tracked per consumer repository (`eshu-cli`, `eshu-api`, `eshu-mcp`, `eshu-parser`, and extracted collectors pin exact GA versions in `go.mod` and prove compatibility through their own CI gates) |
 | Deployed accepted pair | Matching deployment, reducer, graph, API/MCP, retry, operator, and rollback evidence | `NOT_CHECKED` — deployed acceptance requires per-release deployment, reducer, graph, API/MCP, retry, operator, and rollback evidence outside this repository |
 
