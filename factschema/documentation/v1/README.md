@@ -16,14 +16,14 @@ Eight fact kinds decode through this package:
 
 | Fact kind | Struct | Decode function | Consumed? |
 | --- | --- | --- | --- |
-| `documentation_source` | `Source` | `factschema.DecodeDocumentationSource` | no  (typed-but-deferred) |
+| `documentation_source` | `Source` | `factschema.DecodeDocumentationSource` | no (typed-but-deferred) |
 | `documentation_document` | `Document` | `factschema.DecodeDocumentationDocument` | yes |
-| `documentation_section` | `Section` | `factschema.DecodeDocumentationSection` | no  (typed-but-deferred) |
-| `documentation_link` | `Link` | `factschema.DecodeDocumentationLink` | no  (typed-but-deferred) |
+| `documentation_section` | `Section` | `factschema.DecodeDocumentationSection` | no (typed-but-deferred) |
+| `documentation_link` | `Link` | `factschema.DecodeDocumentationLink` | no (typed-but-deferred) |
 | `documentation_entity_mention` | `EntityMention` | `factschema.DecodeDocumentationEntityMention` | yes |
-| `documentation_claim_candidate` | `ClaimCandidate` | `factschema.DecodeDocumentationClaimCandidate` | no  (typed-but-deferred) |
-| `documentation_finding` | `Finding` | `factschema.DecodeDocumentationFinding` | no  (typed-but-deferred; query-layer-only, raw SQL) |
-| `documentation_evidence_packet` | `EvidencePacket` | `factschema.DecodeDocumentationEvidencePacket` | no  (typed-but-deferred; query-layer-only, raw SQL) |
+| `documentation_claim_candidate` | `ClaimCandidate` | `factschema.DecodeDocumentationClaimCandidate` | no (typed-but-deferred) |
+| `documentation_finding` | `Finding` | `factschema.DecodeDocumentationFinding` | no (typed-but-deferred; query-layer-only, raw SQL) |
+| `documentation_evidence_packet` | `EvidencePacket` | `factschema.DecodeDocumentationEvidencePacket` | no (typed-but-deferred; query-layer-only, raw SQL) |
 
 ## Ownership boundary
 
@@ -69,13 +69,13 @@ Field mutability encodes the contract, per Contract System v1 §3.1
 | Struct | Required identity fields | Why |
 | --- | --- | --- |
 | `Source` | `SourceID`, `SourceSystem`, `ExternalID` | Form `facts.DocumentationSourceStableID`; typed-but-deferred, no reader yet. |
-| `Document` | `DocumentID` | The reducer's delta-scope builder's sole join key for a document  (`buildDocumentationDeltaScope`). |
-| `Section` | `DocumentID`, `RevisionID`, `SectionID` | Form `facts.DocumentationSectionStableID`; typed-but-deferred, no reader yet. Carries its OWN schema version  (`1.1.0`), not the shared `1.0.0`. |
+| `Document` | `DocumentID` | The reducer's delta-scope builder's sole join key for a document (`buildDocumentationDeltaScope`). |
+| `Section` | `DocumentID`, `RevisionID`, `SectionID` | Form `facts.DocumentationSectionStableID`; typed-but-deferred, no reader yet. Carries its OWN schema version (`1.1.0`), not the shared `1.0.0`. |
 | `Link` | `DocumentID`, `LinkID`, `TargetURI` | Form `facts.DocumentationLinkStableID`; typed-but-deferred, no reader yet. |
 | `EntityMention` | `DocumentID`, `SectionID`, `ResolutionStatus` | `ExtractDocumentationEdgeRows`'s actual read-side identity gate: a mention missing any of these cannot be matched to its section or classified as exact. |
 | `ClaimCandidate` | `DocumentID`, `SectionID`, `ClaimID`, `ClaimType`, `ClaimText`, `ClaimHash`, `Authority` | Form `facts.DocumentationClaimCandidateStableID`, or always emitted by the collector; typed-but-deferred, no reader yet. |
-| `Finding` | `FindingID`, `FindingVersion` | Form `facts.DocumentationFindingStableID`; emitted by `go/internal/doctruth`, read only by the query layer's raw SQL  (out of scope here). |
-| `EvidencePacket` | `PacketID`, `FindingID` | Form `facts.DocumentationEvidencePacketStableID`; emitted by `go/internal/doctruth`, read only by the query layer's raw SQL  (out of scope here). |
+| `Finding` | `FindingID`, `FindingVersion` | Form `facts.DocumentationFindingStableID`; emitted by `go/internal/doctruth`, read only by the query layer's raw SQL (out of scope here). |
+| `EvidencePacket` | `PacketID`, `FindingID` | Form `facts.DocumentationEvidencePacketStableID`; emitted by `go/internal/doctruth`, read only by the query layer's raw SQL (out of scope here). |
 
 Missing a required identity field dead-letters as `input_invalid` rather than
 silently producing an empty-identity edge or a fact that can never be joined
@@ -123,9 +123,9 @@ Additive optional fields, all nullable and outside `required`:
 
 | Struct | Added optional fields |
 | --- | --- |
-| `Document` | `document_class`  (documented values `runbook`, `adr`, `architecture`, `general`; not schema-enforced, so a new class is additive), `ancestors`  (ordered root to direct parent), `space_key`, `version_author_id`  (an opaque source account ID, never an email address) |
+| `Document` | `document_class` (documented values `runbook`, `adr`, `architecture`, `general`; not schema-enforced, so a new class is additive), `ancestors` (ordered root to direct parent), `space_key`, `version_author_id` (an opaque source account ID, never an email address) |
 | `Section` | `heading_level` |
-| `Link` | `macro_type`, `anchor_text`  (plaintext next to `anchor_text_hash`) |
+| `Link` | `macro_type`, `anchor_text` (plaintext next to `anchor_text_hash`) |
 
 Payloads without these keys decode unchanged.
 
@@ -144,7 +144,7 @@ Regenerate after any struct change:
 
 ```bash
 cd factschema
-go generate./...
+go generate ./...
 ```
 
 `schema_gen_test.go`'s `TestSchemasHaveNoDrift` fails the build on drift. The

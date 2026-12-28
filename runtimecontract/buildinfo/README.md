@@ -4,7 +4,7 @@
 
 `buildinfo` is the single source for the application version string reported
 by the API, MCP server, ingester, reducer, CLI root command, and admin
-surfaces. All version-bearing code paths call `AppVersion` from here rather
+surfaces. All version-bearing code paths call `AppVersion()` from here rather
 than keeping local version constants. Direct service binaries also use this
 package for their `--version` and `-v` early-exit path.
 
@@ -13,10 +13,10 @@ package for their `--version` and `-v` early-exit path.
 ```mermaid
 flowchart LR
   A["Release build\n-ldflags -X buildinfo.Version=..."] --> B["buildinfo.Version"]
-  G["go install...@version\nGo module build info"] --> C["buildinfo.AppVersion"]
+  G["go install ...@version\nGo module build info"] --> C["buildinfo.AppVersion()"]
   B --> C
   C --> D["internal/status\ninternal/runtime\ninternal/query\ninternal/mcp\ncmd/eshu"]
-  C --> E["buildinfo.PrintVersionFlag\nservice binaries"]
+  C --> E["buildinfo.PrintVersionFlag()\nservice binaries"]
 ```
 
 ## Ownership boundary
@@ -30,8 +30,8 @@ the main module version embedded by Go.
 ## Exported surface
 
 - `Version` — package-level `var` defaulting to `"dev"`. Overridden at build
-  time via `-ldflags "-X.../buildinfo.Version=<value>"`.
-- `AppVersion string` — returns a non-`"dev"` linker-injected value first,
+  time via `-ldflags "-X .../buildinfo.Version=<value>"`.
+- `AppVersion() string` — returns a non-`"dev"` linker-injected value first,
   then a non-`"(devel)"` Go main-module version, then `"dev"`.
 - `PrintVersionFlag(args []string, stdout io.Writer, applicationName string) (bool, error)` —
   prints `<applicationName> <version>` for a single `--version` or `-v`
@@ -46,7 +46,7 @@ packages.
 
 ## Telemetry
 
-None directly. Callers embed `AppVersion` in their own structured log fields,
+None directly. Callers embed `AppVersion()` in their own structured log fields,
 metric label sets, and status response payloads.
 
 ## Gotchas / invariants
@@ -58,7 +58,7 @@ metric label sets, and status response payloads.
   (`buildinfo.go:28`). Treat `"dev"` as a non-release source build in
   dashboards and alerts.
 - The default `"dev"` value is also the signal to check Go build info. A binary
-  installed with `go install...@v1.2.3` can report `v1.2.3` even without
+  installed with `go install ...@v1.2.3` can report `v1.2.3` even without
   `-ldflags`; a local source build has Go's `"(devel)"` module version and
   still reports `"dev"`.
 - The `ldflags` path is `-X github.com/eshu-hq/eshu-sdk/runtimecontract/buildinfo.Version=<value>`.

@@ -11,7 +11,7 @@ validators, and embedded Draft 2020-12 JSON Schemas for Eshu's code-graph
 | DTOs | `LineRange`, `ChangedFile`, `SymbolRecord`, `TraversalHit`, `ChangedSymbolImpact`, `DetectChangesSummary`, `DetectChangesRequest`, `DetectChangesData`, `RepoMapRequest`, `RepoMapData`, `RepoMapHub`, `ModuleCluster` |
 | Vocabularies | `StoreSQLite`, `StoreNeo4j`, `ExtractorGoAST`, `ExtractorTreeSitter`, `ExtractorLexical`, `ExtractorSCIP`, `RiskLow`, `RiskMedium`, `RiskHigh`, `Resolution*`, `IsLocalResolutionMethod`, `IsValidResolutionMethod`, `Capability*`, request/budget bounds |
 | Validators | `ValidateDetectChangesRequest`, `ValidateRepoMapRequest`, `ValidateDetectChangesTruth`, `ValidateRepoMapTruth`, `ErrInvalidArgument`, `ErrInvalidTruth` |
-| Embedded Schemas | `DetectChangesSchemaJSON`, `RepoMapSchemaJSON`  (defensive copies; deprecated alias `GetRepoMapSchemaJSON`) |
+| Embedded Schemas | `DetectChangesSchemaJSON()`, `GetRepoMapSchemaJSON()` (defensive copies) |
 
 ## Mode Invariants
 
@@ -26,4 +26,4 @@ validators, and embedded Draft 2020-12 JSON Schemas for Eshu's code-graph
   `neo4j`.
 
 Standard library plus parent `github.com/eshu-hq/eshu-sdk/wirecontract` only.
-Run `GOWORK=off go test -race -cover./codegraph` from `wirecontract/`.
+Run `GOWORK=off go test -race -cover ./codegraph` from `wirecontract/`.

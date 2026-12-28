@@ -84,8 +84,8 @@ identity/join/attachment**, not what the collector always emits.
 | Struct | Required fields | Why |
 | --- | --- | --- |
 | `DataflowScanned` | none | The marker's only job is signaling "the gate ran"; the projector's trigger read already tolerates an absent `repo_id`. |
-| `DataflowFunction` | `RepoID`, `RelativePath`, `FunctionName` | The join identity for a per-function record; no reducer materialization handler decodes this kind today  (query-layer-only consumer), but the identity contract is declared for a future reducer consumer. |
-| `FunctionSummary` | `FunctionID` | The durable, generation-independent map key every reducer read site  (summary store, `durableFunctionRepo` repo-prefix parse, graph-id store) keys on. |
+| `DataflowFunction` | `RepoID`, `RelativePath`, `FunctionName` | The join identity for a per-function record; no reducer materialization handler decodes this kind today (query-layer-only consumer), but the identity contract is declared for a future reducer consumer. |
+| `FunctionSummary` | `FunctionID` | The durable, generation-independent map key every reducer read site (summary store, `durableFunctionRepo` repo-prefix parse, graph-id store) keys on. |
 | `FunctionSource` | `FunctionID`, `Kind` | `LoadCodeFunctionSources`'s pre-existing drop guard for a missing id or kind, made explicit and dead-lettering. |
 | `TaintEvidence` | `FunctionUID` | The graph Function node this finding attaches to; a finding whose function did not resolve is never emitted with an empty uid collector-side, but making it required here dead-letters any payload that still arrives malformed. |
 | `InterprocEvidence` | `SourceFunctionUID`, `SinkFunctionUID` | The TAINT_FLOWS_TO edge's two endpoints; `taint.ExtractInterprocEvidenceRows` already drops any row missing either, made explicit and dead-lettering here. |
@@ -130,7 +130,7 @@ Regenerate after any struct change:
 
 ```bash
 cd factschema
-go generate./...
+go generate ./...
 ```
 
 `schema_gen_test.go`'s `TestSchemasHaveNoDrift` fails the build on drift. Any

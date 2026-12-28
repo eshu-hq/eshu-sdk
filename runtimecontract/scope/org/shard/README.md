@@ -24,9 +24,9 @@ it), or classify read answers (`internal/query/supply/chain`).
 |---|---|
 | Input | The distinct same-org repositories of the allowlist, normalized with `NormalizeRepository`. Duplicates, case variants, malformed entries, and other owners' repositories are dropped and never count toward the cap. |
 | Hash | First 8 bytes of sha256 over the normalized `owner/name`, big endian, read most significant bit first. Fixed forever. |
-| Split | A node holding more than `MaxRepositories`  (100) splits on its next bit. Empty leaves are dropped. |
-| Depth cap | `MaxDepth`  (32). A leaf at the cap still over 100 is returned with `OverCap`; the collector's per-claim fan-out cap and its `security_alert.org_fanout_over_cap` warning are the backstop. |
-| Names | One shard: the operator's base `scope_id`, unchanged. More than one: every leaf is `<base>#shard-<bits>` with the full bit prefix  (no trailing-zero strip). The suffix is at most 39 bytes and never carries a repository name. |
+| Split | A node holding more than `MaxRepositories` (100) splits on its next bit. Empty leaves are dropped. |
+| Depth cap | `MaxDepth` (32). A leaf at the cap still over 100 is returned with `OverCap`; the collector's per-claim fan-out cap and its `security_alert.org_fanout_over_cap` warning are the backstop. |
+| Names | One shard: the operator's base `scope_id`, unchanged. More than one: every leaf is `<base>#shard-<bits>` with the full bit prefix (no trailing-zero strip). The suffix is at most 39 bytes and never carries a repository name. |
 | Order | Shards are ordered by bit prefix; repositories inside a shard keep allowlist order, so the fan-out cursor walks them as before. |
 
 There is no hysteresis: the shard set is a pure function of the

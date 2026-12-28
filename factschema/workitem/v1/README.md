@@ -116,9 +116,9 @@ Additive optional fields:
 
 | Struct | Added optional fields |
 | --- | --- |
-| `WorkItemRecord` | `priority`, `resolution`, `labels`, `components`, `fix_versions`, `parent_key`, `epic_key`, `sprint_name`, `sprint_state`, `subtask_keys`, `issue_links`  (`[]WorkItemIssueLink`) |
-| `WorkItemIssueLink`  (nested) | `link_type`, `direction`  (`inward` or `outward`), `target_work_item_key`, `target_summary`; all optional, like `VaultACLPolicyRule` |
-| `WorkItemExternalLink` | `commit_sha`, `branch_name`, `pull_request_url`, `sanitized_url`, `repository_url`, `link_source`  (for example `remote_link`, `dev_status`) |
+| `WorkItemRecord` | `priority`, `resolution`, `labels`, `components`, `fix_versions`, `parent_key`, `epic_key`, `sprint_name`, `sprint_state`, `subtask_keys`, `issue_links` (`[]WorkItemIssueLink`) |
+| `WorkItemIssueLink` (nested) | `link_type`, `direction` (`inward` or `outward`), `target_work_item_key`, `target_summary`; all optional, like `VaultACLPolicyRule` |
+| `WorkItemExternalLink` | `commit_sha`, `branch_name`, `pull_request_url`, `sanitized_url`, `repository_url`, `link_source` (for example `remote_link`, `dev_status`) |
 
 Person identity stays redacted: assignee, reporter, and author account IDs
 and display names keep their redacted-empty contract, and no work-item struct

@@ -75,7 +75,7 @@ Any field change here is a payload-schema change.
 
 ```bash
 cd factschema
-go generate./...
+go generate ./...
 cp schema/runtime_declaration.version.v1.schema.json fixturepack/schema/
 ```
 

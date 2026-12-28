@@ -23,7 +23,7 @@ verdict (`internal/status`, `internal/query/repository`).
 | Rule | Definition |
 |---|---|
 | Live | `evaluated_at + liveness_window >= now`. The writer stores its `ESHU_REPO_SELECTION_LIVENESS_WINDOW` on every row. Rows with no positive window are never live. |
-| Confirmed | `state != selected AND state_cycle_count >= 2 AND evaluated_at - state_since >= ConfirmationMinSpan`  (5 minutes). The same rule covers `not_listed`, `archived_excluded`, and `rule_excluded`. |
+| Confirmed | `state != selected AND state_cycle_count >= 2 AND evaluated_at - state_since >= ConfirmationMinSpan` (5 minutes). The same rule covers `not_listed`, `archived_excluded`, and `rule_excluded`. |
 
 `Summarize(rows, now, latestGeneration)` keeps only the live rows L, then:
 

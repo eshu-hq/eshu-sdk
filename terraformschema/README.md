@@ -49,8 +49,8 @@ skip that check and log the skip. The index SHA-256 pins the committed bytes.
 ## Resolution
 
 ```go
-reg, err:= terraformschema.Default
-res, err:= reg.Resolve("registry.terraform.io/hashicorp/aws", 6, "aws_db_instance")
+reg, err := terraformschema.Default()
+res, err := reg.Resolve("registry.terraform.io/hashicorp/aws", 6, "aws_db_instance")
 // res.Mode == terraformschema.ResolutionExact
 // res.SensitivePaths, res.WriteOnlyPaths, res.IdentityKeys
 ```
@@ -60,7 +60,7 @@ res, err:= reg.Resolve("registry.terraform.io/hashicorp/aws", 6, "aws_db_instanc
 | `majorVersion < 0` | `ErrInvalidMajorVersion` |
 | named provider not bundled | `ResolutionNotFound`, `NotFoundProviderNotBundled` |
 | bundled major, type present | `ResolutionExact` from that major only |
-| bundled major, type absent | `ResolutionNotFound`, `NotFoundTypeAbsentInRequestedMajor`  (no sibling borrowing) |
+| bundled major, type absent | `ResolutionNotFound`, `NotFoundTypeAbsentInRequestedMajor` (no sibling borrowing) |
 | major `0` or an unbundled major | `ResolutionUnionFallback` over every bundled major holding the type |
 | empty source | first provider in sorted source order holding the type, as a union |
 | no bundled major holds the type | `ResolutionNotFound`, `NotFoundTypeNotInProvider` |
@@ -94,9 +94,9 @@ the load.
 provider major with `~> <major>.0`. To add or refresh a bundle:
 
 ```sh
-scripts/generate_terraform_provider_schema.sh hashicorp.aws.v6 # needs terraform + jq
+scripts/generate_terraform_provider_schema.sh hashicorp.aws.v6   # needs terraform + jq
 scripts/package_terraform_schemas.sh hashicorp.aws.v6
-cd terraformschema && GOWORK=off CGO_ENABLED=0 go test./... -count=1
+cd terraformschema && GOWORK=off CGO_ENABLED=0 go test ./... -count=1
 ```
 
 Generation runs `terraform init` in a temp directory and writes the raw

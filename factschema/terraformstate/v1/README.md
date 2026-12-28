@@ -21,7 +21,7 @@ dead-letter instead of silent wrong graph truth (Contract System v1 §3.2).
 
 ## Kinds
 
-| Struct | Fact kind | Status | Required  (identity/join) |
+| Struct | Fact kind | Status | Required (identity/join) |
 | --- | --- | --- | --- |
 | `Snapshot` | `terraform_state_snapshot` | consumed | *(none — see below)* |
 | `Resource` | `terraform_state_resource` | consumed | `address` |
@@ -85,10 +85,10 @@ After changing any struct's fields, from the module root
 (`factschema`):
 
 ```bash
-go generate./... # or: go run./internal/schemagen/cmd
+go generate ./... # or: go run./internal/schemagen/cmd
 ```
 
 then copy each regenerated `schema/terraform_state_*.v1.schema.json` to
-`fixturepack/schema/` and run `go test./... -count=1`. The drift-lock tests
+`fixturepack/schema/` and run `go test ./... -count=1`. The drift-lock tests
 (`TestSchemasHaveNoDrift`, `TestFixturePackSchemasMatchCanonical`) fail until
 the checked-in artifacts match the structs.

@@ -55,6 +55,6 @@ Regenerate schemas after changing a struct:
 
 ```bash
 cd factschema
-go generate./...
+go generate ./...
 cp schema/scanner_worker.*.v1.schema.json fixturepack/schema/
 ```

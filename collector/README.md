@@ -45,7 +45,7 @@ The public surface includes:
   payload merging, and fail-closed host/collector validation.
 - `Request` and `RequestJSONSchema` for the core-owned command input.
 
-`Request.Validate` checks known and matching request/contract protocols and
+`Request.Validate()` checks known and matching request/contract protocols and
 the existing structural claim contract without consulting the clock. Opaque
 `Config` numbers decoded by the command runner are `json.Number`; handlers
 should convert them explicitly. The checked-in request schema and fixture are

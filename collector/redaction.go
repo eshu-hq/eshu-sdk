@@ -76,15 +76,15 @@ var redactionSafePayloadKeys = map[string]struct{}{
 	"bearer_token_authentication_enabled": {},
 	// http_tokens carries the AWS EC2/Terraform aws_launch_template
 	// metadata_options.http_tokens IMDSv2 mode enum ("required" or
-	// "optional"), never a credential, so "token" is a false positive
-	//. Value-bound to exact plain Go string
+	// "optional"), never a credential, so "token" is a false positive.
+	// Value-bound to exact plain Go string
 	// "required"/"optional" or untyped nil; see redactionSafeValue.
 	"http_tokens": {},
 	// imds_http_tokens carries the AWS EC2 launch-template IMDSv2 mode enum
 	// ("required" or "optional"; see
 	// factschema/aws/v1.ResourceEC2LaunchTemplateAttributes.IMDSHTTPTokens),
-	// never a credential, so "token" is a false positive
-	//. Value-bound to exact plain Go string
+	// never a credential, so "token" is a false positive.
+	// Value-bound to exact plain Go string
 	// "required"/"optional" or untyped nil; see redactionSafeValue.
 	"imds_http_tokens": {},
 	// resource_is_secret is a bool on gcp_iam_permission_policy v1 recording
@@ -100,8 +100,8 @@ var redactionSafePayloadKeys = map[string]struct{}{
 	"secret_mount_count": {},
 	// dns_authorization_count is a non-negative integer count of DNS
 	// authorizations in gcp_cloud_resource.attributes (Certificate Manager),
-	// never a credential, so "authorization" is a false positive
-	//. Value-bound to a non-negative whole numeric count
+	// never a credential, so "authorization" is a false positive.
+	// Value-bound to a non-negative whole numeric count
 	// or untyped nil; see redactionSafeValue.
 	"dns_authorization_count": {},
 	// dockerfile_dropped_credentials is a non-negative integer count of

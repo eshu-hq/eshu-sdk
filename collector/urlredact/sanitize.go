@@ -14,8 +14,9 @@ import (
 // SanitizeURL returns raw stripped of credentials so it is safe to record in a
 // fact SourceRef.URI or diagnostic log. Unparseable URLs and non-hierarchical
 // strings carrying userinfo fail closed to the empty string. Hierarchical URLs
-// drop userinfo and remove every query parameter whose name is sensitive per
-// collector.IsSensitiveKeyName or matches common signed-URL credential keys.
+// drop userinfo, strip fragments, and remove every query parameter whose name is
+// sensitive per collector.IsSensitiveKeyName or matches common signed-URL
+// credential keys.
 func SanitizeURL(raw string) string {
 	trimmed := strings.TrimSpace(raw)
 	if trimmed == "" {
@@ -32,6 +33,8 @@ func SanitizeURL(raw string) string {
 		return trimmed
 	}
 	parsed.User = nil
+	parsed.Fragment = ""
+	parsed.RawFragment = ""
 	query := parsed.Query()
 	for key := range query {
 		if isSanitizeDropQueryKey(key) {

@@ -89,10 +89,10 @@ System v1's "don't drop right results" accuracy guarantee.
 
 | Struct | Required fields | Why |
 | --- | --- | --- |
-| `File` | `RepoID`, `RelativePath`, `ParsedFileData` | `RepoID`/`RelativePath` are the accuracy hole exists to close  (a fact missing either used to join under an empty-string graph identity); the code-graph-core handlers reach into `ParsedFileData` for every edge. `ParsedFileData` is required-present and must decode as a JSON object; its container stays open while inner keys are typed incrementally through the `DecodeParsedFileData*` accessors. |
-| `File` optional fields | `GraphID`, `GraphKind`, `IsDependency`, `Language` | `GraphID`/`GraphKind`/`IsDependency` are unconditionally emitted but no reducer read site consumes them  (`GraphID` is a redundant `RepoID:RelativePath` derivation, `GraphKind` a constant discriminator, `IsDependency` unread by any code-graph-core handler). `Language` is written only when the parser reported one. |
-| `Repository` | `RepoID` | The only field a code-graph-core reducer read site requires  (`buildCodeCallProjectionContexts`, `buildCodeCallDeltaFileScopesByRepoID`). |
-| `Repository` optional fields | `GraphID`, `GraphKind`, `Name`, `ParsedFileCount`, `IsDependency`, `RepoSlug`, `RemoteURL`, `LocalPath`, `DefaultBranch`, `GitRefs`, `DeltaGeneration`, `ReconciliationGeneration`, `DeltaRelativePaths`, `DeltaDeletedRelativePaths`, `SourceRunID` | `Name`/`ParsedFileCount`/`GraphID`/`GraphKind`/`IsDependency` are unconditionally emitted but unread by any code-graph-core reducer read site. The reducer reads only `SourceRunID`, `LocalPath`, `DeltaRelativePaths`, and `DeltaDeletedRelativePaths`  (all optional) beyond `RepoID`. `ParsedFileCount` is a STRING on the wire (`fmt.Sprintf("%d",...)`) — do not retype it numeric. |
+| `File` | `RepoID`, `RelativePath`, `ParsedFileData` | `RepoID`/`RelativePath` are the accuracy hole exists to close (a fact missing either used to join under an empty-string graph identity); the code-graph-core handlers reach into `ParsedFileData` for every edge. `ParsedFileData` is required-present and must decode as a JSON object; its container stays open while inner keys are typed incrementally through the `DecodeParsedFileData*` accessors. |
+| `File` optional fields | `GraphID`, `GraphKind`, `IsDependency`, `Language` | `GraphID`/`GraphKind`/`IsDependency` are unconditionally emitted but no reducer read site consumes them (`GraphID` is a redundant `RepoID:RelativePath` derivation, `GraphKind` a constant discriminator, `IsDependency` unread by any code-graph-core handler). `Language` is written only when the parser reported one. |
+| `Repository` | `RepoID` | The only field a code-graph-core reducer read site requires (`buildCodeCallProjectionContexts`, `buildCodeCallDeltaFileScopesByRepoID`). |
+| `Repository` optional fields | `GraphID`, `GraphKind`, `Name`, `ParsedFileCount`, `IsDependency`, `RepoSlug`, `RemoteURL`, `LocalPath`, `DefaultBranch`, `GitRefs`, `DeltaGeneration`, `ReconciliationGeneration`, `DeltaRelativePaths`, `DeltaDeletedRelativePaths`, `SourceRunID` | `Name`/`ParsedFileCount`/`GraphID`/`GraphKind`/`IsDependency` are unconditionally emitted but unread by any code-graph-core reducer read site. The reducer reads only `SourceRunID`, `LocalPath`, `DeltaRelativePaths`, and `DeltaDeletedRelativePaths` (all optional) beyond `RepoID`. `ParsedFileCount` is a STRING on the wire (`fmt.Sprintf("%d",...)`) — do not retype it numeric. |
 
 `imports_map` (the repository import graph, `map[string][]string` on the wire)
 is deliberately NOT a modeled field. Its array-valued `additionalProperties`
@@ -193,7 +193,7 @@ Regenerate after any struct change:
 
 ```bash
 cd factschema
-go generate./...
+go generate ./...
 ```
 
 `schema_gen_test.go`'s `TestSchemasHaveNoDrift` fails the build on drift. The

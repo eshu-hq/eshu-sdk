@@ -242,8 +242,8 @@ Promotion states (closed vocabulary, reused by the readiness read model):
 | State | Meaning |
 | --- | --- |
 | `implemented` | Healthy, fresh evidence that reached reducer readback. The only "ready to promote" state. |
-| `partial` | Some evidence, but the implemented contract is not yet met  (reducer readback pending, claims inactive, or a fixture-only lane). |
-| `failed` | Runtime health degraded  (failures, dead-letters, credential/budget). |
+| `partial` | Some evidence, but the implemented contract is not yet met (reducer readback pending, claims inactive, or a fixture-only lane). |
+| `failed` | Runtime health degraded (failures, dead-letters, credential/budget). |
 | `stale` | Newest evidence older than `collector.PromotionOptions.StaleAfter`. |
 | `gated` | Claim-driven family with claims disabled, or hidden by an active runtime profile gate. |
 | `disabled` | Registered family disabled by config or deactivated by reconciliation. |
@@ -279,7 +279,7 @@ states (in priority order):
 | State | Condition |
 | --- | --- |
 | `stalled` | Overdue claims, or outstanding backlog with no in-flight work past `StallAfter` |
-| `degraded` | Dead-letter items, unresolved collector generation dead letters or replay requests, failed items, failed generations, recent workflow-coordinator failures, or a supply-chain impact scope stuck partial for 24 h or more present. Coordinator failures use `RecentFailures`  (a bounded window) when known so aged all-time failures no longer keep the state degraded; absent a window, cumulative coordinator counts apply |
+| `degraded` | Dead-letter items, unresolved collector generation dead letters or replay requests, failed items, failed generations, recent workflow-coordinator failures, or a supply-chain impact scope stuck partial for 24 h or more present. Coordinator failures use `RecentFailures` (a bounded window) when known so aged all-time failures no longer keep the state degraded; absent a window, cumulative coordinator counts apply |
 | `progressing` | Work queued, in flight, pending generation work, or outstanding shared projection intents with active partition leases or still below `StallAfter` |
 | `healthy` | No outstanding queue backlog or shared projection backlog |
 

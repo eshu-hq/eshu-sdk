@@ -89,13 +89,13 @@ Field mutability encodes the contract, per Contract System v1 §3.1
 
 | Struct | Required identity fields | Why |
 | --- | --- | --- |
-| `PodTemplate` | `ObjectID` | The collector emitter  (`kuberneteslive.NewPodTemplateEnvelope`) builds it from the validated `ObjectIdentity` before the envelope exists, and the reducer's node-row gate  (`kubernetesWorkloadNodeRow`) already drops a pod template lacking it rather than fabricating a `KubernetesWorkload` node. |
-| `Relationship` | `RelationshipType`, `FromObjectID`, `ToObjectID` | The collector emitter  (`kuberneteslive.NewRelationshipEnvelope`) rejects a blank type or an invalid endpoint identity before the envelope is built, and the reducer's edge classifier  (`kubernetesCorrelationIndex.ingestRelationship`) already drops an edge missing any of the three. |
-| `Warning` | `Reason`, `ClusterID` | The collector emitter  (`kuberneteslive.NewWarningEnvelope`) rejects a blank reason or cluster id before the envelope is built, and the reducer's ingest gate  (`kubernetesCorrelationIndex.ingestWarning`) already drops a warning missing `Reason`. |
-| `Namespace` | `ObjectID` | The collector emitter  (`kuberneteslive.NewNamespaceEnvelope`) builds `ObjectID` from the validated `ObjectIdentity` before the envelope exists, mirroring `PodTemplate`. |
+| `PodTemplate` | `ObjectID` | The collector emitter (`kuberneteslive.NewPodTemplateEnvelope`) builds it from the validated `ObjectIdentity` before the envelope exists, and the reducer's node-row gate (`kubernetesWorkloadNodeRow`) already drops a pod template lacking it rather than fabricating a `KubernetesWorkload` node. |
+| `Relationship` | `RelationshipType`, `FromObjectID`, `ToObjectID` | The collector emitter (`kuberneteslive.NewRelationshipEnvelope`) rejects a blank type or an invalid endpoint identity before the envelope is built, and the reducer's edge classifier (`kubernetesCorrelationIndex.ingestRelationship`) already drops an edge missing any of the three. |
+| `Warning` | `Reason`, `ClusterID` | The collector emitter (`kuberneteslive.NewWarningEnvelope`) rejects a blank reason or cluster id before the envelope is built, and the reducer's ingest gate (`kubernetesCorrelationIndex.ingestWarning`) already drops a warning missing `Reason`. |
+| `Namespace` | `ObjectID` | The collector emitter (`kuberneteslive.NewNamespaceEnvelope`) builds `ObjectID` from the validated `ObjectIdentity` before the envelope exists, mirroring `PodTemplate`. |
 | `Service`, `Ingress`, `Node`, `PersistentVolumeClaim`, `PersistentVolume`, `ConfigMapMetadata`, `NetworkPolicy`, `HPA`, `PDB`, `ExternalSecret`, `GatewayRoute`, `GitOpsApplication` | `ObjectID` | Each is one live object keyed by the collector-derived `ObjectIdentity`, mirroring `PodTemplate`. |
-| `SecretMetadata` | `ObjectID`, `ObservationSource` | `ObservationSource`  (`inferred_ref` or `live_metadata`, a closed JSON Schema enum) tells a reader whether the metadata fields were read at all, so an absent `SecretType` on an inferred row is not mistaken for an observed empty value. |
-| `PlatformResource` | `ObjectID`, `GroupVersionResource`, `Family`, `Kind` | `Family`  (`argocd`, `crossplane`, `karpenter`, or `grafana`, a closed JSON Schema enum) and `GroupVersionResource` govern static-kind mapping and the dynamic Crossplane exception; `Kind` supplies the validated Kubernetes Kind. |
+| `SecretMetadata` | `ObjectID`, `ObservationSource` | `ObservationSource` (`inferred_ref` or `live_metadata`, a closed JSON Schema enum) tells a reader whether the metadata fields were read at all, so an absent `SecretType` on an inferred row is not mistaken for an observed empty value. |
+| `PlatformResource` | `ObjectID`, `GroupVersionResource`, `Family`, `Kind` | `Family` (`argocd`, `crossplane`, `karpenter`, or `grafana`, a closed JSON Schema enum) and `GroupVersionResource` govern static-kind mapping and the dynamic Crossplane exception; `Kind` supplies the validated Kubernetes Kind. |
 
 Missing a required identity field dead-letters as `input_invalid` rather than
 forming an empty-string graph identity or a partial edge — this is the
@@ -156,7 +156,7 @@ Regenerate after any struct change:
 
 ```bash
 cd factschema
-go generate./...
+go generate ./...
 ```
 
 `schema_gen_test.go`'s `TestSchemasHaveNoDrift` fails the build on drift. The

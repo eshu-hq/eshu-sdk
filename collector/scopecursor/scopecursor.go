@@ -20,7 +20,9 @@ import (
 // state from extensionhost into an opted-in satellite.
 const HostConfigKey = "host_scope_cursor"
 
-// Wire bounds mirroring go/internal/collector/extensionhost/scope_cursor.go.
+// Wire bounds manually mirrored from core's
+// go/internal/collector/extensionhost/scope_cursor.go (no automated cross-repo
+// parity check runs in this repository).
 const (
 	MaxCursorValueBytes  = 4096
 	MaxETagBytes         = 512
@@ -244,8 +246,9 @@ func BackstopDue(state State, now time.Time, maxAge time.Duration) bool {
 	return now.UTC().Sub(*fullAt) >= maxAge
 }
 
-// NewMetadata builds a fresh bounded cursor metadata map containing the three
-// mandatory guard fields plus any optional extra entries.
+// NewMetadata builds a fresh cursor metadata map containing the three
+// mandatory guard fields plus any optional extra entries. Callers must validate
+// the resulting Update via ValidateUpdate before emitting it on the wire.
 func NewMetadata(configFingerprint, digestVersion string, fullAt time.Time, extra map[string]string) map[string]string {
 	meta := make(map[string]string, len(extra)+3)
 	for k, v := range extra {
@@ -311,7 +314,8 @@ func Encode(w io.Writer, result sdk.Result, update *Update) error {
 }
 
 // LogDecision emits one bounded structured JSON diagnostic line on stderr with
-// a closed cursor_decision label and optional closed reason token.
+// a closed cursor_decision label and optional closed reason token. Any reason
+// outside the closed invalid-reason token set is normalized to "other".
 func LogDecision(stderr io.Writer, decision Decision, reason string) {
 	if stderr == nil {
 		return
@@ -323,10 +327,24 @@ func LogDecision(stderr io.Writer, decision Decision, reason string) {
 	}{
 		Event:          "scope_cursor",
 		CursorDecision: decision,
-		Reason:         reason,
+		Reason:         normalizeLogReason(reason),
 	}
 	if err := json.NewEncoder(stderr).Encode(record); err != nil {
 		return
+	}
+}
+
+func normalizeLogReason(reason string) string {
+	switch reason {
+	case "",
+		InvalidReasonNotObject,
+		InvalidReasonDecodeFailed,
+		InvalidReasonBoundsExceeded,
+		InvalidReasonInvalidTime,
+		InvalidReasonInvalidMetadata:
+		return reason
+	default:
+		return "other"
 	}
 }
 

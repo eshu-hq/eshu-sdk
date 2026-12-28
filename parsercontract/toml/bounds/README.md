@@ -84,7 +84,7 @@ bound fails closed.
 | `a=1`, `b=2`, `c=3` | 6 |
 | `[x]` with 2 keys, then `[y]` with 1 | 18 |
 | `d = {a=1, b=2, c=3}` then `z=1` | 9 |
-| 50,000 `[[package]]` sections  (12.6 MB) | 1.6 million |
+| 50,000 `[[package]]` sections (12.6 MB) | 1.6 million |
 | 100,000 keys in one table | 5 billion |
 
 The count never falls below the decoder's tracker steps: each charge is an

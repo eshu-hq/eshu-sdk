@@ -19,7 +19,7 @@ import (
 type Options struct {
 	// Dest is the directory to write into. It is created when missing.
 	Dest string
-	// ExecutablePath is the file copied as the binary, normally os.Executable.
+	// ExecutablePath is the file copied as the binary, normally os.Executable().
 	ExecutablePath string
 	// Manifest is the manifest content, already stamped by ManifestFor.
 	Manifest []byte

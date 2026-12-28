@@ -65,18 +65,18 @@ is supplied.
 ## Usage
 
 ```go
-raw, _:= os.ReadFile("manifest.yaml")
+raw, _ := os.ReadFile("manifest.yaml")
 var manifest conformance.Manifest
 _ = yaml.Unmarshal(raw, &manifest) // your package already depends on a YAML codec
 
-result, _:= mycollector.Collect(claim, report, opts) // a collector.Result
+result, _ := mycollector.Collect(claim, report, opts) // a collector.Result
 
-report:= conformance.Run(conformance.Request{
+report := conformance.Run(conformance.Request{
     Manifest: manifest,
     Fixtures: []collector.Result{result},
-    Mode: conformance.ModeFixture,
+    Mode:     conformance.ModeFixture,
 })
-if !report.OK {
+if !report.OK() {
     // report.Findings explains every blocker; report marshals to stable JSON.
 }
 ```

@@ -71,9 +71,9 @@ Field mutability encodes the contract, per Contract System v1 §3.1
 
 | Struct | Required fields | Why |
 | --- | --- | --- |
-| `BranchObservation` | `RepoID`, `Ref`, `RefKind`, `Resolvability` | The overlay identity  (`repo_id` + `ref`), the git object class selecting the observation path, and the resolution state. An observation missing any of these is not attributable to any overlay. |
-| `BranchObservation` optional fields | `CollectorInstanceID`, `HeadSHA` | Run metadata, and the resolved commit — nil whenever the ref is unresolved or the fetch failed  (an unreachable ref reads unknown, never the default branch's SHA). |
-| `ConfigKeyDivergence` | `RepoID`, `Ref`, `ConfigKey`, `Env`, `Diverged` | The comparison identity  (which repo, ref, key, environment) and its verdict. A row missing any of these is not attributable to any comparison. |
+| `BranchObservation` | `RepoID`, `Ref`, `RefKind`, `Resolvability` | The overlay identity (`repo_id` + `ref`), the git object class selecting the observation path, and the resolution state. An observation missing any of these is not attributable to any overlay. |
+| `BranchObservation` optional fields | `CollectorInstanceID`, `HeadSHA` | Run metadata, and the resolved commit — nil whenever the ref is unresolved or the fetch failed (an unreachable ref reads unknown, never the default branch's SHA). |
+| `ConfigKeyDivergence` | `RepoID`, `Ref`, `ConfigKey`, `Env`, `Diverged` | The comparison identity (which repo, ref, key, environment) and its verdict. A row missing any of these is not attributable to any comparison. |
 | `ConfigKeyDivergence` optional fields | `CollectorInstanceID`, `ValueKind` | Run metadata, and the diverged value's shape class recorded without the value itself. |
 
 The emitter-side rules — suppress sensitive key names before emission (the
@@ -97,7 +97,7 @@ Regenerate after any struct change:
 
 ```bash
 cd factschema
-go generate./...
+go generate ./...
 ```
 
 `schema_gen_test.go`'s `TestSchemasHaveNoDrift` fails the build on drift. The

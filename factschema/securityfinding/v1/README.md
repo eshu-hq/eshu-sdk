@@ -117,12 +117,12 @@ and run the module tests:
 
 ```bash
 cd factschema
-GOWORK=off go generate./...
+GOWORK=off go generate ./...
 cp schema/cloud_security_finding.v1.schema.json fixturepack/schema/
 cp schema/cloud_resource_vulnerability_posture.v1.schema.json fixturepack/schema/
 cp schema/cloud_trusted_advisor_check.v1.schema.json fixturepack/schema/
 cp schema/cloud_trusted_advisor_resource.v1.schema.json fixturepack/schema/
-GOWORK=off go test./... -count=1
+GOWORK=off go test ./... -count=1
 ```
 
 ## Telemetry

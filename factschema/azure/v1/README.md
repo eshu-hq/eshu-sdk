@@ -71,9 +71,9 @@ Field mutability encodes the contract, per Contract System v1 §3.1
 
 | Struct | Required identity fields | Why |
 | --- | --- | --- |
-| `CloudResource` | `ARMResourceID`, `ResourceType`, `SubscriptionID`, `Location` | These are exactly the fields `cloudResourceUID(subscriptionID, location, resourceType, resourceID)` needs; the collector emitter  (`azure.NewResourceEnvelope`) always derives all four from the observation and its ARM identity parse. Missing any one previously produced a wrong-but-plausible CloudResource uid; the decode seam now dead-letters it as `input_invalid`. |
-| `CloudRelationship` | `RelationshipType`, `SourceARMResourceID`, `TargetARMResourceID` | The collector emitter  (`azure.NewRelationshipEnvelope`) validates all three non-empty before emission. |
-| `DNSRecord` | `ZoneARMResourceID`, `RecordType`, `RecordNameFingerprint` | The emitter validates a non-empty zone, record type, and record name  (which it always fingerprints) before emission. |
+| `CloudResource` | `ARMResourceID`, `ResourceType`, `SubscriptionID`, `Location` | These are exactly the fields `cloudResourceUID(subscriptionID, location, resourceType, resourceID)` needs; the collector emitter (`azure.NewResourceEnvelope`) always derives all four from the observation and its ARM identity parse. Missing any one previously produced a wrong-but-plausible CloudResource uid; the decode seam now dead-letters it as `input_invalid`. |
+| `CloudRelationship` | `RelationshipType`, `SourceARMResourceID`, `TargetARMResourceID` | The collector emitter (`azure.NewRelationshipEnvelope`) validates all three non-empty before emission. |
+| `DNSRecord` | `ZoneARMResourceID`, `RecordType`, `RecordNameFingerprint` | The emitter validates a non-empty zone, record type, and record name (which it always fingerprints) before emission. |
 | `CollectionWarning` | `WarningKind`, `Outcome` | The emitter rejects a blank warning kind and defaults a blank outcome to `"partial"` before emission, so both are always present once decode succeeds. |
 | `TagObservation` | `ResourceID`, `TagKeyFingerprint` | The emitter only builds a tag observation after deriving the owning resource identity and fingerprinting a tag key. |
 | `IdentityObservation` | `ResourceID`, `IdentityType`, `PrincipalFingerprint` | The emitter requires the resource identity and principal evidence before recording an identity binding. |
@@ -94,7 +94,7 @@ map[string]any`, with JSON type fidelity preserved by a custom
 **Unlike the aws family, the pass-through here is FLAT, not nested.** The
 Azure collector emitter (`go/internal/collector/cloud/azure`) writes its
 remaining fields directly at the top level of the payload
-(`payload["kind"] =...`, `payload["sku_class"] =...`,
+(`payload["kind"] = ...`, `payload["sku_class"] = ...`,
 `payload["extension"] = {...}`), never nested under a single `"attributes"`
 key. So a consumer reads a service-specific field at `Attributes["kind"]`
 directly — there is no `payloadAttributes(...)` unwrap helper needed the way
@@ -121,7 +121,7 @@ Regenerate after any struct change:
 
 ```bash
 cd factschema
-go generate./...
+go generate ./...
 ```
 
 `schema_gen_test.go`'s `TestSchemasHaveNoDrift` fails the build on drift. The

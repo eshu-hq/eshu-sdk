@@ -11,4 +11,4 @@ resource, `structuredContent`) or `Structured` (text summary and
 - `WithOverride(ctx, mode)` / `FromContext(ctx)` carry a per-request override.
 
 Hoisted unchanged from eshu-mcp `internal/resultshape`. Standard library only.
-Run `GOWORK=off go test -race./resultshape` from `wirecontract/`.
+Run `GOWORK=off go test -race ./resultshape` from `wirecontract/`.

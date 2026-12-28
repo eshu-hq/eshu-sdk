@@ -14,7 +14,10 @@ import (
 	sdk "github.com/eshu-hq/eshu-sdk/collector"
 )
 
-func TestWireBoundsMatchCoreLiterals(t *testing.T) {
+// TestWireBoundsConstants verifies the SDK's local wire-bound constants.
+// These literals are manually mirrored from Eshu core with no automated
+// cross-repo parity check in this repository.
+func TestWireBoundsConstants(t *testing.T) {
 	t.Parallel()
 
 	if HostConfigKey != "host_scope_cursor" {
@@ -23,7 +26,7 @@ func TestWireBoundsMatchCoreLiterals(t *testing.T) {
 	if MaxCursorValueBytes != 4096 || MaxETagBytes != 512 || MaxSerialBytes != 256 ||
 		MaxMetadataEntries != 16 || MaxMetadataKeyBytes != 64 || MaxMetadataValBytes != 256 ||
 		MaxMetadataJSONBytes != 4096 {
-		t.Fatalf("wire bounds drifted from core extensionhost/scope_cursor.go literals")
+		t.Fatalf("wire bounds changed unexpectedly")
 	}
 }
 
@@ -317,10 +320,22 @@ func TestEncodeAndPagedMarshalRules(t *testing.T) {
 		t.Fatalf("MarshalPagedResult(more=false, cursor) unexpected error: %v", err)
 	}
 
-	// LogDecision emits bounded JSON line.
+	// LogDecision emits bounded JSON line with closed reason token.
 	var logBuf bytes.Buffer
 	LogDecision(&logBuf, DecisionIgnoredInvalid, InvalidReasonBoundsExceeded)
-	if !strings.Contains(logBuf.String(), `"cursor_decision":"ignored_invalid"`) {
+	if !strings.Contains(logBuf.String(), `"cursor_decision":"ignored_invalid"`) ||
+		!strings.Contains(logBuf.String(), `"reason":"bounds_exceeded"`) {
 		t.Fatalf("unexpected log line: %s", logBuf.String())
+	}
+	logBuf.Reset()
+	LogDecision(&logBuf, DecisionIgnoredInvalid, strings.Repeat("unbounded-secret-", 32))
+	if !strings.Contains(logBuf.String(), `"reason":"other"`) ||
+		strings.Contains(logBuf.String(), "unbounded-secret") {
+		t.Fatalf("expected unknown reason normalized to other, got: %s", logBuf.String())
+	}
+	logBuf.Reset()
+	LogDecision(&logBuf, DecisionHeld, "")
+	if strings.Contains(logBuf.String(), `"reason"`) {
+		t.Fatalf("expected empty reason omitted, got: %s", logBuf.String())
 	}
 }

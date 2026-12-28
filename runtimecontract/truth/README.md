@@ -37,10 +37,10 @@ strongest class of deployment evidence available for a traced workload:
 
 | Tier | Rank | Evidence class |
 | --- | --- | --- |
-| `runtime_confirmed` | 4  (strongest) | Live observation confirms the workload runs  (exact `kubernetes_live` correlation, cloud-observed instance). |
+| `runtime_confirmed` | 4 (strongest) | Live observation confirms the workload runs (exact `kubernetes_live` correlation, cloud-observed instance). |
 | `provenance_ci_declared` | 3 | CI/CD or supply-chain provenance declares a deployment. |
-| `declared_ref` | 2 | A named ref declared deployed via a future `DEPLOYS_REF` edge  (constant defined; evidence source not yet wired). |
-| `config_only` | 1  (weakest) | Only config-materialization evidence  (config-derived `WorkloadInstance`, deployment sources, config environments) exists. |
+| `declared_ref` | 2 | A named ref declared deployed via a future `DEPLOYS_REF` edge (constant defined; evidence source not yet wired). |
+| `config_only` | 1 (weakest) | Only config-materialization evidence (config-derived `WorkloadInstance`, deployment sources, config environments) exists. |
 
 `ClassifyDeploymentTruthTier(hasLiveEvidence, hasInstances,
 hasDeploymentSources, hasConfigEnvironments)` is the single shared classifier:

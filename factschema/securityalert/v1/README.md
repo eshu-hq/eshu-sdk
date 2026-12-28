@@ -9,9 +9,9 @@ Schema-version-1 typed payload struct for the `security_alert` fact family
 | Fact kind | Struct | Wired consumer(s) |
 | --- | --- | --- |
 | `security_alert.repository_alert` | `RepositoryAlert` | reducer `security_alert_reconciliation` + `supply_chain_impact` |
-| `security_alert.code_scanning_alert` | `CodeScanningAlert` | reducer `security_alert_reconciliation`  (scanning read model) |
-| `security_alert.secret_scanning_alert` | `SecretScanningAlert` | reducer `security_alert_reconciliation`  (scanning read model) |
-| `security_alert.scanning_coverage` | `ScanningCoverage` | reducer `security_alert_reconciliation`  (scanning coverage sweep) |
+| `security_alert.code_scanning_alert` | `CodeScanningAlert` | reducer `security_alert_reconciliation` (scanning read model) |
+| `security_alert.secret_scanning_alert` | `SecretScanningAlert` | reducer `security_alert_reconciliation` (scanning read model) |
+| `security_alert.scanning_coverage` | `ScanningCoverage` | reducer `security_alert_reconciliation` (scanning coverage sweep) |
 
 `security_alert.repository_alert` is one repository-scoped security alert
 reported by an external provider (GitHub Dependabot today). It is **provider
@@ -128,8 +128,8 @@ After changing any struct here, from the module root:
 
 ```bash
 cd factschema
-go generate./...
-go test./... -count=1
+go generate ./...
+go test ./... -count=1
 ```
 
 `go generate` rewrites `schema/security_alert.*.v1.schema.json`; copy each to

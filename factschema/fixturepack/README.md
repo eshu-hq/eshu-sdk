@@ -129,16 +129,16 @@ shape and marker syntax; it is not a production key or a deployment claim.
 ## Accessors
 
 ```go
-schema, ok:= fixturepack.SchemaFor("aws_resource") // json.RawMessage
-valid, ok:= fixturepack.ValidPayload("aws_resource") // map[string]any
-invalid, ok:= fixturepack.InvalidPayload("aws_resource")
-all:= fixturepack.Schemas // map[string]json.RawMessage, keyed by fact kind
-kinds:= fixturepack.Kinds // sorted fact-kind list
-golden:= fixturepack.NVDPagingGolden // copied JSON bytes for the NVD paging fixture
-osv:= fixturepack.OSVSeverityGolden // copied JSON bytes for the OSV severity fixture
-edges:= fixturepack.OSVIdentityEdgesGolden // copied JSON bytes for the OSV identity-edge fixture
-terms:= fixturepack.SourceTermsGolden // copied JSON bytes for the per-source license and attribution fixture
-verdicts:= fixturepack.NVDVerdictKeysGolden // copied JSON bytes for the NVD verdict-key vector
+schema, ok := fixturepack.SchemaFor("aws_resource") // json.RawMessage
+valid, ok := fixturepack.ValidPayload("aws_resource") // map[string]any
+invalid, ok := fixturepack.InvalidPayload("aws_resource")
+all := fixturepack.Schemas // map[string]json.RawMessage, keyed by fact kind
+kinds := fixturepack.Kinds // sorted fact-kind list
+golden := fixturepack.NVDPagingGolden // copied JSON bytes for the NVD paging fixture
+osv := fixturepack.OSVSeverityGolden // copied JSON bytes for the OSV severity fixture
+edges := fixturepack.OSVIdentityEdgesGolden // copied JSON bytes for the OSV identity-edge fixture
+terms := fixturepack.SourceTermsGolden // copied JSON bytes for the per-source license and attribution fixture
+verdicts := fixturepack.NVDVerdictKeysGolden // copied JSON bytes for the NVD verdict-key vector
 ```
 
 ## How a collector uses it
@@ -150,8 +150,8 @@ its own namespaced kind (see `collector-extraction-policy.md`) and maps that
 namespaced kind to the shipped schema shape:
 
 ```go
-schema, _:= fixturepack.SchemaFor("aws_resource")
-report:= conformance.Run(conformance.Request{
+schema, _ := fixturepack.SchemaFor("aws_resource")
+report := conformance.Run(conformance.Request{
     Manifest: manifest, // declares dev.acme.collector.aws_resource
     Fixtures: []collector.Result{result}, // emits dev.acme.collector.aws_resource
     Mode: conformance.ModeFixture,

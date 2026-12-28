@@ -142,7 +142,7 @@ historical float64 and in-memory integer input paths remain available. This
 is a decoder correction; the wire schema and fixture bytes do not change.
 
 ```go
-resource, err:= factschema.DecodeAWSResource(env)
+resource, err := factschema.DecodeAWSResource(env)
 if err != nil {
     var decodeErr *factschema.DecodeError
     if errors.As(err, &decodeErr) {
@@ -175,7 +175,7 @@ payload that rebuild dominates the decode cost. The option skips it, leaving
 ```go
 // go/internal/relationships/gcp_evidence.go reads only source/target/type and
 // never Relationship.Attributes, so it opts out of the discarded remainder.
-rel, err:= factschema.DecodeGCPCloudRelationship(env, factschema.WithoutAttributesRemainder)
+rel, err := factschema.DecodeGCPCloudRelationship(env, factschema.WithoutAttributesRemainder)
 ```
 
 A caller that reads `.Attributes` (for example the reducer's own decode site)
@@ -198,7 +198,7 @@ Regenerate the checked-in artifacts with:
 
 ```bash
 cd factschema
-go generate./...
+go generate ./...
 ```
 
 This must be run, and the result committed, whenever a payload struct's

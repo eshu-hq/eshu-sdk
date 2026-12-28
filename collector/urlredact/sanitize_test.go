@@ -27,6 +27,21 @@ func TestSanitizeURL(t *testing.T) {
 			want: "https://registry.example.com/v2/repo/manifests/latest?page=2",
 		},
 		{
+			name: "strips fragment credentials with query",
+			in:   "https://example.com/repo?x=1#access_token=secret",
+			want: "https://example.com/repo?x=1",
+		},
+		{
+			name: "strips fragment credentials alone",
+			in:   "https://example.com/repo#access_token=secret",
+			want: "https://example.com/repo",
+		},
+		{
+			name: "strips opaque fragment",
+			in:   "https://example.com/repo#section",
+			want: "https://example.com/repo",
+		},
+		{
 			name: "clean url unchanged",
 			in:   "https://registry.example.com/v2/repo/tags/list?n=50",
 			want: "https://registry.example.com/v2/repo/tags/list?n=50",

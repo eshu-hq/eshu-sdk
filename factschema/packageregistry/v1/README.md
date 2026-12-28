@@ -23,7 +23,7 @@ silent wrong graph truth (Contract System v1 §3.2).
 
 ## Kinds
 
-| Struct | Fact kind | Status | Required  (identity/join) |
+| Struct | Fact kind | Status | Required (identity/join) |
 | --- | --- | --- | --- |
 | `Package` | `package_registry.package` | consumed | `package_id` |
 | `PackageVersion` | `package_registry.package_version` | consumed | `package_id`, `version_id`, `version` |
@@ -137,10 +137,10 @@ After changing any struct's fields, from the module root
 (`factschema`):
 
 ```bash
-go generate./... # or: go run./internal/schemagen/cmd
+go generate ./... # or: go run./internal/schemagen/cmd
 ```
 
 then copy each regenerated `schema/package_registry.*.v1.schema.json` to
-`fixturepack/schema/` and run `go test./... -count=1`. The drift-lock tests
+`fixturepack/schema/` and run `go test ./... -count=1`. The drift-lock tests
 (`TestSchemasHaveNoDrift`, `TestFixturePackSchemasMatchCanonical`) fail until
 the checked-in artifacts match the structs.

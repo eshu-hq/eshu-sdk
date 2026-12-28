@@ -14,7 +14,7 @@ families, the `Bootstrap` settings, and the trace-correlated JSON
 loggers from `logging.go`.
 
 Declarations only: string constants, bounded label values, and the
-`Attr*` helpers each family needs. No `func init`, no registration,
+`Attr*` helpers each family needs. No `func init()`, no registration,
 no OTEL SDK — the only external dependency is the OpenTelemetry API
 (`attribute`, `trace`). `Instruments`, providers, exporters, and the
 ordered registration order stay in core's `telemetry` package; core

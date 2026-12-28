@@ -177,7 +177,7 @@ Regenerate after any struct change:
 
 ```bash
 cd factschema
-go generate./...
+go generate ./...
 cp schema/<changed-kind>.v1.schema.json fixturepack/schema/
 ```
 
