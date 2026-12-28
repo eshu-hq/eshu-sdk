@@ -3,7 +3,7 @@
 
 package edgetype
 
-// Observability and PagerDuty topology relationship types (#12236). These
+// Observability and PagerDuty topology relationship types. These
 // connect the live observability node labels (GrafanaDashboard,
 // ObservabilitySource, AlertRule, LokiLogStream, TempoService) and the
 // PagerDuty node labels (PagerDutyService, EscalationPolicy, OnCallSchedule,
@@ -30,7 +30,7 @@ const (
 	// relationship type reserved for an AlertRule to the CloudResource it
 	// monitors. No current observed-rule fact carries an exact
 	// CloudResource uid or ARN join key, so no extractor or writer emits
-	// it yet (#12236).
+	// it yet.
 	MonitorsCloudResource EdgeType = "MONITORS_CLOUD_RESOURCE"
 	// DocumentedIn is the "DOCUMENTED_IN" graph relationship type from an
 	// AlertRule to the Repository its exact runbook_url names.
@@ -75,12 +75,12 @@ const (
 	TriggeredByRule EdgeType = "TRIGGERED_BY_RULE"
 	// TriggeredByFinding is the "TRIGGERED_BY_FINDING" graph relationship
 	// type from an Incident to the CloudSecurityFinding that triggered it
-	// (#12857). The incident owns the edge because the matching evidence
+	//. The incident owns the edge because the matching evidence
 	// (alert_key, summary, title) lives on the incident side.
 	TriggeredByFinding EdgeType = "TRIGGERED_BY_FINDING"
 	// CorrelatedChange is the "CORRELATED_CHANGE" graph relationship type
 	// reserved for an Incident correlated to an exact change record. No
 	// current fact kind carries an exact change join key, so no writer
-	// emits it yet (#12236).
+	// emits it yet.
 	CorrelatedChange EdgeType = "CORRELATED_CHANGE"
 )

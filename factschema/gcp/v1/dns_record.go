@@ -17,7 +17,7 @@ type DNSRecord struct {
 	// Cloud DNS managed zone. Required.
 	ManagedZoneFullResourceName string `json:"managed_zone_full_resource_name"`
 
-	// RecordType is the bounded DNS record type (A, AAAA, CNAME, ...).
+	// RecordType is the bounded DNS record type (A, AAAA, CNAME,...).
 	// Required.
 	RecordType string `json:"record_type"`
 
@@ -50,7 +50,7 @@ type DNSRecord struct {
 	TTLSeconds *int64 `json:"ttl_seconds,omitempty"`
 
 	// RecordName is the plaintext DNS record name (for example
-	// "api.example.internal."). Optional and additive (eshu-hq/eshu-sdk#111):
+	// "api.example.internal."). Optional and additive:
 	// a record name is structural infrastructure metadata, not a credential.
 	// RecordNameFingerprint stays required, so a producer that emits only the
 	// fingerprint keeps decoding and joins keep their existing anchor.
@@ -58,7 +58,7 @@ type DNSRecord struct {
 
 	// Targets are the plaintext record targets (addresses or host names), in
 	// the same order as TargetFingerprints. Optional and additive
-	// (eshu-hq/eshu-sdk#111); TXT-style free text that could carry a
+	//; TXT-style free text that could carry a
 	// verification value must stay fingerprint-only.
 	Targets []string `json:"targets,omitempty"`
 }

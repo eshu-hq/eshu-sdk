@@ -13,7 +13,7 @@ import (
 	"strings"
 )
 
-// Tunables fixed by the #6834 theory proof. Do not change without
+// Tunables fixed by the theory proof. Do not change without
 // re-running the precision study and updating the evidence doc.
 const (
 	// SketchRegs is the MinHash register count.
@@ -23,7 +23,7 @@ const (
 	// LSHBands is the LSH band count; LSHRows is rows per band.
 	LSHBands = 32
 	LSHRows  = 4
-	// MinTokenCount is the emission floor from the #6834 theory proof: function
+	// MinTokenCount is the emission floor from the theory proof: function
 	// bodies with fewer leaf tokens are not fingerprinted. Absent fingerprint
 	// keys mean "not fingerprinted", never "unique".
 	MinTokenCount = 50
@@ -44,8 +44,7 @@ type Result struct {
 	Sketch []uint64
 	// Bands holds LSHBands hex band hashes. Empty for exact-only tiers.
 	Bands []string
-	// Shingles holds the sorted unique FNV-64a shingle identities the
-	// #6837 reducer verifies exact Jaccard over. Nil for exact-only tiers.
+	// Shingles holds the sorted unique FNV-64a shingle identities the reducer verifies exact Jaccard over. Nil for exact-only tiers.
 	Shingles []uint64
 }
 
@@ -92,7 +91,7 @@ func RenamedShingles(toks []string) []string {
 }
 
 // ShingleIDs renders the sorted unique FNV-64a identities of the renamed
-// shingles: the exact set the #6837 reducer verifies Jaccard over.
+// shingles: the exact set the reducer verifies Jaccard over.
 // Sorted for merge-join intersection without re-sorting per pair.
 func ShingleIDs(toks []string) []uint64 {
 	seen := map[uint64]bool{}

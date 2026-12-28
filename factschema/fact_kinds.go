@@ -81,7 +81,7 @@ const (
 	// FactKindKubernetesLiveWarning is the "kubernetes_live.warning" fact kind.
 	FactKindKubernetesLiveWarning = "kubernetes_live.warning"
 	// FactKindKubernetesLiveNamespace is the "kubernetes_live.namespace" fact
-	// kind (issue #5434).
+	// kind.
 	FactKindKubernetesLiveNamespace = "kubernetes_live.namespace"
 
 	// The oci_registry family fact-kind strings are DOTTED, like the incident
@@ -253,11 +253,11 @@ const (
 	FactKindVulnerabilityGoCallReachability = "vulnerability.go_call_reachability"
 	// FactKindVulnerabilityReference is the "vulnerability.reference" fact
 	// kind. No reducer decode call; typed for the go/internal/query SQL-schema
-	// lockstep test (issue #4717) — see vulnerability/v1/doc.go.
+	// lockstep test — see vulnerability/v1/doc.go.
 	FactKindVulnerabilityReference = "vulnerability.reference"
 	// FactKindVulnerabilitySourceSnapshot is the
 	// "vulnerability.source_snapshot" fact kind. No reducer decode call; typed
-	// for the go/internal/query SQL-schema lockstep test (issue #4717) — see
+	// for the go/internal/query SQL-schema lockstep test — see
 	// vulnerability/v1/doc.go.
 	FactKindVulnerabilitySourceSnapshot = "vulnerability.source_snapshot"
 	// FactKindVulnerabilitySuppression is the
@@ -402,8 +402,7 @@ const (
 	// siblings) byte-for-byte; the reducer-side drift lock
 	// TestFactSchemaKindsMatchWireFactKinds asserts each stays byte-equal to
 	// its facts.*FactKind counterpart. Only documentation_document and
-	// documentation_entity_mention have a reducer decode site today
-	// (Contract System v1 Wave 4e, #4566/#4582); the remaining six are
+	// documentation_entity_mention have a reducer decode site today; the remaining six are
 	// typed-but-deferred — see documentation/v1/README.md.
 
 	// FactKindDocumentationSource is the "documentation_source" fact kind.

@@ -29,7 +29,7 @@ const (
 	// redacted event tuple.
 	CloudTrailActivityMaxResourceARNs = 10
 	// CloudTrailActivityMaxWindow caps the inclusive lookup window span
-	// (WindowEnd - WindowStart) per Arbiter Ruling 4 (#12858).
+	// (WindowEnd - WindowStart).
 	CloudTrailActivityMaxWindow = 24 * time.Hour
 )
 

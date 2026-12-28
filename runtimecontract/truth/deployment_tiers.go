@@ -27,7 +27,7 @@ const (
 	TierProvenanceCIDeclared DeploymentTruthTier = "provenance_ci_declared"
 
 	// TierDeclaredRef represents a named ref (branch/SHA) declared as
-	// deployed through a future DEPLOYS_REF edge (#5393). Define the
+	// deployed through a future DEPLOYS_REF edge. Define the
 	// constant now so consumers are forward-compatible; the evidence
 	// source is not yet wired.
 	TierDeclaredRef DeploymentTruthTier = "declared_ref"

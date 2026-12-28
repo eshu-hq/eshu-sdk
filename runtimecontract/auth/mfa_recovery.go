@@ -8,7 +8,7 @@ import (
 )
 
 // MFARecoveryContractsVersion versions the MFA recovery-code issuance
-// contract in this file (D13, eshu-hq/eshu#9669). A change to the code count,
+// contract in this file (D13). A change to the code count,
 // the per-code entropy, or the encoding fails the shape test until this
 // version moves with it.
 const MFARecoveryContractsVersion = "v0"

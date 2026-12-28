@@ -9,7 +9,7 @@ import "strings"
 // a requirement on the same logical line (especially after backslash line
 // continuations produced by `pip-compile --generate-hashes` or `uv pip compile
 // --generate-hashes`). They are installer metadata, not part of the PEP 440
-// version specifier or PEP 508 environment marker (#12883).
+// version specifier or PEP 508 environment marker.
 var pipPerRequirementOptions = []string{
 	"--hash",
 	"--global-option",
@@ -22,7 +22,7 @@ var pipPerRequirementOptions = []string{
 
 // StripTrailingPipOptions removes whitespace-separated per-requirement pip
 // options (and everything after the first such option on the logical line)
-// while respecting single- and double-quoted marker literals (#12883).
+// while respecting single- and double-quoted marker literals.
 func StripTrailingPipOptions(line string) string {
 	var quote byte
 	for i := 0; i < len(line); i++ {
@@ -52,7 +52,7 @@ func StripTrailingPipOptions(line string) string {
 // from both uncollapsed requirement text (whitespace-separated flags including
 // `-C`, bare flags, and `--opt value`) and legacy space-collapsed specifier
 // values emitted by earlier parser runs (such as `==51.0.1--hash=sha256:...`,
-// `==51.0.1--hashsha256:...`, or `==0.34.0-C--build-option=...`) (#12883).
+// `==51.0.1--hashsha256:...`, or `==0.34.0-C--build-option=...`).
 func SanitizePipRequirementSpecifier(raw string) string {
 	cleaned := StripTrailingPipOptions(raw)
 	cut := len(cleaned)

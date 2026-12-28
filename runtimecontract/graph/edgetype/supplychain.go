@@ -3,7 +3,7 @@
 
 package edgetype
 
-// Supply-chain graph relationship types (#12258). They connect the
+// Supply-chain graph relationship types. They connect the
 // SBOMDocument, Attestation, CIRun, CIDeployment, and SecurityAlert node
 // labels to ContainerImage, Package, PackageVersion, Repository,
 // Environment, and AdvisoryGroup nodes other writers own, and link

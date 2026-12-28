@@ -41,7 +41,7 @@ const (
 const MaxScopeGrantInlineTerms = 128
 
 // ScopeGrantInlineParamPrefix names the per-grant scalar params bound by
-// BindScopeGrantInlineScalars (keys scope_grant_0 .. scope_grant_{n-1}).
+// BindScopeGrantInlineScalars (keys scope_grant_0.. scope_grant_{n-1}).
 const ScopeGrantInlineParamPrefix = "scope_grant_"
 
 // ScopeGrantInlineScalars returns the deduplicated, deterministically

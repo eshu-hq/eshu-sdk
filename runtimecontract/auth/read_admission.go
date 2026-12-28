@@ -7,7 +7,7 @@ import (
 	"context"
 )
 
-// SignInPolicyReadAdmissionContractVersion versions the #9669 O6
+// SignInPolicyReadAdmissionContractVersion versions the O6
 // admission-contract shape for the sign-in-policy reads (GET
 // /api/v0/auth/admin/sign-in-policy, GET
 // /api/v0/auth/sign-in-policy, GET /api/v0/auth/providers).
@@ -32,13 +32,8 @@ const SignInPolicyReadAdmissionContractVersion = "v0"
 // this contract can serve the policy read but cannot acquire a write
 // it did not bargain for through it.
 //
-// D-wave consumer: O6 pin 1 (per the arbiter O6 ruling mint order).
-// It unblocks the admin sign-in-policy GET on shared-key after
-// record plus parity plus D0 review; the public sign-in-policy GET
-// and the providers GET stay gated on the O3 posture election, and a
-// satellite PR consuming an unminted pin is invalid. Arbiter review
-// of this pin precedes satellite termination of the sign-in-policy
-// read legs.
+// Consumer adoption requires recording this pin with parity verification
+// before terminating direct sign-in-policy read legs.
 //
 // Narrow by construction, recorded not silently assumed: the method
 // re-declares the shared-port signature in this sign-in-policy-scoped

@@ -42,6 +42,12 @@ func walkFactPayload(value any, path, kind, schema string, depth int) error {
 				continue
 			}
 			if depth == 0 {
+				if handled, err := validateRepositoryField(child, key, kind, schema); handled {
+					if err != nil {
+						return wrapPayloadFieldError(childPath, err)
+					}
+					continue
+				}
 				if handled, err := validateKubernetesPostureField(child, key, kind, schema); handled {
 					if err != nil {
 						return wrapPayloadFieldError(childPath, err)

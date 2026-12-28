@@ -38,6 +38,16 @@ func TestRequestValidate(t *testing.T) {
 	if err := valid.Validate(); err != nil {
 		t.Fatalf("explicit v1alpha2: %v", err)
 	}
+	valid.ProtocolVersion = ProtocolVersionV1Alpha4
+	valid.Contract.ProtocolVersion = ProtocolVersionV1Alpha4
+	if err := valid.Validate(); err != nil {
+		t.Fatalf("explicit v1alpha4: %v", err)
+	}
+	mismatchV4 := valid
+	mismatchV4.Contract.ProtocolVersion = ProtocolVersionV1Alpha3
+	if err := mismatchV4.Validate(); err == nil {
+		t.Fatal("Validate() accepted v1alpha4 request with mismatched contract protocol")
+	}
 }
 
 func TestRequestJSONSchemaMatchesGolden(t *testing.T) {

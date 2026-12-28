@@ -26,7 +26,7 @@ type Repository struct {
 	// derived from. Required.
 	RepositoryID string `json:"repository_id"`
 
-	// Provider is the registry provider kind (ghcr, ecr, gar, ...). Optional:
+	// Provider is the registry provider kind (ghcr, ecr, gar,...). Optional:
 	// always emitted but may be empty.
 	Provider *string `json:"provider,omitempty"`
 

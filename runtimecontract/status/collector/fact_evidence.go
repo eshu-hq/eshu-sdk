@@ -67,7 +67,7 @@ func (b *runtimeStatusBuilder) addFactEvidence(rows []FactEvidence) {
 			if row.ObservationCount == 0 && instanceID == collectorKind+"-persisted-facts" && b.hasCoordinatorInstance(collectorKind) {
 				// Avoid creating a phantom unregistered row that would downgrade
 				// an implemented multi-instance family when a zero-fact scope
-				// lacks an instance identity (#12477).
+				// lacks an instance identity.
 				continue
 			}
 		}

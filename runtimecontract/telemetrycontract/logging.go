@@ -229,7 +229,7 @@ func FailureClassAttr(class string) slog.Attr {
 }
 
 // LogDroppedLeaseRenewalError records a partition lease renewal error that a
-// heartbeat drops because it stopped while the renewal was in flight (#12606).
+// heartbeat drops because it stopped while the renewal was in flight.
 // The error changes no lease state, so the line is INFO and counts no missed
 // heartbeat. A refused renewal is not an error and must not be passed here. A
 // nil logger logs nothing.
@@ -260,26 +260,26 @@ func LogDroppedLeaseRenewalError(
 
 // AcceptanceStaleCountAttr returns a stale count for acceptance logs: the
 // stale intents the shared-projection lane filtered out, or (from the
-// acceptance writer, #6679) the acceptance writes the advance-only upsert
+// acceptance writer) the acceptance writes the advance-only upsert
 // skipped because the stored generation was newer.
 func AcceptanceStaleCountAttr(count int) slog.Attr {
 	return slog.Int(LogKeyAcceptanceStaleCount, count)
 }
 
 // LogKeyFencingToken is the database-issued fencing token a supply-chain impact
-// pass drew before its evidence load (#7142). It is an integer ordering value
+// pass drew before its evidence load. It is an integer ordering value
 // that carries no repository, package or customer data; operators compare it with
 // the highest token in supply_chain_impact_write_admission to diagnose a
 // persistently superseded scope.
 const LogKeyFencingToken = "fencing_token"
 
 // LogKeyRefreshSkipReason is the closed reason the ingestion store skipped a
-// refresh without storing a generation (#7978): one of RefreshSkipReasons. It
+// refresh without storing a generation: one of RefreshSkipReasons. It
 // accompanies LogKeyRefreshSkipped on the skip log line.
 const LogKeyRefreshSkipReason = "refresh_skip_reason"
 
 // LogKeySkipRetract reports whether a reducer materializer skipped its
-// scope-wide retract before rewriting its edges (#8167). It is also the span
+// scope-wide retract before rewriting its edges. It is also the span
 // attribute key the materializer sets for the same decision.
 const LogKeySkipRetract = "skip_retract"
 
@@ -290,5 +290,5 @@ const LogKeySkipRetract = "skip_retract"
 // never empty; other materializers log LogKeySkipRetract without a reason
 // until they migrate to reducercontract.DecideFirstGenerationRetract. It is
 // also the span attribute key, and its bounded set keeps it safe as a label
-// (#8167).
+// .
 const LogKeySkipRetractReason = "skip_retract_reason"

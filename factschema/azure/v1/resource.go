@@ -39,7 +39,7 @@ import "encoding/json"
 //     with no named struct field above, UNTYPED, with JSON type fidelity
 //     preserved through the round trip. Unlike the aws family, the Azure
 //     emitter writes its remaining fields FLAT at the top level (resource_group,
-//     kind, sku_class, tags, provider_time, extension, ...) rather than nested
+//     kind, sku_class, tags, provider_time, extension,...) rather than nested
 //     under an "attributes" object, so a consumer reads them directly at
 //     Attributes[key] — never Attributes["attributes"][key].
 //

@@ -13,6 +13,9 @@ internal durable fact envelope.
 - Paged wire protocol: `collector-sdk/v1alpha3` (optional `Result.Page`
   continuation and `Request.Continuation` resume cursor; v1alpha1 and v1alpha2
   single-shot records are unchanged)
+- Streaming wire protocol: `collector-sdk/v1alpha4` (line-delimited NDJSON
+  `fact`, `status`, and closing `terminal` frames via `collector/stream`;
+  continuation cursors remain `v1alpha3`-only)
 - JSON Schema artifact: `schema/collector-sdk-v1alpha1.schema.json`
 - JSON Schema artifacts (paged): `schema/collector-sdk-v1alpha3.schema.json`
   (result) and `schema/collector-request-v1alpha3.schema.json` (request)
@@ -37,8 +40,9 @@ The public surface includes:
   `PageBoundForStdout`, `FactWireBytes`, and `SplitFacts` for versioned
   (`collector-sdk/v1alpha3`) multi-call pagination of results that would not
   fit one bounded stdout write.
-- `Contract`, `FactDeclaration`, `Validator`, and `ValidationReport` for
-  fail-closed host validation.
+- `Contract`, `NewContract`, `FactDeclaration`, `Validator`, `ValidationReport`,
+  `ValidateRequestClaim`, and `MergeContractPayload` for contract construction,
+  payload merging, and fail-closed host/collector validation.
 - `Request` and `RequestJSONSchema` for the core-owned command input.
 
 `Request.Validate()` checks known and matching request/contract protocols and
@@ -87,6 +91,16 @@ See [redaction helpers](redact/README.md).
 (`CanonicalFactOrder`, `PageDigest`, versioned `Cursor` codec,
 `SplitFactsWithLimit`, `SplitFactsWithBounds`, and `PaginateResult`). See
 [pagination helpers](paging/README.md).
+
+`scopecursor/` implements the additive host-owned scope cursor wire contract
+(`ExtractFromConfig`, `ValidateUpdate`, `GuardMatch`, `BackstopDue`,
+`NewMetadata`, `MarshalResult`, `MarshalPagedResult`, `Encode`, `Hold`, and
+`LogDecision`). See [scope cursor helpers](scopecursor/README.md).
+
+`stream/` implements the additive `collector-sdk/v1alpha4` NDJSON streaming
+wire protocol (`Frame`, `Terminal`, thread-safe `Emitter`, satellite `Run`,
+and bounded incremental host `Read`; imports stdlib + root `collector` only).
+See [streaming protocol](stream/README.md).
 
 `transport/` is a separate, standard-library-only helper package for bounded
 HTTP requests, TLS trust, retry-status decisions, and safe provider failures.
@@ -193,10 +207,20 @@ or string fail-closed:
   untyped `nil`.
 - `http_tokens` and `imds_http_tokens`: exact plain Go string `"required"` or
   `"optional"`, or untyped `nil`.
-- `secret_mount_count` and `dns_authorization_count`
-  (`gcp_cloud_resource.attributes`): non-negative whole numeric count (plain Go
+- `secret_mount_count`, `dns_authorization_count`
+  (`gcp_cloud_resource.attributes`), and `dockerfile_dropped_credentials`
+  (`file` `parsed_file_data`): non-negative whole numeric count (plain Go
   integer, finite non-negative whole float, non-negative integer `json.Number`)
   or untyped `nil`.
+
+For `repository` facts whose schema major is `1` (for example `1.0.0`), the
+validator admits the root `imports_map` object when its shape is strictly a
+map of source-code symbol names to arrays of repository-relative file path
+strings (or `null`). Symbol names can legitimately contain substrings such as
+`secret`, `password`, or `token` (for example `read_secret`), while every
+non-string path value, nested object, other fact kind, other schema major,
+nested path, and context-free `ValidateShareSafeKeys` / `IsSensitiveKeyName`
+call still fails closed.
 
 When a component manifest declares `payloadSchemaRef`, the in-tree host and
 `eshu component conform` additionally validate that fact's payload against the

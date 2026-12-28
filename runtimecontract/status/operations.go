@@ -11,7 +11,7 @@ import (
 
 // LiveActivityRow is one in-flight work item (status claimed, running, or
 // retrying) joined to its originating ingestion scope, giving an operator
-// repo x stage x worker attribution for the live operations board (#5137).
+// repo x stage x worker attribution for the live operations board.
 // Unlike every other Report section, it is sourced from a single bounded,
 // operator-limited Postgres query rather than the fixed RawSnapshot
 // aggregate path, so it travels through OperationsReport instead of Report.
@@ -45,7 +45,7 @@ type LiveActivityRow struct {
 	// SourceKey is the originating ingestion_scopes.source_key (repository
 	// identity); redacted for scoped callers by the query-layer projection.
 	SourceKey string
-	// SourceDisplay is the operator-facing repo name (#5137 follow-up):
+	// SourceDisplay is the operator-facing repo name:
 	// ingestion_scopes.payload's repo_slug or repo_name for git scopes,
 	// falling back to SourceKey when the payload carries neither. SourceKey
 	// alone is an opaque hash for git scopes (e.g. "repository:r_ea78e8bb"),
@@ -54,7 +54,7 @@ type LiveActivityRow struct {
 	SourceDisplay string
 	// GenerationState reports whether this row's generation is the scope's
 	// current active generation ("active") or an older, superseded/stale one
-	// ("stale"), #5138. Only a retrying row can ever be "stale": claimed and
+	// ("stale"). Only a retrying row can ever be "stale": claimed and
 	// running rows are always "active" regardless of generation, mirroring
 	// activeFactWorkItemsCTE's own carve-out (a live claimed/running worker
 	// stays diagnosable even against a stale generation). A stale row is
@@ -77,7 +77,7 @@ func (r LiveActivityRow) Age(asOf time.Time) time.Duration {
 }
 
 // OperationsReport is the bounded operator read model for the live
-// operations board (issue #5137): health, collector runtimes (with
+// operations board: health, collector runtimes (with
 // heartbeat), stage summaries, domain backlogs, and queue pressure --
 // sections already available on an already-loaded Report, added at no extra
 // I/O cost -- composed with LiveActivity, the one section backed by its own
@@ -98,7 +98,7 @@ type OperationsReport struct {
 	// Queue is the aggregate queue depth and claim-latency snapshot.
 	Queue QueueSnapshot
 	// ActiveWorkSource says where the stage, backlog, and queue sections came
-	// from (#7009); zero when the reader reports none.
+	// from; zero when the reader reports none.
 	ActiveWorkSource ActiveWorkSource
 	// LiveActivity lists up to Limit in-flight work items ordered by
 	// most-recently-updated first, each joined to its originating repo.

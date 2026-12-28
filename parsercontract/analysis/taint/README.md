@@ -4,7 +4,7 @@
 
 `taint` propagates taint within one function over a resolved control-flow graph
 and reports flows from sources to sinks, using a kind-set sanitizer model. It is
-the second layer of the value-flow taint engine (epic #2705): it consumes the
+the second layer of the value-flow taint engine: it consumes the
 def->use facts produced by `parsercontract/analysis/cfg` and produces findings carrying
 confidence and provenance. Cross-function composition is a later pass.
 
@@ -56,6 +56,5 @@ None. The package is a pure computation; overflow is surfaced as data on the
 
 ## Related docs
 
-- Epic #2705 (value-flow taint engine), child issue #2728 (this pass).
 - `parsercontract/analysis/cfg` (the dataflow substrate), `eshu-parser` Go lowering
   (`cfg_taint_facts.go` — the Go source/sink/sanitizer catalog and lowering).

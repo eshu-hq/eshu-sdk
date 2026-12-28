@@ -44,7 +44,7 @@ const attributesField = "Attributes"
 // decodeMapInto is the default entry point (full Attributes remainder), used by
 // decodeAndValidate for callers passing no option and by the nested-struct
 // recursion below. decodeMapIntoWith carries a decodeConfig for the opt-in
-// named-field-only path (WithoutAttributesRemainder, issue #4865).
+// named-field-only path (WithoutAttributesRemainder).
 func decodeMapInto(payload map[string]any, out any) error {
 	return decodeMapIntoWith(payload, out, decodeConfig{})
 }
@@ -173,9 +173,7 @@ func assignField(field reflect.Value, raw any) error {
 		return nil
 
 	case reflect.Int:
-		// Plain-int fast path (for example codegraphv1.SCIPFunctionCall's
-		// CallerLine/CalleeLine/RefLine and DockerfileStage's LineNumber/
-		// StageIndex, issue #4750 S1): a direct coercion mirroring the *int
+		// Plain-int fast path (for example codegraphv1.SCIPFunctionCall's CallerLine/CalleeLine/RefLine and DockerfileStage's LineNumber/ StageIndex, S1): a direct coercion mirroring the *int
 		// pointer case below and the Int64 case above, instead of falling
 		// through to the default branch's jsonRoundTripValue marshal/unmarshal
 		// fallback. Go ints and a JSONB float64 both coerce through

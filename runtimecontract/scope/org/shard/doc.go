@@ -2,7 +2,7 @@
 // Copyright (c) 2025-2026 eshu-hq
 
 // Package shard holds the one definition of how a security-alert
-// organization target is split into bounded shard scopes (#9019).
+// organization target is split into bounded shard scopes.
 //
 // One org claim reads at most 100 allowlisted repositories one by one after a
 // truncated org read. A target with more same-org repositories is planned as

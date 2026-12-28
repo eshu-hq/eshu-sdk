@@ -37,7 +37,7 @@ var KnownScanningCoverageStates = []string{
 // ScanningCoverage is the schema-version-1 typed payload for the
 // "security_alert.scanning_coverage" fact kind: one per-(alert_kind, provider)
 // collection coverage verdict emitted by a security-alerts collector for a
-// generation (eshu-hq/eshu#13065).
+// generation.
 //
 // It carries a replay-deterministic completeness verdict even when zero alerts
 // were emitted for that surface (either on a literal zero-alert generation or

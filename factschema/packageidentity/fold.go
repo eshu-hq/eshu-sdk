@@ -27,14 +27,14 @@ func NormalizePyPIName(name string) string {
 // Package identity folds case with this function, never with strings.ToLower:
 // Unicode case mapping lowers U+0130 (capital I with dot above) to "i" and
 // U+212A (Kelvin sign) to "k", which would give a lookalike name such as
-// "Ser\u0130log" the key of the real "Serilog" package (#9584). No registry Eshu
+// "Ser\u0130log" the key of the real "Serilog" package. No registry Eshu
 // reads defines a Unicode case fold for package names: PyPI, Go module paths,
 // and crates.io accept only ASCII names, npm requires URL-safe names, and
 // NuGet IDs may not hold characters that are not valid in a URL. NuGet folds
 // wider than this (OrdinalIgnoreCase client-side, invariant-lowercased paths
 // server-side: Kelvin-sign K meets k, dotted-I U+0130 stays apart from i);
 // the package README records that decision and its legacy-only residual
-// (#9594). ASCII-only
+// . ASCII-only
 // folding is byte-identical to strings.ToLower for every ASCII input.
 func LowerASCII(value string) string {
 	first := -1
@@ -62,7 +62,7 @@ func LowerASCII(value string) string {
 
 // ContainsNonASCII reports whether value holds any byte outside ASCII. Callers
 // use it to count package names whose non-ASCII letters LowerASCII keeps as
-// written, so an operator can see how many rows the #9584 rule affects.
+// written, so an operator can see how many rows the rule affects.
 func ContainsNonASCII(value string) bool {
 	for i := 0; i < len(value); i++ {
 		if value[i] >= 0x80 {

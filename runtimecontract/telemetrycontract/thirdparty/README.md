@@ -7,12 +7,12 @@ metric-dimension declarations for Eshu's hosted third-party-source
 collectors: Jira work-item evidence, PagerDuty incident evidence, and the
 live Vault collector's redaction dimension. These used to live directly in
 root package `telemetry` as `contract_jira.go`, `contract_pagerduty.go`, and
-`contract_vaultlive.go` (issue #6777).
+`contract_vaultlive.go`.
 
 ## Ownership boundary
 
 Declarations only — one file per source. No registration order, no
-`func init()`, no `go/internal/*` imports (including root package
+`func init`, no `go/internal/*` imports (including root package
 `telemetry`, which would cycle).
 
 ## Exported surface

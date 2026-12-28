@@ -11,7 +11,7 @@ import (
 
 // RetiredInstance captures non-blocking historical metadata for a disabled or
 // deactivated collector instance coexisting with at least one active instance
-// of the same collector family (#12218).
+// of the same collector family.
 type RetiredInstance struct {
 	// InstanceID identifies the disabled or deactivated collector instance.
 	InstanceID string
@@ -24,7 +24,7 @@ type RetiredInstance struct {
 }
 
 // FamilyProof collapses per-instance PromotionProof rows to one authoritative
-// family-level readiness verdict per collector_kind (#12218). Active
+// family-level readiness verdict per collector_kind. Active
 // (non-disabled) instances determine the family's promotion verdict and
 // runtime fields; PromotionDisabled is reported only when every configured
 // instance for the family is disabled or deactivated. Disabled sibling
@@ -35,11 +35,11 @@ type FamilyProof struct {
 	CollectorKind string
 	// DisplayName is the operator-facing family label.
 	DisplayName string
-	// PromotionState is the derived promotion verdict (implemented, gated, ...).
+	// PromotionState is the derived promotion verdict (implemented, gated,...).
 	PromotionState string
 	// Health is the underlying runtime health, empty when no instance exists.
 	Health string
-	// ClaimState describes how the family executes (claim_driven, direct, ...).
+	// ClaimState describes how the family executes (claim_driven, direct,...).
 	ClaimState string
 	// ReducerReadback reports whether reducer-projected evidence is available.
 	ReducerReadback string

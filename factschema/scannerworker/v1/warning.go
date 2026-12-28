@@ -57,13 +57,13 @@ package v1
 // require the dependency, not only the one the finding reports). Then:
 //
 //	vulnerability.go_call_reachability fact | joined warning | outcome
-//	reachable (symbol or import level)      | any            | reachable; the fact wins
-//	not_called, module, or unknown level    | one or more    | analysis_failed: missing evidence
-//	no fact                                 | one or more    | analysis_failed: missing evidence
-//	not_called level                        | none           | not_called
-//	module or unknown level                 | none           | the fact's own state: module_only or unknown (unchanged)
-//	no fact                                 | none           | module_only, unknown (go_module_evidence rows exist)
-//	(no go_module_evidence rows)            | any            | no Go finding
+//	reachable (symbol or import level) | any | reachable; the fact wins
+//	not_called, module, or unknown level | one or more | analysis_failed: missing evidence
+//	no fact | one or more | analysis_failed: missing evidence
+//	not_called level | none | not_called
+//	module or unknown level | none | the fact's own state: module_only or unknown (unchanged)
+//	no fact | none | module_only, unknown (go_module_evidence rows exist)
+//	(no go_module_evidence rows) | any | no Go finding
 //
 // A module-level fact with no joined warning stays module_only and an
 // unknown-level one stays unknown, each with the reason text the reader
@@ -76,7 +76,7 @@ package v1
 // warning, plus the "govulncheck call-graph evidence missing" entry. A module with neither a fact nor a warning has no evidence either
 // way and stays unknown.
 //
-// The core reducer does not read this kind yet (eshu-hq/eshu#10043); until that
+// The core reducer does not read this kind yet; until that
 // lands a failed scan stays unknown.
 type Warning struct {
 	Analyzer          string  `json:"analyzer"`

@@ -1,8 +1,8 @@
 # eshu-sdk docs
 
-Welcome. These docs cover the six shared Go modules in this repo —
+Welcome. These docs cover the seven shared Go modules in this repo —
 `apicontract`, `collector`, `factschema`, `parsercontract`,
-`runtimecontract`, and `wirecontract`. Start with
+`runtimecontract`, `terraformschema`, and `wirecontract`. Start with
 [Getting started](getting-started/README.md) if you just want to add a
 module and make a first import work.
 
@@ -12,7 +12,7 @@ module and make a first import work.
 | --- | --- |
 | [Getting started](getting-started/README.md) | Pick an exact version, `go get` it, and import it |
 | [Guides](guides/README.md) | Task walkthroughs: wiring a collector, decoding facts, decoding API answers |
-| [Concepts](concepts/README.md) | The six contracts and where each one stops |
+| [Concepts](concepts/README.md) | The seven contracts and where each one stops |
 | [Reference](reference/README.md) | Module table, imports, dependencies, and versioning rules |
 | [Architecture](architecture/README.md) | Who imports what, and why nothing here imports Eshu core |
 | [Diagrams](diagrams/README.md) | Every diagram in one place, each with a plain-text version |
@@ -32,7 +32,7 @@ They are the deep detail behind the summaries above.
 | [Conformance grants](conformance-grants.md) | How trusted core fact context lets conformance checks cover reserved fact kinds |
 | [Identity migration](identity-migration.md) | Where `StableID` came from in core and how it landed in `factschema/identity` |
 | [Contracttest migration](contracttest-migration.md) | How the generic contract helpers moved into `factschema/contracttest` |
-| [Migration evidence](sdk-migration-evidence.md) and [evidence notes](evidence) | Recorded comparisons and consumer proofs for historical candidates |
+| [Migration evidence](sdk-migration-evidence.md) | Recorded schema comparisons and baseline proofs for module extraction |
 | [Provenance](provenance.md) | Which Eshu commit this code came from, file by file |
 | [Release checklist](release.md) | How a tag gets cut and proved in CI |
 
@@ -43,6 +43,7 @@ They are the deep detail behind the summaries above.
 - [factschema README](../factschema/README.md)
 - [parsercontract README](../parsercontract/README.md)
 - [runtimecontract README](../runtimecontract/README.md)
+- [terraformschema README](../terraformschema/README.md)
 - [wirecontract README](../wirecontract/README.md)
 - [Entrypoint generator README](../collector/cmd/collector-entrypoints-gen/README.md)
 

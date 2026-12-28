@@ -4,7 +4,7 @@
 
 `cfg` builds a per-function control-flow graph and resolves reaching
 definitions over it, emitting bounded, deterministic def->use facts. It is the
-dataflow substrate for value-flow taint analysis (epic #2705): a use of a
+dataflow substrate for value-flow taint analysis: a use of a
 binding is linked to every definition that can reach it across branches and loop
 back-edges. The package is language neutral; a per-language lowering feeds it
 basic blocks and statements.
@@ -55,6 +55,5 @@ Builder calls to a `Function`. Overflow is surfaced as data on the result
 
 ## Related docs
 
-- Epic #2705 (value-flow taint engine), child issue #2727 (this pass).
 - `internal/parser/golang` lowering: `cfg_lower.go`, `cfg_bindings.go`,
   `cfg_emit.go`.

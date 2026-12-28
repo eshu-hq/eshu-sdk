@@ -3,7 +3,7 @@
 
 // Package v1 defines the schema-version-1 typed payload struct for the
 // "runtime_declaration" fact family (Contract System v1 §3.1,
-// docs/internal/design/contract-system-v1.md, issue #8815, epic #8807).
+// docs/internal/design/contract-system-v1.md).
 //
 // The family has one fact kind today, Version ("runtime_declaration.version"):
 // one runtime version a repository declares in one file, such as a ".nvmrc"
@@ -13,7 +13,7 @@
 //
 // This package is the payload contract only. The git collector emits the fact
 // from the version-pin files (go/internal/collector/repo/runtime/declaration).
-// The reducer projection (#8816) and the query tool (#8817) are separate
+// The reducer projection and the query tool are separate
 // changes, so the kind is disclosed unconsumed until they land.
 //
 // Nine fields are required: non-pointer with no omitempty tag, so the decode

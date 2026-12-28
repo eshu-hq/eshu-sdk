@@ -11,7 +11,7 @@ package factschema
 // TestFactSchemaKindsMatchWireFactKinds (reducer side) asserts it stays
 // byte-equal to its facts.SubmodulePinFactKind counterpart. The git
 // collector emits this kind and the reducer decodes and projects it into
-// Repository-[:PINS_SUBMODULE]->Repository graph edges (issue #5420); the
+// Repository-[:PINS_SUBMODULE]->Repository graph edges; the
 // kind remains typed and schema-drift-locked.
 
 // FactKindSubmodulePin is the "submodule.pin" fact kind.

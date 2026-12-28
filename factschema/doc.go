@@ -32,7 +32,7 @@
 // model_version. Its score_date remains optional for legacy facts; selection
 // and date validation belong to the reducer.
 //
-// Optional plaintext structural fields (eshu-hq/eshu-sdk#111) are additive on
+// Optional plaintext structural fields are additive on
 // schema major 1; payloads that carry only fingerprints decode unchanged.
 //
 // SchemaBytes embeds schema/*.json directly in this package and returns the

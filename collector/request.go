@@ -21,12 +21,13 @@ type Request struct {
 
 // Validate checks request structure and protocol agreement. A continuation
 // is admitted only on ProtocolVersionV1Alpha3 and must name a non-blank
-// cursor. It does not check the clock, host admission, grants, fact
-// declarations, provider config, or whether the cursor is one the collector
-// minted; the collector owns its cursor format.
+// cursor; ProtocolVersionV1Alpha4 streams frames on stdout and rejects
+// continuation cursors. It does not check the clock, host admission, grants,
+// fact declarations, provider config, or whether the cursor is one the
+// collector minted; the collector owns its cursor format.
 func (r Request) Validate() error {
 	switch r.ProtocolVersion {
-	case ProtocolVersionV1Alpha1, ProtocolVersionV1Alpha2, ProtocolVersionV1Alpha3:
+	case ProtocolVersionV1Alpha1, ProtocolVersionV1Alpha2, ProtocolVersionV1Alpha3, ProtocolVersionV1Alpha4:
 	default:
 		return newValidationError("protocol_version", ErrUnsupportedProtocol, "request protocol is unsupported")
 	}

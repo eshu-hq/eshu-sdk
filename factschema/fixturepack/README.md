@@ -27,14 +27,14 @@ shapes the target reducer release consumes.
   for input-to-payload proof.
 - `payloads/osv_severity_golden.json` — twelve synthetic OSV records and the
   `cvss_vector` and `severity_label` a conforming OSV collector writes for each
-  (eshu-hq/eshu#9692). `cvss_vector` is the first well-formed `severity[]`
+. `cvss_vector` is the first well-formed `severity[]`
   entry of the highest CVSS version, CVSS_V4 then CVSS_V3; CVSS_V2 and unknown
   types never fill it. `severity_label` is `database_specific.severity`
   lower-cased, with `MODERATE` as `medium`; an unrecognized or non-string value
   leaves it empty. The collector writes no `cvss_score`. Core and the extracted
   collector each replay these records against their own envelope code.
 - `payloads/osv_identity_edges_golden.json` — seven synthetic OSV records and the
-  identity-edge fields a conforming OSV collector writes for each (#9954).
+  identity-edge fields a conforming OSV collector writes for each.
   `aliases`, `related` and `upstream` are trimmed, de-duplicated and sorted
   ascending; `aliases` and `related` are always written, an empty list as JSON
   `null`; `upstream` is written only when it has an id and is otherwise absent.
@@ -46,7 +46,7 @@ shapes the target reducer release consumes.
   case carries its own `expected_absent_payload_keys`. The pack test derives
   every expected field from the case record and pins the file digest.
 - `payloads/source_terms_golden.json` — the `license` and `attribution` each
-  existing vulnerability source's `source_snapshot` carries (#9958): `osv`,
+  existing vulnerability source's `source_snapshot` carries: `osv`,
   `nvd`, `cisa_kev`, `first_epss`, `ghsa`, and `vulncheck_nvdpp`. `license` is an SPDX identifier, a
   `LicenseRef-` identifier where the source publishes terms with no SPDX
   identifier, or `NOASSERTION` where no stated license was found. It describes
@@ -54,7 +54,7 @@ shapes the target reducer release consumes.
   `LicenseRef-OSV-per-record`), and it discloses terms without deciding access.
   A source absent from the file carries neither key; `glad` is absent on
   purpose because GitLab's published terms forbid storing the content. The
-  `first_epss` attribution is the arbiter-approved line (eshu-hq/eshu#9876):
+  `first_epss` attribution is the approved line:
   FIRST requests attribution but prescribes no wording, so this covers the
   wording only, not legal clearance. The `nvd` notice is the one the NVD API
   terms prescribe, confirmed
@@ -65,7 +65,7 @@ shapes the target reducer release consumes.
 
 - `payloads/nvd_verdict_keys_golden.json` — the NVD window and baseline
   checkpoint verdict keys a satellite stamps on `vulnerability.source_snapshot`
-  and the Eshu core extension host reads (eshu-hq/eshu-sdk#93, eshu-hq/eshu#10732).
+  and the Eshu core extension host reads.
   Each section (`window`, `baseline`) has a `keys` table (payload key name, JSON
   type, unit, whether core reads it, whether it is always stamped) and `cases`:
   a stamped `payload`, its `scope_id`, and the `expect`ed commit outcome. Window
@@ -85,7 +85,7 @@ shapes the target reducer release consumes.
   violations of each rule, and pins the digest. Payload keys that ride on the
   same snapshot but are outside the vector are listed in its `comment`.
 
-  The `baseline` section also pins the resume position (eshu-hq/eshu-sdk#97):
+  The `baseline` section also pins the resume position:
   the pair `(start_unix_us, from_cve_id)` that lets a chunk resume inside one
   instant. Two keys carry it, `nvd_baseline_advance_to_cve_id` (a string, present
   only when the position is inside an instant, so an empty id is absent and
@@ -130,21 +130,21 @@ shape and marker syntax; it is not a production key or a deployment claim.
 
 ```go
 schema, ok := fixturepack.SchemaFor("aws_resource") // json.RawMessage
-valid, ok := fixturepack.ValidPayload("aws_resource")   // map[string]any
+valid, ok := fixturepack.ValidPayload("aws_resource") // map[string]any
 invalid, ok := fixturepack.InvalidPayload("aws_resource")
-all := fixturepack.Schemas()  // map[string]json.RawMessage, keyed by fact kind
-kinds := fixturepack.Kinds()  // sorted fact-kind list
-golden := fixturepack.NVDPagingGolden() // copied JSON bytes for the NVD paging fixture
-osv := fixturepack.OSVSeverityGolden()  // copied JSON bytes for the OSV severity fixture
-edges := fixturepack.OSVIdentityEdgesGolden() // copied JSON bytes for the OSV identity-edge fixture
-terms := fixturepack.SourceTermsGolden() // copied JSON bytes for the per-source license and attribution fixture
-verdicts := fixturepack.NVDVerdictKeysGolden() // copied JSON bytes for the NVD verdict-key vector
+all := fixturepack.Schemas // map[string]json.RawMessage, keyed by fact kind
+kinds := fixturepack.Kinds // sorted fact-kind list
+golden := fixturepack.NVDPagingGolden // copied JSON bytes for the NVD paging fixture
+osv := fixturepack.OSVSeverityGolden // copied JSON bytes for the OSV severity fixture
+edges := fixturepack.OSVIdentityEdgesGolden // copied JSON bytes for the OSV identity-edge fixture
+terms := fixturepack.SourceTermsGolden // copied JSON bytes for the per-source license and attribution fixture
+verdicts := fixturepack.NVDVerdictKeysGolden // copied JSON bytes for the NVD verdict-key vector
 ```
 
 ## How a collector uses it
 
 Conformance's payload validation is keyed by the fact kind the collector
-actually emits. Because the bare core kinds (`aws_resource`, ...) are host-owned
+actually emits. Because the bare core kinds (`aws_resource`,...) are host-owned
 and reserved, an out-of-tree collector emits the same payload **shape** under
 its own namespaced kind (see `collector-extraction-policy.md`) and maps that
 namespaced kind to the shipped schema shape:
@@ -154,7 +154,7 @@ schema, _ := fixturepack.SchemaFor("aws_resource")
 report := conformance.Run(conformance.Request{
     Manifest: manifest, // declares dev.acme.collector.aws_resource
     Fixtures: []collector.Result{result}, // emits dev.acme.collector.aws_resource
-    Mode:     conformance.ModeFixture,
+    Mode: conformance.ModeFixture,
     PayloadSchemas: map[string]json.RawMessage{
         "dev.acme.collector.aws_resource": schema, // namespaced kind -> aws_resource shape
     },

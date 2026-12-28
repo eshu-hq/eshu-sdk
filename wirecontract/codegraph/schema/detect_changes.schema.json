@@ -1,0 +1,459 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eshu.dev/schemas/wirecontract/codegraph/detect_changes.schema.json",
+  "title": "codegraph.detect_changes",
+  "description": "Canonical request and response contract for detect_changes across local SQLite and hosted Neo4j modes.",
+  "$defs": {
+    "line_range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {
+        "start": { "type": "integer", "minimum": 1 },
+        "end": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "changed_file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "status", "ranges"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1, "pattern": "\\S" },
+        "status": {
+          "type": "string",
+          "enum": ["added", "modified", "deleted", "renamed", "untracked"]
+        },
+        "ranges": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/line_range" }
+        }
+      }
+    },
+    "symbol_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "uid",
+        "path",
+        "name",
+        "qualified",
+        "kind",
+        "language",
+        "extractor",
+        "exported",
+        "is_test",
+        "start_line",
+        "end_line"
+      ],
+      "properties": {
+        "uid": { "type": "string" },
+        "path": { "type": "string" },
+        "name": { "type": "string" },
+        "qualified": { "type": "string" },
+        "kind": { "type": "string" },
+        "language": { "type": "string" },
+        "extractor": {
+          "type": "string",
+          "enum": ["go_ast", "tree_sitter", "lexical", "scip"]
+        },
+        "exported": { "type": "boolean" },
+        "is_test": { "type": "boolean" },
+        "start_line": { "type": "integer", "minimum": 1 },
+        "end_line": { "type": "integer", "minimum": 1 },
+        "signature": { "type": "string" },
+        "receiver": { "type": "string" },
+        "module_path": { "type": "string" },
+        "content_hash": { "type": "string" },
+        "repo_id": { "type": "string" }
+      }
+    },
+    "traversal_hit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["symbol", "depth", "resolution_method"],
+      "properties": {
+        "symbol": { "$ref": "#/$defs/symbol_record" },
+        "depth": { "type": "integer", "minimum": 1 },
+        "resolution_method": {
+          "type": "string",
+          "enum": [
+            "same_file",
+            "import_binding",
+            "scope_unique_name",
+            "repo_unique_name",
+            "scip",
+            "declared"
+          ]
+        },
+        "call_line": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "changed_symbol_impact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["symbol", "callers", "affected_tests", "total_callers"],
+      "properties": {
+        "symbol": { "$ref": "#/$defs/symbol_record" },
+        "callers": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/traversal_hit" }
+        },
+        "affected_tests": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/traversal_hit" }
+        },
+        "total_callers": { "type": "integer", "minimum": 0 },
+        "callers_truncated": { "type": "boolean" }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "changed_files_count",
+        "changed_symbols_count",
+        "direct_callers_count",
+        "total_callers_count",
+        "affected_tests_count",
+        "exported_touched",
+        "cross_module_callers"
+      ],
+      "properties": {
+        "changed_files_count": { "type": "integer", "minimum": 0 },
+        "changed_symbols_count": { "type": "integer", "minimum": 0 },
+        "direct_callers_count": { "type": "integer", "minimum": 0 },
+        "total_callers_count": { "type": "integer", "minimum": 0 },
+        "affected_tests_count": { "type": "integer", "minimum": 0 },
+        "exported_touched": { "type": "integer", "minimum": 0 },
+        "cross_module_callers": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "truth_envelope": {
+      "type": "object",
+      "required": ["level", "capability", "profile", "basis", "freshness"],
+      "properties": {
+        "level": {
+          "type": "string",
+          "enum": ["exact", "derived", "partial", "fallback"]
+        },
+        "capability": {
+          "type": "string",
+          "enum": ["localgraph.detect_changes", "codegraph.detect_changes"]
+        },
+        "profile": {
+          "type": "string",
+          "enum": [
+            "local_lightweight",
+            "local_authoritative",
+            "local_full_stack",
+            "production"
+          ]
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "authoritative_graph",
+            "semantic_facts",
+            "content_index",
+            "hybrid"
+          ]
+        },
+        "backend": { "type": "string", "enum": ["neo4j"] },
+        "freshness": {
+          "type": "object",
+          "required": ["state"],
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": ["fresh", "stale", "building", "unavailable"]
+            },
+            "observed_at": { "type": "string" },
+            "detail": { "type": "string" },
+            "cause": {
+              "type": "string",
+              "enum": [
+                "pending_repo_generation",
+                "reducer_backlog",
+                "dead_lettered_domain",
+                "missing_collector_completion",
+                "content_coverage_unavailable",
+                "unsupported_profile",
+                "retention_expired",
+                "pending_search_vector"
+              ]
+            },
+            "next_check": { "type": "object" }
+          },
+          "if": {
+            "properties": { "state": { "const": "fresh" } },
+            "required": ["state"]
+          },
+          "then": {
+            "not": { "required": ["cause"] }
+          }
+        },
+        "reason": { "type": "string" },
+        "truncated": { "type": "boolean" },
+        "omissions": { "type": "array" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "profile": { "const": "local_lightweight" } },
+            "required": ["profile"]
+          },
+          "then": {
+            "properties": {
+              "capability": { "const": "localgraph.detect_changes" },
+              "level": { "enum": ["derived", "partial", "fallback"] },
+              "basis": { "enum": ["semantic_facts", "content_index", "hybrid"] }
+            },
+            "not": { "required": ["backend"] }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "profile": {
+                "enum": ["local_authoritative", "local_full_stack", "production"]
+              }
+            },
+            "required": ["profile"]
+          },
+          "then": {
+            "properties": {
+              "capability": { "const": "codegraph.detect_changes" },
+              "profile": {
+                "enum": ["local_authoritative", "local_full_stack", "production"]
+              },
+              "basis": {
+                "enum": [
+                  "authoritative_graph",
+                  "semantic_facts",
+                  "content_index",
+                  "hybrid"
+                ]
+              },
+              "backend": { "const": "neo4j" }
+            }
+          }
+        }
+      ]
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "base_ref": {
+          "type": "string",
+          "pattern": "^$|^[^-\\u0000-\\u0020\\u007f][^\\u0000-\\u0020\\u007f]*$"
+        },
+        "staged": { "type": "boolean", "default": false },
+        "include_untracked": { "type": "boolean", "default": false },
+        "max_depth": { "type": "integer", "default": 3, "minimum": 1, "maximum": 6 },
+        "max_callers_per_symbol": { "type": "integer", "default": 15, "minimum": 1, "maximum": 50 },
+        "limit": { "type": "integer", "default": 50, "minimum": 1, "maximum": 200 },
+        "offset": { "type": "integer", "default": 0, "minimum": 0, "maximum": 10000 },
+        "fields": {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "type": "string", "minLength": 1, "pattern": "\\S" }
+        },
+        "repo_id": { "type": "string" },
+        "changed_files": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/changed_file" }
+        },
+        "commit_range": {
+          "type": "string",
+          "pattern": "^$|^[^-\\u0000-\\u0020\\u007f][^\\u0000-\\u0020\\u007f]*$"
+        }
+      }
+    },
+    "response_data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "store",
+        "file_list_truth",
+        "staged",
+        "risk",
+        "risk_reasons",
+        "summary",
+        "changed_files",
+        "changed_symbols",
+        "affected_tests",
+        "count",
+        "total",
+        "limit",
+        "offset",
+        "truncated"
+      ],
+      "properties": {
+        "store": { "type": "string", "enum": ["sqlite", "neo4j"] },
+        "file_list_truth": { "type": "string", "const": "exact" },
+        "base_ref": {
+          "type": "string",
+          "pattern": "^$|^[^-\\u0000-\\u0020\\u007f][^\\u0000-\\u0020\\u007f]*$"
+        },
+        "staged": { "type": "boolean" },
+        "risk": { "type": "string", "enum": ["low", "medium", "high"] },
+        "risk_reasons": { "type": "array", "items": { "type": "string" } },
+        "summary": { "$ref": "#/$defs/summary" },
+        "changed_files": { "type": "array", "items": { "$ref": "#/$defs/changed_file" } },
+        "changed_symbols": { "type": "array", "items": { "$ref": "#/$defs/changed_symbol_impact" } },
+        "affected_tests": { "type": "array", "items": { "$ref": "#/$defs/symbol_record" } },
+        "count": { "type": "integer", "minimum": 0 },
+        "total": { "type": "integer", "minimum": 0 },
+        "limit": { "type": "integer", "minimum": 1 },
+        "offset": { "type": "integer", "minimum": 0 },
+        "truncated": { "type": "boolean" },
+        "next_offset": { "type": "integer", "minimum": 1 },
+        "affected_services": { "type": "array", "items": { "type": "string" } },
+        "cross_repo_callers": { "type": "array", "items": { "$ref": "#/$defs/traversal_hit" } }
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "truth", "error"],
+      "properties": {
+        "data": { "$ref": "#/$defs/response_data" },
+        "truth": { "$ref": "#/$defs/truth_envelope" },
+        "error": { "type": ["object", "null"] }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["data"],
+            "properties": {
+              "data": {
+                "properties": { "store": { "const": "sqlite" } },
+                "required": ["store"]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "properties": {
+                  "changed_symbols": {
+                    "items": {
+                      "properties": {
+                        "symbol": {
+                          "properties": {
+                            "extractor": {
+                              "enum": ["go_ast", "tree_sitter", "lexical"]
+                            }
+                          }
+                        },
+                        "callers": {
+                          "items": {
+                            "properties": {
+                              "resolution_method": {
+                                "enum": [
+                                  "same_file",
+                                  "import_binding",
+                                  "scope_unique_name",
+                                  "repo_unique_name"
+                                ]
+                              },
+                              "symbol": {
+                                "properties": {
+                                  "extractor": {
+                                    "enum": ["go_ast", "tree_sitter", "lexical"]
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "affected_tests": {
+                          "items": {
+                            "properties": {
+                              "resolution_method": {
+                                "enum": [
+                                  "same_file",
+                                  "import_binding",
+                                  "scope_unique_name",
+                                  "repo_unique_name"
+                                ]
+                              },
+                              "symbol": {
+                                "properties": {
+                                  "extractor": {
+                                    "enum": ["go_ast", "tree_sitter", "lexical"]
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "affected_tests": {
+                    "items": {
+                      "properties": {
+                        "extractor": {
+                          "enum": ["go_ast", "tree_sitter", "lexical"]
+                        }
+                      }
+                    }
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    { "required": ["affected_services"] },
+                    { "required": ["cross_repo_callers"] }
+                  ]
+                }
+              },
+              "truth": {
+                "properties": {
+                  "profile": { "const": "local_lightweight" },
+                  "capability": { "const": "localgraph.detect_changes" },
+                  "level": { "enum": ["derived", "partial", "fallback"] },
+                  "basis": { "enum": ["semantic_facts", "content_index", "hybrid"] }
+                },
+                "not": { "required": ["backend"] }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["data"],
+            "properties": {
+              "data": {
+                "properties": { "store": { "const": "neo4j" } },
+                "required": ["store"]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "truth": {
+                "properties": {
+                  "profile": {
+                    "enum": ["local_authoritative", "local_full_stack", "production"]
+                  },
+                  "capability": { "const": "codegraph.detect_changes" },
+                  "basis": {
+                    "enum": [
+                      "authoritative_graph",
+                      "semantic_facts",
+                      "content_index",
+                      "hybrid"
+                    ]
+                  },
+                  "backend": { "const": "neo4j" }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

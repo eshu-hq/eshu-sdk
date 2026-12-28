@@ -76,7 +76,7 @@ type PackageDependency struct {
 
 	// TargetFramework is the target framework moniker this dependency applies
 	// under, for ecosystems with framework-conditional dependencies (for
-	// example .NET). Optional.
+	// example.NET). Optional.
 	TargetFramework *string `json:"target_framework,omitempty"`
 
 	// Marker is the ecosystem-specific environment marker or condition

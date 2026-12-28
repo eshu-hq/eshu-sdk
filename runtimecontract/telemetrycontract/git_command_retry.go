@@ -4,7 +4,7 @@
 package telemetrycontract
 
 // Metric dimensions and bounded label values for the git collector's bounded
-// command retry (#8091). They live in this sibling file so the frozen root
+// command retry. They live in this sibling file so the frozen root
 // contract.go does not grow, mirroring collector_stage.go.
 const (
 	// MetricDimensionHost labels git command retry metrics with the remote host

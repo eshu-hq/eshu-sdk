@@ -10,11 +10,11 @@ import (
 )
 
 // This file holds the typed accessors for five more closed-shape
-// parsed_file_data inner keys (issue #5445 slice 1): helm_charts,
+// parsed_file_data inner keys: helm_charts,
 // helm_values, argocd_applications, argocd_applicationsets, and
 // flux_git_repositories. Each uses decodeParsedFileDataTolerantSlice
 // (decode_parsed_file_data_tolerant.go), NOT the abort-on-first-malformed
-// -element asObjectSlice the #4750 S1 batch uses -- see that helper's doc
+// -element asObjectSlice the S1 batch uses -- see that helper's doc
 // comment for why: these accessors migrate real go/internal/relationships
 // call sites whose pre-typing raw-map read tolerated one malformed row in an
 // otherwise-good multi-row bucket, and this batch preserves that tolerance
@@ -118,7 +118,7 @@ func DecodeParsedFileDataFluxGitRepositories(parsedFileData map[string]any) ([]c
 // []codegraphv1.KustomizeOverlay. An absent key decodes to a nil slice with no
 // error, and a malformed element is skipped rather than failing the whole
 // decode, matching the tolerance of the raw-content Kustomize read this
-// replaces (go/internal/relationships/kustomize_yaml_evidence.go, #5609).
+// replaces (go/internal/relationships/kustomize_yaml_evidence.go).
 func DecodeParsedFileDataKustomizeOverlays(parsedFileData map[string]any) ([]codegraphv1.KustomizeOverlay, error) {
 	raw, present := parsedFileData["kustomize_overlays"]
 	if !present || raw == nil {

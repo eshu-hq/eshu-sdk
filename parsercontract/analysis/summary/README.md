@@ -5,7 +5,7 @@
 `summary` builds content-versioned function summaries and recomposes them
 incrementally: when one function's facts change, only the summaries that
 transitively depend on it are recomputed. It is the third layer of the value-flow
-taint engine (epic #2705) and the piece reference designs (GitNexus) modeled but
+taint engine and the piece reference designs (GitNexus) modeled but
 left unwired — callee-version recomposition. A summary is the Sharir-Pnueli
 abstraction of a function's taint behavior (TITO), keyed by a durable,
 generation-independent identity.
@@ -57,6 +57,5 @@ None. The Store is a pure data structure; a reducer that drives it owns metrics.
 
 ## Related docs
 
-- Epic #2705 (value-flow taint engine), child issue #2729 (this pass).
-- Consumes the taint effects from `parsercontract/analysis/taint` (#2728); feeds the
-  interprocedural fixpoint (#2730).
+- Consumes the taint effects from `parsercontract/analysis/taint`; feeds the
+  interprocedural fixpoint.

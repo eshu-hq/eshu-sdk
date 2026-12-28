@@ -37,14 +37,14 @@ type GatewayRoute struct {
 	// collector resolved it. Optional.
 	GatewayClassName *string `json:"gateway_class_name,omitempty"`
 
-	// Hostnames are .spec.hostnames. Optional.
+	// Hostnames are.spec.hostnames. Optional.
 	Hostnames []string `json:"hostnames,omitempty"`
 
-	// LoadBalancerIngresses are the parent Gateway's .status.addresses
+	// LoadBalancerIngresses are the parent Gateway's.status.addresses
 	// values. Optional.
 	LoadBalancerIngresses []string `json:"load_balancer_ingresses,omitempty"`
 
-	// ParentRefs are .spec.parentRefs. Optional.
+	// ParentRefs are.spec.parentRefs. Optional.
 	ParentRefs []GatewayParentRef `json:"parent_refs,omitempty"`
 
 	// BackendRefs are the flattened rule backendRefs. Optional.

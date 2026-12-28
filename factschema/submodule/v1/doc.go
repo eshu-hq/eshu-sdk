@@ -8,7 +8,7 @@
 //
 // The submodule family has one fact kind, Pin ("submodule.pin"), one git
 // submodule reference declared in a parent repository. This package
-// (issue #5420) defines the CONTRACT — the fact-kind constant, the typed
+// defines the CONTRACT — the fact-kind constant, the typed
 // payload struct, its generated JSON Schema, and the registry entry. The
 // git collector emits this fact kind and the reducer decodes and projects
 // it into a Repository-[:PINS_SUBMODULE]->Repository graph edge. That edge

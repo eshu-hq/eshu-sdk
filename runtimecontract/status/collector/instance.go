@@ -20,7 +20,7 @@ type InstanceSummary struct {
 	DeactivatedAt  time.Time `json:"deactivated_at,omitempty"`
 	// ScanInterval is the instance's configured scan_interval, or zero when
 	// it is unset or malformed. The status reader sizes the terminal-failure
-	// window from it (#8803). It is not part of any payload.
+	// window from it. It is not part of any payload.
 	ScanInterval time.Duration `json:"-"`
 	// ExtensionHosted reports that the instance was activated from a
 	// component, so the extension host runs it and its failure classes are
@@ -28,6 +28,6 @@ type InstanceSummary struct {
 	// from the component manifest, so it can be a first-party kind such as
 	// jira). The status reader fills it from the instance configuration's
 	// component activation marker. It is a boolean, never a label value, and
-	// is not part of any payload (#8951).
+	// is not part of any payload.
 	ExtensionHosted bool `json:"-"`
 }

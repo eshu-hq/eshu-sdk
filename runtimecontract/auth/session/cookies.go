@@ -16,7 +16,7 @@ import (
 const (
 	// DefaultBrowserSessionIdleTimeout is the dashboard browser session idle
 	// window. Moved from root package query's browser_session_handler.go
-	// (#6642) so a handler-family subpackage can name it without importing
+	// so a handler-family subpackage can name it without importing
 	// root.
 	DefaultBrowserSessionIdleTimeout = 30 * time.Minute
 	// DefaultBrowserSessionAbsoluteTimeout is the maximum browser session
@@ -29,7 +29,7 @@ const (
 	// cookie, set only when the Secure attribute is applied. The __Host-
 	// prefix (RFC 6265bis) requires Secure, no Domain attribute, and Path=/;
 	// browsers reject the cookie outright if Secure is missing. Moved from
-	// root package query's auth.go (#6642).
+	// root package query's auth.go.
 	BrowserSessionCookieName = "__Host-eshu_session"
 	// BrowserSessionCSRFCookieName is the readable host-scoped CSRF cookie,
 	// set only when the Secure attribute is applied. See
@@ -37,10 +37,10 @@ const (
 	BrowserSessionCSRFCookieName = "__Host-eshu_csrf"
 	// BrowserSessionCookieNameInsecure is the dashboard session cookie name
 	// used only when CookieSecureAuto relaxes Secure for a plain-HTTP
-	// loopback origin (#4964). It cannot use the __Host- prefix: a
+	// loopback origin. It cannot use the __Host- prefix: a
 	// __Host--prefixed cookie sent with Secure=false is invalid per RFC
 	// 6265bis and browsers silently drop it, which would reintroduce the
-	// exact silent session-loss bug #4964 fixes. Readers must check both
+	// exact silent session-loss bug this mode avoids. Readers must check both
 	// this name and BrowserSessionCookieName.
 	BrowserSessionCookieNameInsecure = "eshu_session"
 	// BrowserSessionCSRFCookieNameInsecure is the readable CSRF cookie name
@@ -51,28 +51,28 @@ const (
 // CookieSecureMode selects how the browser session and CSRF cookies decide
 // the Secure attribute across the BrowserSessionHandler, LocalIdentityHandler,
 // and SAMLHandler login paths in root package query. Moved from root's
-// browser_session_cookie_secure.go (#6642) so a handler-family subpackage can
+// browser_session_cookie_secure.go so a handler-family subpackage can
 // read and validate it without importing root. See CookieSecureModeEnv for
 // the operator switch and the unexported browserSessionCookieSecure for the
-// per-request decision (#4964).
+// per-request decision.
 type CookieSecureMode string
 
 const (
 	// CookieSecureAuto is the default. Secure stays set for every request
-	// except a plain-HTTP loopback origin (localhost, 127.0.0.1, ::1), where
+	// except a plain-HTTP loopback origin (localhost, 127.0.0.1,::1), where
 	// it relaxes to false so a session cookie persists for local development
 	// without TLS. Every other plain-HTTP origin still gets Secure=true, so
 	// the browser silently discards the cookie rather than this server ever
 	// issuing a non-Secure cookie outside loopback.
 	CookieSecureAuto CookieSecureMode = "auto"
-	// CookieSecureAlways restores the pre-#4964 behavior: Secure is always
+	// CookieSecureAlways restores the legacy always-Secure behavior: Secure is always
 	// set on the session and CSRF cookies, regardless of request origin.
 	CookieSecureAlways CookieSecureMode = "always"
 )
 
 // CookieSecureModeEnv is the operator-facing gate that selects
 // CookieSecureMode. Unset or "auto" keeps the loopback-only relaxation;
-// "always" disables it and restores the pre-#4964 always-Secure behavior.
+// "always" disables it and restores the legacy always-Secure behavior.
 const CookieSecureModeEnv = "ESHU_AUTH_COOKIE_SECURE"
 
 // ParseCookieSecureMode normalizes an already-validated CookieSecureMode
@@ -113,7 +113,7 @@ func ValidateCookieSecureMode(value string) (CookieSecureMode, error) {
 // BrowserSessionSecretHash returns the durable hash for a session or CSRF
 // secret. It returns an empty string for blank input so missing CSRF headers
 // cannot hash into a meaningful value. Moved from root package query's
-// auth.go (#6642).
+// auth.go.
 func BrowserSessionSecretHash(secret string) string {
 	secret = strings.TrimSpace(secret)
 	if secret == "" {
@@ -126,11 +126,11 @@ func BrowserSessionSecretHash(secret string) string {
 // browserSessionCookieSecure reports whether the Secure attribute should be
 // set on the browser session and CSRF cookies for r under mode. Any
 // non-CookieSecureAuto mode (currently only CookieSecureAlways) always
-// returns true, matching the pre-#4964 behavior exactly. Under
+// returns true, matching the legacy always-Secure behavior exactly. Under
 // CookieSecureAuto, a TLS request (r.TLS set directly, or a reverse proxy
 // asserting X-Forwarded-Proto: https) always returns true; a plain-HTTP
 // request returns true unless its Host is a loopback address (localhost,
-// 127.0.0.1, ::1), in which case it relaxes to false so local development
+// 127.0.0.1,::1), in which case it relaxes to false so local development
 // without TLS keeps a persistent session cookie. A plain-HTTP request to any
 // non-loopback Host always keeps Secure=true, so the browser drops the
 // cookie rather than this server ever issuing a non-Secure cookie to a
@@ -159,7 +159,7 @@ func requestIsTLS(r *http.Request) bool {
 }
 
 // requestHostIsLoopback reports whether r.Host names a loopback address
-// (127.0.0.0/8 or ::1) or the literal hostname "localhost", ignoring any
+// (127.0.0.0/8 or::1) or the literal hostname "localhost", ignoring any
 // port and IPv6 brackets.
 func requestHostIsLoopback(r *http.Request) bool {
 	if r == nil {
@@ -182,7 +182,7 @@ func requestHostIsLoopback(r *http.Request) bool {
 // true, or the bare insecure names when secure is false. A __Host--prefixed
 // cookie sent with Secure=false is invalid per RFC 6265bis and browsers
 // reject it outright, so the relaxed CookieSecureAuto loopback path must
-// never pair the __Host- name with Secure=false (#4964).
+// never pair the __Host- name with Secure=false.
 func browserSessionCookieNames(secure bool) (session, csrf string) {
 	if secure {
 		return BrowserSessionCookieName, BrowserSessionCSRFCookieName
@@ -192,7 +192,7 @@ func browserSessionCookieNames(secure bool) (session, csrf string) {
 
 // WriteBrowserSessionCookies writes (or, when maxAge <= 0, clears) the
 // dashboard session and CSRF cookie pair. Moved from root package query's
-// browser_session_handler.go (writeBrowserSessionCookies, #6642) so a
+// browser_session_handler.go (writeBrowserSessionCookies) so a
 // handler-family subpackage can issue and clear browser session cookies
 // without importing root.
 func WriteBrowserSessionCookies(
@@ -237,7 +237,7 @@ func WriteBrowserSessionCookies(
 
 // clearBrowserSessionCookies expires both the __Host--prefixed cookie
 // variant and the bare insecure variant used by CookieSecureAuto's loopback
-// relaxation (#4964), so logout removes whichever variant the browser
+// relaxation, so logout removes whichever variant the browser
 // actually holds regardless of which mode issued it -- the handler has no
 // durable record of which name a given browser used. The __Host- clear must
 // keep Secure=true: RFC 6265bis applies the same __Host- validity criteria

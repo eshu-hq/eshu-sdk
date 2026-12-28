@@ -45,7 +45,7 @@ const (
 	SpanQueryAWSRuntimeDriftFindings  = "query.aws_runtime_drift_findings"
 	// SpanQueryTerraformConfigStateDriftFindings wraps the bounded active
 	// Terraform config-vs-state drift finding read
-	// (POST /api/v0/terraform/config-state-drift/findings, issue #5442). The
+	// (POST /api/v0/terraform/config-state-drift/findings). The
 	// span carries only stable route and capability attributes; state-snapshot
 	// scope, resource address, and evidence identifiers remain in the
 	// authorized response and out of telemetry.
@@ -115,7 +115,7 @@ const (
 	// console Images browse surface.
 	SpanQueryContainerImageList = "query.container_image_list"
 	// SpanQueryContainerImageTagHistory wraps the bounded, ordered read of one
-	// image_ref's captured ContainerImageTagObservation history (issue #5459):
+	// image_ref's captured ContainerImageTagObservation history:
 	// what digest a tag was first observed as, and the order its digests
 	// changed.
 	SpanQueryContainerImageTagHistory = "query.container_image_tag_history"
@@ -134,7 +134,7 @@ const (
 	SpanQuerySSMHostInventorySummary  = "query.ssm_host_inventory_summary"
 	// SpanQueryCloudDNSRecords wraps the bounded, keyset-paged active-generation
 	// multi-cloud DNS record readback served by GET /api/v0/cloud/dns-records
-	// and list_dns_records (#12224).
+	// and list_dns_records.
 	SpanQueryCloudDNSRecords = "query.cloud_dns_records"
 	// SpanQueryCloudInventoryReadback wraps the bounded, paginated readback of
 	// canonical multi-cloud resource identities (reducer_cloud_resource_identity
@@ -212,7 +212,7 @@ const (
 	SpanAWSCredentialsAssumeRole              = "aws.credentials.assume_role"
 	SpanAWSServiceScan                        = "aws.service.scan"
 	SpanAWSServicePaginationPage              = "aws.service.pagination.page"
-	// SpanReducerValueFlowInputsFence wraps the #6923 value-flow refresh
+	// SpanReducerValueFlowInputsFence wraps the value-flow refresh
 	// singleton's input-liveness fence read: one statement checking whether
 	// every active-generation writer of the cloud-sink chain
 	// (code_function_summary, code_call_materialization,
@@ -229,7 +229,7 @@ const (
 // (continued)
 const (
 	// SpanQueryResourceToCodeTraversal wraps the trace-resource-to-code
-	// graph traversal stage (#7931 option C, observability only): the
+	// graph traversal stage (observability only): the
 	// resolved-anchor traversal build plus the bounded graph run, through
 	// Go-side page shaping. It carries the closed stage-timing attribute
 	// set (start label, max depth, limit, scoped, rows expanded vs rows
@@ -239,7 +239,7 @@ const (
 	SpanQueryResourceToCodeTraversal = "query.resource_to_code.traversal"
 
 	// SpanQueryReadCache wraps one query read-cache middleware lookup and
-	// optional singleflight backend fetch (#12490). Attributes carry only
+	// optional singleflight backend fetch. Attributes carry only
 	// bounded route family and outcome tokens, never credentials, tenants,
 	// or cache keys.
 	SpanQueryReadCache = "query.read_cache"

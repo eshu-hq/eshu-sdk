@@ -85,22 +85,22 @@
 // reports all-unchanged when it cannot diff. UnavailableReason is populated for
 // fail-closed cases: generation history pruned by retention, and a window with a
 // delta generation at either end, whose partial fact set cannot be diffed as a
-// full snapshot (#7282).
+// full snapshot.
 //
 // changedsince.ServiceFilter and changedsince.ServiceSummary define the
-// service-scope variant (#1943): the same verdict set, counts, sample, and
+// service-scope variant: the same verdict set, counts, sample, and
 // Unavailable shapes, but keyed by service_id and diffed over a per-service
 // materialization generation lineage instead of an ingestion scope. It reports
-// the ownership (changedsince.CategoryOwnership, #1943), deployment
-// (changedsince.CategoryDeployment, #1985), runtime
-// (changedsince.CategoryRuntime, #1986), dependencies
-// (changedsince.CategoryDependencies, #1987), docs
-// (changedsince.CategoryDocs, #1988), incidents
-// (changedsince.CategoryIncidents, #1989), and vulnerabilities
-// (changedsince.CategoryVulnerabilities, #1990) evidence families.
+// the ownership (changedsince.CategoryOwnership), deployment
+// (changedsince.CategoryDeployment), runtime
+// (changedsince.CategoryRuntime), dependencies
+// (changedsince.CategoryDependencies), docs
+// (changedsince.CategoryDocs), incidents
+// (changedsince.CategoryIncidents), and vulnerabilities
+// (changedsince.CategoryVulnerabilities) evidence families.
 //
 // ControlPlane projects an already-built Report into OperatorControlPlane, the
-// unified operator read model for the control-plane epic: queue depth with
+// unified operator read model for the operator control plane: queue depth with
 // claim-latency and stuck-work signals, reducer-domain backlogs, collector-family
 // promotion verdicts with the newest proof artifact, and dead-letter state classed
 // by reducer domain (DomainDeadLetter) and the collector-generation commit path.

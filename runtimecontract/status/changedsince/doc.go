@@ -23,16 +23,15 @@
 // populated for fail-closed cases such as generation history pruned by
 // retention.
 //
-// ServiceFilter and ServiceSummary define the service-scope variant (#1943):
+// ServiceFilter and ServiceSummary define the service-scope variant:
 // the same verdict set, counts, sample, and Unavailable shapes, but keyed by
 // service_id and diffed over a per-service materialization generation
 // lineage instead of an ingestion scope. It reports the ownership
-// (CategoryOwnership, #1943), deployment (CategoryDeployment, #1985),
-// runtime (CategoryRuntime, #1986), dependencies (CategoryDependencies,
-// #1987), docs (CategoryDocs, #1988), incidents (CategoryIncidents, #1989),
-// and vulnerabilities (CategoryVulnerabilities, #1990) evidence families.
+// (CategoryOwnership), deployment (CategoryDeployment),
+// runtime (CategoryRuntime), dependencies (CategoryDependencies), docs (CategoryDocs), incidents (CategoryIncidents),
+// and vulnerabilities (CategoryVulnerabilities) evidence families.
 //
-// A service id holds one lineage per ingestion scope (#6475), so
+// A service id holds one lineage per ingestion scope, so
 // ServiceFilter also carries an optional ScopeID selector and the caller's
 // grant (Scoped, AllowedRepositoryIDs, AllowedScopeIDs), which the reader
 // binds on each lineage row's scope_id. When more than one admitted scope

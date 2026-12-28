@@ -74,29 +74,29 @@ const (
 	// CategoryFacts covers every remaining fact kind.
 	CategoryFacts Category = "facts"
 	// CategoryOwnership covers service-scope ownership evidence rows
-	// (#1943). It is computed by the service-scope changed-since surface, not the
+	//. It is computed by the service-scope changed-since surface, not the
 	// repository-scope surface, so it never appears in Categories.
 	CategoryOwnership Category = "ownership"
 	// CategoryDeployment covers service-scope deployment evidence rows
-	// (#1985): one row per resolved deployment relationship for the service's
+	//: one row per resolved deployment relationship for the service's
 	// repository. Like ownership it is a service-scope category, computed by the
 	// service-scope changed-since surface, so it never appears in
 	// Categories.
 	CategoryDeployment Category = "deployment"
 	// CategoryRuntime covers service-scope runtime evidence rows
-	// (#1986): one row per materialized runtime instance of the service's workload,
+	//: one row per materialized runtime instance of the service's workload,
 	// keyed by the durable platform/environment/workload identity. Like ownership
 	// and deployment it is a service-scope category, computed by the service-scope
 	// changed-since surface, so it never appears in Categories.
 	CategoryRuntime Category = "runtime"
 	// CategoryDependencies covers service-scope dependency evidence rows
-	// (#1987): one row per resolved dependency relationship for the service's
+	//: one row per resolved dependency relationship for the service's
 	// repository (DEPENDS_ON / USES_MODULE / READS_CONFIG_FROM), keyed by the
 	// relationship's generation-independent natural key. Like ownership, deployment,
 	// and runtime it is a service-scope category, computed by the service-scope
 	// changed-since surface, so it never appears in Categories.
 	CategoryDependencies Category = "dependencies"
-	// CategoryDocs covers service-scope docs evidence rows (#1988): one
+	// CategoryDocs covers service-scope docs evidence rows: one
 	// row per documentation fact that references the service (documentation entity
 	// mention, documentation claim candidate, or semantic documentation
 	// observation), keyed by the fact's durable external identity. Like ownership,
@@ -105,7 +105,7 @@ const (
 	// Categories.
 	CategoryDocs Category = "docs"
 	// CategoryIncidents covers service-scope incidents evidence rows
-	// (#1989): one row per exact PagerDuty incident-routing evidence row that routes
+	//: one row per exact PagerDuty incident-routing evidence row that routes
 	// to the service (one per routing slot: intended / applied / live), keyed by the
 	// row's durable routing identity (provider, provider_incident_id, slot,
 	// evidence_kind, and the generation-independent evidence id). Like ownership,
@@ -114,7 +114,7 @@ const (
 	// Categories.
 	CategoryIncidents Category = "incidents"
 	// CategoryVulnerabilities covers service-scope vulnerabilities
-	// evidence rows (#1990): one row per (supply-chain advisory, affected package)
+	// evidence rows: one row per (supply-chain advisory, affected package)
 	// pair affecting a package the service depends on, keyed by the advisory's
 	// durable canonical id and the affected package ecosystem/name. Like ownership,
 	// deployment, runtime, dependencies, docs, and incidents it is a service-scope
@@ -246,7 +246,7 @@ const (
 	// generation retention policy.
 	UnavailableRetentionExpired UnavailableReason = "retention_expired"
 	// UnavailableBaselineNotComparable means the since generation or the
-	// current active generation is a delta generation (#7282). A delta
+	// current active generation is a delta generation. A delta
 	// generation holds only the facts of the files that changed plus
 	// tombstones, not a full snapshot, so a raw diff against it would report
 	// every key the delta did not re-emit as removed. The reader refuses the

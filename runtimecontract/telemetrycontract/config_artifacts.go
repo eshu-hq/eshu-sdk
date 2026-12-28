@@ -3,9 +3,9 @@
 
 package telemetrycontract
 
-// Span name and metric dimension of the config-artifact derive (#8155, ADR
+// Span name and metric dimension of the config-artifact derive (ADR
 // 7126 section 3.5). They live in this sibling file so the frozen root
-// contract.go does not grow. Both are registered, and PR3b-2c-2 wires the
+// contract.go does not grow. Both are registered, and the artifact pipeline wires the
 // derive into the content Write, which emits the span, the counter and the
 // histogram for every Write derive.
 const (

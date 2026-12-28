@@ -264,6 +264,14 @@ func TestRequestAndPagingTypedSentinels(t *testing.T) {
 		t.Fatalf("v1alpha1 continuation error = %v, want ErrInvalidRequest", err)
 	}
 
+	v4Cont := baseReq
+	v4Cont.ProtocolVersion = ProtocolVersionV1Alpha4
+	v4Cont.Contract.ProtocolVersion = ProtocolVersionV1Alpha4
+	v4Cont.Continuation = &PageContinuation{Cursor: "tok"}
+	if err := v4Cont.Validate(); !errors.Is(err, ErrInvalidRequest) {
+		t.Fatalf("v1alpha4 continuation error = %v, want ErrInvalidRequest", err)
+	}
+
 	blankCursor := baseReq
 	blankCursor.Continuation = &PageContinuation{Cursor: "   "}
 	if err := blankCursor.Validate(); !errors.Is(err, ErrInvalidRequest) {

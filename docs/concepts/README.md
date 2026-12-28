@@ -1,12 +1,12 @@
 # Concepts
 
-This repo is a set of agreements, not a program. Six Go modules pin
+This repo is a set of agreements, not a program. Seven Go modules pin
 down the shapes and pure-Go contracts that collectors, `eshu-parser`, the
 Eshu core reducer, standalone API servers, and thin API clients swap with
 each other. Each side imports the contracts it needs and nobody has to import
 Eshu core to get them.
 
-## The six contracts
+## The seven contracts
 
 **`apicontract` freezes the HTTP API envelope media type (`EnvelopeMIMEType`).**
 It is deprecated for new callers in favor of `wirecontract/httpwire.EnvelopeMIME`
@@ -46,6 +46,15 @@ graph leaf, operator status report shapes, governance audit events, and
 the frozen telemetry vocabulary, ported byte-for-byte from Eshu core so a
 standalone API server never links a parser, collector, reducer, or
 storage package. Its dependency guard proves that closure in CI.
+
+**`terraformschema` is the packaged Terraform provider schema contract**
+(ADR-0004). It embeds one slimmed bundle per provider major
+(`<namespace>.<type>.v<major>.json.gz`) with an `index.json` manifest of
+versions and checksums. It resolves a resource or data-source type for a
+provider source and major: an exact major answer, an explicit union across
+majors, or a typed not-found reason. A requested major never borrows types
+from a sibling major. It reports sensitive and write-only attribute paths and
+infers identity keys that are never secret. It is stdlib-only and CGO-free.
 
 **`wirecontract` is a byte-pinned copy of the client-facing API shapes:**
 response, truth, and error envelopes, query profiles, freshness values,

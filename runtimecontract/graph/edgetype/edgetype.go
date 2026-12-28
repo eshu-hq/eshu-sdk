@@ -14,13 +14,13 @@ func (e EdgeType) String() string { return string(e) }
 const (
 	// AffectedBy is the "AFFECTED_BY" graph relationship type (a Repository
 	// to the AdvisoryGroup anchor whose qualifying winners cover one of its
-	// packages, issue #10411). The edge is existence-only with package_id as
+	// packages). The edge is existence-only with package_id as
 	// its identity property; the reducer advisory_group_projection domain
 	// owns every write and retract.
 	AffectedBy EdgeType = "AFFECTED_BY"
 	// Affects is the "AFFECTS" graph relationship type (a normalized
-	// :CloudSecurityFinding node to each correlated :CloudResource node
-	// within the same account/scope, #12405).
+	// :CloudSecurityFinding node to each correlated:CloudResource node
+	// within the same account/scope).
 	Affects EdgeType = "AFFECTS"
 	// Aliases is the "ALIASES" graph relationship type.
 	Aliases EdgeType = "ALIASES"
@@ -37,14 +37,14 @@ const (
 	// TerraformModule node.
 	AppliedFromModule EdgeType = "APPLIED_FROM_MODULE"
 	// AWSLambdaFunctionUsesImage is the "AWS_lambda_function_uses_image" graph
-	// relationship type (issue #5450): a Lambda function CloudResource node to
+	// relationship type: a Lambda function CloudResource node to
 	// the digest-addressed ContainerImage it runs, resolved from the
 	// lambda_function_uses_image aws_relationship fact's exact
 	// registry+repository@digest resolved_image_uri. Case-preserving (not
 	// upper-snake-case like most edge types) because it shares the
 	// AWS_<raw relationship_type> Cypher-token convention the sibling
 	// CloudResourceEdgeWriter's dynamic per-relationship-type edges already
-	// use (issue #805),
+	// use,
 	// which this domain's closed single-member vocabulary fixes as a constant
 	// rather than deriving it per row.
 	AWSLambdaFunctionUsesImage EdgeType = "AWS_lambda_function_uses_image"
@@ -55,14 +55,14 @@ const (
 	// DEPENDS_ON traversals.
 	AtlantisDependsOn EdgeType = "ATLANTIS_DEPENDS_ON"
 	// BuiltFrom is the "BUILT_FROM" graph relationship type (a ContainerImage
-	// to the Repository supported as its build source, issue #5457). Canonical
-	// relationship identity includes scope_id and evidence_source (#5827), so
+	// to the Repository supported as its build source). Canonical
+	// relationship identity includes scope_id and evidence_source, so
 	// independent domains can assert the same endpoint pair without collapsing
 	// ownership or deleting one another during scoped retraction. Each writer
 	// must use a stable, domain-owned evidence source and retract only that
 	// identity. The original ci_cd_run_correlation projection was rescinded
 	// before this isolation existed; its historical reasoning is recorded in
-	// (#5428).
+	//.
 	BuiltFrom EdgeType = "BUILT_FROM"
 	// Calls is the "CALLS" graph relationship type.
 	Calls EdgeType = "CALLS"
@@ -73,9 +73,9 @@ const (
 	// CanPerform is the "CAN_PERFORM" graph relationship type.
 	CanPerform EdgeType = "CAN_PERFORM"
 	// CanPerformBroad is the "CAN_PERFORM_BROAD" graph relationship type
-	// associating an AWS IAM principal :CloudResource node with an
+	// associating an AWS IAM principal:CloudResource node with an
 	// :IAMWildcardScope node representing a wildcard, admin, service-full,
-	// resource-wildcard, or negated-selector permission (#12305).
+	// resource-wildcard, or negated-selector permission.
 	CanPerformBroad EdgeType = "CAN_PERFORM_BROAD"
 	// CanReachLaterally is the "CAN_REACH_LATERALLY" graph relationship type
 	// projected from evaluated VPC/peering/Transit Gateway/endpoint security
@@ -85,20 +85,18 @@ const (
 	Contains EdgeType = "CONTAINS"
 	// CorrelatesDeployableUnit is the "CORRELATES_DEPLOYABLE_UNIT" graph relationship type.
 	CorrelatesDeployableUnit EdgeType = "CORRELATES_DEPLOYABLE_UNIT"
-	// DeclaresCodeowner is the "DECLARES_CODEOWNER" graph relationship type (a
-	// Repository to the CodeownerTeam a CODEOWNERS rule pattern names as
-	// owner, issue #5419 Phase 3).
+	// DeclaresCodeowner is the "DECLARES_CODEOWNER" graph relationship type (a Repository to the CodeownerTeam a CODEOWNERS rule pattern names as owner, Phase 3).
 	DeclaresCodeowner EdgeType = "DECLARES_CODEOWNER"
 	// DeclaresRuntime is the "DECLARES_RUNTIME" graph relationship type (a
 	// Repository to a RuntimeDeclaration node, one per runtime version a file
-	// in that repository declares, issue #8816).
+	// in that repository declares).
 	DeclaresRuntime EdgeType = "DECLARES_RUNTIME"
 	// DeclaresDependency is the "DECLARES_DEPENDENCY" graph relationship type.
 	DeclaresDependency EdgeType = "DECLARES_DEPENDENCY"
 	// Defines is the "DEFINES" graph relationship type.
 	Defines EdgeType = "DEFINES"
 	// DefinesJob is the "DEFINES_JOB" graph relationship type (a GitLab CI
-	// pipeline to a job it declares in .gitlab-ci.yml). It is deliberately
+	// pipeline to a job it declares in.gitlab-ci.yml). It is deliberately
 	// distinct from the code-symbol-scoped Defines so a pipeline-to-job edge is
 	// never conflated with a code DEFINES traversal.
 	DefinesJob EdgeType = "DEFINES_JOB"
@@ -112,12 +110,11 @@ const (
 	DeploysFrom EdgeType = "DEPLOYS_FROM"
 	// DerivedFrom is the "DERIVED_FROM" graph relationship type (a built
 	// ContainerImage to the base ContainerImage its repository's Dockerfile
-	// declared, issue #5460). Both endpoints are matched by digest, so the edge
+	// declared). Both endpoints are matched by digest, so the edge
 	// is projected only when the child and the base each resolve to an exact
 	// digest, per docs/internal/design/5472-graph-projection-policy.md.
 	DerivedFrom EdgeType = "DERIVED_FROM"
-	// DerivedOwnedBy is the "DERIVED_OWNED_BY" graph relationship type (issue
-	// #12462): a CloudResource or OciRegistryRepository node to the owning
+	// DerivedOwnedBy is the "DERIVED_OWNED_BY" graph relationship type: a CloudResource or OciRegistryRepository node to the owning
 	// Repository inferred through deterministic derived provenance tiers
 	// (workflow ECR build/push target, exact OCI BUILT_FROM, Lambda image
 	// provenance, IaC declaration, or non-shared GitOps workload bridge).
@@ -138,14 +135,14 @@ const (
 	// Explains is the "EXPLAINS" graph relationship type.
 	Explains EdgeType = "EXPLAINS"
 	// ExposedVia is the "EXPOSED_VIA" graph relationship type associating a
-	// backend :CloudResource (for example an EC2 instance or ASG-backed node)
-	// with the internet-facing entry-point :CloudResource (ALB, NLB,
+	// backend:CloudResource (for example an EC2 instance or ASG-backed node)
+	// with the internet-facing entry-point:CloudResource (ALB, NLB,
 	// CloudFront, or API Gateway) through which it is indirectly reachable
-	// (#12305).
+	//.
 	ExposedVia EdgeType = "EXPOSED_VIA"
 	// ExposesEndpoint is the "EXPOSES_ENDPOINT" graph relationship type.
 	ExposesEndpoint EdgeType = "EXPOSES_ENDPOINT"
-	// ExtendsBase is the "EXTENDS_BASE" graph relationship type (issue #5445
+	// ExtendsBase is the "EXTENDS_BASE" graph relationship type (
 	// slice 3: a Kustomize overlay's KustomizeOverlay node to the
 	// KustomizeOverlay node of a local (same-repo, non-remote) base directory
 	// it declares via the deprecated `bases:` field or a directory-shaped
@@ -157,9 +154,7 @@ const (
 	// variable-length traversal MUST bound its depth explicitly; an
 	// unbounded traversal over a cyclic overlay graph does not terminate.
 	ExtendsBase EdgeType = "EXTENDS_BASE"
-	// FrontedBy is the "FRONTED_BY" graph relationship type (an origin or edge
-	// target fronted by a Cloudflare zone, DNS record, or Zero Trust surface,
-	// issue #12301).
+	// FrontedBy is the "FRONTED_BY" graph relationship type (an origin or edge target fronted by a Cloudflare zone, DNS record, or Zero Trust surface).
 	FrontedBy EdgeType = "FRONTED_BY"
 	// GrantsAccessTo is the "GRANTS_ACCESS_TO" graph relationship type.
 	GrantsAccessTo EdgeType = "GRANTS_ACCESS_TO"
@@ -168,7 +163,7 @@ const (
 	// HasAppliedRouting is the "HAS_APPLIED_ROUTING" graph relationship type.
 	HasAppliedRouting EdgeType = "HAS_APPLIED_ROUTING"
 	// HasArtifact is the "HAS_ARTIFACT" graph relationship type: a
-	// PackageVersion to its published PackageArtifact (#5458).
+	// PackageVersion to its published PackageArtifact.
 	HasArtifact EdgeType = "HAS_ARTIFACT"
 	// HasColumn is the "HAS_COLUMN" graph relationship type.
 	HasColumn EdgeType = "HAS_COLUMN"
@@ -183,7 +178,7 @@ const (
 	// HasRegistryEvent is the "HAS_REGISTRY_EVENT" graph relationship type: a
 	// PackageVersion to one source-reported registry lifecycle event
 	// (publish/yank/unyank/deprecate/delete/unlist) scoped to that version
-	// (#5458).
+	//.
 	HasRegistryEvent EdgeType = "HAS_REGISTRY_EVENT"
 	// HasRole is the "HAS_ROLE" graph relationship type.
 	HasRole EdgeType = "HAS_ROLE"
@@ -194,14 +189,14 @@ const (
 	// HelmValueReference is the "HELM_VALUE_REFERENCE" graph relationship type:
 	// a Helm chart template `.Values.<path>` usage references the matching
 	// values.yaml leaf definition. Dedicated (not the shared REFERENCES type) so
-	// the full-refresh retract's delete-index stays small (#4476).
+	// the full-refresh retract's delete-index stays small.
 	HelmValueReference EdgeType = "HELM_VALUE_REFERENCE"
 	// Implements is the "IMPLEMENTS" graph relationship type.
 	Implements EdgeType = "IMPLEMENTS"
 	// Imports is the "IMPORTS" graph relationship type.
 	Imports EdgeType = "IMPORTS"
 	// InZone is the "IN_ZONE" graph relationship type (a DNSRecord node in the
-	// CloudResource DNS hosted zone / managed zone it belongs to, #12224).
+	// CloudResource DNS hosted zone / managed zone it belongs to).
 	InZone EdgeType = "IN_ZONE"
 	// Indexes is the "INDEXES" graph relationship type.
 	Indexes EdgeType = "INDEXES"
@@ -214,8 +209,8 @@ const (
 	// InvokesCloudAction is the "INVOKES_CLOUD_ACTION" graph relationship type.
 	InvokesCloudAction EdgeType = "INVOKES_CLOUD_ACTION"
 	// InvolvesResource is the "INVOLVES_RESOURCE" graph relationship type
-	// associating a Phase 3 :ToxicCombinationFinding node with each participating
-	// :CloudResource node (e.g., target host, entry point, IAM role, #12306).
+	// associating a Phase 3:ToxicCombinationFinding node with each participating
+	// :CloudResource node (e.g., target host, entry point, IAM role).
 	InvolvesResource EdgeType = "INVOLVES_RESOURCE"
 	// LogsTo is the "LOGS_TO" graph relationship type.
 	LogsTo EdgeType = "LOGS_TO"
@@ -224,7 +219,7 @@ const (
 	Manages EdgeType = "MANAGES"
 	// MapsToTable is the "MAPS_TO_TABLE" graph relationship type.
 	MapsToTable EdgeType = "MAPS_TO_TABLE"
-	// MatchesState is the "MATCHES_STATE" graph relationship type (#5443: a
+	// MatchesState is the "MATCHES_STATE" graph relationship type (a
 	// config-declared TerraformResource to the TerraformStateResource it
 	// matches by exact address equality).
 	MatchesState EdgeType = "MATCHES_STATE"
@@ -239,22 +234,16 @@ const (
 	Overrides EdgeType = "OVERRIDES"
 	// PinsSubmodule is the "PINS_SUBMODULE" graph relationship type (a parent
 	// Repository to the Repository it pins as a git submodule at a specific
-	// commit SHA, issue #5420).
+	// commit SHA).
 	PinsSubmodule EdgeType = "PINS_SUBMODULE"
 	// ProvisionsDependencyFor is the "PROVISIONS_DEPENDENCY_FOR" graph relationship type.
 	ProvisionsDependencyFor EdgeType = "PROVISIONS_DEPENDENCY_FOR"
 	// ProvisionsPlatform is the "PROVISIONS_PLATFORM" graph relationship type.
 	ProvisionsPlatform EdgeType = "PROVISIONS_PLATFORM"
-	// ReportedWith is the "REPORTED_WITH" graph relationship type (an
-	// SSMHostApplication observation node to the SSMHostPlatform node admitted
-	// for its host in the same generation within the cross-type skew bound,
-	// eshu-hq/eshu#9558). Observations, never findings: no vulnerability or
+	// ReportedWith is the "REPORTED_WITH" graph relationship type (an SSMHostApplication observation node to the SSMHostPlatform node admitted for its host in the same generation within the cross-type skew bound). Observations, never findings: no vulnerability or
 	// supply-chain semantics may be read from this edge.
 	ReportedWith EdgeType = "REPORTED_WITH"
-	// Publishes is the "PUBLISHES" graph relationship type (a Repository to
-	// the Package or PackageVersion its package-ownership or
-	// package-publication correlation decision resolved as source, issue
-	// #5457). See docs/internal/design/5472-graph-projection-policy.md.
+	// Publishes is the "PUBLISHES" graph relationship type (a Repository to the Package or PackageVersion its package-ownership or package-publication correlation decision resolved as source). See docs/internal/design/5472-graph-projection-policy.md.
 	Publishes EdgeType = "PUBLISHES"
 	// QueriesTable is the "QUERIES_TABLE" graph relationship type.
 	QueriesTable EdgeType = "QUERIES_TABLE"
@@ -270,9 +259,7 @@ const (
 	// associating a terraform_remote_state state resource with the target
 	// TerraformBackend node whose state outputs it reads.
 	ReadsRemoteState EdgeType = "READS_REMOTE_STATE"
-	// ReconcilesFrom is the "RECONCILES_FROM" graph relationship type (a Flux
-	// Kustomization to the GitRepository/OCIRepository/Bucket source CR its
-	// spec.sourceRef resolves to, issue #5360 PR B).
+	// ReconcilesFrom is the "RECONCILES_FROM" graph relationship type (a Flux Kustomization to the GitRepository/OCIRepository/Bucket source CR its spec.sourceRef resolves to, PR B).
 	ReconcilesFrom EdgeType = "RECONCILES_FROM"
 	// References is the "REFERENCES" graph relationship type.
 	References EdgeType = "REFERENCES"
@@ -281,7 +268,7 @@ const (
 	// RepoContains is the "REPO_CONTAINS" graph relationship type.
 	RepoContains EdgeType = "REPO_CONTAINS"
 	// RoutesTo is the "ROUTES_TO" graph relationship type (a DNSRecord node to
-	// the exact CloudResource target endpoint it resolves to, #12224).
+	// the exact CloudResource target endpoint it resolves to).
 	RoutesTo EdgeType = "ROUTES_TO"
 	// RunsImage is the "RUNS_IMAGE" graph relationship type.
 	RunsImage EdgeType = "RUNS_IMAGE"
@@ -289,10 +276,7 @@ const (
 	RunsIn EdgeType = "RUNS_IN"
 	// RunsOn is the "RUNS_ON" graph relationship type.
 	RunsOn EdgeType = "RUNS_ON"
-	// SameName is the "SAME_NAME" graph relationship type (a Workload to
-	// the same-named Workload in another repository, issue #5385: the
-	// collision edge that keeps split siblings discoverable after the
-	// repository-scoped re-key).
+	// SameName is the "SAME_NAME" graph relationship type (a Workload to the same-named Workload in another repository,: the collision edge that keeps split siblings discoverable after the repository-scoped re-key).
 	SameName EdgeType = "SAME_NAME"
 	// SatisfiedBy is the "SATISFIED_BY" graph relationship type.
 	SatisfiedBy EdgeType = "SATISFIED_BY"
@@ -363,19 +347,19 @@ var registered = []EdgeType{
 	SecretsIamUsesVaultPolicy, TagCorrelatedWith, TaintFlowsTo, TargetsEnvironment, To, TracksState,
 	Triggers, TriggersOn, WritesTo, Uses, UsesMetaclass,
 	UsesModule, UsesProfile, UsesWorkflow,
-	// Live Kubernetes topology and bridges (#12231); see kubernetes.go.
+	// Live Kubernetes topology and bridges; see kubernetes.go.
 	BackedBy, BindsLiveWorkload, MaterializesSecret, MountsPVC, OwnsWorkload, ReadsRemoteSecret,
 	RoutesToService, ScheduledOn, SelectsPod, SyncsResource, UsesSecretRef,
-	// Observability and PagerDuty topology (#12236); see observability.go.
+	// Observability and PagerDuty topology; see observability.go.
 	AffectsService, CorrelatedChange, DependsOnService, DocumentedIn, EscalatesVia, LogsFor,
 	MonitorsCloudResource, MonitorsWorkload, ObservesNamespace, ObservesWorkload, ObservedCalls,
 	OwnedByRepo, PagesService, QueriesDatasource, RoutesToSchedule, SupportsWorkload,
 	TracesWorkload, TriggeredByFinding, TriggeredByRule,
-	// Supply-chain graph (#12258); see supplychain.go.
+	// Supply-chain graph; see supplychain.go.
 	AffectedByImage, AffectedByWorkload, ContainsComponent, DeployedToEnvironment,
 	FlagsRepository, HasAttestation, HasSBOM, ProducesImage, ReferencesAdvisory,
 	RunsPipeline,
-	// Work item and documentation graph (#12263); see workitem.go.
+	// Work item and documentation graph; see workitem.go.
 	Blocks, ChildOf, DocumentsRepo, LinkedToRepo, ReferencesWorkItem, RelatesTo, TrackedBy,
 }
 

@@ -4,7 +4,7 @@
 package v1
 
 // WorkItemIssueLink is one issue-to-issue link inside a work_item.record
-// payload's "issue_links" array (eshu-hq/eshu-sdk#111). It is a nested
+// payload's "issue_links" array. It is a nested
 // struct, not a fact kind. Every field is optional, following the
 // VaultACLPolicyRule precedent: the decode seam checks required keys only at
 // the payload's top level, so an optional-only element keeps the schema and

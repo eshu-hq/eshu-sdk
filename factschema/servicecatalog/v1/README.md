@@ -19,7 +19,7 @@ Four `service_catalog` fact kinds decode through this package:
 | `service_catalog.entity` | `Entity` | `factschema.DecodeServiceCatalogEntity` | reducer correlation index |
 | `service_catalog.ownership` | `Ownership` | `factschema.DecodeServiceCatalogOwnership` | reducer correlation index |
 | `service_catalog.repository_link` | `RepositoryLink` | `factschema.DecodeServiceCatalogRepositoryLink` | reducer correlation index |
-| `service_catalog.operational_link` | `OperationalLink` | `factschema.DecodeServiceCatalogOperationalLink` | query-layer incident-context read model (`go/internal/query`, #4794 W2a) |
+| `service_catalog.operational_link` | `OperationalLink` | `factschema.DecodeServiceCatalogOperationalLink` | query-layer incident-context read model (`go/internal/query`) |
 
 The `service_catalog` registry family is ALREADY registered and
 schema-version-admitted (`SchemaVersion: "1.0.0"`,
@@ -47,7 +47,7 @@ query-layer incident-context read model: `go/internal/query/incident_context_run
 `go/internal/query/incident_context_runtime_store.go`'s
 `decodeIncidentServiceCatalogOperationalLink` decodes it through
 `go/internal/query/factschema_decode_incident.go`'s
-`decodeServiceCatalogOperationalLink` seam (#4794 W2a). That query-layer seam
+`decodeServiceCatalogOperationalLink` seam. That query-layer seam
 is gated by the merged reducer+query payload-usage manifest
 (`go/internal/payloadusage`'s `resolveQueryDecodeFiles` glob), which is why
 `FactKindServiceCatalogOperationalLink` is mapped in

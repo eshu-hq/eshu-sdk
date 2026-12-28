@@ -56,11 +56,11 @@ var redactionSafePayloadKeys = map[string]struct{}{
 	"token_count": {},
 	// env_from_secret is a bool recording only WHETHER container env references
 	// secrets (SecretKeyRef != nil; values never read), so "secret" is a
-	// false positive (eshu-hq/eshu#9327). Value-bound to plain Go bool or
+	// false positive. Value-bound to plain Go bool or
 	// untyped nil; see redactionSafeValue.
 	"env_from_secret": {},
 	// token_ttl_seconds is an integer Vault role TTL duration in seconds,
-	// not a credential (eshu-hq/eshu#8869: vault_auth_role emission went
+	// not a credential (vault_auth_role emission went
 	// invalid_result on this key).
 	"token_ttl_seconds": {},
 	// token_policy_count is an integer count of attached Vault policies,
@@ -71,39 +71,44 @@ var redactionSafePayloadKeys = map[string]struct{}{
 	"token_policy_name_fingerprints": {},
 	// bearer_token_authentication_enabled is a bool recording only WHETHER
 	// bearer-token authentication is enabled, never a credential, so
-	// "token" is a false positive (eshu-hq/eshu-sdk#71). Value-bound to
+	// "token" is a false positive. Value-bound to
 	// plain Go bool or untyped nil; see redactionSafeValue.
 	"bearer_token_authentication_enabled": {},
 	// http_tokens carries the AWS EC2/Terraform aws_launch_template
 	// metadata_options.http_tokens IMDSv2 mode enum ("required" or
-	// "optional"), never a credential, so "token" is a false positive
-	// (eshu-hq/eshu#12317). Value-bound to exact plain Go string
+	// "optional"), never a credential, so "token" is a false positive.
+	// Value-bound to exact plain Go string
 	// "required"/"optional" or untyped nil; see redactionSafeValue.
 	"http_tokens": {},
 	// imds_http_tokens carries the AWS EC2 launch-template IMDSv2 mode enum
 	// ("required" or "optional"; see
 	// factschema/aws/v1.ResourceEC2LaunchTemplateAttributes.IMDSHTTPTokens),
-	// never a credential, so "token" is a false positive
-	// (eshu-hq/eshu#12317). Value-bound to exact plain Go string
+	// never a credential, so "token" is a false positive.
+	// Value-bound to exact plain Go string
 	// "required"/"optional" or untyped nil; see redactionSafeValue.
 	"imds_http_tokens": {},
 	// resource_is_secret is a bool on gcp_iam_permission_policy v1 recording
 	// only whether the target GCP resource is a Secret Manager secret, never a
-	// secret value, so "secret" is a false positive (eshu-hq/eshu#12265).
+	// secret value, so "secret" is a false positive.
 	// Value-bound to plain Go bool or untyped nil; see redactionSafeValue.
 	"resource_is_secret": {},
 	// secret_mount_count is a non-negative integer count of mounted secrets in
 	// gcp_cloud_resource.attributes (Cloud Run / Cloud Functions), never a
-	// secret value, so "secret" is a false positive (eshu-hq/eshu#12265).
+	// secret value, so "secret" is a false positive.
 	// Value-bound to a non-negative whole numeric count or untyped nil; see
 	// redactionSafeValue.
 	"secret_mount_count": {},
 	// dns_authorization_count is a non-negative integer count of DNS
 	// authorizations in gcp_cloud_resource.attributes (Certificate Manager),
-	// never a credential, so "authorization" is a false positive
-	// (eshu-hq/eshu#12265). Value-bound to a non-negative whole numeric count
+	// never a credential, so "authorization" is a false positive.
+	// Value-bound to a non-negative whole numeric count
 	// or untyped nil; see redactionSafeValue.
 	"dns_authorization_count": {},
+	// dockerfile_dropped_credentials is a non-negative integer count of
+	// credential-bearing Dockerfile options dropped during parsing (never the
+	// dropped values themselves; see eshu-parser/dockerfile). Value-bound to a
+	// non-negative whole numeric count or untyped nil; see redactionSafeValue.
+	"dockerfile_dropped_credentials": {},
 }
 
 // redactionValueBoundKeys is the subset of redactionSafePayloadKeys whose
@@ -140,8 +145,9 @@ var redactionIMDSModeBoundKeys = map[string]struct{}{
 // redactionIMDSModeBoundKeys; the drift-pinning test enforces these
 // collections stay in sync so a future entry cannot fail open.
 var redactionCountBoundKeys = map[string]struct{}{
-	"secret_mount_count":      {},
-	"dns_authorization_count": {},
+	"secret_mount_count":             {},
+	"dns_authorization_count":        {},
+	"dockerfile_dropped_credentials": {},
 }
 
 // redactionSafeValue reports whether value falls inside an allowlisted key's

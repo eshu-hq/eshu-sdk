@@ -17,7 +17,7 @@ flowchart LR
     C["Collector programs<br/>(separate repos)"] -->|"facts, using<br/>collector + factschema"| R["Eshu core reducer"]
     R --> G["Graph and API<br/>(runtimecontract + apicontract)"]
     G -->|"answers, decoded with<br/>wirecontract + apicontract"| CLI["Thin command-line clients"]
-    SDK["eshu-sdk (this repo):<br/>apicontract · collector · factschema · parsercontract · runtimecontract · wirecontract"] -.->|"shared types only"| C
+    SDK["eshu-sdk (this repo):<br/>apicontract · collector · factschema · parsercontract · runtimecontract · terraformschema · wirecontract"] -.->|"shared types only"| C
     SDK -.-> R
     SDK -.-> G
     SDK -.-> CLI
@@ -42,14 +42,12 @@ flowchart TB
         CH["collector handler code"]
     end
     subgraph sdk["eshu-sdk"]
-        A1["apicontract<br/>EnvelopeMIMEType"]
-        C1["collector<br/>request/result, validators, paging"]
-        C2["collector/command · transport · entrypoints · marker · conformance"]
-        F1["factschema<br/>Envelope + typed payloads per family/v1"]
-        F2["factschema/identity · fixturepack · contracttest"]
-        P1["parsercontract<br/>analysis, fingerprint, toml/bounds, manifest, pathrule, lineending, packer, terraform/resource"]
-        R1["runtimecontract<br/>truth, scope, status, telemetry names, graph leaf"]
-        W1["wirecontract<br/>API envelopes, profiles, tool shape, env registry"]
+        C["collector<br/>protocol, validators, paging, stream, scopecursor, command"]
+        F["factschema<br/>Envelope, family/v1 payloads, identity, fixturepack"]
+        P["parsercontract<br/>analysis, fingerprint, toml/bounds, manifests, classifiers"]
+        R["runtimecontract<br/>truth, scope, status, telemetry, exactdeadcode"]
+        T["terraformschema<br/>embedded provider schema bundles, multi-major resolver"]
+        W["wirecontract (+ deprecated apicontract)<br/>API envelopes, httpwire, codegraph, env registry"]
     end
     subgraph core["Eshu core"]
         HOST["extension host"]
@@ -57,27 +55,26 @@ flowchart TB
         API["API / MCP surface"]
     end
     CLI["Thin client or CLI"]
-    CH --> C1
-    CH --> F1
-    HOST --> C1
-    RED --> F1
-    RED --> F2
-    RED --> P1
-    API --> A1
-    API --> R1
-    API -.->|"shapes pinned by golden files"| W1
-    CLI --> A1
-    CLI --> W1
-    C2 -.-> CH
+    CH --> C
+    CH --> F
+    HOST --> C
+    RED --> F
+    RED --> P
+    RED --> T
+    CH -.->|"Terraform-state collector"| T
+    API --> R
+    API -.->|"shapes pinned by golden files"| W
+    CLI --> W
 ```
 
-Text version: Collector handler code imports `collector` and
-`factschema`. In core, the extension host imports `collector` and the
-reducer imports `factschema` (including `identity`, `fixturepack`,
-`contracttest`). The API/MCP surface uses `apicontract` and
-`runtimecontract`, and its wire shapes are pinned to `wirecontract` by
-golden files. Thin clients import `apicontract` and `wirecontract`. The
-`collector` subpackages support the handler code.
+Text version: Collector handler code imports `collector` (including its
+`command`, `transport`, `entrypoints`, `marker`, `paging`, `scopecursor`,
+`stream`, and `conformance` subpackages) and `factschema`. In core, the
+extension host imports `collector` and the reducer imports `factschema`,
+`parsercontract`, and `terraformschema` (which the Terraform-state collector
+also imports for provider schemas). The API/MCP surface uses `runtimecontract`
+and pins its wire shapes to `wirecontract` (which replaces deprecated
+`apicontract`). Thin clients import `wirecontract`.
 
 ## How a call moves
 

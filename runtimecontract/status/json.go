@@ -150,7 +150,7 @@ type scopeActivityJSON struct {
 }
 
 // repositorySelectionJSON is the aggregate repository selection section
-// (#8454): live observation rows by state, and the not_listed rows by
+// : live observation rows by state, and the not_listed rows by
 // upstream probe verdict. Nil (via omitempty) when the reader surfaced no
 // selection evidence.
 type repositorySelectionJSON struct {

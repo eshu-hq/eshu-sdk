@@ -4,7 +4,7 @@
 package telemetrycontract
 
 // SpanAttrRecoveryDeltaActiveScopes records, on the caller's span, how many
-// scopes one refinalize re-enqueued through a delta generation (#7797). A
+// scopes one refinalize re-enqueued through a delta generation. A
 // non-zero value means the rebuilt graph is incomplete for those scopes until
 // a full generation activates.
 const SpanAttrRecoveryDeltaActiveScopes = "eshu.recovery.delta_active_scopes"

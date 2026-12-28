@@ -3,7 +3,7 @@
 
 package telemetrycontract
 
-// Span name of the claim-plane commit fence (#9376). It lives in this sibling
+// Span name of the claim-plane commit fence. It lives in this sibling
 // file so the frozen root contract.go does not grow.
 const (
 	// SpanIngestionCommitClaimFence wraps one plane-path ingestion commit

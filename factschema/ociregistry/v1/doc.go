@@ -7,7 +7,7 @@
 // factschema package's kind-keyed seam (decode.go, decode_ociregistry.go).
 //
 // The oci_registry family fact-kind strings are DOTTED
-// ("oci_registry.repository", ...), like the incident family. Seven fact kinds
+// ("oci_registry.repository",...), like the incident family. Seven fact kinds
 // live here: Repository (oci_registry.repository), ImageManifest
 // (oci_registry.image_manifest), ImageIndex (oci_registry.image_index),
 // ImageDescriptor (oci_registry.image_descriptor), TagObservation
@@ -61,7 +61,7 @@
 // vocabulary; the collector rejects codes outside it, and the reducer gives
 // every known code an explicit retirement disposition.
 //
-// eshu-sdk#110 added optional multi-arch and provenance fields to
+// Optional multi-arch and provenance fields to
 // ImageManifest, ImageIndex, and ImageDescriptor (annotations, subject,
 // platform, created, licenses, vendor, base image, source repository and
 // revision) and the nested PlatformManifest summary on ImageIndex. The

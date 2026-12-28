@@ -19,5 +19,5 @@
 //
 // The manifest cannot hold the digest of the image that carries it, so the
 // deployer passes the image it runs as the reference. A collector supplies its
-// embedded manifest bytes and os.Executable(); everything else is here.
+// embedded manifest bytes and os.Executable; everything else is here.
 package seed

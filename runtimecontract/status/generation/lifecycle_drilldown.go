@@ -141,7 +141,7 @@ type LatestFailure struct {
 	ObservedAt     string `json:"observed_at,omitempty"`
 	// PriorFailure is the failure a work item carried before a supersede, a
 	// stale-scope reclaim or an operator note rewrote its failure evidence
-	// (#7320, #7388, #7385). It is nil when the
+	//. It is nil when the
 	// failure row's details carry none. The prior failure's own details text is
 	// not exposed.
 	PriorFailure *PriorFailure `json:"prior_failure,omitempty"`

@@ -21,7 +21,7 @@ decodes through the parent `factschema` package's kind-keyed seams
 `BranchObservation` is one deployment-referenced non-default ref: the branch,
 tag, or commit a deployment actually names, plus its resolution state. It is
 the fact side of the `RefSnapshot` join the graph gains in a sibling Phase 1
-leaf of epic #5393.
+leaf of.
 
 `ConfigKeyDivergence` is one config key's divergence state for one
 environment on one tracked ref: whether the key's effective value there
@@ -29,7 +29,7 @@ differs from the default branch. It carries keys plus a per-env divergence
 boolean only — no values, no hashes — so a divergence answer can never leak
 a secret.
 
-This package (epic #5393, Phase 1) defines the fact-kind constants, the typed
+This package defines the fact-kind constants, the typed
 payload structs, their generated JSON Schemas, and the registry entry. The
 ref-extraction emitter and the ref-scoped read surfaces land in sibling
 Phase 1 leaves; until they do, the registry entry sets
@@ -116,7 +116,7 @@ emission path — see the module `README.md`'s no-observability-change note.
 
 ## Gotchas / invariants
 
-- `config_key_divergence` keeps the exact bare wire string epic #5393 names —
+- `config_key_divergence` keeps the exact bare wire string names —
   it does not take the `ref_overlay.` family prefix. The schema filename is
   the wire kind plus `.v1.schema.json`, dots included, needing no transform.
 - `ConfigKeyDivergence` carries keys and booleans only.

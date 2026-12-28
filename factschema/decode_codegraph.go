@@ -15,7 +15,7 @@ import (
 // decoded struct or a classified *DecodeError; they must never substitute a
 // zero-value struct on error. The returned struct's ParsedFileData field stays
 // an untyped map[string]any pass-through — see codegraphv1's package doc for
-// why the inner AST shape is intentionally unmodeled (issue #4750).
+// why the inner AST shape is intentionally unmodeled.
 func DecodeCodegraphFile(env Envelope) (codegraphv1.File, error) {
 	var zero codegraphv1.File
 	switch major(env.SchemaVersion) {

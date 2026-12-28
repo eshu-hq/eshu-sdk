@@ -19,7 +19,7 @@
 //
 // DNSRecord, IAMPolicyObservation, and ImageReference carry optional
 // plaintext structural fields next to their fingerprints
-// (eshu-hq/eshu-sdk#111). IAMPolicyObservation.MemberPrincipals admits only
+// . IAMPolicyObservation.MemberPrincipals admits only
 // non-personal principals (service accounts, principal sets, special groups);
 // user and group members stay fingerprint-only in Members.
 //

@@ -14,7 +14,7 @@ package v1
 // go/internal/query/incident_context_runtime_store.go
 // decodeIncidentServiceCatalogOperationalLink shapes it, through the
 // go/internal/query/factschema_decode_incident.go
-// decodeServiceCatalogOperationalLink seam, #4794 W2a). That query-layer seam
+// decodeServiceCatalogOperationalLink seam). That query-layer seam
 // is covered by the merged reducer+query payload-usage manifest gate
 // (go/internal/payloadusage resolveQueryDecodeFiles), so this schema stays
 // honest about every field the read model reads. No struct field is required:

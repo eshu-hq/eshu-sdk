@@ -5,7 +5,7 @@ package status
 
 // startupReporter is implemented by a reader that can report an invalid
 // configuration found when it was built, such as storage/postgres.StatusStore
-// for an invalid ESHU_STATUS_SUMMARY_STALE_AFTER (#7009).
+// for an invalid ESHU_STATUS_SUMMARY_STALE_AFTER.
 type startupReporter interface {
 	StartupError() error
 }

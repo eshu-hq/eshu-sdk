@@ -93,7 +93,7 @@ func parsePURLToRawIdentity(purl string) (RawIdentity, bool) {
 	if err != nil {
 		decodedPath = path
 	}
-	// Fold the type token once, ASCII letters only (#9584); the ecosystem and
+	// Fold the type token once, ASCII letters only; the ecosystem and
 	// the OS package manager both come from this one value.
 	purlTypeToken := LowerASCII(strings.TrimSpace(purlType))
 	ecosystem := canonicalPURLEcosystem(purlTypeToken)

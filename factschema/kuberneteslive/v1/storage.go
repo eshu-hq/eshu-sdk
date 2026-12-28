@@ -29,24 +29,24 @@ type PersistentVolumeClaim struct {
 	// Optional.
 	GroupVersionResource *string `json:"group_version_resource,omitempty"`
 
-	// StorageClass is .spec.storageClassName. Optional.
+	// StorageClass is.spec.storageClassName. Optional.
 	StorageClass *string `json:"storage_class,omitempty"`
 
-	// VolumeName is .spec.volumeName, the bound PersistentVolume's name.
+	// VolumeName is.spec.volumeName, the bound PersistentVolume's name.
 	// Optional.
 	VolumeName *string `json:"volume_name,omitempty"`
 
-	// Phase is .status.phase: Pending, Bound, or Lost. Optional.
+	// Phase is.status.phase: Pending, Bound, or Lost. Optional.
 	Phase *string `json:"phase,omitempty"`
 
-	// AccessModes are .spec.accessModes (for example ReadWriteOnce).
+	// AccessModes are.spec.accessModes (for example ReadWriteOnce).
 	// Optional.
 	AccessModes []string `json:"access_modes,omitempty"`
 
-	// RequestedStorage is .spec.resources.requests.storage. Optional.
+	// RequestedStorage is.spec.resources.requests.storage. Optional.
 	RequestedStorage *string `json:"requested_storage,omitempty"`
 
-	// CapacityStorage is .status.capacity.storage. Optional.
+	// CapacityStorage is.status.capacity.storage. Optional.
 	CapacityStorage *string `json:"capacity_storage,omitempty"`
 
 	// Labels are the claim's labels. Optional.
@@ -79,34 +79,34 @@ type PersistentVolume struct {
 	// Optional.
 	GroupVersionResource *string `json:"group_version_resource,omitempty"`
 
-	// StorageClass is .spec.storageClassName. Optional.
+	// StorageClass is.spec.storageClassName. Optional.
 	StorageClass *string `json:"storage_class,omitempty"`
 
-	// Phase is .status.phase: Pending, Available, Bound, Released, or Failed.
+	// Phase is.status.phase: Pending, Available, Bound, Released, or Failed.
 	// Optional.
 	Phase *string `json:"phase,omitempty"`
 
-	// ReclaimPolicy is .spec.persistentVolumeReclaimPolicy: Retain, Delete,
+	// ReclaimPolicy is.spec.persistentVolumeReclaimPolicy: Retain, Delete,
 	// or Recycle. Optional.
 	ReclaimPolicy *string `json:"reclaim_policy,omitempty"`
 
-	// CapacityStorage is .spec.capacity.storage. Optional.
+	// CapacityStorage is.spec.capacity.storage. Optional.
 	CapacityStorage *string `json:"capacity_storage,omitempty"`
 
-	// AccessModes are .spec.accessModes. Optional.
+	// AccessModes are.spec.accessModes. Optional.
 	AccessModes []string `json:"access_modes,omitempty"`
 
-	// ClaimNamespace is .spec.claimRef.namespace. Optional.
+	// ClaimNamespace is.spec.claimRef.namespace. Optional.
 	ClaimNamespace *string `json:"claim_namespace,omitempty"`
 
-	// ClaimName is .spec.claimRef.name. Optional.
+	// ClaimName is.spec.claimRef.name. Optional.
 	ClaimName *string `json:"claim_name,omitempty"`
 
-	// CSIDriver is .spec.csi.driver (for example "ebs.csi.aws.com").
+	// CSIDriver is.spec.csi.driver (for example "ebs.csi.aws.com").
 	// Optional.
 	CSIDriver *string `json:"csi_driver,omitempty"`
 
-	// CSIVolumeHandle is .spec.csi.volumeHandle, the backing cloud volume id
+	// CSIVolumeHandle is.spec.csi.volumeHandle, the backing cloud volume id
 	// and the cloud-volume join key. Optional.
 	CSIVolumeHandle *string `json:"csi_volume_handle,omitempty"`
 

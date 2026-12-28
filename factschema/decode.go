@@ -66,13 +66,13 @@ func resolveDecodeConfig(opts []DecodeOption) decodeConfig {
 // Attributes pass-through remainder — the fresh map[string]any of every
 // payload key with no named struct field, which the decode otherwise rebuilds
 // on every call. It is for named-field-only hot callers that read only named
-// struct fields and never touch .Attributes (issue #4865): for those the
+// struct fields and never touch.Attributes: for those the
 // remainder map is allocated and immediately discarded, and on a
 // wide-Attributes payload that rebuild dominates the decode cost.
 //
 // With this option the returned struct's named fields are identical to a
 // default decode's; only the Attributes field differs, left nil instead of
-// populated. A caller that reads .Attributes MUST NOT pass this option. A
+// populated. A caller that reads.Attributes MUST NOT pass this option. A
 // struct type that declares no Attributes field is unaffected either way.
 func WithoutAttributesRemainder() DecodeOption {
 	return func(c *decodeConfig) { c.skipAttributesRemainder = true }

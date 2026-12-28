@@ -3,7 +3,7 @@
 
 package edgetype
 
-// Work item and documentation graph relationship types (#12263). They connect
+// Work item and documentation graph relationship types. They connect
 // the WorkItem and DocumentationSection node labels to Repository, Incident,
 // and other WorkItem nodes. Every edge is written only
 // from an exact, reported join key; an absent or ambiguous anchor writes

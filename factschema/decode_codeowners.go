@@ -11,7 +11,7 @@ import (
 // codeownersv1.Ownership struct for the "codeowners.ownership" fact kind,
 // dispatching on env.SchemaVersion major per Contract System v1 §3.2.
 // Callers receive either the decoded struct or a classified *DecodeError;
-// they must never substitute a zero-value struct on error. Issue #5419
+// they must never substitute a zero-value struct on error.
 // Phase 1: no reducer or query handler calls this yet — it exists so the
 // checked-in schema and fixture pack are honest against a real decode path
 // ahead of the consumer landing in a later phase.

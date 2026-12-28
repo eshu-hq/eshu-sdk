@@ -15,7 +15,7 @@ import (
 // DecodeRequest decodes exactly one JSON value from r into v. Unknown fields
 // are rejected, and so is any value after the first: a host that writes two
 // requests has a protocol bug the collector must not paper over. Errors read
-// "decode SDK request: ..." so they match what the collectors printed before.
+// "decode SDK request:..." so they match what the collectors printed before.
 func DecodeRequest(r io.Reader, v any) error {
 	decoder := json.NewDecoder(r)
 	decoder.DisallowUnknownFields()

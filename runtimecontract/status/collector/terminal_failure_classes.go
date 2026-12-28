@@ -46,17 +46,15 @@ var extensionFailureClassPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,95
 //   - expired_lease_budget_exhausted: the expired-lease reaper dead-letter
 //     class when the attempt budget ran out without a returned failure
 //     verdict (FailureClassExpiredLeaseBudgetExhausted, workflow/defaults.go,
-//     written by storage/postgres ReapExpiredClaims, #10113).
+//     written by storage/postgres ReapExpiredClaims).
 //   - operator_retired_unclaimed: the sanctioned or automatic never-claimed
-//     retirement class on a deconfigured or non-claiming instance
-//     (FailureClassOperatorRetiredUnclaimed, workflow/defaults.go, written by
-//     RetireUnclaimedWorkItems #10532 / RetireUnclaimedNonClaimingWorkItems #12884).
+//     retirement class on a deconfigured or non-claiming instance (FailureClassOperatorRetiredUnclaimed, workflow/defaults.go, written by RetireUnclaimedWorkItems / RetireUnclaimedNonClaimingWorkItems).
 //   - run_age_bound_exceeded: the run-age bound expiry class for pending or
 //     claimed rows of a non-terminal run older than the bound
 //     (FailureClassRunAgeBoundExceeded, workflow/defaults.go, written by
-//     storage/postgres ExpireStaleOpenRuns, #10791).
+//     storage/postgres ExpireStaleOpenRuns).
 //
-// The security-alert read (#8803) pins the nine claim-runner classes for
+// The security-alert read pins the nine claim-runner classes for
 // that one kind in securityAlertTerminalFailureClasses; the tenth here is the
 // reaper class, the eleventh the retire-unclaimed class, and the twelfth the
 // run-age-bound class, all of which that surface reports as unclassified.
@@ -94,7 +92,7 @@ var registryFailureClasses = []string{
 //   - oci_registry, sbom_attestation: registryFailureClasses.
 //   - package_registry: registryFailureClasses plus
 //     registry_metadata_too_large (the extracted package-registry
-//     satellite's metadata-provider vocabulary, #10620).
+//     satellite's metadata-provider vocabulary).
 //   - vulnerability_intelligence: non_retryable, the terminal sourceFailure
 //     class (ErrorClassNonRetryable in the extracted satellite
 //     eshu-hq/eshu-collector-vulnerability-intelligence, recorded through
@@ -135,16 +133,16 @@ var kindFailureClasses = map[string][]string{
 var extensionHostFailureClasses = []string{
 	"invalid_claim", "invalid_result", "launch_failure", "source_state_record",
 	"status_record",
-	// GHSA window commit-policy refusals (#10037): every one fails the
+	// GHSA window commit-policy refusals: every one fails the
 	// claim retryable and commits nothing, so the cursor cannot pass
 	// unstored facts.
 	"ghsa_window_no_progress", "ghsa_window_unarmed", "ghsa_window_held",
 	"ghsa_covered_through_out_of_range", "ghsa_cache_replay",
-	// NVD baseline fail-closed refusal (#10728): a baseline generation
+	// NVD baseline fail-closed refusal: a baseline generation
 	// carrying a window advance verdict fails retryable and commits
 	// nothing, so the cursor CAS never sees a baseline candidate.
 	"nvd_baseline_window_writer_armed",
-	// NVD baseline seed rollback (#10809): the commit transaction refuses a
+	// NVD baseline seed rollback: the commit transaction refuses a
 	// baseline checkpoint write whose seed generation is older than the
 	// stored one, fails the claim retryable, and rolls the generation back.
 	"nvd_baseline_seed_rollback",
