@@ -76,7 +76,7 @@ func Evaluate(snapshot Snapshot, opts Options) Report {
 		truncated = true
 	}
 
-	rootCats, frameworks := summarizeRootsAndFrameworks(roots, suppressed, scopePrefix, opts, fileByPath, len(testOnly) > 0)
+	rootCats, frameworks := summarizeRootsAndFrameworks(roots, suppressed, scopePrefix, opts, fileByPath, totalTestOnly > 0)
 
 	cert := CertifyScope(snapshot, opts, truncated)
 	report := Report{

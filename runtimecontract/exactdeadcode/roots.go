@@ -72,7 +72,7 @@ func ClassifyGoRoots(snapshot Snapshot, opts Options) []SymbolRootRecord {
 					Category: RootCategoryLanguageEntrypoints,
 					Kind:     "go.init_function",
 				})
-			} else if n.Name == "main" && isMainContext(n, mainDirs) {
+			} else if n.Name == "main" && (isGoMainFuncNode(n) || (strings.TrimSpace(n.Signature) == "" && mainDirs[pathDir(n.Path)])) {
 				roots = append(roots, SymbolRootRecord{
 					UID:      n.UID,
 					Path:     n.Path,
@@ -123,11 +123,27 @@ func discoverMainDirs(snapshot Snapshot, fileByPath map[string]FileRecord) map[s
 		if n.IsTest || isTestPath(n.Path, fileByPath) {
 			continue
 		}
-		if n.Kind == "function" && n.Name == "main" && n.Receiver == "" && isMainPathOrModule(n) {
+		if isGoMainFuncNode(n) {
 			mainDirs[pathDir(n.Path)] = true
 		}
 	}
 	return mainDirs
+}
+
+func isZeroArgMainSignature(sig string) bool {
+	norm := strings.Join(strings.Fields(sig), " ")
+	norm = strings.ReplaceAll(norm, "( )", "()")
+	return norm == "func main()" || strings.HasSuffix(norm, " func main()")
+}
+
+func isGoMainFuncNode(n NodeRecord) bool {
+	if n.Kind != "function" || n.Name != "main" || n.Receiver != "" {
+		return false
+	}
+	if strings.TrimSpace(n.Signature) != "" {
+		return isZeroArgMainSignature(n.Signature)
+	}
+	return isMainPathOrModule(n)
 }
 
 func isMainFilePath(relPath string) bool {

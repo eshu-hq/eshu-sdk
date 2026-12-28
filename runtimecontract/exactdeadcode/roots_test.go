@@ -105,3 +105,148 @@ func TestClassifyGoRootsEntrypointsPublicAPITestsAndDedup(t *testing.T) {
 		}
 	}
 }
+
+func TestClassifyGoRootsSignatureAwareMainAndRootPackages(t *testing.T) {
+	t.Parallel()
+
+	t.Run("root-level app.go main recognized without symbol_roots and excludes sibling exported functions from library_public_api", func(t *testing.T) {
+		t.Parallel()
+
+		snap := Snapshot{
+			Files: []FileRecord{
+				{Path: "app.go", Language: "go", ContentHash: "h1", Extractor: "go_ast"},
+				{Path: "helper.go", Language: "go", ContentHash: "h2", Extractor: "go_ast"},
+			},
+			Coverage: []FileCoverage{
+				{Path: "app.go", CoverageMethod: CoverageCompilerGo, ContentHash: "h1"},
+				{Path: "helper.go", CoverageMethod: CoverageCompilerGo, ContentHash: "h2"},
+			},
+			Nodes: []NodeRecord{
+				{UID: "app.go:function:main", Path: "app.go", Name: "main", Kind: "function", Language: "go", ModulePath: ".", Signature: "func main()", StartLine: 5},
+				{UID: "app.go:function:ExportedInRootMain", Path: "app.go", Name: "ExportedInRootMain", Kind: "function", Language: "go", ModulePath: ".", Exported: true, StartLine: 10},
+				{UID: "helper.go:function:ExportedSiblingInRootMain", Path: "helper.go", Name: "ExportedSiblingInRootMain", Kind: "function", Language: "go", ModulePath: ".", Exported: true, StartLine: 5},
+			},
+		}
+
+		roots := ClassifyGoRoots(snap, Options{})
+		byUID := make(map[string]SymbolRootRecord, len(roots))
+		for _, r := range roots {
+			byUID[r.UID] = r
+		}
+
+		mainRoot, ok := byUID["app.go:function:main"]
+		if !ok || mainRoot.Category != RootCategoryLanguageEntrypoints || mainRoot.Kind != "go.main_function" {
+			t.Fatalf("expected app.go:function:main to be go.main_function root, got %+v (ok=%v)", mainRoot, ok)
+		}
+		for _, uid := range []string{"app.go:function:ExportedInRootMain", "helper.go:function:ExportedSiblingInRootMain"} {
+			if r, found := byUID[uid]; found {
+				t.Fatalf("root package main exported symbol %q must not be classified as a root: %+v", uid, r)
+			}
+		}
+
+		report := Evaluate(snap, Options{})
+		if report.Truth.Level != TruthExact {
+			t.Fatalf("expected exact truth, got %+v", report.Truth)
+		}
+		if len(report.Suppressed) != 1 || report.Suppressed[0].UID != "app.go:function:main" || report.Suppressed[0].RootKind != "go.main_function" {
+			t.Fatalf("expected main in Suppressed as go.main_function, got %+v", report.Suppressed)
+		}
+		deadUIDs := make([]string, 0, len(report.Dead))
+		for _, d := range report.Dead {
+			deadUIDs = append(deadUIDs, d.UID)
+		}
+		wantDead := []string{"app.go:function:ExportedInRootMain", "helper.go:function:ExportedSiblingInRootMain"}
+		if !slices.Equal(deadUIDs, wantDead) {
+			t.Fatalf("Dead = %v, want %v", deadUIDs, wantDead)
+		}
+	})
+
+	t.Run("non-cmd subdirectory tools/runner.go main recognized by signature", func(t *testing.T) {
+		t.Parallel()
+
+		snap := Snapshot{
+			Files: []FileRecord{
+				{Path: "tools/runner.go", Language: "go", ContentHash: "h1"},
+				{Path: "tools/util.go", Language: "go", ContentHash: "h2"},
+			},
+			Nodes: []NodeRecord{
+				{UID: "tools/runner.go:function:main", Path: "tools/runner.go", Name: "main", Kind: "function", Language: "go", ModulePath: "tools", Signature: "func main()"},
+				{UID: "tools/util.go:function:ExportedToolHelper", Path: "tools/util.go", Name: "ExportedToolHelper", Kind: "function", Language: "go", ModulePath: "tools", Exported: true},
+			},
+		}
+
+		roots := ClassifyGoRoots(snap, Options{})
+		if len(roots) != 1 || roots[0].UID != "tools/runner.go:function:main" || roots[0].Kind != "go.main_function" {
+			t.Fatalf("expected only tools/runner.go:function:main as go.main_function, got %+v", roots)
+		}
+	})
+
+	t.Run("root-level library package without func main keeps PublicAPI as library_public_api", func(t *testing.T) {
+		t.Parallel()
+
+		snap := Snapshot{
+			Files: []FileRecord{
+				{Path: "mylib.go", Language: "go", ContentHash: "h1"},
+			},
+			Nodes: []NodeRecord{
+				{UID: "mylib.go:function:PublicAPI", Path: "mylib.go", Name: "PublicAPI", Kind: "function", Language: "go", ModulePath: ".", Exported: true, Signature: "func PublicAPI()"},
+			},
+		}
+
+		roots := ClassifyGoRoots(snap, Options{})
+		if len(roots) != 1 || roots[0].UID != "mylib.go:function:PublicAPI" || roots[0].Category != RootCategoryLibraryPublicAPI {
+			t.Fatalf("expected PublicAPI classified as library_public_api, got %+v", roots)
+		}
+	})
+
+	t.Run("non-zero-arg func main helper is not classified as go.main_function", func(t *testing.T) {
+		t.Parallel()
+
+		snap := Snapshot{
+			Files: []FileRecord{
+				{Path: "main.go", Language: "go", ContentHash: "h1"},
+				{Path: "cmd/tool/main.go", Language: "go", ContentHash: "h2"},
+				{Path: "pkg/lib/helper.go", Language: "go", ContentHash: "h3"},
+				{Path: "pkg/lib/ret.go", Language: "go", ContentHash: "h4"},
+			},
+			Nodes: []NodeRecord{
+				{UID: "main.go:function:main", Path: "main.go", Name: "main", Kind: "function", Language: "go", Signature: "func main(ctx context.Context) error"},
+				{UID: "cmd/tool/main.go:function:main", Path: "cmd/tool/main.go", Name: "main", Kind: "function", Language: "go", Signature: "func main(ctx context.Context) error"},
+				{UID: "pkg/lib/helper.go:function:main", Path: "pkg/lib/helper.go", Name: "main", Kind: "function", Language: "go", Signature: "func main(a int)"},
+				{UID: "pkg/lib/ret.go:function:main", Path: "pkg/lib/ret.go", Name: "main", Kind: "function", Language: "go", Signature: "func main() error"},
+			},
+		}
+
+		roots := ClassifyGoRoots(snap, Options{})
+		for _, r := range roots {
+			if r.Kind == "go.main_function" {
+				t.Fatalf("non-zero-arg main must not be classified as go.main_function: %+v", r)
+			}
+		}
+	})
+
+	t.Run("normalized zero-arg main signatures are recognized", func(t *testing.T) {
+		t.Parallel()
+
+		snap := Snapshot{
+			Files: []FileRecord{
+				{Path: "tools/spaced/app.go", Language: "go", ContentHash: "h1"},
+				{Path: "tools/annotated/app.go", Language: "go", ContentHash: "h2"},
+			},
+			Nodes: []NodeRecord{
+				{UID: "tools/spaced/app.go:function:main", Path: "tools/spaced/app.go", Name: "main", Kind: "function", Language: "go", Signature: "func   main( )"},
+				{UID: "tools/annotated/app.go:function:main", Path: "tools/annotated/app.go", Name: "main", Kind: "function", Language: "go", Signature: "@entry func main()"},
+			},
+		}
+
+		roots := ClassifyGoRoots(snap, Options{})
+		if len(roots) != 2 {
+			t.Fatalf("expected 2 go.main_function roots, got %+v", roots)
+		}
+		for _, r := range roots {
+			if r.Kind != "go.main_function" {
+				t.Fatalf("expected go.main_function, got %+v", r)
+			}
+		}
+	})
+}
