@@ -154,7 +154,7 @@ unit test is ported verbatim. Dependency closure: standard library only,
 
 | Source (`eshu-workflow` at `7ee248ba2c`) | Destination | Permitted source transformation |
 | --- | --- | --- |
-| `workflowv1/{claim,commit,control,defaults,errors,fairness,http,identities,pacing,quota,read,report,types,validate,version}.go` | `workflowv1/` (same filenames) | Byte-identical verbatim port |
-| `workflowv1/*_test.go` (19 test files, including `boundary_test.go`) | `workflowv1/` (same filenames) | Byte-identical verbatim port |
+| `workflowv1/{claim,commit,control,defaults,errors,fairness,http,identities,pacing,quota,read,report,types,validate,version}.go` | `workflowv1/` (same filenames) | Byte-identical verbatim port, except `claim.go` (`ClaimMutation.Validate`) enforces the documented `^[a-z0-9_]{1,128}$` rule on non-empty `FailureOperation` |
+| `workflowv1/*_test.go` (19 test files, including `boundary_test.go`) | `workflowv1/` (same filenames) | Byte-identical verbatim port, plus `FailureOperation` validation cases in `claim_validate_test.go` |
 | `workflowv1/doc.go` | `workflowv1/doc.go` | Expanded package comment naming all four route planes (`claim`, `control`, `report`, `read`) and the SDK stdlib-only dependency guard |
 | new | `workflowv1/{go.mod,.golangci.yml,README.md,CHANGELOG.md,depguard_test.go,example_test.go}`, `scripts/ci/{check-workflowv1-deps.sh,test-workflowv1-depguard.sh}` | Standalone module metadata, lint configuration, runnable GoDoc example, and seeded RED/GREEN dependency guard |
