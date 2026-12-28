@@ -1,8 +1,8 @@
 # Contributing to eshu-sdk
 
-Thank you for contributing to `eshu-sdk`. This repository publishes seven
+Thank you for contributing to `eshu-sdk`. This repository publishes eight
 independently versioned Go modules that define Eshu's shared collector,
-fact-schema, parser/core, Terraform provider schema, API wire, and shared runtime/query contracts without importing Eshu core internals:
+fact-schema, parser/core, Terraform provider schema, API wire, workflow protocol, and shared runtime/query contracts without importing Eshu core internals:
 
 - `apicontract/` (`github.com/eshu-hq/eshu-sdk/apicontract`)
 - `collector/` (`github.com/eshu-hq/eshu-sdk/collector`)
@@ -11,6 +11,7 @@ fact-schema, parser/core, Terraform provider schema, API wire, and shared runtim
 - `runtimecontract/` (`github.com/eshu-hq/eshu-sdk/runtimecontract`)
 - `terraformschema/` (`github.com/eshu-hq/eshu-sdk/terraformschema`)
 - `wirecontract/` (`github.com/eshu-hq/eshu-sdk/wirecontract`)
+- `workflowv1/` (`github.com/eshu-hq/eshu-sdk/workflowv1`)
 
 For a compact quick-reference version of these rules, see
 [docs/contributing/README.md](docs/contributing/README.md).
@@ -25,7 +26,7 @@ For a compact quick-reference version of these rules, see
 
 ## Repository layout and module rules
 
-- Keep `apicontract/`, `collector/`, `factschema/`, `parsercontract/`, `runtimecontract/`, `terraformschema/`, and `wirecontract/` as seven
+- Keep `apicontract/`, `collector/`, `factschema/`, `parsercontract/`, `runtimecontract/`, `terraformschema/`, `wirecontract/`, and `workflowv1/` as eight
   independent Go modules. Do not add a root `go.mod`, a `go.work` workspace,
   `replace` directives, or imports of `github.com/eshu-hq/eshu/go/internal/...`.
 - Always run Go commands with `GOWORK=off` inside each module directory so each
@@ -51,12 +52,13 @@ Run focused tests for a single module:
 (cd runtimecontract && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
 (cd terraformschema && GOWORK=off CGO_ENABLED=0 go test -count=1 ./... && GOWORK=off go vet ./...)
 (cd wirecontract   && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
+(cd workflowv1     && GOWORK=off CGO_ENABLED=0 go test -count=1 ./... && GOWORK=off go vet ./...)
 ```
 
-Run runnable GoDoc examples across all seven modules:
+Run runnable GoDoc examples across all eight modules:
 
 ```sh
-for mod in apicontract collector factschema parsercontract runtimecontract terraformschema wirecontract; do
+for mod in apicontract collector factschema parsercontract runtimecontract terraformschema wirecontract workflowv1; do
   (cd "$mod" && GOWORK=off go test -v -run '^Example' ./...)
 done
 ```
@@ -84,7 +86,7 @@ make pre-push
 ```
 
 `make pre-push` runs `build`, `test`, `vet`, `lint`, `tidy-check`,
-`generate-check`, `file-cap`, and `git diff --check` across all seven modules
+`generate-check`, `file-cap`, and `git diff --check` across all eight modules
 with `GOWORK=off`.
 
 For full local parity with CI (including race detection, coverage floors,

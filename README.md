@@ -2,10 +2,11 @@
 
 > **New to Eshu?** Start at [eshu-hq/eshu](https://github.com/eshu-hq/eshu) ([Start Here](https://github.com/eshu-hq/eshu/blob/main/docs/public/start-here.md) · [Glossary](https://github.com/eshu-hq/eshu/blob/main/docs/public/glossary.md) · [Repository Map](https://github.com/eshu-hq/eshu/blob/main/REPOSITORIES.md)).
 
-Status: seven independent Go modules — all seven have published GA tags
+Status: eight independent Go modules — seven have published GA tags
 (`collector/v0.4.1`, `factschema/v0.2.0`, `parsercontract/v0.1.0`,
 `runtimecontract/v0.3.1`, `terraformschema/v0.1.0`, `wirecontract/v0.3.0`,
-and deprecated `apicontract/v0.1.1`). See the
+and deprecated `apicontract/v0.1.1`) and `workflowv1` is source-prepared for
+`v0.1.0`. See the
 [compatibility policy](docs/compatibility.md) for exact versions, consumer
 qualification rules, and release-candidate history.
 
@@ -13,9 +14,10 @@ In short: these are the shared Go libraries that let code outside Eshu
 core speak Eshu's data formats without importing core itself. Eshu is a
 **self-hosted context graph** that collects facts — small typed records about
 software systems — from many collector programs. Collectors, `eshu-parser`,
-and the core reducer (the part that turns facts into a queryable graph) have
-to agree byte-for-byte on shared formats and pure analysis/codec contracts.
-This repo holds that agreement as **seven independent Go modules**. There's no
+`eshu-workflow`, and the core reducer (the part that turns facts into a
+queryable graph) have to agree byte-for-byte on shared formats and pure
+analysis/codec/protocol contracts.
+This repo holds that agreement as **eight independent Go modules**. There's no
 root module and nothing here runs as a service.
 
 ```mermaid
@@ -23,7 +25,7 @@ flowchart LR
     C["Collector programs<br/>(separate repos)"] -->|"facts, using<br/>collector + factschema"| R["Eshu core reducer<br/>(parsercontract)"]
     R --> G["Graph and API<br/>(runtimecontract + apicontract)"]
     G -->|"answers, decoded with<br/>wirecontract + apicontract"| CLI["Thin command-line clients"]
-    SDK["eshu-sdk (this repo):<br/>apicontract · collector · factschema · parsercontract · runtimecontract · terraformschema · wirecontract"] -.->|"shared types only"| C
+    SDK["eshu-sdk (this repo):<br/>apicontract · collector · factschema · parsercontract · runtimecontract · terraformschema · wirecontract · workflowv1"] -.->|"shared types only"| C
     SDK -.-> R
     SDK -.-> G
     SDK -.-> CLI
@@ -49,7 +51,7 @@ what's left out and why.
 
 ## Shortest path in
 
-All seven modules require Go `1.26.12` or newer (check the `go` line in each
+All eight modules require Go `1.26.12` or newer (check the `go` line in each
 `go.mod`). Pin exact module versions from the
 [compatibility policy](docs/compatibility.md); never use `@latest` as release
 evidence.
@@ -63,6 +65,7 @@ evidence.
 | `github.com/eshu-hq/eshu-sdk/runtimecontract` | `runtimecontract/v0.3.1` | Zero-parser shared runtime, auth/session, truth, scope, query, telemetry, and exact dead-code contracts |
 | `github.com/eshu-hq/eshu-sdk/terraformschema` | `terraformschema/v0.1.0` | Embedded multi-major Terraform provider schema bundles, strict loader, exact/union resolver, sensitive and write-only attributes, identity keys (stdlib only) |
 | `github.com/eshu-hq/eshu-sdk/wirecontract` | `wirecontract/v0.3.0` | HTTP API wire envelopes, `httpwire`, `resultshape`, `codegraph` DTOs/schemas, query profiles, MCP tool-definition shape, and client env registry |
+| `github.com/eshu-hq/eshu-sdk/workflowv1` | prepared (`v0.1.0`) | Versioned `workflow.v1` HTTP/JSON protocol types, 21-route table, closed enums, validators, pacing, fairness, and commit-fence contract shared by Eshu core and `eshu-workflow` (stdlib only) |
 
 ```sh
 go get github.com/eshu-hq/eshu-sdk/collector@v0.4.1
@@ -77,7 +80,7 @@ go get github.com/eshu-hq/eshu-sdk/wirecontract@v0.3.0
 
 Then import what you need. [Getting started](docs/getting-started/README.md)
 has the per-module imports and the version check worth doing before
-you rely on a tag. [Reference](docs/reference/README.md) covers all seven
+you rely on a tag. [Reference](docs/reference/README.md) covers all eight
 modules and how legacy in-core module paths relate to these.
 
 ## Documentation
@@ -87,14 +90,14 @@ modules and how legacy in-core module paths relate to these.
 | [Docs index](docs/README.md) | Every docs section and detailed contract page, grouped |
 | [Getting started](docs/getting-started/README.md) | Pick an exact version, `go get` it, and make a first import |
 | [Guides](docs/guides/README.md) | Wire up a collector; decode facts and API answers |
-| [Concepts](docs/concepts/README.md) | The seven SDK contract modules and where each one stops |
+| [Concepts](docs/concepts/README.md) | The eight SDK contract modules and where each one stops |
 | [Reference](docs/reference/README.md) | Module table, imports, dependencies, and versioning as it's practiced |
 | [Diagrams](docs/diagrams/README.md) | Every diagram, each with a plain-text version |
 | [Compatibility policy](docs/compatibility.md) | GA tags, checked versions, and acceptance state per module |
 | [Command behavior](docs/command.md) | How a collector command swaps one JSON request and result with a core host |
 | [Entrypoint generation](docs/entrypoints.md) | How the SDK renders a stdio collector command from a provider handler |
 | [Conformance grants](docs/conformance-grants.md) | How trusted core fact context lets conformance checks cover reserved fact kinds |
-| [Apicontract README](apicontract/README.md), [Collector README](collector/README.md), [factschema README](factschema/README.md), [Parsercontract README](parsercontract/README.md), [Runtimecontract README](runtimecontract/README.md), [Terraformschema README](terraformschema/README.md), [wirecontract README](wirecontract/README.md) | The full contract surface for each module |
+| [Apicontract README](apicontract/README.md), [Collector README](collector/README.md), [factschema README](factschema/README.md), [Parsercontract README](parsercontract/README.md), [Runtimecontract README](runtimecontract/README.md), [Terraformschema README](terraformschema/README.md), [wirecontract README](wirecontract/README.md), [Workflowv1 README](workflowv1/README.md) | The full contract surface for each module |
 | [Entrypoint generator README](collector/cmd/collector-entrypoints-gen/README.md) | The one runnable tool in the tree |
 
 ## Canonical wire-shape contracts
@@ -119,8 +122,9 @@ modules and how legacy in-core module paths relate to these.
 reducer pipeline that consume facts shaped by these modules.
 [eshu-api](https://github.com/eshu-hq/eshu-api),
 [eshu-mcp](https://github.com/eshu-hq/eshu-mcp),
-[eshu-cli](https://github.com/eshu-hq/eshu-cli), and out-of-tree collector
-repos import these modules. See
+[eshu-cli](https://github.com/eshu-hq/eshu-cli),
+[eshu-workflow](https://github.com/eshu-hq/eshu-workflow), and out-of-tree
+collector repos import these modules. See
 [Start Here](https://github.com/eshu-hq/eshu/blob/main/docs/public/start-here.md),
 the [Glossary](https://github.com/eshu-hq/eshu/blob/main/docs/public/glossary.md),
 and the [Repository Map](https://github.com/eshu-hq/eshu/blob/main/REPOSITORIES.md)

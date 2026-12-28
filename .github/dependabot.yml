@@ -29,6 +29,11 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
+  - package-ecosystem: "gomod"
+    directory: "/workflowv1"
+    schedule:
+      interval: "weekly"
+      day: "monday"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

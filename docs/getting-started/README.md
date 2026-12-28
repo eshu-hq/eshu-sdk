@@ -1,8 +1,8 @@
 # Getting started with eshu-sdk
 
-There's no root Go module here. Each of the **seven** modules builds, tests,
+There's no root Go module here. Each of the **eight** modules builds, tests,
 and versions on its own, with its own `go.mod`, changelog, and tags shaped like
-`<module>/vX.Y.Z`. All seven modules require Go `1.26.12` or newer (check the
+`<module>/vX.Y.Z`. All eight modules require Go `1.26.12` or newer (check the
 `go` line in each `go.mod`).
 
 All new collectors, API clients, and standalone services should import
@@ -12,7 +12,7 @@ All new collectors, API clients, and standalone services should import
 ## 1. Pick exact GA versions
 
 Start with the [compatibility policy](../compatibility.md). It lists the
-published GA tags, prepared candidates, and acceptance states for all seven
+published GA tags, prepared candidates, and acceptance states for all eight
 modules. Pin exact versions in `go.mod` and never use `@latest` as release
 evidence.
 
@@ -27,17 +27,19 @@ go get github.com/eshu-hq/eshu-sdk/terraformschema@v0.1.0
 go get github.com/eshu-hq/eshu-sdk/wirecontract@v0.3.0
 ```
 
-You rarely need all seven:
+You rarely need all eight:
 
 - **Out-of-tree collectors:** `collector` + `factschema`.
 - **Parsers and core reducer/relationships/storage:** `parsercontract`.
 - **Terraform provider schema lookups (core relationships, Terraform-state
   collector):** `terraformschema`.
+- **Workflow claim/control/report/read protocol (`eshu-workflow` and core):**
+  `workflowv1` (once tagged; see [compatibility policy](../compatibility.md)).
 - **Thin API clients / CLIs:** `wirecontract` (including
   `wirecontract/httpwire.EnvelopeMIME`; `apicontract` is deprecated).
 - **Standalone API/runtime services:** `runtimecontract` + `wirecontract`.
 
-See [Reference](../reference/README.md) for the full seven-module table.
+See [Reference](../reference/README.md) for the full eight-module table.
 
 ## 3. Make a first import
 
@@ -55,6 +57,7 @@ import (
 	_ "github.com/eshu-hq/eshu-sdk/factschema/servicecatalog/v1"
 	_ "github.com/eshu-hq/eshu-sdk/runtimecontract/truth"
 	_ "github.com/eshu-hq/eshu-sdk/wirecontract"
+	_ "github.com/eshu-hq/eshu-sdk/workflowv1"
 )
 
 func main() {}
