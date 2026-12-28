@@ -19,7 +19,7 @@ Four `service_catalog` fact kinds decode through this package:
 | `service_catalog.entity` | `Entity` | `factschema.DecodeServiceCatalogEntity` | reducer correlation index |
 | `service_catalog.ownership` | `Ownership` | `factschema.DecodeServiceCatalogOwnership` | reducer correlation index |
 | `service_catalog.repository_link` | `RepositoryLink` | `factschema.DecodeServiceCatalogRepositoryLink` | reducer correlation index |
-| `service_catalog.operational_link` | `OperationalLink` | `factschema.DecodeServiceCatalogOperationalLink` | query-layer incident-context read model (`go/internal/query`, #4794 W2a) |
+| `service_catalog.operational_link` | `OperationalLink` | `factschema.DecodeServiceCatalogOperationalLink` | query-layer incident-context read model  (`go/internal/query`) |
 
 The `service_catalog` registry family is ALREADY registered and
 schema-version-admitted (`SchemaVersion: "1.0.0"`,
@@ -47,7 +47,7 @@ query-layer incident-context read model: `go/internal/query/incident_context_run
 `go/internal/query/incident_context_runtime_store.go`'s
 `decodeIncidentServiceCatalogOperationalLink` decodes it through
 `go/internal/query/factschema_decode_incident.go`'s
-`decodeServiceCatalogOperationalLink` seam (#4794 W2a). That query-layer seam
+`decodeServiceCatalogOperationalLink` seam. That query-layer seam
 is gated by the merged reducer+query payload-usage manifest
 (`go/internal/payloadusage`'s `resolveQueryDecodeFiles` glob), which is why
 `FactKindServiceCatalogOperationalLink` is mapped in
@@ -95,10 +95,10 @@ Field mutability encodes the contract, per Contract System v1 §3.1
 
 | Struct | Required identity fields | Why |
 | --- | --- | --- |
-| `Entity` | `EntityRef` | The correlation index's join key (`serviceCatalogEntityFromFact`); the index drops any entity whose `entity_ref` is blank, so a fact missing it carries no usable catalog identity at all. `Provider` participates in the same join key but stays optional: a blank provider is a legitimate single-provider deployment's observation. |
-| `Ownership` | `EntityRef` | Same join-key rationale as `Entity`. `OwnerRef`/`OwnerLegacy` (wire keys `owner_ref`/`owner`) both stay optional: the reducer's `firstNonBlank` already tolerates either being absent. |
-| `RepositoryLink` | `EntityRef` | Same join-key rationale. Every repository-identifying field (`RepositoryID`, four URL spellings, `RepositoryName`) stays optional: a link carrying none of them is a legitimate "name-only" catalog claim the reducer classifies as `ServiceCatalogCorrelationRejected` — a correlation OUTCOME, not a decode failure. |
-| `OperationalLink` | none | The query-layer decode wrapper derefs every optional pointer field to `""`/nil on absence (`workItemDerefString`), matching the pre-typing raw-map lookup's tolerance for an absent key; nothing here gates admission. |
+| `Entity` | `EntityRef` | The correlation index's join key  (`serviceCatalogEntityFromFact`); the index drops any entity whose `entity_ref` is blank, so a fact missing it carries no usable catalog identity at all. `Provider` participates in the same join key but stays optional: a blank provider is a legitimate single-provider deployment's observation. |
+| `Ownership` | `EntityRef` | Same join-key rationale as `Entity`. `OwnerRef`/`OwnerLegacy`  (wire keys `owner_ref`/`owner`) both stay optional: the reducer's `firstNonBlank` already tolerates either being absent. |
+| `RepositoryLink` | `EntityRef` | Same join-key rationale. Every repository-identifying field  (`RepositoryID`, four URL spellings, `RepositoryName`) stays optional: a link carrying none of them is a legitimate "name-only" catalog claim the reducer classifies as `ServiceCatalogCorrelationRejected` — a correlation OUTCOME, not a decode failure. |
+| `OperationalLink` | none | The query-layer decode wrapper derefs every optional pointer field to `""`/nil on absence  (`workItemDerefString`), matching the pre-typing raw-map lookup's tolerance for an absent key; nothing here gates admission. |
 
 ## No Attributes pass-through
 
@@ -120,7 +120,7 @@ Regenerate after any struct change:
 
 ```bash
 cd factschema
-go generate ./...
+go generate./...
 ```
 
 `schema_gen_test.go`'s `TestSchemasHaveNoDrift` fails the build on drift. The

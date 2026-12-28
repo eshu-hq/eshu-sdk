@@ -5,7 +5,7 @@ package changedsince
 
 import "strings"
 
-// Service-scope changed-since (#1943, parent #1797) reuses the repository-scope
+// Service-scope changed-since reuses the repository-scope
 // classification, counts, sample, truncation, and unavailable shapes verbatim.
 // The only differences are the scope selector (service_id, not an ingestion
 // scope/repository), the generation lineage it diffs
@@ -14,9 +14,9 @@ import "strings"
 // when it has no rows.
 
 // ServiceCategories is the closed, ordered set of service evidence
-// families this surface computes: ownership (#1943), deployment (#1985),
-// runtime (#1986), dependencies (#1987), docs (#1988), incidents (#1989), and
-// vulnerabilities (#1990). The reader emits every family on every diff; a
+// families this surface computes: ownership, deployment,
+// runtime, dependencies, docs, incidents, and
+// vulnerabilities. The reader emits every family on every diff; a
 // family with no rows reports zero counts. The delta SQL groups by
 // evidence_family, so a new family appears automatically once its rows are
 // written and its category is registered here.
@@ -32,7 +32,7 @@ var ServiceCategories = []Category{
 
 // MaxServiceScopeCandidates bounds the scope ids a service-scope changed-since
 // answer lists when more than one admitted ingestion scope holds a lineage for
-// the requested service id (#6475). The reader fetches one more than this to
+// the requested service id. The reader fetches one more than this to
 // report truncation.
 const MaxServiceScopeCandidates = 20
 
@@ -44,7 +44,7 @@ const MaxServiceScopeCandidates = 20
 // caller can name. SampleLimit caps the bounded sample handles per
 // classification per category.
 //
-// Since #6475 a service id can hold one lineage per ingestion scope, because a
+// a service id can hold one lineage per ingestion scope, because a
 // catalog service id is catalog-relative and two tenants may both declare it.
 // ScopeID optionally selects one of those lineages. Scoped, AllowedRepositoryIDs
 // and AllowedScopeIDs carry the caller's grant; the reader binds it in SQL on

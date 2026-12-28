@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// Repository freshness retirement verdicts (#7766). They are rule 0 of
+// Repository freshness retirement verdicts. They are rule 0 of
 // ComputeRepositoryFreshnessVerdict, ahead of every commit, build,
 // selection, and unknown rule: the tombstone is the operator's explicit
 // retirement act, so a fenced repository never answers current or building
@@ -24,7 +24,7 @@ const (
 )
 
 // RepositoryFreshnessRetirement is the bounded tombstone evidence a
-// freshness snapshot carries for rule 0 (#7766). It names the tombstone
+// freshness snapshot carries for rule 0. It names the tombstone
 // state and row only: counts and lifecycle timestamps stay on the admin
 // readback, never on the per-repository surface.
 type RepositoryFreshnessRetirement struct {
@@ -42,7 +42,7 @@ func (r *RepositoryFreshnessRetirement) IsComplete() bool {
 }
 
 // RetirementSummary is the bounded tombstone aggregate behind the
-// index-status repository_retirements block (#7766). Counts only, no ids:
+// index-status repository_retirements block. Counts only, no ids:
 // per-state open-row counts, the oldest pending age derived from
 // requested_at, and the last completion from retired_at.
 type RetirementSummary struct {

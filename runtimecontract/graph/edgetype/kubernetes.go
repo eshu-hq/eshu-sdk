@@ -3,7 +3,7 @@
 
 package edgetype
 
-// Live Kubernetes topology and cross-domain bridge relationship types (#12231).
+// Live Kubernetes topology and cross-domain bridge relationship types.
 // The intra-cluster types connect the live Kubernetes node labels the
 // kubernetes topology materializer writes; the bridge types connect those
 // nodes to AWS CloudResource, Repository, and WorkloadInstance nodes through

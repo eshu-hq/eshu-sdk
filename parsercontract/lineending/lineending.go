@@ -9,7 +9,7 @@ import "bytes"
 // '\n', but ONLY when source contains no '\n' at all. Any source that already
 // carries a newline is returned as the caller's own slice, untouched.
 //
-// Why this exists (issue #6306). A classic-Mac file separates lines with a
+// Why this exists. A classic-Mac file separates lines with a
 // lone '\r' and carries no '\n' anywhere. Normalizing once at the read
 // boundary fixes line numbering for tree-sitter, bufio.ScanLines, and regex
 // scanners without perturbing LF or CRLF files or shifting byte offsets.

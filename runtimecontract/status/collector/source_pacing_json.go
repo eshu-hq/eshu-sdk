@@ -7,8 +7,7 @@ import (
 	"time"
 )
 
-// SourcePacingJSON is the wire projection of one source's slowed state
-// (#10882 AC6). Ages render as both a duration string and seconds, matching
+// SourcePacingJSON is the wire projection of one source's slowed state. Ages render as both a duration string and seconds, matching
 // the BackpressureJSON convention.
 type SourcePacingJSON struct {
 	SourceSystem              string  `json:"source_system"`

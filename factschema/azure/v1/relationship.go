@@ -29,7 +29,7 @@ import "encoding/json"
 //     Unlike the aws family, the Azure emitter writes remaining fields FLAT
 //     at the top level (source_subscription_id, source_resource_group,
 //     source_provider_namespace, source_resource_type,
-//     target_subscription_id, provider_time, ...), so a consumer reads them
+//     target_subscription_id, provider_time,...), so a consumer reads them
 //     directly at Attributes[key].
 type CloudRelationship struct {
 	// RelationshipType is the provider relationship verb (for example

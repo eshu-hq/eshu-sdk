@@ -52,7 +52,7 @@ func StripURLUserinfo(raw string) string {
 
 // ConfigKeyDivergence is the schema-version-1 typed payload for the
 // "config_key_divergence" fact kind (Contract System v1 §3.1,
-// docs/internal/design/contract-system-v1.md, issue #5393).
+// docs/internal/design/contract-system-v1.md).
 //
 // One ConfigKeyDivergence fact is one config key's divergence state for one
 // environment on one tracked ref: whether the key's effective value there

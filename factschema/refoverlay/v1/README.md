@@ -21,7 +21,7 @@ decodes through the parent `factschema` package's kind-keyed seams
 `BranchObservation` is one deployment-referenced non-default ref: the branch,
 tag, or commit a deployment actually names, plus its resolution state. It is
 the fact side of the `RefSnapshot` join the graph gains in a sibling Phase 1
-leaf of epic #5393.
+leaf of.
 
 `ConfigKeyDivergence` is one config key's divergence state for one
 environment on one tracked ref: whether the key's effective value there
@@ -29,7 +29,7 @@ differs from the default branch. It carries keys plus a per-env divergence
 boolean only — no values, no hashes — so a divergence answer can never leak
 a secret.
 
-This package (epic #5393, Phase 1) defines the fact-kind constants, the typed
+This package defines the fact-kind constants, the typed
 payload structs, their generated JSON Schemas, and the registry entry. The
 ref-extraction emitter and the ref-scoped read surfaces land in sibling
 Phase 1 leaves; until they do, the registry entry sets
@@ -71,9 +71,9 @@ Field mutability encodes the contract, per Contract System v1 §3.1
 
 | Struct | Required fields | Why |
 | --- | --- | --- |
-| `BranchObservation` | `RepoID`, `Ref`, `RefKind`, `Resolvability` | The overlay identity (`repo_id` + `ref`), the git object class selecting the observation path, and the resolution state. An observation missing any of these is not attributable to any overlay. |
-| `BranchObservation` optional fields | `CollectorInstanceID`, `HeadSHA` | Run metadata, and the resolved commit — nil whenever the ref is unresolved or the fetch failed (an unreachable ref reads unknown, never the default branch's SHA). |
-| `ConfigKeyDivergence` | `RepoID`, `Ref`, `ConfigKey`, `Env`, `Diverged` | The comparison identity (which repo, ref, key, environment) and its verdict. A row missing any of these is not attributable to any comparison. |
+| `BranchObservation` | `RepoID`, `Ref`, `RefKind`, `Resolvability` | The overlay identity  (`repo_id` + `ref`), the git object class selecting the observation path, and the resolution state. An observation missing any of these is not attributable to any overlay. |
+| `BranchObservation` optional fields | `CollectorInstanceID`, `HeadSHA` | Run metadata, and the resolved commit — nil whenever the ref is unresolved or the fetch failed  (an unreachable ref reads unknown, never the default branch's SHA). |
+| `ConfigKeyDivergence` | `RepoID`, `Ref`, `ConfigKey`, `Env`, `Diverged` | The comparison identity  (which repo, ref, key, environment) and its verdict. A row missing any of these is not attributable to any comparison. |
 | `ConfigKeyDivergence` optional fields | `CollectorInstanceID`, `ValueKind` | Run metadata, and the diverged value's shape class recorded without the value itself. |
 
 The emitter-side rules — suppress sensitive key names before emission (the
@@ -97,7 +97,7 @@ Regenerate after any struct change:
 
 ```bash
 cd factschema
-go generate ./...
+go generate./...
 ```
 
 `schema_gen_test.go`'s `TestSchemasHaveNoDrift` fails the build on drift. The
@@ -116,7 +116,7 @@ emission path — see the module `README.md`'s no-observability-change note.
 
 ## Gotchas / invariants
 
-- `config_key_divergence` keeps the exact bare wire string epic #5393 names —
+- `config_key_divergence` keeps the exact bare wire string names —
   it does not take the `ref_overlay.` family prefix. The schema filename is
   the wire kind plus `.v1.schema.json`, dots included, needing no transform.
 - `ConfigKeyDivergence` carries keys and booleans only.

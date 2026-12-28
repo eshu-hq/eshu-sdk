@@ -20,7 +20,7 @@ through the parent `factschema` package's kind-keyed seam
 declaration, or both. It is the join between a parent repository and the
 submodule it embeds at one path.
 
-This package (issue #5420) defines the fact-kind constant, this typed
+This package defines the fact-kind constant, this typed
 payload struct, its generated JSON Schema, and the registry entry. The git
 collector emits `submodule.pin` and the reducer decodes and projects it into
 a `Repository-[:PINS_SUBMODULE]->Repository` graph edge. That edge needs no
@@ -88,7 +88,7 @@ Regenerate after any struct change:
 
 ```bash
 cd factschema
-go generate ./...
+go generate./...
 ```
 
 `schema_gen_test.go`'s `TestSchemasHaveNoDrift` fails the build on drift. The
@@ -112,7 +112,7 @@ emission path — see the module `README.md`'s no-observability-change note.
   `go/internal/collector/repo/git/submodule/facts.go`) and the reducer decodes
   and projects it (`decodeSubmodulePin`,
   `go/internal/reducer/submodule_pin_materialization.go`) into
-  `Repository-[:PINS_SUBMODULE]->Repository` graph edges (issue #5420).
+  `Repository-[:PINS_SUBMODULE]->Repository` graph edges.
 - `read_surface: none` in `specs/fact-kind-registry.v1.yaml` is intentional,
   not a placeholder: this fact feeds a graph edge queryable through the
   generic graph tools, not a dedicated route.

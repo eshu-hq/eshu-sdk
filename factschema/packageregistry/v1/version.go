@@ -52,7 +52,7 @@ type PackageVersion struct {
 
 	// PublishedAt is the RFC 3339 publish timestamp the registry reported.
 	// Optional: the collector emitter omits the key entirely when it has no
-	// publish time (observation.PublishedAt.IsZero()), so an absent key is a
+	// publish time (observation.PublishedAt.IsZero), so an absent key is a
 	// normal, non-erroneous shape.
 	PublishedAt *string `json:"published_at,omitempty"`
 
@@ -103,13 +103,13 @@ type PackageVersion struct {
 
 	// Licenses lists this version's declared license identifiers or SPDX
 	// expressions, which can differ from the package-level value. Optional;
-	// added by eshu-sdk#110.
+	// added.
 	Licenses []string `json:"licenses,omitempty"`
 
 	// AttestationsPresent reports whether the registry advertises build
 	// provenance or publish attestations for this version (for example npm
 	// provenance or PyPI attestations). Optional: nil means the collector did
 	// not check. Presence is not verification; verification evidence belongs
-	// on attestation.signature_verification. Added by eshu-sdk#110.
+	// on attestation.signature_verification. Added.
 	AttestationsPresent *bool `json:"attestations_present,omitempty"`
 }

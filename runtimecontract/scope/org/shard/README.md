@@ -3,7 +3,7 @@
 ## Purpose
 
 `internal/scope/org/shard` decides how a security-alert organization target
-splits into bounded shard scopes (#9019). One org claim reads at most 100
+splits into bounded shard scopes. One org claim reads at most 100
 allowlisted repositories one by one after a truncated org read, so a target
 with more same-org repositories used to leave the rest unread on every claim.
 The target is now planned as shards of at most 100 repositories each.
@@ -17,18 +17,17 @@ they agree on the shard ids and on which shard holds which repository.
 
 This package owns the partition and the shard id format. It does not plan
 work (`internal/coordinator/security/alert`), read providers or commit
-generations (the extracted satellite `eshu-hq/eshu-collector-security-alerts`,
-#10620), retire scopes (the planner plans retirement, the satellite answers
+generations (the extracted satellite `eshu-hq/eshu-collector-security-alerts`), retire scopes (the planner plans retirement, the satellite answers
 it), or classify read answers (`internal/query/supply/chain`).
 
 | Rule | Definition |
 |---|---|
 | Input | The distinct same-org repositories of the allowlist, normalized with `NormalizeRepository`. Duplicates, case variants, malformed entries, and other owners' repositories are dropped and never count toward the cap. |
 | Hash | First 8 bytes of sha256 over the normalized `owner/name`, big endian, read most significant bit first. Fixed forever. |
-| Split | A node holding more than `MaxRepositories` (100) splits on its next bit. Empty leaves are dropped. |
-| Depth cap | `MaxDepth` (32). A leaf at the cap still over 100 is returned with `OverCap`; the collector's per-claim fan-out cap and its `security_alert.org_fanout_over_cap` warning are the backstop. |
-| Names | One shard: the operator's base `scope_id`, unchanged. More than one: every leaf is `<base>#shard-<bits>` with the full bit prefix (no trailing-zero strip). The suffix is at most 39 bytes and never carries a repository name. |
-| Order | Shards are ordered by bit prefix; repositories inside a shard keep allowlist order, so the #8946 fan-out cursor walks them as before. |
+| Split | A node holding more than `MaxRepositories`  (100) splits on its next bit. Empty leaves are dropped. |
+| Depth cap | `MaxDepth`  (32). A leaf at the cap still over 100 is returned with `OverCap`; the collector's per-claim fan-out cap and its `security_alert.org_fanout_over_cap` warning are the backstop. |
+| Names | One shard: the operator's base `scope_id`, unchanged. More than one: every leaf is `<base>#shard-<bits>` with the full bit prefix  (no trailing-zero strip). The suffix is at most 39 bytes and never carries a repository name. |
+| Order | Shards are ordered by bit prefix; repositories inside a shard keep allowlist order, so the fan-out cursor walks them as before. |
 
 There is no hysteresis: the shard set is a pure function of the
 configuration. Adding one repository retires at most one shard (the leaf that

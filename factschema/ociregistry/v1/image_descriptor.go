@@ -37,7 +37,7 @@ type ImageDescriptor struct {
 	// Optional control-plane metadata.
 	CollectorInstanceID *string `json:"collector_instance_id,omitempty"`
 
-	// The fields below were added by eshu-sdk#110. All are optional.
+	// The fields below were added. All are optional.
 
 	// Annotations are the descriptor's annotations, limited by the collector
 	// to redaction-safe metadata (see ProvenanceAnnotationKeys). Optional.

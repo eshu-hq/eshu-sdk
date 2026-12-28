@@ -12,7 +12,7 @@ import (
 
 // SupplyChainStuckPartialDegradedAfter is how long a scope's last recorded
 // supply-chain impact pass may stay partial before the scope degrades status
-// health (#10389). A scope partial for less than this still converges on its
+// health. A scope partial for less than this still converges on its
 // next complete pass without paging the operator; at or past it the scope
 // keeps serving stale findings, so health names it.
 const SupplyChainStuckPartialDegradedAfter = 24 * time.Hour

@@ -188,7 +188,7 @@ func asObjectMap(raw any) (map[string]any, bool) {
 // round trip for an already-typed or scalar-element slice — correctness is never
 // sacrificed for the fast path. When handled is true the returned error is the
 // decode result (nil on success). The (error, bool) order mirrors the caller's
-// `if err, handled := …; handled { return err }` fast-path guard.
+// `if err, handled:= …; handled { return err }` fast-path guard.
 func assignStructSlice(field reflect.Value, raw any) (err error, handled bool) {
 	rv := reflect.ValueOf(raw)
 	if rv.Kind() != reflect.Slice {

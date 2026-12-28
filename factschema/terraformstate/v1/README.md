@@ -21,14 +21,14 @@ dead-letter instead of silent wrong graph truth (Contract System v1 §3.2).
 
 ## Kinds
 
-| Struct | Fact kind | Status | Required (identity/join) |
+| Struct | Fact kind | Status | Required  (identity/join) |
 | --- | --- | --- | --- |
 | `Snapshot` | `terraform_state_snapshot` | consumed | *(none — see below)* |
 | `Resource` | `terraform_state_resource` | consumed | `address` |
 | `Module` | `terraform_state_module` | consumed | `module_address` |
 | `Output` | `terraform_state_output` | consumed | `name` |
 | `TagObservation` | `terraform_state_tag_observation` | consumed | `resource_address`, `tag_key_hash` |
-| `ProviderBinding` | `terraform_state_provider_binding` | consumed (#5446) | `resource_address`, `provider_address` |
+| `ProviderBinding` | `terraform_state_provider_binding` | consumed | `resource_address`, `provider_address` |
 | `Candidate` | `terraform_state_candidate` | typed, not yet consumed | `candidate_source`, `backend_kind`, `repo_id`, `relative_path`, `path_hash` |
 | `Warning` | `terraform_state_warning` | typed, not yet consumed | `warning_kind`, `reason`, `source` |
 
@@ -44,7 +44,7 @@ ABSENCE breaks the graph identity in the projector today:
   `TagKeyHash`; either absent breaks the join.
 - `ProviderBinding` joins to its resource on `ResourceAddress`; the projector
   reads `provider`/`provider_source_address`/`provider_alias` onto the resource
-  node (consumed since #5446).
+  node.
 - `Snapshot` has NO required field. The projector reads lineage, serial,
   backend_kind, and locator_hash best-effort and tolerates any being empty (it
   falls back to the scope id for the state path), so no snapshot field's absence
@@ -85,10 +85,10 @@ After changing any struct's fields, from the module root
 (`factschema`):
 
 ```bash
-go generate ./...          # or: go run ./internal/schemagen/cmd
+go generate./... # or: go run./internal/schemagen/cmd
 ```
 
 then copy each regenerated `schema/terraform_state_*.v1.schema.json` to
-`fixturepack/schema/` and run `go test ./... -count=1`. The drift-lock tests
+`fixturepack/schema/` and run `go test./... -count=1`. The drift-lock tests
 (`TestSchemasHaveNoDrift`, `TestFixturePackSchemasMatchCanonical`) fail until
 the checked-in artifacts match the structs.

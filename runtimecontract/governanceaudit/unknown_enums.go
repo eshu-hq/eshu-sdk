@@ -14,7 +14,7 @@ type UnknownEnum struct {
 
 // UnknownEnums lists the enum fields of an event whose values this build does
 // not know, in column order, so a reader that tolerated them can tell an
-// operator which fields a newer build wrote (#6574). It reports a value only
+// operator which fields a newer build wrote. It reports a value only
 // when the value is also a bounded lowercase token, the same shape
 // NormalizeStoredEvent keeps, so every reported value is safe to log no matter
 // how the caller obtained the event. A value that fails the shape check is

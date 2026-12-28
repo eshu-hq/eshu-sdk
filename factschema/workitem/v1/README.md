@@ -17,11 +17,9 @@ validated.
 Unlike most families in this module, no reducer or projector domain consumes
 `work_item.*` payloads. The only decode site is the query read-model layer:
 `go/internal/query/workitem/store.go` /
-`workitem/evidence.go` (8 of the 9 kinds, `GET /api/v0/work-items/evidence`
-and MCP `list_work_item_evidence`; moved from root's
-`work_item_evidence_store.go`/`work_item_evidence.go` in #6642) and
+`workitem/evidence.go` (8 of the 9 kinds, `GET /api/v0/work-items/evidence` and MCP `list_work_item_evidence`; moved from root's `work_item_evidence_store.go`/`work_item_evidence.go`) and
 `go/internal/query/incident_context_review_store.go` (4 kinds, incident
-context review). The #4573 payload-usage manifest gate's `QueryDir` input
+context review). The payload-usage manifest gate's `QueryDir` input
 covers this seam the same way `ProjectorDir` covers the projector's
 oci_registry decode sites.
 
@@ -105,7 +103,7 @@ relative to what the collector emits, which is itself a contract violation
 (`go/internal/collector/jira`) are the guard tests that prove the collector
 emission side stays redacted; they are unchanged by this migration.
 
-## Plaintext structural fields (eshu-hq/eshu-sdk#111)
+## Plaintext structural fields
 
 The schema now allows a collector to carry the plaintext issue `summary`,
 `project_name`, and external-link `title`, and sanitized URLs in `source_url`
@@ -118,9 +116,9 @@ Additive optional fields:
 
 | Struct | Added optional fields |
 | --- | --- |
-| `WorkItemRecord` | `priority`, `resolution`, `labels`, `components`, `fix_versions`, `parent_key`, `epic_key`, `sprint_name`, `sprint_state`, `subtask_keys`, `issue_links` (`[]WorkItemIssueLink`) |
-| `WorkItemIssueLink` (nested) | `link_type`, `direction` (`inward` or `outward`), `target_work_item_key`, `target_summary`; all optional, like `VaultACLPolicyRule` |
-| `WorkItemExternalLink` | `commit_sha`, `branch_name`, `pull_request_url`, `sanitized_url`, `repository_url`, `link_source` (for example `remote_link`, `dev_status`) |
+| `WorkItemRecord` | `priority`, `resolution`, `labels`, `components`, `fix_versions`, `parent_key`, `epic_key`, `sprint_name`, `sprint_state`, `subtask_keys`, `issue_links`  (`[]WorkItemIssueLink`) |
+| `WorkItemIssueLink`  (nested) | `link_type`, `direction`  (`inward` or `outward`), `target_work_item_key`, `target_summary`; all optional, like `VaultACLPolicyRule` |
+| `WorkItemExternalLink` | `commit_sha`, `branch_name`, `pull_request_url`, `sanitized_url`, `repository_url`, `link_source`  (for example `remote_link`, `dev_status`) |
 
 Person identity stays redacted: assignee, reporter, and author account IDs
 and display names keep their redacted-empty contract, and no work-item struct
@@ -130,11 +128,10 @@ declares an email field. `TestWorkItemStructsDeclareNoEmailFields` locks that.
 
 Some work-item payload fields are read only by raw-SQL-JSONB queries in
 `go/internal/query` (`workitem/sql.go`,
-`incident_context_review_sql.go`), which the #4573 payload-usage manifest
+`incident_context_review_sql.go`), which the payload-usage manifest
 gate's decode-seam scan cannot see on its own -- that raw-SQL path is the
 actual blind spot. The query-side seam file,
-`go/internal/query/decode/workitem/factschema_decode.go` (moved from root's
-`factschema_decode_workitem.go` in #6642, then into the shared leaf in #6623),
+`go/internal/query/decode/workitem/factschema_decode.go` (moved from root's `factschema_decode_workitem.go`, then into the shared leaf),
 is the opposite of blind: it
 deliberately keeps the `factschema_decode` name because the gate's
 `QueryDir` input discovers query-layer decoders by globbing

@@ -92,7 +92,7 @@ func EncodeSecurityAlertSecretScanningAlert(alert securityalertv1.SecretScanning
 
 // DecodeSecurityAlertScanningCoverage decodes env.Payload into the latest
 // securityalertv1.ScanningCoverage struct for the
-// "security_alert.scanning_coverage" fact kind (eshu-hq/eshu#13065).
+// "security_alert.scanning_coverage" fact kind.
 //
 // On schema major 1, decode enforces a closed root key set (any undeclared key
 // dead-letters as input_invalid), requires non-blank alert_kind (closed enum),

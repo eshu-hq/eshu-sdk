@@ -2,7 +2,7 @@
 // Copyright (c) 2025-2026 eshu-hq
 
 // Package selection holds the one definition of what a stored repository
-// selection observation means (#7625). The git collector's membership
+// selection observation means. The git collector's membership
 // package writes the observations and the repository freshness reader turns
 // them into the not_selected verdict; both use this package so the writer's
 // gauge and the reader's verdict cannot disagree.

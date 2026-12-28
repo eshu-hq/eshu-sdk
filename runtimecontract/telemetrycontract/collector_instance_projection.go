@@ -3,7 +3,7 @@
 
 package telemetrycontract
 
-// Collector instance projection repair (#11715). The workflow coordinator runs
+// Collector instance projection repair. The workflow coordinator runs
 // one repair pass after each successful reconcile, re-deriving the typed
 // extension_hosted and scan interval projection of collector_instances rows
 // another writer left not current.

@@ -27,7 +27,7 @@ A `v1alpha4` collector reads one JSON `collector.Request` from stdin and writes
 NDJSON lines to stdout. Each line is one JSON `Frame` object:
 
 - `type`: `"fact"`, `"status"`, or `"terminal"`.
-- `seq`: strictly monotonic 1-based integer sequence number (`1, 2, ...`).
+- `seq`: strictly monotonic 1-based integer sequence number (`1, 2,...`).
 - `fact`: required iff `type == "fact"`; omitted otherwise.
 - `status`: required iff `type == "status"`; omitted otherwise.
 - `terminal`: required iff `type == "terminal"`; omitted otherwise.
@@ -59,7 +59,7 @@ the per-frame byte budget), and validated through
 - Passes a mutex-protected `*Emitter` to `Handler` so concurrent worker
   goroutines can stream `EmitFact` and `EmitStatus` lines safely. Each write
   enforces `MaxFrameBytes` (including the trailing newline) and flushes
-  immediately when the underlying writer implements `Flush() error`.
+  immediately when the underlying writer implements `Flush error`.
 - After the handler returns, `Run` checks cancellation, verifies that
   `Terminal.Claim` matches `Request.Claim` (`ErrClaimMismatch`), reconciles
   and stamps the exact emitted `FactCount` and `StatusCount`, validates the
@@ -94,18 +94,18 @@ the full `collector.Validator` fact, `source_ref`, redaction, duplicate-key,
 and status checks incrementally without buffering facts in memory:
 
 ```go
-sv, err := collector.NewValidator(contract).NewStreamValidator(req.Claim)
+sv, err:= collector.NewValidator(contract).NewStreamValidator(req.Claim)
 if err != nil {
     return err
 }
-term, err := stream.Read(ctx, stdout, stream.ReadOptions{
+term, err:= stream.Read(ctx, stdout, stream.ReadOptions{
     MaxFrameBytes: stream.DefaultMaxFrameBytes,
     ExpectedClaim: &req.Claim,
 }, sv.ValidateFact, sv.ValidateStatus)
 if err != nil {
     return err
 }
-report, err := sv.Finalize(term.State, term.Generation)
+report, err:= sv.Finalize(term.State, term.Generation)
 ```
 
 As with `collector/command.Run`, context cancellation is checked before reads,

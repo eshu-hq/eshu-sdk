@@ -8,7 +8,7 @@ package v1
 // object's metadata-only evidence, keyed by (cluster_id, namespace) through
 // the underlying collector-derived ObjectIdentity. It carries the
 // namespace's labels so the reducer can decide, per namespace, whether a
-// label declares an alias-recognized environment (issue #5434); it never
+// label declares an alias-recognized environment; it never
 // carries annotations (reserved, see Annotations) or any other namespace
 // object detail.
 //
@@ -21,7 +21,7 @@ package v1
 // empty-string namespace identity.
 type Namespace struct {
 	// ObjectID is the collector-derived stable identity for this live
-	// namespace object (ObjectIdentity.ObjectID()). Required — it anchors
+	// namespace object (ObjectIdentity.ObjectID). Required — it anchors
 	// the namespace's (cluster_id, namespace) identity for the environment
 	// alias binding reducer domain.
 	ObjectID string `json:"object_id"`
@@ -39,20 +39,20 @@ type Namespace struct {
 	Namespace *string `json:"namespace,omitempty"`
 
 	// Labels are the namespace object's labels. This is the ONLY evidence
-	// surface for environment-alias binding (issue #5434): the reducer
+	// surface for environment-alias binding: the reducer
 	// checks a small documented set of label keys against
 	// go/internal/environment's known-token vocabulary to decide whether
 	// this namespace binds to an Environment node. Optional: a namespace
 	// with no labels is valid and stays environment-unbound.
 	Labels map[string]string `json:"labels,omitempty"`
 
-	// Annotations is reserved for #5444 (ArgoCD-destination evidence). This
+	// Annotations is reserved (ArgoCD-destination evidence). This
 	// fact kind's scope is labels only — annotations may carry sensitive or
 	// operator-authored data that breaches the metadata-only invariant
 	// (go/internal/collector/kuberneteslive/AGENTS.md) without a redaction
 	// review, so the collector never populates this field today; it always
 	// encodes as nil/absent. The field exists only to reserve the payload
-	// slot so #5444 is an additive minor bump, not a shape change.
+	// slot so adding it stays an additive minor bump, not a shape change.
 	Annotations map[string]string `json:"annotations,omitempty"`
 
 	// CorrelationAnchors are redaction-safe join anchors (the object id) the

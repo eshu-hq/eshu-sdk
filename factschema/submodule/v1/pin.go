@@ -11,9 +11,7 @@ package v1
 // ".gitmodules" declaration, or both. It is the join between a parent
 // repository and the submodule it embeds at one path, so the submodule
 // dependency edge is queryable through the generic graph tools without a
-// dedicated read surface (issue #5420 sets read_surface: none; the git
-// collector emits this fact and the reducer projects it into a
-// Repository-[:PINS_SUBMODULE]->Repository graph edge).
+// dedicated read surface ( sets read_surface: none; the git collector emits this fact and the reducer projects it into a Repository-[:PINS_SUBMODULE]->Repository graph edge).
 //
 // ParentRepoID and SubmodulePath are the only fields a collector always has
 // once it has found a submodule reference at all, so they are the required
@@ -41,12 +39,12 @@ type Pin struct {
 	ParentRepoID string `json:"parent_repo_id"`
 
 	// SubmodulePath is the path of the submodule within ParentRepoID's tree,
-	// exactly as it appears in ".gitmodules" ("path = ...") or as the
+	// exactly as it appears in ".gitmodules" ("path =...") or as the
 	// gitlink tree entry's path. Required: the other half of the join
 	// identity, distinguishing multiple submodules in the same parent repo.
 	SubmodulePath string `json:"submodule_path"`
 
-	// SubmoduleURL is the raw "url = ..." value from the parent's
+	// SubmoduleURL is the raw "url =..." value from the parent's
 	// ".gitmodules" file for this path. Optional: nil when a gitlink tree
 	// entry exists for this path with no corresponding ".gitmodules" entry
 	// (a submodule declared only as a bare tree gitlink).

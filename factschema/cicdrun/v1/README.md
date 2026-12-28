@@ -20,10 +20,7 @@ of the public `github.com/eshu-hq/eshu-sdk/factschema` Go module
 `ci.deployment_event` is consumed by the reducer through a decode seam
 (`DecodeCICDDeploymentEvent`,
 `go/internal/reducer/schemadecode/factschema_decode_cicdrun.go`) and a `ci_cd_run_correlation`
-attach step (`attachDeploymentEventsToRuns`,
-`go/internal/reducer/cicdrun/ci_cd_run_correlation_deploy_events.go` — issue
-#6061 moved this domain out of the flat reducer root into the `cicdrun`
-family subpackage), but on a
+attach step (`attachDeploymentEventsToRuns`, `go/internal/reducer/cicdrun/ci_cd_run_correlation_deploy_events.go` — moved this domain out of the flat reducer root into the `cicdrun` family subpackage), but on a
 different join key than the five `provider`+`run_id` kinds
 (`WorkflowImageEvidence` joins on `repository_id`): a deployment carries no
 `run_id`, so it joins by `sha` against each run's `CommitSHA` instead of the
@@ -47,7 +44,7 @@ fields (`provider`, `deployment_id`, `environment`, `sha`) are required
 because GitHub's Deployments API always returns all four AND because `sha`
 is this kind's own reducer join key — see `DeploymentEvent`'s own godoc.
 
-## Additive run and deployment fields (eshu-sdk#110)
+## Additive run and deployment fields
 
 `Run` adds optional `workflow_id`, `workflow_path`, `triggering_actor`,
 `head_commit` (`HeadCommit`: `sha`, `tree_id`, `timestamp`, `author_name`,
@@ -63,10 +60,10 @@ stays untyped (see below).
 ## Deferred kinds
 
 `ci.job`, `ci.pipeline_definition`, and `ci.warning` are emitted by the
-collector (`go/internal/facts.CICDRunFactKinds()`) but have no reducer or
+collector (`go/internal/facts.CICDRunFactKinds`) but have no reducer or
 storage decode call today —
 `go/internal/reducer/cicdrun/ci_cd_run_correlation.go`'s
-`cicdRunCorrelationFactKinds()` does not even load
+`cicdRunCorrelationFactKinds` does not even load
 `ci.job`/`ci.pipeline_definition`. They are intentionally NOT typed here,
 matching how other families (sbom_attestation, vulnerability_intelligence)
 leave an emitted-but-unread kind typed only when its consumer lands.
@@ -76,7 +73,7 @@ leave an emitted-but-unread kind typed only when its consumer lands.
 `Run`, `Artifact`, `EnvironmentObservation`, `TriggerEdge`, and `Step` are
 emitted by the `ci_cd_run` collector's GitHub Actions provider path
 (`go/internal/collector/cicdrun`) and consumed by the reducer's
-`ci_cd_run_correlation` domain (`go/internal/reducer/cicdrun`, issue #6061).
+`ci_cd_run_correlation` domain (`go/internal/reducer/cicdrun`).
 `WorkflowImageEvidence` is emitted by a
 DIFFERENT collector — the git collector's static workflow-file scanner
 (`go/internal/collector/repo/git/workflow/image/facts.go`) — but shares the

@@ -13,8 +13,8 @@ import (
 // §3.2. Callers receive either the decoded struct or a classified
 // *DecodeError; they must never substitute a zero-value struct on error. The
 // decoder does not check SpecKind membership, so a member added later still
-// decodes. Issue #8815: the Eshu core git collector emits this kind; no
-// reducer or query handler decodes it until #8816 and #8817 land.
+// decodes.: the Eshu core git collector emits this kind; no
+// reducer or query handler decodes it yet.
 func DecodeRuntimeDeclarationVersion(env Envelope) (runtimedeclarationv1.Version, error) {
 	return decodeLatestMajor[runtimedeclarationv1.Version](FactKindRuntimeDeclarationVersion, env)
 }

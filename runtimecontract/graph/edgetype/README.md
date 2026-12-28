@@ -18,7 +18,7 @@ model (`internal/relationships`), or the data-driven cloud relationship
 families `AWS_*` / `GCP_*` and the observability coverage family, which are
 synthesized from collector row data at runtime and cannot be enumerated as
 constants. The one exception is `AWSLambdaFunctionUsesImage`
-(`AWS_lambda_function_uses_image`, issue #5450): unlike the open per-relationship-type
+(`AWS_lambda_function_uses_image`): unlike the open per-relationship-type
 `AWS_<raw relationship_type>` family `CloudResourceEdgeWriter` derives at
 runtime, `DomainAWSCloudImageMaterialization` resolves exactly one relationship
 type through a closed single-member vocabulary
@@ -30,12 +30,12 @@ pattern), so it is genuinely a fixed, enumerable constant despite carrying the
 
 - `EdgeType` — a string type whose value is the exact Cypher relationship type.
 - One constant per registered edge type (including `MatchesState` and `TracksState`).
-- The #12857 `TRIGGERED_BY_FINDING` edge type, in `observability.go`:
+- The `TRIGGERED_BY_FINDING` edge type, in `observability.go`:
   Incident to CloudSecurityFinding, owned by the incident side.
-- The #12263 work item and documentation edge types, in `workitem.go`:
+- The work item and documentation edge types, in `workitem.go`:
   `LINKED_TO_REPO`, `CHILD_OF`, `BLOCKS`, `RELATES_TO`, `TRACKED_BY`
   (Incident to WorkItem), and `DOCUMENTS_REPO`.
-- `All() []EdgeType` — defensive copy of every registered edge type.
+- `All []EdgeType` — defensive copy of every registered edge type.
 - `IsRegistered(string) bool` — O(1) membership check.
 
 See `doc.go` for the godoc-rendered contract.

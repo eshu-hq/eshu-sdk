@@ -26,7 +26,7 @@
 // generations (such as empty OCI registries or repositories with zero open
 // security alerts), transitioning runtime health from registered to observed
 // and reporting a distinct readiness blocker ("clean scan completed with zero
-// facts") rather than "no fact evidence observed yet" (#12477). Unattributable
+// facts") rather than "no fact evidence observed yet". Unattributable
 // zero-count rows never synthesize a phantom unregistered runtime row when
 // registered instances exist for that family.
 //
@@ -55,7 +55,7 @@
 // is reported only when every configured instance for that family is disabled
 // or deactivated, and retired disabled siblings are surfaced separately as
 // non-blocking historical metadata in RetiredDisabledInstances (RetiredInstance)
-// and FamilyProof (#12218).
+// and FamilyProof.
 //
 // TerminalFailure is the newest unresolved terminal work-item failure for one
 // collector instance, supplied by the storage reader through
@@ -71,7 +71,7 @@
 // class set is per collector kind), and
 // the failure message and provider status code are never carried.
 //
-// A TerminalFailure may be acknowledged by an operator (#8830). The reader
+// A TerminalFailure may be acknowledged by an operator. The reader
 // returns up to two per instance: the newest unresolved failure no
 // acknowledgement covers, and the newest covered one. RuntimeStatuses fills
 // LastFailure* and degrades the instance only for the first. The second becomes
@@ -85,7 +85,7 @@
 // VulnerabilitySourceState captures one durable vulnerability-intelligence
 // source checkpoint for operator status and API readiness surfaces. Its
 // runtime health follows the terminal status, except that a succeeded row
-// whose FreshnessState is stale reads stale, not observed (#9477). Stale ranks
+// whose FreshnessState is stale reads stale, not observed. Stale ranks
 // above partial and below degraded, and PromotionProofs maps it to
 // PromotionStale with a source-freshness blocker.
 //
@@ -95,8 +95,8 @@
 // package cannot import the root Report type, the root projects the Report
 // fields this package's functions need through Report.CollectorEvidence,
 // and callers pass that Evidence to the collector-native entry points:
-// collector.RuntimeStatuses(report.CollectorEvidence()) and
-// collector.PromotionProofs(report.CollectorEvidence(), opts).
+// collector.RuntimeStatuses(report.CollectorEvidence) and
+// collector.PromotionProofs(report.CollectorEvidence, opts).
 //
 // The *JSON projections in this package (BackpressureJSONRows,
 // RuntimeStatusesJSON, PromotionProofsJSON, VulnerabilitySourcesJSON) are the

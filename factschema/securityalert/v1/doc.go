@@ -13,17 +13,16 @@
 //     security alert reported by an external provider (for example GitHub
 //     Dependabot). It is reconciled provider evidence only.
 //   - CodeScanningAlert (security_alert.code_scanning_alert): one static
-//     analysis alert (rule, severity, CWEs, tool, SARIF location). Added by
-//     eshu-sdk#110.
+//     analysis alert (rule, severity, CWEs, tool, SARIF location). Added.
 //   - SecretScanningAlert (security_alert.secret_scanning_alert): one leaked
-//     credential alert, metadata only. Added by eshu-sdk#110. Its struct
+//     credential alert, metadata only. Added. Its struct
 //     declares no field that can carry the raw secret or a snippet, and its
 //     decode seam rejects any undeclared key, so a raw value cannot pass even
 //     if a collector forwards one.
 //   - ScanningCoverage (security_alert.scanning_coverage): one per-(alert_kind,
 //     provider) collection completeness verdict emitted per generation so zero-
 //     alert and mixed-surface generations carry a replay-deterministic sweep
-//     verdict (eshu-hq/eshu#13065). Its decode seam enforces a closed root key
+//     verdict. Its decode seam enforces a closed root key
 //     set on schema major 1.
 //
 // RepositoryAlert has a deliberate accuracy boundary. The single decode site on

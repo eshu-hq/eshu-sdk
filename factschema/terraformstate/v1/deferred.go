@@ -12,7 +12,7 @@ package v1
 // first reads each kind, matching how the gcp family typed
 // gcp_image_reference / gcp_tag_observation ahead of their shared consumer.
 //
-// ProviderBinding gained its first projector consumer in #5446
+// ProviderBinding gained its first projector consumer
 // (go/internal/projector/canonical/terraform_state.go's
 // terraformStateProviderBindingsByResource, wrapped by
 // decodeTerraformStateProviderBinding in

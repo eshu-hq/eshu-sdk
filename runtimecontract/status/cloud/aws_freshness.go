@@ -14,7 +14,7 @@ import (
 // AWSFreshnessSnapshot captures aggregate EventBridge/AWS Config freshness
 // trigger backlog state for the admin status surface. OldestQueuedAge covers
 // only claimable queued triggers; DeferredCount is the subset of the queued
-// status count that waits for a future not_before time (#12470) and is
+// status count that waits for a future not_before time and is
 // excluded from that age.
 type AWSFreshnessSnapshot struct {
 	StatusCounts    []shared.NamedCount

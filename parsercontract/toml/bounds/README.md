@@ -9,8 +9,8 @@ depth (below) and key-lookup work (see [Key Work](#key-work)).
 before a decoder parses it. `github.com/pelletier/go-toml/v2` v2.3.1 recurses
 once per array or inline-table level and once per dotted-key segment, with no
 depth bound. A file of about 0.9 MB of nested `[` overflows the goroutine
-stack, a fatal error that `recover()` cannot catch, so one hostile repository
-file used to kill the whole ingester (#8985).
+stack, a fatal error that `recover` cannot catch, so one hostile repository
+file used to kill the whole ingester.
 
 ## How It Works
 
@@ -46,7 +46,7 @@ decoder has already failed on an earlier byte, so nothing after it is decoded.
 
 go-toml v2.3.1 finds a key in a table with `tracker.SeenTracker.find`, which
 scans a linked list, so a table of n keys decodes in about half n squared
-steps (#8991). Measured on one table: 25,000 keys take 1.0 s, 50,000 take
+steps. Measured on one table: 25,000 keys take 1.0 s, 50,000 take
 4.3 s, and 100,000 take 18.5 s. Plain keys, dotted keys, inline-table keys,
 and child tables made by headers (`[dependencies.a]`, `[a]`) all pay it, and
 a repeated header pays it again: naming an already-seen table rescans the
@@ -84,7 +84,7 @@ bound fails closed.
 | `a=1`, `b=2`, `c=3` | 6 |
 | `[x]` with 2 keys, then `[y]` with 1 | 18 |
 | `d = {a=1, b=2, c=3}` then `z=1` | 9 |
-| 50,000 `[[package]]` sections (12.6 MB) | 1.6 million |
+| 50,000 `[[package]]` sections  (12.6 MB) | 1.6 million |
 | 100,000 keys in one table | 5 billion |
 
 The count never falls below the decoder's tracker steps: each charge is an

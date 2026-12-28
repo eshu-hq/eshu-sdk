@@ -3,7 +3,7 @@
 ## Purpose
 
 `internal/scope/selection` defines what a stored repository selection
-observation means (#7625). The git collector writes one row per repository
+observation means. The git collector writes one row per repository
 scope and selector to `repository_selection_observations` (migration 166).
 The repository freshness reader reads the rows back and reports a
 `not_selected` verdict when the collector's org listing no longer selects the
@@ -23,7 +23,7 @@ verdict (`internal/status`, `internal/query/repository`).
 | Rule | Definition |
 |---|---|
 | Live | `evaluated_at + liveness_window >= now`. The writer stores its `ESHU_REPO_SELECTION_LIVENESS_WINDOW` on every row. Rows with no positive window are never live. |
-| Confirmed | `state != selected AND state_cycle_count >= 2 AND evaluated_at - state_since >= ConfirmationMinSpan` (5 minutes). The same rule covers `not_listed`, `archived_excluded`, and `rule_excluded`. |
+| Confirmed | `state != selected AND state_cycle_count >= 2 AND evaluated_at - state_since >= ConfirmationMinSpan`  (5 minutes). The same rule covers `not_listed`, `archived_excluded`, and `rule_excluded`. |
 
 `Summarize(rows, now, latestGeneration)` keeps only the live rows L, then:
 
@@ -39,7 +39,7 @@ G is the newest `observed_at` over every generation of the scope.
 `latestGeneration` supplies it and is called at most once, only after the
 first three conditions hold, so a selected or pending scope never pays for the
 read. `unknown` and `excluded_still_ingested` leave the freshness verdict
-exactly as it was before #7625; only `not_selected` changes it.
+exactly as it was previously; only `not_selected` changes it.
 
 Timestamps come from the deciding rows: the live `selected` rows when the
 aggregate is `selected`, otherwise every live row. `LastListedAt` and
@@ -50,7 +50,7 @@ live selector stopped selecting, the value G is compared against.
 ## Exported surface
 
 - `State` and its four constants: the stored per-selector states.
-- `UpstreamClassification` and its four constants (#8454): the probe verdict
+- `UpstreamClassification` and its four constants: the probe verdict
   for a `Confirmed` `not_listed` row (`transferred`, `renamed`,
   `still_present`, `not_found_or_inaccessible`). Empty means unclassified.
 - `Observation`: one stored row.

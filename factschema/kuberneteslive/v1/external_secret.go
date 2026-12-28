@@ -64,7 +64,7 @@ type ExternalSecret struct {
 	// RemoteRefs are the remote key references the binding pulls. Optional.
 	RemoteRefs []ExternalSecretRemoteRef `json:"remote_refs,omitempty"`
 
-	// RefreshInterval is .spec.refreshInterval as a duration string (for
+	// RefreshInterval is.spec.refreshInterval as a duration string (for
 	// example "1h"). Optional.
 	RefreshInterval *string `json:"refresh_interval,omitempty"`
 

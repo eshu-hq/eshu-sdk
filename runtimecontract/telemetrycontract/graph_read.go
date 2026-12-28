@@ -38,18 +38,18 @@ const (
 	// "platform_impact.deployment_chain"), threaded through the request
 	// context by querycontract.WithGraphQueryName.
 	// Defaults to "unnamed" when no caller set one, so this attribute is
-	// always present rather than sometimes absent (issue #7006). It names the
+	// always present rather than sometimes absent. It names the
 	// route/handler, never raw Cypher text or entity identifiers.
 	SpanAttrGraphReadQueryName = "eshu.graph_read.query_name"
 	// LogKeyGraphReadQueryName is the query.graph_read.warning structured log
 	// field carrying the same bounded query name as SpanAttrGraphReadQueryName,
-	// for a slow/deadline/unavailable read (issue #7006 review F2).
+	// for a slow/deadline/unavailable read ( review F2).
 	LogKeyGraphReadQueryName = "graph_query_name"
 	// LogKeyGraphReadError is the query.graph_read.error structured log field
 	// carrying the first line of the driver's error text with every numeric and
 	// string literal replaced by <REDACTED> (the same scanner as the statement
 	// head; the quoted statement lines after the message are dropped), for a
 	// read the backend failed outside the deadline and availability classes
-	// (#7253). The client-facing error never carries this text.
+	//. The client-facing error never carries this text.
 	LogKeyGraphReadError = "graph_read.error"
 )

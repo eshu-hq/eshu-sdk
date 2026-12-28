@@ -26,7 +26,7 @@ type Relationship struct {
 	RelationshipType string `json:"relationship_type"`
 
 	// FromObjectID is the source object's collector-derived stable identity
-	// (ObjectIdentity.ObjectID()). Required — the emitter validates the From
+	// (ObjectIdentity.ObjectID). Required — the emitter validates the From
 	// identity before building the envelope, and the reducer's edge classifier
 	// already drops an edge missing this field.
 	FromObjectID string `json:"from_object_id"`

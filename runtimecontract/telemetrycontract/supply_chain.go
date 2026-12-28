@@ -70,7 +70,7 @@ const (
 	SpanQuerySBOMAttestationAttachmentAggregate = "query.sbom_attestation_attachment_aggregate"
 )
 
-// Supply-chain impact active-evidence load telemetry (#8880). One load resolves
+// Supply-chain impact active-evidence load telemetry. One load resolves
 // fact IDs from per-branch, index-anchored statements, then fetches payloads
 // by primary key; these instruments time and count each statement so an
 // operator can name the branch that regressed.
@@ -83,7 +83,7 @@ const (
 //     — rows the foreign-key guard statement returned; nonzero means a payload
 //     contract drifted to carry an identity key its branch does not probe.
 //
-// The branch label is the closed factimpact.Branches() name set plus
+// The branch label is the closed factimpact.Branches name set plus
 // scope_resolution, payload_page, and identity.
 const (
 	// MetricSupplyChainImpactActiveEvidenceBranchSeconds is the per-statement
@@ -93,7 +93,7 @@ const (
 	// row counter name.
 	MetricSupplyChainImpactActiveEvidenceBranchRows = "eshu_dp_supply_chain_impact_active_evidence_branch_rows_total"
 	// MetricSupplyChainImpactActiveEvidencePayloadBytes is the per-statement
-	// raw payload byte histogram name (#9781).
+	// raw payload byte histogram name.
 	MetricSupplyChainImpactActiveEvidencePayloadBytes = "eshu_dp_supply_chain_impact_active_evidence_payload_bytes"
 	// MetricSupplyChainImpactActiveEvidenceGuardRows is the foreign-key guard
 	// row counter name.
@@ -116,7 +116,7 @@ func VulnerabilitySuppressionMutationOutcomes() []string {
 	return append([]string(nil), vulnerabilitySuppressionMutationOutcomes...)
 }
 
-// Supply-chain and CI/CD current-state read-model query spans (#12259).
+// Supply-chain and CI/CD current-state read-model query spans.
 const (
 	// SpanQuerySBOMComponentsList names the span for GET /api/v0/supply-chain/sbom-components.
 	SpanQuerySBOMComponentsList = "query.supply_chain.sbom_components.list"
@@ -131,7 +131,7 @@ const (
 	SpanQueryCICDDeploymentsList = "query.cicd.deployments.list"
 )
 
-// Goal 5 read-model query spans and service-story section withhold metrics (#12264).
+// Goal 5 read-model query spans and service-story section withhold metrics.
 const (
 	// SpanQueryVaultInventory names the span for GET /api/v0/vault/inventory.
 	SpanQueryVaultInventory = "query.vault.inventory.list"

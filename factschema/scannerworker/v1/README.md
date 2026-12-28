@@ -28,7 +28,7 @@ them; making them required would dead-letter every fallback warning as
 may be unavailable for an unsupported target or a partially identified image.
 
 `Warning` also carries two optional scan-target fields, `repository_id` and
-`relative_path`, added for core eshu-hq/eshu#10043. They scope a failed or
+`relative_path`. They scope a failed or
 partial Go reachability analysis (`analyzer: go_reachability`) to a repository
 and to the go.mod file that failed. `relative_path` is the slash-separated path
 of the go.mod file relative to the repository root, byte-equal to the
@@ -48,13 +48,13 @@ fact or no fact beside a joined warning is missing evidence naming
 `unknown` level fact with no joined warning keeps its own state, `module_only`
 or `unknown`, with the reason text the reader already attaches to that level;
 this contract does not fix that text. The core reducer
-does not read this kind yet (eshu-hq/eshu#10043); until that lands a failed scan
+does not read this kind yet; until that lands a failed scan
 stays unknown.
 
 Regenerate schemas after changing a struct:
 
 ```bash
 cd factschema
-go generate ./...
+go generate./...
 cp schema/scanner_worker.*.v1.schema.json fixturepack/schema/
 ```

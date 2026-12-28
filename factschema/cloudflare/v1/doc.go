@@ -2,7 +2,7 @@
 // Copyright (c) 2025-2026 eshu-hq
 
 // Package v1 defines the schema-version-1 typed payload structs for the
-// "cloudflare" fact family (Contract System v1 §3.1, eshu-hq/eshu#12301).
+// "cloudflare" fact family (Contract System v1 §3.1).
 //
 // The family carries eight underscore-separated fact kinds describing
 // Cloudflare edge and Zero Trust infrastructure:

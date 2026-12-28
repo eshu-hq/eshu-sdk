@@ -56,8 +56,7 @@
 // (collector/conformance) — see dataflow_function.go's CFGBlocks/
 // CFGEdges field comments for the concrete failure this avoids.
 //
-// None of these six kinds are registered in specs/fact-kind-registry.v1.yaml
-// (deferred to issue #4752): they are version-less on the wire, so the
+// None of these six kinds are registered in specs/fact-kind-registry.v1.yaml: they are version-less on the wire, so the
 // Postgres persist layer stamps SchemaVersion="0.0.0"
 // (go/internal/storage/postgres/facts_streaming.go, calling
 // payloadstore.EmptyToDefault), which the

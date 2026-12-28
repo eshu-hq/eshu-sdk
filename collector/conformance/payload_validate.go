@@ -14,7 +14,7 @@ import (
 // validatePayload checks a decoded fact payload against the compiled schema,
 // returning an error naming the first offending field. It first normalizes the
 // payload through a JSON round trip so native Go values an out-of-tree caller's
-// Collect() may emit (int, int64, []string, map[string]string, and other
+// Collect may emit (int, int64, []string, map[string]string, and other
 // json.Marshal-able kinds) are compared as the canonical JSON types the schema
 // describes — the same normalization the wire path and the SDK validator apply.
 // Without it, a valid payload built from native Go types would be reported as an

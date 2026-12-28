@@ -42,10 +42,10 @@ type PromotionProofJSON struct {
 	LastFailureOperation string `json:"last_failure_operation,omitempty"`
 	LastFailureAt        string `json:"last_failure_at,omitempty"`
 	// AcknowledgedFailure describes an operator-acknowledged terminal failure
-	// (#8830); omitted when there is none. The operator's reason is never in it.
+	//; omitted when there is none. The operator's reason is never in it.
 	AcknowledgedFailure *AcknowledgedFailureJSON `json:"acknowledged_failure,omitempty"`
 	// RetiredDisabledInstances lists disabled or deactivated sibling instances
-	// coexisting with an active instance of the same family (#12218). Omitted
+	// coexisting with an active instance of the same family. Omitted
 	// when none exist.
 	RetiredDisabledInstances []RetiredInstanceJSON `json:"retired_disabled_instances,omitempty"`
 	DeniedServices           []string              `json:"denied_services,omitempty"`
@@ -55,7 +55,7 @@ type PromotionProofJSON struct {
 }
 
 // RetiredInstanceJSON is the wire shape of one retired disabled sibling
-// instance attached to an active family's promotion proof (#12218).
+// instance attached to an active family's promotion proof.
 type RetiredInstanceJSON struct {
 	InstanceID     string `json:"instance_id"`
 	DeactivatedAt  string `json:"deactivated_at,omitempty"`

@@ -7,7 +7,7 @@ import "fmt"
 
 // ResourceECSTaskContainerImage is one container's running-image evidence off
 // an aws_ecs_task aws_resource fact's nested Attributes["attributes"].containers
-// entry (issue #5450). Image is the tag-or-digest reference the container was
+// entry. Image is the tag-or-digest reference the container was
 // started from; ImageDigest is the resolved digest of the image actually
 // running (distinct from a task DEFINITION's tag-only container image, which
 // carries no running digest).
@@ -22,8 +22,7 @@ type ResourceECSTaskContainerImage struct {
 
 // ResourceECSTaskAttributes is the typed shape of the nested
 // Attributes["attributes"].containers field the running-image CloudResource
-// node-prop consumer reads off an ECS running-task aws_resource fact (issue
-// #5450).
+// node-prop consumer reads off an ECS running-task aws_resource fact.
 type ResourceECSTaskAttributes struct {
 	// Containers lists the task's running containers, in payload order.
 	Containers []ResourceECSTaskContainerImage
@@ -70,7 +69,7 @@ func DecodeResourceECSTaskAttributes(resource Resource) (ResourceECSTaskAttribut
 // ResourceLambdaFunctionImageAttributes is the typed shape of the nested
 // Attributes["attributes"] image_uri/resolved_image_uri fields the
 // running-image CloudResource node-prop consumer reads off a Lambda function
-// aws_resource fact (issue #5450). ResolvedImageURI carries the resolved
+// aws_resource fact. ResolvedImageURI carries the resolved
 // registry+repository@digest reference when the function's package_type is
 // Image; ImageURI is the tag-or-digest reference as configured.
 type ResourceLambdaFunctionImageAttributes struct {
@@ -106,9 +105,9 @@ func DecodeResourceLambdaFunctionImageAttributes(resource Resource) (ResourceLam
 
 // RelationshipLambdaFunctionUsesImageAttributes is the typed shape of the
 // nested Attributes["attributes"] field the AWS cloud-image edge projection
-// (issue #5450) reads off a lambda_function_uses_image aws_relationship fact.
+// reads off a lambda_function_uses_image aws_relationship fact.
 // ResolvedImageURI is the exact registry+repository@digest reference the
-// two-MATCH-MERGE :ContainerImage edge join resolves against; PackageType is
+// two-MATCH-MERGE:ContainerImage edge join resolves against; PackageType is
 // carried for completeness but not used by the join.
 type RelationshipLambdaFunctionUsesImageAttributes struct {
 	// PackageType is the Lambda deployment package type ("Image" for a

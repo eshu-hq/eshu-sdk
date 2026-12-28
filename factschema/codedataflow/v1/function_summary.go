@@ -37,7 +37,7 @@ type FunctionSummary struct {
 	// GraphUID is the graph Function entity uid this function's summary
 	// resolves to, when the collector's per-repo resolver found one.
 	// Optional: written only when non-empty
-	// (`if summary.GraphUID != "" { payload["graph_uid"] = ... }`); a summary
+	// (`if summary.GraphUID != "" { payload["graph_uid"] =... }`); a summary
 	// whose function did not materialize as an entity is still persisted (the
 	// FunctionID is durable) but has no graph_uid.
 	GraphUID *string `json:"graph_uid,omitempty"`

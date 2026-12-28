@@ -21,7 +21,7 @@ type CoordinatorSnapshot struct {
 	WorkItemStatusCounts  []shared.NamedCount              `json:"work_item_status_counts"`
 	CompletenessCounts    []shared.NamedCount              `json:"completeness_counts"`
 	CollectorBackpressure []collector.BackpressureSnapshot `json:"collector_backpressure"`
-	// SourcePacing publishes per-source reducer backpressure (#10882):
+	// SourcePacing publishes per-source reducer backpressure:
 	// for each source, whether intake is slowed and why. Empty when no
 	// source has claimable reducer work or an engaged slowed latch.
 	SourcePacing     []collector.SourcePacingSnapshot `json:"source_pacing"`

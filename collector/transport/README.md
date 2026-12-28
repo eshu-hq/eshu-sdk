@@ -38,6 +38,6 @@ Provider collectors own endpoint traversal, fact emission, workflow and retry
 backoff decisions, and telemetry. This helper package emits no telemetry and
 does not sleep between retries.
 
-Run `GOWORK=off go test ./transport -count=1`,
-`GOWORK=off go test -race ./transport -count=1`, and
-`GOWORK=off go vet ./transport` from `collector/`.
+Run `GOWORK=off go test./transport -count=1`,
+`GOWORK=off go test -race./transport -count=1`, and
+`GOWORK=off go vet./transport` from `collector/`.

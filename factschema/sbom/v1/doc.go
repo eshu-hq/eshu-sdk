@@ -37,14 +37,14 @@
 //
 // Every kind in this package is now wired end to end: DependencyRelationship
 // and ExternalReference are decoded and joined by document_id in
-// buildSBOMAttachmentIndex (#5370), and SLSAProvenance is emitted by the SBOM
+// buildSBOMAttachmentIndex, and SLSAProvenance is emitted by the SBOM
 // runtime collector (runtime.attestationSLSAProvenanceEnvelopes) and
-// decoded and joined by statement_id in the same index (#5371). All three
+// decoded and joined by statement_id in the same index. All three
 // were typed before their consumer landed so their identity join key was
 // already established, matching how the terraform_state family staged
 // candidate/provider_binding/warning the same way.
 //
-// eshu-sdk#110 added optional DSSE envelope and Cosign/Sigstore verification
+// Optional DSSE envelope and Cosign/Sigstore verification
 // evidence to SignatureVerification (verifier identity, issuer, SAN, Rekor log
 // index/id/integrated time, transparency log result).
 //

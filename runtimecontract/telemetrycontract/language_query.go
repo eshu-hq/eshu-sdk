@@ -4,7 +4,7 @@
 package telemetrycontract
 
 const (
-	// SpanQueryLanguageQuery wraps POST /api/v0/code/language-query (#5761),
+	// SpanQueryLanguageQuery wraps POST /api/v0/code/language-query,
 	// the language-specific entity-kind lookup route spanning the graph-backed,
 	// graph-first-content, and content-only entity-type families. The span
 	// carries the stable http.route and eshu.capability attributes

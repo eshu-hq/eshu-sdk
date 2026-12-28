@@ -50,14 +50,14 @@ See `doc.go` for the godoc contract. Key types and functions:
   latest-failure sections came from (`model`, `live`, or `live_fallback`; the
   runtime `/metrics` scrape alone also reports `last_row` or `zero` with
   `Stale` true, through `SnapshotSelection.StoredActiveWorkOnly`), why,
-  and how old they are (#7009). `RawSnapshot.ActiveWorkSource` carries it from
+  and how old they are. `RawSnapshot.ActiveWorkSource` carries it from
   the storage reader through `BuildReport` to `Report` and to the
-  `active_work_source` JSON object (`JSON()` returns nil, so no key is emitted,
+  `active_work_source` JSON object (`JSON` returns nil, so no key is emitted,
   when a reader reports none). `RawSnapshot.TerraformStateSource` and
   `Report.TerraformStateSource` reuse the type for the `terraform_state`
   section's own marker (`terraform_state_source`); they stay zero, and so emit
   no key, on a read that skips Terraform-state evidence; `RawSnapshot.CoordinatorSource`
-  and `Report.CoordinatorSource` (the `coordinator_source` key, #8828) say where
+  and `Report.CoordinatorSource` (the `coordinator_source` key) say where
   `Coordinator` came from, with `Age` as the freshness bound of that whole
   section
 - `Report` — operator-facing projection of `RawSnapshot`; the fields below are
@@ -69,14 +69,14 @@ See `doc.go` for the godoc contract. Key types and functions:
   collectors — both `fact_records`-derived) are gathered only when the
   `SnapshotSelection` requests them; excluded sections stay at their zero value.
   `ReadStatusSnapshot` is equivalent to `ReadStatusSnapshotFiltered` with
-  `FullSnapshotSelection()`, so surfaces that never render those sections (e.g.
+  `FullSnapshotSelection`, so surfaces that never render those sections (e.g.
   the index status endpoint) skip the full-table aggregates at repository scale
 - `SkipTerraformStateEvidence` — routes that never read
   `Report.TerraformState` omit the Terraform-state serial and warning reads:
   the ingester list and detail, collectors, collector readiness, operations,
   hosted readiness, operator control plane, freshness causality, governance,
-  answer narration, runtime `/metrics`, and the live evidence bundle (#7009).
-  `WithoutTerraformStateEvidence()` sets only this flag on a copy of a
+  answer narration, runtime `/metrics`, and the live evidence bundle.
+  `WithoutTerraformStateEvidence` sets only this flag on a copy of a
   selection, so those surfaces keep their other section requests. The zero
   value, full pipeline status, index status, runtime `/admin/status` (JSON and
   text), and `cmd/admin-status` retain the Terraform reads and propagate their
@@ -84,7 +84,7 @@ See `doc.go` for the godoc contract. Key types and functions:
   omitted reads; failures in retained status reads still fail it. Other
   snapshot sections and health evaluation are unchanged. `LoadReportWithSelection` reads a selected snapshot and builds the
   report for callers outside the query package.
-- `SemanticOnlySnapshotSelection()` — explicit opt-in for the semantic
+- `SemanticOnlySnapshotSelection` — explicit opt-in for the semantic
   extraction status route. It reads only semantic queue, budget, and audit
   aggregates through the existing SQL and decoder; it cannot be combined with
   optional collector or registry sections. The partial raw snapshot is
@@ -211,7 +211,7 @@ See `doc.go` for the godoc contract. Key types and functions:
 - `BuildReport(raw, opts)` — pure projection; derives scope activity and
   generation history from counts when the storage reader does not populate them
   directly; caps domain backlogs to `Options.DomainLimit` (default 5)
-- `DefaultOptions()` — stall threshold 10 minutes, domain limit 5
+- `DefaultOptions` — stall threshold 10 minutes, domain limit 5
 - `ControlPlane(report)` — pure projection of an already-built `Report` into the
   unified operator read model (`OperatorControlPlane`): queue depth with
   claim-latency and stuck-work signals, reducer-domain backlogs, collector-family
@@ -224,17 +224,17 @@ See `doc.go` for the godoc contract. Key types and functions:
 
 ### Collector promotion proofs
 
-`collector.PromotionProofs(report.CollectorEvidence(), opts)` projects the runtime collector evidence
+`collector.PromotionProofs(report.CollectorEvidence, opts)` projects the runtime collector evidence
 into a deterministic, credential-safe **promotion proof** per collector family or
 instance. It is the machine-checkable readiness report a reviewer uses to promote
 or reject a collector without manually stitching together claim, fact, reducer,
 and telemetry state.
 
-The catalog is the spine. `collector.DefaultCatalog()` is built from
-`scope.AllCollectorKinds()`, so every known family yields at least one proof
+The catalog is the spine. `collector.DefaultCatalog` is built from
+`scope.AllCollectorKinds`, so every known family yields at least one proof
 (a no-instance proof when nothing is configured) and adding a collector to
-`scope.AllCollectorKinds()` automatically surfaces a readiness lane — there is no
-separate checklist to drift. `collector.KnownKinds()` exposes the catalog spine as
+`scope.AllCollectorKinds` automatically surfaces a readiness lane — there is no
+separate checklist to drift. `collector.KnownKinds` exposes the catalog spine as
 strings.
 
 Promotion states (closed vocabulary, reused by the readiness read model):
@@ -242,8 +242,8 @@ Promotion states (closed vocabulary, reused by the readiness read model):
 | State | Meaning |
 | --- | --- |
 | `implemented` | Healthy, fresh evidence that reached reducer readback. The only "ready to promote" state. |
-| `partial` | Some evidence, but the implemented contract is not yet met (reducer readback pending, claims inactive, or a fixture-only lane). |
-| `failed` | Runtime health degraded (failures, dead-letters, credential/budget). |
+| `partial` | Some evidence, but the implemented contract is not yet met  (reducer readback pending, claims inactive, or a fixture-only lane). |
+| `failed` | Runtime health degraded  (failures, dead-letters, credential/budget). |
 | `stale` | Newest evidence older than `collector.PromotionOptions.StaleAfter`. |
 | `gated` | Claim-driven family with claims disabled, or hidden by an active runtime profile gate. |
 | `disabled` | Registered family disabled by config or deactivated by reconciliation. |
@@ -256,7 +256,7 @@ collector family has both active (enabled) instances and retired disabled
 legacy instances, active instances are authoritative for `PromotionProofs` and
 `RollupFamilyProofs`; `disabled` is reported only when zero enabled instances
 exist for that family, and retired disabled siblings are surfaced separately as
-non-blocking historical metadata in `RetiredDisabledInstances` (#12218). Each proof
+non-blocking historical metadata in `RetiredDisabledInstances`. Each proof
 carries the underlying runtime category and health, claim state, reducer readback
 availability (`available`/`pending`/`unavailable`), aggregate observation count,
 bounded source-system names, shared telemetry handles, and safe blocker strings.
@@ -279,12 +279,12 @@ states (in priority order):
 | State | Condition |
 | --- | --- |
 | `stalled` | Overdue claims, or outstanding backlog with no in-flight work past `StallAfter` |
-| `degraded` | Dead-letter items, unresolved collector generation dead letters or replay requests, failed items, failed generations, recent workflow-coordinator failures, or a supply-chain impact scope stuck partial for 24 h or more present. Coordinator failures use `RecentFailures` (a bounded window) when known so aged all-time failures no longer keep the state degraded; absent a window, cumulative coordinator counts apply |
+| `degraded` | Dead-letter items, unresolved collector generation dead letters or replay requests, failed items, failed generations, recent workflow-coordinator failures, or a supply-chain impact scope stuck partial for 24 h or more present. Coordinator failures use `RecentFailures`  (a bounded window) when known so aged all-time failures no longer keep the state degraded; absent a window, cumulative coordinator counts apply |
 | `progressing` | Work queued, in flight, pending generation work, or outstanding shared projection intents with active partition leases or still below `StallAfter` |
 | `healthy` | No outstanding queue backlog or shared projection backlog |
 
 A scope whose last recorded supply-chain impact pass ended partial keeps its
-stale findings (#10389). While it stays partial for less than
+stale findings. While it stays partial for less than
 `SupplyChainStuckPartialDegradedAfter` (24 h) it converges silently; at or
 past it health reports `degraded` with one reason per stuck scope (the first
 `MaxSupplyChainStuckPartialReasons` in `scope_id` order, then one `and N more`
@@ -336,14 +336,14 @@ leaves the state untouched. The drilldown rides the text surface as
 
 ### Retry policy helpers
 
-- `DefaultRetryPolicies()` — projector and reducer defaults (3 attempts, 30 s
+- `DefaultRetryPolicies` — projector and reducer defaults (3 attempts, 30 s
   delay)
 - `ReaderStartupError(reader)` — the startup configuration error a reader
-  reports through `StartupError() error` (an invalid
+  reports through `StartupError error` (an invalid
   `ESHU_STATUS_SUMMARY_STALE_AFTER` on `postgres.StatusStore`), or nil. Both
   decorators below forward it, and the runtime status constructors
   (`NewStatusAdminMux`, `NewStatusMetricsHandler`) fail a misconfigured process
-  at startup whatever wraps the store (#7009).
+  at startup whatever wraps the store.
 - `WithRetryPolicies(reader, policies...)` — decorator that attaches static
   retry metadata to any `Reader` without Postgres persistence
 - `WithSemanticProviderProfiles(reader, profiles...)` — decorator that attaches
@@ -360,7 +360,7 @@ and `Backlog` field that together give a quick one-line read on each component.
 
 ## Dependencies
 
-- `internal/buildinfo` — `AppVersion()` for the version field in rendered output
+- `internal/buildinfo` — `AppVersion` for the version field in rendered output
 - `internal/tfstatewarning` — closed Terraform-state warning
   severity/actionability classification shared with collector emission
 
@@ -385,7 +385,7 @@ stay out of metric labels.
   quote SQL, hosts, and credentials, and the admin routes are unauthenticated.
   Answer `/admin/status` and `/metrics` read failures through
   `WriteReadFailure` with a fixed message; the error goes to the span and the
-  server log only (#8287).
+  server log only.
 
 - **JSON shapes are operator contract.** Every exported JSON field name is
   consumed by operators and automation. Changes require coordination with the
@@ -399,7 +399,7 @@ stay out of metric labels.
   wired, `RawSnapshot.Coordinator` is nil and `Report.Coordinator` is nil.
   Callers must nil-check before rendering coordinator lines.
 - **Collector runtime classification is derived.** `collector.RuntimeStatuses`
-  (over `report.CollectorEvidence()`) uses coordinator rows, durable direct status rows already present in the
+  (over `report.CollectorEvidence`) uses coordinator rows, durable direct status rows already present in the
   report, and bounded active fact metadata. It does not call Kubernetes, Docker,
   or another deployment inventory API, so a pod with no coordinator row, no
   durable status row, and no active persisted facts remains outside the central
@@ -420,7 +420,7 @@ stay out of metric labels.
   failure reason in `collector.RuntimeStatus.Detail`.
 - **AWS freshness status is aggregate only.** `cloud.AWSFreshnessSnapshot` shows
   queued, claimed, handed-off, and failed trigger counts, the oldest queued age,
-  and the deferred count. Queued triggers with a future `not_before` (#12470)
+  and the deferred count. Queued triggers with a future `not_before`
   stay in the queued count, are reported as deferred, and are left out of the
   oldest queued age.
   Resource IDs, ARNs, event IDs, and raw payloads stay out of the status

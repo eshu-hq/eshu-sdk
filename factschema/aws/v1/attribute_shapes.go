@@ -10,7 +10,7 @@ import (
 
 // AttributeShapeError reports that a service-specific attribute value a
 // reducer consumer reads out of Resource.Attributes or Relationship.Attributes
-// was present but did not match the type the consumer requires (issue #4631,
+// was present but did not match the type the consumer requires (
 // the bounded-subset typing increment on top of Contract System v1 §3.3's
 // polymorphic Attributes pass-through).
 //
@@ -40,7 +40,7 @@ func (e *AttributeShapeError) Error() string {
 
 // AttributeShapeField reports the failing attribute path, satisfying the
 // family-agnostic shape-field contract the reducer's factdecode adapters match
-// (issue #6358) so the mechanism tier never names this family's concrete type.
+// so the mechanism tier never names this family's concrete type.
 func (e *AttributeShapeError) AttributeShapeField() string {
 	return e.Field
 }
@@ -70,7 +70,7 @@ type ResourceAnchorAttributes struct {
 	WorkloadIDs []string
 	// WorkloadRepositoryID is the optional "workload_repository_id" tag
 	// naming the defining repository; a legacy handle-form workload id
-	// resolves inside it, else name uniqueness decides (#5385).
+	// resolves inside it, else name uniqueness decides.
 	WorkloadRepositoryID string
 	// ServiceNames is the same scalar+slice union for
 	// "service_name"/"service_names".
@@ -131,11 +131,10 @@ type ResourceIAMInstanceProfileAttributes struct {
 
 // ResourceEC2InstanceAttributes is the typed shape of the nested
 // Attributes["attributes"] field the EC2 instance identity node projection
-// (#5448) reads off an aws_ec2_instance aws_resource fact. It carries only the
+// reads off an aws_ec2_instance aws_resource fact. It carries only the
 // AMI identity the running instance was launched from; every other EC2
 // instance property is intentionally scoped to the separate
-// ec2_instance_posture fact and its own CloudResource node materialization
-// (#1146 PR-A), which this identity fact never disturbs.
+// ec2_instance_posture fact and its own CloudResource node materialization, which this identity fact never disturbs.
 type ResourceEC2InstanceAttributes struct {
 	// AMIID is the AMI (ImageId) the instance was launched from, when
 	// reported.
@@ -212,7 +211,7 @@ func attributeString(attrs map[string]any, field, key string) (string, error) {
 	// Trim to preserve the pre-typing payloadString normalization
 	// (strings.TrimSpace): a valid-but-padded value like " prod " must
 	// normalize to "prod", and " CUSTOMER " must match the "CUSTOMER" check
-	// (#5243). Wrong JSON types are still rejected above.
+	//. Wrong JSON types are still rejected above.
 	return strings.TrimSpace(s), nil
 }
 
@@ -262,7 +261,7 @@ func attributeStringSlice(attrs map[string]any, field, key string) ([]string, er
 			return nil, newAttributeShapeError(fmt.Sprintf("%s[%d]", field, i), fmt.Sprintf("want string, got %T", entry))
 		}
 		// Trim + drop empty-after-trim to match the pre-typing payloadStrings
-		// normalization (#5243).
+		// normalization.
 		if trimmed := strings.TrimSpace(s); trimmed != "" {
 			out = append(out, trimmed)
 		}

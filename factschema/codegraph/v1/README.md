@@ -28,21 +28,20 @@ shape (see the required/optional table below).
 narrowed to a closed struct (that would drop unmodeled inner keys, force a
 schema major bump, and break the parsed_file_data wire byte-identity). Its
 inner keys are typed INCREMENTALLY, key by key, as reducer read sites migrate
-off raw map lookups (issue #4750): the typed inner structs live in
+off raw map lookups: the typed inner structs live in
 `parsed_file_data.go` and are decoded on demand through the parent module's
 `DecodeParsedFileData*` accessors (`decode_parsed_file_data.go`). S1 types the
 five closed-shape, single-producer keys — `gomod_state`, `function_calls_scip`,
 `dockerfile_stages`, `pipeline_calls`, `dead_code_file_root_kinds`. `imports` is the first of the wide per-language AST buckets to be typed
-(issue #5691): `Import` names the four fields a consumer joins on plus the three
-language-neutral import flags `TypeOnly`, `Deferred`, and `Inferred` (issue
-#7345, optional booleans the parsers write only when true), and carries every
+: `Import` names the four fields a consumer joins on plus the three
+language-neutral import flags `TypeOnly`, `Deferred`, and `Inferred` (optional booleans the parsers write only when true), and carries every
 other per-language extra in an open `Attributes` remainder, so no producer field
 is dropped. The flags are named because the projector reads them for every
 import on every generation, and reading them from `Attributes` would allocate a
 map per entry. Adding them was a minor, additive change: `Import` is an inner
 `parsed_file_data` struct with no payload contract row or schema artifact. The remaining wide buckets (`functions`,
 `function_calls`, `classes`, `variables`, `framework_semantics`) are still read
-raw until their own #4750 increment. Only the container's identity fields and object-ness are validated at
+raw until typed in a later increment. Only the container's identity fields and object-ness are validated at
 the envelope level.
 
 ## Ownership boundary
@@ -90,10 +89,10 @@ System v1's "don't drop right results" accuracy guarantee.
 
 | Struct | Required fields | Why |
 | --- | --- | --- |
-| `File` | `RepoID`, `RelativePath`, `ParsedFileData` | `RepoID`/`RelativePath` are the accuracy hole issue #4749 exists to close (a fact missing either used to join under an empty-string graph identity); the code-graph-core handlers reach into `ParsedFileData` for every edge. `ParsedFileData` is required-present and must decode as a JSON object; its container stays open while inner keys are typed incrementally through the `DecodeParsedFileData*` accessors (issue #4750). |
-| `File` optional fields | `GraphID`, `GraphKind`, `IsDependency`, `Language` | `GraphID`/`GraphKind`/`IsDependency` are unconditionally emitted but no reducer read site consumes them (`GraphID` is a redundant `RepoID:RelativePath` derivation, `GraphKind` a constant discriminator, `IsDependency` unread by any code-graph-core handler). `Language` is written only when the parser reported one. |
-| `Repository` | `RepoID` | The only field a code-graph-core reducer read site requires (`buildCodeCallProjectionContexts`, `buildCodeCallDeltaFileScopesByRepoID`). |
-| `Repository` optional fields | `GraphID`, `GraphKind`, `Name`, `ParsedFileCount`, `IsDependency`, `RepoSlug`, `RemoteURL`, `LocalPath`, `DefaultBranch`, `GitRefs`, `DeltaGeneration`, `ReconciliationGeneration`, `DeltaRelativePaths`, `DeltaDeletedRelativePaths`, `SourceRunID` | `Name`/`ParsedFileCount`/`GraphID`/`GraphKind`/`IsDependency` are unconditionally emitted but unread by any code-graph-core reducer read site. The reducer reads only `SourceRunID`, `LocalPath`, `DeltaRelativePaths`, and `DeltaDeletedRelativePaths` (all optional) beyond `RepoID`. `ParsedFileCount` is a STRING on the wire (`fmt.Sprintf("%d", ...)`) — do not retype it numeric. |
+| `File` | `RepoID`, `RelativePath`, `ParsedFileData` | `RepoID`/`RelativePath` are the accuracy hole exists to close  (a fact missing either used to join under an empty-string graph identity); the code-graph-core handlers reach into `ParsedFileData` for every edge. `ParsedFileData` is required-present and must decode as a JSON object; its container stays open while inner keys are typed incrementally through the `DecodeParsedFileData*` accessors. |
+| `File` optional fields | `GraphID`, `GraphKind`, `IsDependency`, `Language` | `GraphID`/`GraphKind`/`IsDependency` are unconditionally emitted but no reducer read site consumes them  (`GraphID` is a redundant `RepoID:RelativePath` derivation, `GraphKind` a constant discriminator, `IsDependency` unread by any code-graph-core handler). `Language` is written only when the parser reported one. |
+| `Repository` | `RepoID` | The only field a code-graph-core reducer read site requires  (`buildCodeCallProjectionContexts`, `buildCodeCallDeltaFileScopesByRepoID`). |
+| `Repository` optional fields | `GraphID`, `GraphKind`, `Name`, `ParsedFileCount`, `IsDependency`, `RepoSlug`, `RemoteURL`, `LocalPath`, `DefaultBranch`, `GitRefs`, `DeltaGeneration`, `ReconciliationGeneration`, `DeltaRelativePaths`, `DeltaDeletedRelativePaths`, `SourceRunID` | `Name`/`ParsedFileCount`/`GraphID`/`GraphKind`/`IsDependency` are unconditionally emitted but unread by any code-graph-core reducer read site. The reducer reads only `SourceRunID`, `LocalPath`, `DeltaRelativePaths`, and `DeltaDeletedRelativePaths`  (all optional) beyond `RepoID`. `ParsedFileCount` is a STRING on the wire (`fmt.Sprintf("%d",...)`) — do not retype it numeric. |
 
 `imports_map` (the repository import graph, `map[string][]string` on the wire)
 is deliberately NOT a modeled field. Its array-valued `additionalProperties`
@@ -112,50 +111,44 @@ See the struct comment in `repository.go`.
 
 Only the projector reads `default_branch`/`git_refs`
 (`go/internal/projector/canonical_*`), not the reducer. They are declared in
-this schema anyway because the #4573 payload-usage manifest gate only scans
+this schema anyway because the payload-usage manifest gate only scans
 reducer decode calls — leaving a projector-only field undeclared would silently
 break projector reads on a future schema change with no gate to catch it. This
 mirrors the incident family's SQL-loader-only field precedent.
 
-## `parsed_file_data` is an open container, typed key by key (issue #4750)
+## `parsed_file_data` is an open container, typed key by key
 
 `File.ParsedFileData` is an OPEN `map[string]any` — the container is never
 narrowed to a closed struct. Its inner keys are typed INCREMENTALLY as reducer
 read sites migrate off raw map lookups: the typed inner structs live in
-`parsed_file_data.go` (`GomodState`, `SCIPFunctionCall`, `DockerfileStage`, ...)
+`parsed_file_data.go` (`GomodState`, `SCIPFunctionCall`, `DockerfileStage`,...)
 and are decoded on demand through the parent module's `DecodeParsedFileData*`
 accessors (`decode_parsed_file_data.go`), each of which reads ONE inner key.
 This follows the shipped `aws_resource.Attributes` open-object precedent: type
 what a consumer joins on, leave the container open so an un-typed key is still
 read raw and no producer field is dropped.
 
-S1 (issue #4750) types the five closed-shape, single-producer keys —
+S1 types the five closed-shape, single-producer keys —
 `gomod_state`, `function_calls_scip`, `dockerfile_stages`, `pipeline_calls`,
 `dead_code_file_root_kinds`. Each typed inner struct that carries producer
 fields no consumer reads uses an open `Attributes map[string]any` pass-through
 so the accessor drops nothing. Do NOT add typed structs for the wide
 per-language AST buckets (`imports`, `functions`, `function_calls`, `classes`,
 `variables`, `framework_semantics`) here yet — their element shape is a union of
-many independently evolving per-language field sets, deferred to later #4750
+many independently evolving per-language field sets, deferred to later
 increments that will follow the same read-set-plus-open-passthrough shape.
 
-Issue #5440 later typed a sixth key, `image_overrides` (`ImageOverride`), the
-same way: closed shape, two single-producer parsers
+A sixth key, `image_overrides` (`ImageOverride`), follows the same pattern:
+closed shape, two single-producer parsers
 (`go/internal/parser/yaml/image_overrides.go`), every field named with no
 `Attributes` pass-through since no third producer can add an unlisted field.
-Unlike the S1 batch, it was typed ahead of any reducer read site — it has no
-consumer yet (round-4 review corrected an earlier, inaccurate #5441 citation
-here and at seven other sites -- #5441 is "iac: persist relationship Details
-and Terraform attributes at the graph write" and has nothing to do with
-image_overrides). Issue #5445 ("contract the extraction surface: registry
-entries + typed accessors") governs the typed-accessor contract it follows.
-Issue #5469 ("vuln: tiered deployed-version resolution") aims to judge a
-vulnerability finding's version from the strongest available tier,
-including branch-resolved manifest evidence, which this bucket's declared
-Helm/Kustomize tag/digest is the kind of evidence for -- though #5469 does
-not yet name this bucket explicitly.
+Unlike the initial batch, it was typed ahead of any reducer read site — it has
+no consumer yet. Tiered deployed-version resolution judges a vulnerability
+finding's version from the strongest available tier, including branch-resolved
+manifest evidence such as declared Helm/Kustomize tags and digests, though that
+resolver does not yet read this bucket explicitly.
 
-Issue #5445 slice 1 typed eight more keys the same way, split across two
+Eight more keys are typed the same way, split across two
 sibling files by source family: `parsed_file_data_terraform.go`
 (`TerraformModule`, `TerragruntDependency`, `TerragruntConfig`, from
 `go/internal/parser/hcl/parser.go`) and `parsed_file_data_gitops.go`
@@ -165,11 +158,11 @@ consumed by the code-graph-core reducer — their consumer is
 `go/internal/relationships` (IaC deploy/dependency evidence discovery:
 `terraform_evidence.go`, `terragrunt_helper_evidence.go`,
 `structured_family_evidence.go`, `argocd_generator_config.go`,
-`flux_evidence.go`), a different read site than the #4750 S1 batch's
+`flux_evidence.go`), a different read site than the S1 batch's
 code-call-materialization reducer handlers, but the same open-container,
 typed-inner-key contract applies regardless of which package decodes the
 key. Every multi-value field in this batch (`dependencies`, `source_repos`,
-`generator_source_repos`, ...) is a comma-joined CSV string on the wire, not
+`generator_source_repos`,...) is a comma-joined CSV string on the wire, not
 a JSON array — both the HCL and YAML parsers always emit these fields
 pre-joined, and the CSV split (`csvValues`/`tupleCSVValues`) stays business
 logic in `go/internal/relationships`, not the payload contract, so the
@@ -200,7 +193,7 @@ Regenerate after any struct change:
 
 ```bash
 cd factschema
-go generate ./...
+go generate./...
 ```
 
 `schema_gen_test.go`'s `TestSchemasHaveNoDrift` fails the build on drift. The
@@ -226,7 +219,7 @@ emission path — see the module `README.md`'s no-observability-change note.
   assignment and surfaces as a classified decode error — no extra validation
   code is needed here for the "must be a map" guarantee.
 - Type `ParsedFileData`'s inner keys INCREMENTALLY via `parsed_file_data.go`
-  structs + `DecodeParsedFileData*` accessors (issue #4750), keeping the
+  structs + `DecodeParsedFileData*` accessors, keeping the
   container open. Do not narrow `ParsedFileData` itself, and do not type the
   wide per-language AST buckets ahead of their increment — see the
   `parsed_file_data` section above.

@@ -3,7 +3,7 @@
 
 package telemetrycontract
 
-// Owned-package target window read (#9422). The reader that bounds derived
+// Owned-package target window read. The reader that bounds derived
 // package-registry and vulnerability-intelligence planning selects one hash
 // slot per reconcile window; these names let an operator see T, P, the slot
 // and its size on the trace beside the postgres.query child span.

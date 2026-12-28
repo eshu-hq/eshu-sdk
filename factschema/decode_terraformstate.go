@@ -107,7 +107,7 @@ func EncodeTerraformStateCandidate(candidate tfstatev1.Candidate) (map[string]an
 // tfstatev1.ProviderBinding struct for the "terraform_state_provider_binding"
 // fact kind. Consumed by the projector's provider-binding pre-pass
 // (go/internal/projector/canonical/terraform_state.go's
-// terraformStateProviderBindingsByResource, #5446), which joins the decoded
+// terraformStateProviderBindingsByResource), which joins the decoded
 // ProviderType/ProviderSourceAddress/ProviderAlias onto a
 // TerraformStateResource row by ResourceAddress. A payload missing either
 // required join key (resource_address, provider_address) dead-letters as

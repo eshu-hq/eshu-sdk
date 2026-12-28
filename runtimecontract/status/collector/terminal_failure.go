@@ -52,7 +52,7 @@ type TerminalFailure struct {
 }
 
 // AcknowledgedFailure is the distinct sub-record an operator-acknowledged
-// terminal failure leaves on a RuntimeStatus and a PromotionProof (#8830). It is
+// terminal failure leaves on a RuntimeStatus and a PromotionProof. It is
 // not part of LastFailure*, whose contract is "unresolved and reported": the
 // failure is real and still happening, an operator said it is expected, and no
 // surface may read it as healthy. FailureClass and FailureOperation are the same
@@ -101,7 +101,7 @@ func terminalFailureDetail(class string, operation string) string {
 // disabled row keeps its health and detail and carries no failure fields.
 //
 // An unacknowledged failure degrades the row and fills LastFailure*. An
-// acknowledged failure (#8830) fills only the AcknowledgedFailure sub-record and
+// acknowledged failure fills only the AcknowledgedFailure sub-record and
 // raises health to partial, never healthy: the failure is still happening. The
 // higher health rank wins in combineRuntimeHealth, so a real degraded failure on
 // another scope of the same instance keeps the row degraded. The row keeps the

@@ -72,11 +72,11 @@ Field mutability encodes the contract, per Contract System v1 §3.1
 
 | Struct | Required identity fields | Why |
 | --- | --- | --- |
-| `Resource` | `FullResourceName`, `AssetType` | The collector emitter (`gcpcloud.NewCloudResourceEnvelope`) validates both non-empty, and the reducer's own node-row gate already drops a resource lacking either rather than fabricating a node. |
-| `Relationship` | `SourceFullResourceName`, `TargetFullResourceName`, `RelationshipType` | The collector emitter (`gcpcloud.NewCloudRelationshipEnvelope`) fails closed on any of the three being empty. |
+| `Resource` | `FullResourceName`, `AssetType` | The collector emitter  (`gcpcloud.NewCloudResourceEnvelope`) validates both non-empty, and the reducer's own node-row gate already drops a resource lacking either rather than fabricating a node. |
+| `Relationship` | `SourceFullResourceName`, `TargetFullResourceName`, `RelationshipType` | The collector emitter  (`gcpcloud.NewCloudRelationshipEnvelope`) fails closed on any of the three being empty. |
 | `CollectionWarning` | `WarningKind`, `Outcome` | The emitter validates both against bounded closed vocabularies before ever reaching the envelope builder. |
-| `DNSRecord` | `ManagedZoneFullResourceName`, `RecordType`, `RecordNameFingerprint` | The emitter fails closed on a missing zone, record type, or record name (fingerprinted before this struct sees it). |
-| `IAMPolicyObservation` | `FullResourceName`, `AssetType`, `Role`, `Members` | The emitter fails closed on any of the first three being empty AND on zero fingerprinted members. `Members` is the binding's only principal evidence, so it is required (a required slice carries no `omitempty`): an absent or null `members` key dead-letters as `input_invalid`. |
+| `DNSRecord` | `ManagedZoneFullResourceName`, `RecordType`, `RecordNameFingerprint` | The emitter fails closed on a missing zone, record type, or record name  (fingerprinted before this struct sees it). |
+| `IAMPolicyObservation` | `FullResourceName`, `AssetType`, `Role`, `Members` | The emitter fails closed on any of the first three being empty AND on zero fingerprinted members. `Members` is the binding's only principal evidence, so it is required  (a required slice carries no `omitempty`): an absent or null `members` key dead-letters as `input_invalid`. |
 | `TagObservation` | `FullResourceName`, `AssetType`, `TagValueFingerprints` | The emitter only builds tag evidence after deriving the owning resource identity and fingerprinting the tag values. |
 | `ImageReference` | `OwningFullResourceName`, `TagDigestConfidence` | The emitter requires the owning resource and the bounded confidence class used by downstream image correlation; the image reference or digest is optional, but the emitter rejects an observation with neither. |
 
@@ -95,7 +95,7 @@ decodes (the emitter never produces one), but an absent or null `members` key
 dead-letters. That is the meaningful contract boundary here — the key must be
 present.
 
-## Plaintext structural fields (eshu-hq/eshu-sdk#111)
+## Plaintext structural fields
 
 These optional fields are additive; every existing fingerprint field keeps its
 required or optional status, so a producer that emits only fingerprints
@@ -103,9 +103,9 @@ decodes unchanged.
 
 | Struct | Added optional fields |
 | --- | --- |
-| `DNSRecord` | `record_name`, `targets` (plaintext record name and targets next to `record_name_fingerprint` and `target_fingerprints`) |
+| `DNSRecord` | `record_name`, `targets`  (plaintext record name and targets next to `record_name_fingerprint` and `target_fingerprints`) |
 | `IAMPolicyObservation` | `member_principals` |
-| `ImageReference` | `source_kind` (for example `gke`, `gce`, `cloud_run`, `cloud_functions`; open value set), `workload_name` |
+| `ImageReference` | `source_kind`  (for example `gke`, `gce`, `cloud_run`, `cloud_functions`; open value set), `workload_name` |
 
 `member_principals` carries non-personal principals only: service accounts
 (`serviceAccount:...`), structural principal sets and workload identity pools
@@ -139,7 +139,7 @@ struct field (`collector_instance_id`, `parent_scope_kind`, ancestry, labels,
 reads these from here today.
 
 Typing per-asset-type `Resource` attributes (mirroring the AWS
-per-resource-type deferral, design §7, issue #4631) is deferred follow-up
+per-resource-type deferral, design §7) is deferred follow-up
 work, not a gap in this package's identity-accuracy goal.
 
 `CollectionWarning`, `DNSRecord`, `IAMPolicyObservation`, `TagObservation`,
@@ -161,7 +161,7 @@ Regenerate after any struct change:
 
 ```bash
 cd factschema
-go generate ./...
+go generate./...
 ```
 
 `schema_gen_test.go`'s `TestSchemasHaveNoDrift` fails the build on drift. The

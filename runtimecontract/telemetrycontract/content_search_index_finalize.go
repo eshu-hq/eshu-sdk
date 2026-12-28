@@ -3,7 +3,7 @@
 
 package telemetrycontract
 
-// Reducer content search index finalizer (#9964). The reducer builds the
+// Reducer content search index finalizer. The reducer builds the
 // deferred content substring (pg_trgm) indexes after the queue drains when no
 // bootstrap-index run is there to finalize them.
 const (

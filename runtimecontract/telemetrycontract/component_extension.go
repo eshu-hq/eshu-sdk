@@ -3,7 +3,7 @@
 
 package telemetrycontract
 
-// Component-extension status telemetry (#8908). An out-of-tree collector
+// Component-extension status telemetry. An out-of-tree collector
 // reports bounded SDK status rows (class, failure_class, fact_count,
 // source_latency_ms, retry_after_seconds, warning_count) with every claim
 // result, and the extension host turns them into these operator signals. The
@@ -85,7 +85,7 @@ const (
 	// LogKeyExtensionStatusInflatedBytes is the decompressed bytes a satellite
 	// counted when an input_limit_exceeded budget broke. It appears only on a
 	// non-complete result, relayed from the satellite's stderr record through
-	// a numbers-only allowlist (#9823).
+	// a numbers-only allowlist.
 	LogKeyExtensionStatusInflatedBytes = "extension_status.inflated_bytes"
 	// LogKeyExtensionStatusBudgetBytes is the decompressed-byte budget the
 	// satellite applied (same relay and conditions as inflated_bytes).
@@ -97,8 +97,8 @@ const (
 	// LogKeyExtensionStatusSeedReadMS is the wall-clock milliseconds the
 	// satellite spent reading the NVD seed for a served window. It appears
 	// only on a complete result, relayed from the satellite's stderr record
-	// through a fixed numbers-only allowlist (#11387). It is the operator
-	// face of the Bar1 recorded pair the ruling in eshu-hq/eshu#11386
+	// through a fixed numbers-only allowlist. It is the operator
+	// face of the Bar1 recorded pair the ruling
 	// tracks, beside seed_bytes.
 	LogKeyExtensionStatusSeedReadMS = "extension_status.nvd_seed_read_ms"
 	// LogKeyExtensionStatusSeedBuckets is the number of seed buckets the
@@ -111,32 +111,32 @@ const (
 	// LogKeyExtensionStatusAWSServiceReadMS maps host-canonical AWS service
 	// names to summed non-negative duration_ms values relayed from the AWS
 	// collector's "service read" stderr records on validated aws SDK results
-	// (#12630). Never holds an unvalidated satellite string.
+	//. Never holds an unvalidated satellite string.
 	LogKeyExtensionStatusAWSServiceReadMS = "extension_status.aws_service_read_ms"
 	// LogKeyExtensionStatusAWSPostureDurationMS is the summed wall-clock
 	// milliseconds of Inspector v2 "posture read" stderr records for a
-	// validated aws SDK result (#12630).
+	// validated aws SDK result.
 	LogKeyExtensionStatusAWSPostureDurationMS = "extension_status.aws_posture_duration_ms"
 	// LogKeyExtensionStatusAWSPostureCoveragePages is the summed Inspector v2
 	// coverage_pages count from "posture read" stderr records for a validated
-	// aws SDK result (#12630).
+	// aws SDK result.
 	LogKeyExtensionStatusAWSPostureCoveragePages = "extension_status.aws_posture_coverage_pages"
 	// LogKeyExtensionStatusAWSPostureFindingPages is the summed Inspector v2
 	// finding_pages count from "posture read" stderr records for a validated
-	// aws SDK result (#12630).
+	// aws SDK result.
 	LogKeyExtensionStatusAWSPostureFindingPages = "extension_status.aws_posture_finding_pages"
 	// LogKeyExtensionStatusAWSPostureRows is the summed Inspector v2 posture
 	// rows count from "posture read" stderr records for a validated aws SDK
-	// result (#12630).
+	// result.
 	LogKeyExtensionStatusAWSPostureRows = "extension_status.aws_posture_rows"
 	// LogKeyExtensionStatusAWSTimingRecordsDropped is the count of prefilter-
 	// matched AWS "service read" / "posture read" stderr lines that failed
 	// strict validation and were dropped on a validated aws SDK result
-	// (#12630). Emitted only when greater than zero.
+	//. Emitted only when greater than zero.
 	LogKeyExtensionStatusAWSTimingRecordsDropped = "extension_status.aws_timing_records_dropped"
 	// LogKeyExtensionStatusAWSTimingsTruncated is true when the streaming AWS
 	// stderr timing scanner hit its byte or line cap before stderr ended on a
-	// validated aws SDK result (#12630). Emitted only when true.
+	// validated aws SDK result. Emitted only when true.
 	LogKeyExtensionStatusAWSTimingsTruncated = "extension_status.aws_timings_truncated"
 )
 
@@ -179,16 +179,16 @@ const (
 
 // ComponentExtensionFailureClassCap bounds the distinct failure_class label
 // values one process admits. Host classes and typical provider classes
-// (rate_limited, auth_failed, ...) fit well inside it; it is the backstop
+// (rate_limited, auth_failed,...) fit well inside it; it is the backstop
 // against an extension minting a new class per result.
 const ComponentExtensionFailureClassCap = 64
 
-// MetricAWSCarryForwardAge is the #12471 histogram of how old the carried or
+// MetricAWSCarryForwardAge is the histogram of how old the carried or
 // expired predecessor rows of a transiently failed AWS slice were when the
 // carry decided (failure_class, outcome of carried or expired).
 const MetricAWSCarryForwardAge = "eshu_dp_aws_carry_forward_age_seconds"
 
-// SpanAWSCarryForward wraps one AWS carry-forward decision (#12471): the
+// SpanAWSCarryForward wraps one AWS carry-forward decision: the
 // predecessor read for a claim whose aws_warning facts name a transiently
 // failed service/region slice, and the rebinding of matching rows into the
 // new generation. Attributes carry the scope id, generation id, slice count,

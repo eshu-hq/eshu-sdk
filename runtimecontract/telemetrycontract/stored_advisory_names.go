@@ -3,7 +3,7 @@
 
 package telemetrycontract
 
-// Stored advisory package names (#9777). The change-driven re-query path
+// Stored advisory package names. The change-driven re-query path
 // unions the names a changed OSV record carries now with the names Eshu already
 // stores for the advisory id; this span lets an operator see how many ids a
 // pass asked about and how many names came back, beside the postgres.query

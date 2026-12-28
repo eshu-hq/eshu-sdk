@@ -15,6 +15,6 @@ This is an extraction candidate, not a selected module version or a core
 cutover. See [identity migration](../../docs/identity-migration.md) for the
 temporary source overlap and the proof needed before core imports it.
 
-From `factschema/`, run `GOWORK=off go test ./identity -count=1`,
-`GOWORK=off go test -race ./identity -count=1`, and
-`GOWORK=off go vet ./identity`.
+From `factschema/`, run `GOWORK=off go test./identity -count=1`,
+`GOWORK=off go test -race./identity -count=1`, and
+`GOWORK=off go vet./identity`.

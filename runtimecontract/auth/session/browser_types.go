@@ -13,7 +13,7 @@ import (
 // BrowserSessionStore is the write surface for server-managed dashboard
 // sessions. Implementations must persist only hashed session and CSRF
 // values. Moved from root package query's browser_session_handler.go
-// (#6642) so a handler-family subpackage can name it without importing
+// so a handler-family subpackage can name it without importing
 // root.
 type BrowserSessionStore interface {
 	CreateBrowserSession(context.Context, BrowserSessionCreateRecord) error
@@ -51,7 +51,7 @@ type BrowserSessionCreateRecord struct {
 }
 
 // BrowserSessionResponse is returned by browser session routes. Moved from
-// root package query's browser_session_handler.go (#6642).
+// root package query's browser_session_handler.go.
 type BrowserSessionResponse struct {
 	Auth              BrowserSessionAuthResponse `json:"auth"`
 	CSRFToken         string                     `json:"csrf_token,omitempty"`
@@ -61,7 +61,7 @@ type BrowserSessionResponse struct {
 
 // BrowserSessionAuthResponse is the public JSON view of a request auth
 // context. Moved from root package query's browser_session_handler.go
-// (#6642).
+// .
 type BrowserSessionAuthResponse struct {
 	Mode                      auth.AuthMode `json:"mode"`
 	TenantID                  string        `json:"tenant_id,omitempty"`
@@ -83,7 +83,7 @@ type BrowserSessionAuthResponse struct {
 // NormalizeBrowserSessionAuthContext normalizes auth the same way
 // auth.NormalizeAuthContext does, and additionally promotes a scoped mode to
 // auth.AuthModeBrowserSession. Moved from root package query's auth.go
-// (normalizeBrowserSessionAuthContext, #6642).
+// (normalizeBrowserSessionAuthContext).
 func NormalizeBrowserSessionAuthContext(authCtx auth.AuthContext) auth.AuthContext {
 	authCtx = auth.NormalizeAuthContext(authCtx)
 	if authCtx.Mode == auth.AuthModeScoped {
@@ -94,7 +94,7 @@ func NormalizeBrowserSessionAuthContext(authCtx auth.AuthContext) auth.AuthConte
 
 // BrowserSessionAuthResponseFor builds the public JSON view of auth for a
 // browser session response. Moved from root package query's
-// browser_session_handler.go (browserSessionAuthResponse, #6642) and renamed
+// browser_session_handler.go (browserSessionAuthResponse) and renamed
 // to avoid colliding with the BrowserSessionAuthResponse type this package
 // also exports -- root's unexported spelling capitalized to plain
 // BrowserSessionAuthResponse would have collided with the type of the same

@@ -36,7 +36,7 @@ package v1
 // else Name — is applied by the projector's import extractor, NOT here: this
 // struct is the wire shape, not the graph shape.
 //
-// Issue #5691 is the consumer this struct was typed for: before it, nothing in
+// is the consumer this struct was typed for: before it, nothing in
 // the runtime read this bucket into the canonical File-[:IMPORTS]->Module edge
 // writer, so a freshly indexed stack carried zero IMPORTS edges.
 type Import struct {

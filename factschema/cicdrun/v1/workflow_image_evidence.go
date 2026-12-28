@@ -32,7 +32,7 @@ type WorkflowImageEvidence struct {
 	WorkflowPath *string `json:"workflow_path,omitempty"`
 
 	// CommitSHA is the git commit the workflow file was extracted at (the
-	// scanned repository snapshot's commit). Optional and additive (#5424):
+	// scanned repository snapshot's commit). Optional and additive:
 	// the reducer's attachWorkflowImagesToRuns prefers a run whose own
 	// CommitSHA matches this value over the commit-blind repository-wide
 	// fan-out, so a workflow file declared on one branch does not lend a

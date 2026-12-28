@@ -108,7 +108,7 @@ type Run struct {
 	// CollectorInstanceID is the collector boundary token. Optional.
 	CollectorInstanceID *string `json:"collector_instance_id,omitempty"`
 
-	// The fields below were added by eshu-sdk#110. All are optional, so a
+	// The fields below were added. All are optional, so a
 	// payload from an older collector still decodes, and the reducer's
 	// correlation does not read them yet.
 

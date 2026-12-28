@@ -218,7 +218,7 @@ func deriveScopeActivity(scopeTotals map[string]int, generationTotals map[string
 }
 
 // cloneRepositorySelectionCounts copies the selection aggregate section so
-// later reader mutations cannot alias the report (#8454).
+// later reader mutations cannot alias the report.
 func cloneRepositorySelectionCounts(counts RepositorySelectionCounts) RepositorySelectionCounts {
 	return RepositorySelectionCounts{
 		States:          cloneCounts(counts.States),
@@ -271,7 +271,7 @@ func RenderText(report Report) string {
 	}
 
 	// The selection section renders only when the reader surfaced selection
-	// evidence (#8454); empty sections stay out of the text surface so
+	// evidence; empty sections stay out of the text surface so
 	// existing goldens and narrow terminals are unaffected.
 	if text := repositorySelectionText(report.RepositorySelection); text != "" {
 		lines = append(lines, text)
@@ -394,8 +394,7 @@ func summarizeStages(rows []StageStatusCount) []StageSummary {
 // topDomainBacklogs returns the top limit domain backlogs by outstanding
 // work, and whether more non-empty domains existed than limit. Callers that
 // snapshot the result into a downstream artifact MUST propagate the
-// truncated bool rather than let a capped list read as complete (#4045
-// review).
+// truncated bool rather than let a capped list read as complete.
 func topDomainBacklogs(rows []DomainBacklog, limit int) (result []DomainBacklog, truncated bool) {
 	filtered := make([]DomainBacklog, 0, len(rows))
 	for _, row := range rows {

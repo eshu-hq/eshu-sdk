@@ -13,9 +13,9 @@ structs, validated.
 ## Purpose
 
 Eighteen Kubernetes live fact kinds decode through this package. The first
-four are the original family; thirteen were added by eshu-sdk#108
-(Wave 0 of eshu-hq/eshu#12233) as additive minor contracts; and
-`kubernetes_live.platform_resource` was added by eshu-hq/eshu#12643 as one
+four are the original family; thirteen were added
+ as additive minor contracts; and
+`kubernetes_live.platform_resource` was added as one
 additive minor contract for Argo CD, Crossplane, Karpenter, and Grafana
 platform resources.
 
@@ -41,7 +41,7 @@ platform resources.
 | `kubernetes_live.platform_resource` | `PlatformResource` | `factschema.DecodeKubernetesLivePlatformResource` |
 
 Each kind has a matching `Encode*` function in the parent package. The
-eshu-sdk#108 kinds encode reflectively (`encodeDirectPayload`); `PodTemplate`
+The extended kinds encode reflectively (`encodeDirectPayload`); `PodTemplate`
 keeps its hand-written encoder, which writes every additive key explicitly.
 
 ## Ownership boundary
@@ -89,13 +89,13 @@ Field mutability encodes the contract, per Contract System v1 §3.1
 
 | Struct | Required identity fields | Why |
 | --- | --- | --- |
-| `PodTemplate` | `ObjectID` | The collector emitter (`kuberneteslive.NewPodTemplateEnvelope`) builds it from the validated `ObjectIdentity` before the envelope exists, and the reducer's node-row gate (`kubernetesWorkloadNodeRow`) already drops a pod template lacking it rather than fabricating a `KubernetesWorkload` node. |
-| `Relationship` | `RelationshipType`, `FromObjectID`, `ToObjectID` | The collector emitter (`kuberneteslive.NewRelationshipEnvelope`) rejects a blank type or an invalid endpoint identity before the envelope is built, and the reducer's edge classifier (`kubernetesCorrelationIndex.ingestRelationship`) already drops an edge missing any of the three. |
-| `Warning` | `Reason`, `ClusterID` | The collector emitter (`kuberneteslive.NewWarningEnvelope`) rejects a blank reason or cluster id before the envelope is built, and the reducer's ingest gate (`kubernetesCorrelationIndex.ingestWarning`) already drops a warning missing `Reason`. |
-| `Namespace` | `ObjectID` | The collector emitter (`kuberneteslive.NewNamespaceEnvelope`) builds `ObjectID` from the validated `ObjectIdentity` before the envelope exists, mirroring `PodTemplate`. |
+| `PodTemplate` | `ObjectID` | The collector emitter  (`kuberneteslive.NewPodTemplateEnvelope`) builds it from the validated `ObjectIdentity` before the envelope exists, and the reducer's node-row gate  (`kubernetesWorkloadNodeRow`) already drops a pod template lacking it rather than fabricating a `KubernetesWorkload` node. |
+| `Relationship` | `RelationshipType`, `FromObjectID`, `ToObjectID` | The collector emitter  (`kuberneteslive.NewRelationshipEnvelope`) rejects a blank type or an invalid endpoint identity before the envelope is built, and the reducer's edge classifier  (`kubernetesCorrelationIndex.ingestRelationship`) already drops an edge missing any of the three. |
+| `Warning` | `Reason`, `ClusterID` | The collector emitter  (`kuberneteslive.NewWarningEnvelope`) rejects a blank reason or cluster id before the envelope is built, and the reducer's ingest gate  (`kubernetesCorrelationIndex.ingestWarning`) already drops a warning missing `Reason`. |
+| `Namespace` | `ObjectID` | The collector emitter  (`kuberneteslive.NewNamespaceEnvelope`) builds `ObjectID` from the validated `ObjectIdentity` before the envelope exists, mirroring `PodTemplate`. |
 | `Service`, `Ingress`, `Node`, `PersistentVolumeClaim`, `PersistentVolume`, `ConfigMapMetadata`, `NetworkPolicy`, `HPA`, `PDB`, `ExternalSecret`, `GatewayRoute`, `GitOpsApplication` | `ObjectID` | Each is one live object keyed by the collector-derived `ObjectIdentity`, mirroring `PodTemplate`. |
-| `SecretMetadata` | `ObjectID`, `ObservationSource` | `ObservationSource` (`inferred_ref` or `live_metadata`, a closed JSON Schema enum) tells a reader whether the metadata fields were read at all, so an absent `SecretType` on an inferred row is not mistaken for an observed empty value. |
-| `PlatformResource` | `ObjectID`, `GroupVersionResource`, `Family`, `Kind` | `Family` (`argocd`, `crossplane`, `karpenter`, or `grafana`, a closed JSON Schema enum) and `GroupVersionResource` govern static-kind mapping and the dynamic Crossplane exception; `Kind` supplies the validated Kubernetes Kind. |
+| `SecretMetadata` | `ObjectID`, `ObservationSource` | `ObservationSource`  (`inferred_ref` or `live_metadata`, a closed JSON Schema enum) tells a reader whether the metadata fields were read at all, so an absent `SecretType` on an inferred row is not mistaken for an observed empty value. |
+| `PlatformResource` | `ObjectID`, `GroupVersionResource`, `Family`, `Kind` | `Family`  (`argocd`, `crossplane`, `karpenter`, or `grafana`, a closed JSON Schema enum) and `GroupVersionResource` govern static-kind mapping and the dynamic Crossplane exception; `Kind` supplies the validated Kubernetes Kind. |
 
 Missing a required identity field dead-letters as `input_invalid` rather than
 forming an empty-string graph identity or a partial edge — this is the
@@ -137,7 +137,7 @@ certificate, or an unbounded annotation map:
   application data.
 
 `TestKubernetesLiveSchemasCarryNoDataValues` (`schema_gen_kuberneteslive_test.go`)
-fails the build if the `pod_template` schema or any eshu-sdk#108 schema
+fails the build if the `pod_template` schema or any extended schema
 declares a `data`, `string_data`, `binary_data`, `values`, or `*value*`
 property.
 
@@ -156,7 +156,7 @@ Regenerate after any struct change:
 
 ```bash
 cd factschema
-go generate ./...
+go generate./...
 ```
 
 `schema_gen_test.go`'s `TestSchemasHaveNoDrift` fails the build on drift. The
@@ -180,7 +180,7 @@ emission path — see the module `README.md`'s no-observability-change note.
 - Kubernetes IntOrString values (`ServicePort.TargetPort`,
   `IngressPath.BackendPort`, `PDB.MinAvailable`, `PDB.MaxUnavailable`) are
   strings ("8080", "http", "50%"). Resource and storage quantities
-  (`CPURequest`, `RequestedStorage`, ...) are Kubernetes quantity strings, not
+  (`CPURequest`, `RequestedStorage`,...) are Kubernetes quantity strings, not
   parsed numbers. `RunAsUser` and `FSGroup` are int64, matching the API.
 - The valid fixture payloads for `ingress`, `gateway_route`,
   `external_secret`, and `secret_metadata` omit `tls_secret_names`,

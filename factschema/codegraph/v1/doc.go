@@ -33,24 +33,23 @@
 // "must be a JSON object" guarantee with no extra code here.
 //
 // Specific INNER keys of ParsedFileData are typed incrementally, key by key, as
-// consuming read sites migrate off raw map lookups (issue #4750, extended by
-// issue #5445's extraction-surface contract). The typed inner structs live in
+// consuming read sites migrate off raw map lookups (extended by's extraction-surface contract). The typed inner structs live in
 // parsed_file_data.go / parsed_file_data_terraform.go /
 // parsed_file_data_gitops.go and are decoded on demand through the parent
 // module's DecodeParsedFileData* accessors (decode_parsed_file_data.go and
 // its per-source siblings); the container itself stays open so a key that is
-// not yet typed is still read raw exactly as before. S1 (issue #4750) types
+// not yet typed is still read raw exactly as before. S1 types
 // the five closed-shape, single-producer keys — gomod_state,
 // function_calls_scip, dockerfile_stages, pipeline_calls,
-// dead_code_file_root_kinds. Issue #5440 added image_overrides. Issue #5445
+// dead_code_file_root_kinds. added image_overrides.
 // slice 1 added eight more IaC-evidence keys consumed by
 // go/internal/relationships: terraform_modules, terragrunt_dependencies,
 // terragrunt_configs, helm_charts, helm_values, argocd_applications,
-// argocd_applicationsets, and flux_git_repositories. Issue #5691 typed the
+// argocd_applicationsets, and flux_git_repositories. typed the
 // first of the wide per-language AST buckets, imports: because its element
 // shape is a union of many per-language field sets, Import names only the
 // fields a consumer reads (the four join fields plus the language-neutral
-// TypeOnly, Deferred, and Inferred import flags, issue #7345) and carries the
+// TypeOnly, Deferred, and Inferred import flags) and carries the
 // rest in an open Attributes remainder rather than enumerating every parser's
 // extras. The remaining wide
 // buckets (functions, function_calls, classes, variables,

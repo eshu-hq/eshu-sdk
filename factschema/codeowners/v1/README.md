@@ -15,17 +15,17 @@ One `codeowners` fact kind decodes through this package today:
 
 | Fact kind | Struct | Decode function | Read by |
 | --- | --- | --- | --- |
-| `codeowners.ownership` | `Ownership` | `factschema.DecodeCodeownersOwnership` | `go/internal/reducer` `codeowners_ownership` domain (projects `DECLARES_CODEOWNER` edges); served via `go/internal/query` + `go/internal/mcp` |
+| `codeowners.ownership` | `Ownership` | `factschema.DecodeCodeownersOwnership` | `go/internal/reducer` `codeowners_ownership` domain  (projects `DECLARES_CODEOWNER` edges); served via `go/internal/query` + `go/internal/mcp` |
 
 `Ownership` models one CODEOWNERS pattern-to-owners mapping: one line of a
 repository's CODEOWNERS file (`repo_id`, `source_path`, `pattern`, `owners`,
 `order_index`).
 
-## Phase 1 of issue #5419
+## Phase 1 of
 
 This package is the payload contract (fact-kind constant, payload struct, JSON
 schema, registry entry, fixture pack) for the branch-aware CODEOWNERS
-ingestion epic (#5415, issue #5419). The runtime that consumes it lives in the
+ingestion pipeline. The runtime that consumes it lives in the
 `go/internal` tree, not here: the collector emits `codeowners.ownership`, the
 reducer's `codeowners_ownership` domain projects `DECLARES_CODEOWNER` edges,
 and the read surface serves them via `GET /api/v0/codeowners/ownership` and the
@@ -66,7 +66,7 @@ Field mutability encodes the contract, per Contract System v1 §3.1
 
 | Struct | Required fields | Why |
 | --- | --- | --- |
-| `Ownership` | `RepoID`, `SourcePath`, `Pattern`, `Owners`, `OrderIndex` | A CODEOWNERS line the collector can emit always has all five: a fact-worthy line resolves to a repo, a source file, a pattern, at least one owner token, and a known position in the file. `Owners` is a required (non-`omitempty`) slice — see `intentionalRequiredCollections` in `../../decode_gcp_test.go`. `CollectorInstanceID` stays optional: it identifies the collector run, not the ownership claim. |
+| `Ownership` | `RepoID`, `SourcePath`, `Pattern`, `Owners`, `OrderIndex` | A CODEOWNERS line the collector can emit always has all five: a fact-worthy line resolves to a repo, a source file, a pattern, at least one owner token, and a known position in the file. `Owners` is a required  (non-`omitempty`) slice — see `intentionalRequiredCollections` in `../../decode_gcp_test.go`. `CollectorInstanceID` stays optional: it identifies the collector run, not the ownership claim. |
 
 ## Last-match-wins resolution
 
@@ -95,7 +95,7 @@ Regenerate after any struct change:
 
 ```bash
 cd factschema
-go generate ./...
+go generate./...
 ```
 
 `schema_gen_test.go`'s `TestSchemasHaveNoDrift` fails the build on drift. The
@@ -119,4 +119,3 @@ emission path — see the module `README.md`'s no-observability-change note.
 - `https://github.com/eshu-hq/eshu/blob/eb62fa3056/docs/internal/contract-system-contributor-summary.md`
 - Parent module `README.md` (`factschema/README.md`) — decode seam,
   classified errors, schema generation.
-- Issue #5419 (branch-aware CODEOWNERS ingestion) and epic #5415.

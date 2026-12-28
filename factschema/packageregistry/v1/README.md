@@ -23,13 +23,13 @@ silent wrong graph truth (Contract System v1 §3.2).
 
 ## Kinds
 
-| Struct | Fact kind | Status | Required (identity/join) |
+| Struct | Fact kind | Status | Required  (identity/join) |
 | --- | --- | --- | --- |
 | `Package` | `package_registry.package` | consumed | `package_id` |
 | `PackageVersion` | `package_registry.package_version` | consumed | `package_id`, `version_id`, `version` |
 | `PackageDependency` | `package_registry.package_dependency` | consumed | `package_id`, `version_id`, `dependency_package_id` |
-| `PackageArtifact` | `package_registry.package_artifact` | consumed (#5458) | `package_id`, `version_id`, `artifact_key` |
-| `RegistryEvent` | `package_registry.registry_event` | consumed (#5458) | `event_key`, `event_type` |
+| `PackageArtifact` | `package_registry.package_artifact` | consumed | `package_id`, `version_id`, `artifact_key` |
+| `RegistryEvent` | `package_registry.registry_event` | consumed | `event_key`, `event_type` |
 | `SourceHint` | `package_registry.source_hint` | typed, not yet consumed here | `package_id`, `hint_kind` |
 | `VulnerabilityHint` | `package_registry.vulnerability_hint` | typed, not yet consumed | `package_id`, `advisory_id`, `advisory_source` |
 | `RepositoryHosting` | `package_registry.repository_hosting` | typed, not yet consumed | `provider`, `registry`, `repository` |
@@ -55,8 +55,7 @@ ABSENCE breaks the graph identity in the projector today:
   only). `Hashes` accepts any string key, including one containing `:`,
   matching the v1 JSON Schema's unconstrained `hashes.additionalProperties`
   exactly — `DecodePackageRegistryPackageArtifact` does not reject any
-  `Hashes` key (an earlier version rejected a colon-bearing algorithm name,
-  which silently narrowed the public v1 contract; #5820 P2 review finding).
+  `Hashes` key (an earlier version rejected a colon-bearing algorithm name, which silently narrowed the public v1 contract).
   The canonical graph writer flattens `Hashes` into a sorted
   `"algorithm:digest"` string list (Cypher node properties cannot hold a
   nested map) and escapes both the algorithm and digest so the split stays
@@ -113,7 +112,7 @@ decode-site conversion, `input_invalid` regression test, and No-Regression
 benchmark land in the change that first reads each kind through the typed seam
 — there is no read path to convert or benchmark in this wave.
 
-## Additive metadata fields (eshu-sdk#110)
+## Additive metadata fields
 
 `Package` adds optional `licenses` and `maintainers` (registry account names,
 never email addresses). `PackageVersion` adds optional `licenses` and
@@ -138,10 +137,10 @@ After changing any struct's fields, from the module root
 (`factschema`):
 
 ```bash
-go generate ./...          # or: go run ./internal/schemagen/cmd
+go generate./... # or: go run./internal/schemagen/cmd
 ```
 
 then copy each regenerated `schema/package_registry.*.v1.schema.json` to
-`fixturepack/schema/` and run `go test ./... -count=1`. The drift-lock tests
+`fixturepack/schema/` and run `go test./... -count=1`. The drift-lock tests
 (`TestSchemasHaveNoDrift`, `TestFixturePackSchemasMatchCanonical`) fail until
 the checked-in artifacts match the structs.

@@ -10,7 +10,7 @@
 //
 // CookieSecureMode selects how the session and CSRF cookies decide the
 // Secure attribute. CookieSecureAuto relaxes Secure only for a plain-HTTP
-// loopback origin (localhost, 127.0.0.1, ::1) so local development without
+// loopback origin (localhost, 127.0.0.1,::1) so local development without
 // TLS keeps a persistent session; every other plain-HTTP origin keeps
 // Secure=true. The relaxed path uses the bare insecure cookie names because
 // a __Host--prefixed cookie with Secure=false is invalid and browsers drop

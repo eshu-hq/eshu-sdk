@@ -18,4 +18,4 @@ only an absent key selects the default. `OptionalStringSlice` also accepts one
 comma-separated string and drops blank items.
 
 `collectStdioPlan` is not here: it is each collector's own collect step. Run
-`GOWORK=off go test -race ./stdio` from `collector/`.
+`GOWORK=off go test -race./stdio` from `collector/`.

@@ -11,7 +11,7 @@ import "encoding/json"
 //
 // gcp_cloud_resource is a POLYMORPHIC generic envelope, mirroring
 // awsv1.Resource: one fact kind carries every Cloud Asset Inventory resource
-// type (Compute instances, Storage buckets, BigQuery datasets, ...), and
+// type (Compute instances, Storage buckets, BigQuery datasets,...), and
 // per-asset-type extractors contribute their own fields through the bounded
 // typed-depth Attributes map rather than a dedicated struct field per asset
 // type. The struct types and validates the shared IDENTITY contract and the

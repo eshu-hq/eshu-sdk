@@ -12,7 +12,7 @@ import (
 // "ref_overlay.branch_observation" fact kind, dispatching on
 // env.SchemaVersion major per Contract System v1 §3.2. Callers receive
 // either the decoded struct or a classified *DecodeError; they must never
-// substitute a zero-value struct on error. Issue #5393 Phase 1: no reducer
+// substitute a zero-value struct on error. Phase 1: no reducer
 // or query handler calls this yet — it exists so the checked-in schema and
 // fixture pack are honest against a real decode path ahead of the consumers
 // landing in sibling Phase 1 leaves.
@@ -32,8 +32,7 @@ func EncodeRefOverlayBranchObservation(observation refOverlayV1.BranchObservatio
 // refOverlayV1.ConfigKeyDivergence struct for the "config_key_divergence"
 // fact kind, dispatching on env.SchemaVersion major per Contract System v1
 // §3.2. Callers receive either the decoded struct or a classified
-// *DecodeError; they must never substitute a zero-value struct on error.
-// Issue #5393 Phase 1: no reducer or query handler calls this yet — it
+// *DecodeError; they must never substitute a zero-value struct on error. Phase 1: no reducer or query handler calls this yet — it
 // exists so the checked-in schema and fixture pack are honest against a
 // real decode path ahead of the consumers landing in sibling Phase 1 leaves.
 func DecodeConfigKeyDivergence(env Envelope) (refOverlayV1.ConfigKeyDivergence, error) {

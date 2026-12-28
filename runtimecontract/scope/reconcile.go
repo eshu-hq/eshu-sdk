@@ -7,7 +7,7 @@ import "time"
 
 // FullReconcileState summarizes one scope's full (non-delta) generations for
 // the periodic reconciliation sweep that re-observes a scope to retract drift
-// the delta path could not (#7288).
+// the delta path could not.
 //
 // The sweep needs two separate facts. The reconcile obligation is measured on
 // the last full generation that actually reached the graph (activated), so a
@@ -19,12 +19,12 @@ type FullReconcileState struct {
 	// HasProjectedFull reports whether any full generation was activated.
 	HasProjectedFull bool
 	// LastProjectedFullAt is the ingest time of the newest activated full
-	// generation, or the time its last #7978 re-projection was acknowledged
+	// generation, or the time its last re-projection was acknowledged
 	// when that is later. It is zero when HasProjectedFull is false.
 	LastProjectedFullAt time.Time
 	// LastProjectedFullCommitSHA is the source commit of that newest
 	// activated full generation, the union base a delta sync diffs from when
-	// it reuses this read (#8780). Empty when HasProjectedFull is false.
+	// it reuses this read. Empty when HasProjectedFull is false.
 	LastProjectedFullCommitSHA string
 	// LastStoredFullAt is the ingest time of the newest activated full
 	// generation itself, without any re-projection Ack. A reindex watermark is
@@ -52,7 +52,7 @@ type FullReconcileState struct {
 	LatestFullWorkLive bool
 	// ReconcileRequestedAt is when an unchanged reconcile last re-opened the
 	// newest activated full generation's projector work instead of storing a
-	// duplicate (#7978). It is zero when there is none or when that generation
+	// duplicate. It is zero when there is none or when that generation
 	// is no longer active.
 	ReconcileRequestedAt time.Time
 	// ReconcileProjectedAt is when that re-projection was last acknowledged.
@@ -80,14 +80,14 @@ type FullReconcileState struct {
 	// D3).
 	ActivePreparseSkips int
 	// ActiveStreamDroppedPaths are the repository-relative paths the active
-	// generation's fact stream dropped because it could not read them (#8185).
+	// generation's fact stream dropped because it could not read them.
 	// Empty when the active generation dropped nothing. The skip probe
 	// re-checks each path before skipping an equal snapshot: a path that
 	// opens now means the next parse would emit facts this generation lacks,
 	// so the scope parses instead of skipping.
 	ActiveStreamDroppedPaths []string
 	// ActiveStreamDroppedTruncated reports that the active generation dropped
-	// more files than ActiveStreamDroppedPaths records (#8185). Unrecorded
+	// more files than ActiveStreamDroppedPaths records. Unrecorded
 	// drops cannot be re-checked, so the skip probe refuses and the scope
 	// parses instead of skipping.
 	ActiveStreamDroppedTruncated bool
@@ -112,13 +112,13 @@ type ActiveReprojection struct {
 }
 
 // ReconcileReasonRequestStale is the reconcile reason for a scope whose
-// re-projection request (#7978) went unacknowledged for one interval or was
+// re-projection request went unacknowledged for one interval or was
 // dead-lettered. The ingestion store always stores a generation that carries
 // it, even when its hint and commit equal the active generation's: today's
 // heal, bounded to one per interval per scope (ruling a9-117 Q3).
 const ReconcileReasonRequestStale = "reconcile_request_stale"
 
-// Explicit reindex reasons (#7620). They come only from an operator request:
+// Explicit reindex reasons. They come only from an operator request:
 // the fleet watermark (POST /api/v0/admin/reindex) or a repository-scoped
 // request. The ingestion store always stores a generation that carries one,
 // even when its identity equals the active generation's (ruling a9-125): an
@@ -134,7 +134,7 @@ const (
 
 // UncoveredProjectionWriter is a generation that started writing the canonical
 // graph and never activated, and that no later activated full generation has
-// covered (#7389). Its overlay may still be in the graph, so the git collector
+// covered. Its overlay may still be in the graph, so the git collector
 // forces the scope's next sync to a full snapshot instead of a delta.
 type UncoveredProjectionWriter struct {
 	// GenerationID identifies the generation.
@@ -147,12 +147,12 @@ type UncoveredProjectionWriter struct {
 	ProjectionWriteStartedAt time.Time
 }
 
-// DeltaSyncBaseline is what a git delta sync diffs from (#8780): the scope's
+// DeltaSyncBaseline is what a git delta sync diffs from: the scope's
 // active generation and the newest activated full generation, read in one
 // snapshot. A delta is cumulative: its changed set is taken from the newest
 // activated full's commit (the union base the projector overlays it on), and
 // its deleted set also covers everything deleted since the active commit,
-// which is the commit the #7319 fence compares against at Ack.
+// which is the commit the fence compares against at Ack.
 type DeltaSyncBaseline struct {
 	// ActiveCommitSHA is the active generation's source commit; empty when
 	// the scope has no active generation. A delta records it as its

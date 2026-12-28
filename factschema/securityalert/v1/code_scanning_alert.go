@@ -131,7 +131,7 @@ type CodeScanningAlert struct {
 	FixedAt *string `json:"fixed_at,omitempty"`
 
 	// SourceFreshness is the collector's freshness classification for the
-	// alert's coverage ("active", "partial", ...). Optional.
+	// alert's coverage ("active", "partial",...). Optional.
 	SourceFreshness *string `json:"source_freshness,omitempty"`
 
 	// CollectionCoverageState is the collector's coverage-completeness state
@@ -146,7 +146,7 @@ type CodeScanningAlert struct {
 	CollectionPagesFetched *int64 `json:"collection_pages_fetched,omitempty"`
 
 	// CollectionStateFilter is the provider alert state filter the collector
-	// requested ("all", "open", ...). Optional.
+	// requested ("all", "open",...). Optional.
 	CollectionStateFilter *string `json:"collection_state_filter,omitempty"`
 
 	// CollectionIncompleteReasons lists why coverage was incomplete. Optional.

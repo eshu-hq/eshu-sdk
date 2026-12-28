@@ -52,7 +52,7 @@ func LoadProviderSchema(schemaPath string) (*ProviderSchemaInfo, error) {
 }
 
 // LoadProviderSchemaFromFS is LoadProviderSchema over an fs.FS, such as
-// EmbeddedSchemasFS(). A nil fsys is an error.
+// EmbeddedSchemasFS. A nil fsys is an error.
 func LoadProviderSchemaFromFS(fsys fs.FS, name string) (*ProviderSchemaInfo, error) {
 	if fsys == nil {
 		return nil, fmt.Errorf("open schema %q: nil filesystem", name)

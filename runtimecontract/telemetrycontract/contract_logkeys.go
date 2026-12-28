@@ -125,10 +125,10 @@ const (
 	// through completion) and on failure (the
 	// TTL that would have guarded the cycle — the claim itself may have
 	// errored before any lease was held — so operators pair a failure log
-	// with its error before inferring anything about expiry, #7047). The
+	// with its error before inferring anything about expiry). The
 	// repo-dependency contention log emits the local claim TTL while
 	// another owner holds the partition, and the lease-release-failure
 	// warning emits the TTL after which the lease expires server-side
-	// if the failed release left it held (#6747).
+	// if the failed release left it held.
 	LogKeyLeaseTTLSeconds = "lease_ttl_seconds"
 )

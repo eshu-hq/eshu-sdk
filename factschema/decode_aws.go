@@ -422,10 +422,10 @@ func encodeBlockDevices(devices []awsv1.BlockDevice) []map[string]any {
 // awsv1.SSMHostApplication struct for the "aws_ssm_host_application" fact
 // kind, dispatching on env.SchemaVersion major per Contract System v1 §3.2.
 // Callers receive either the decoded struct or a classified *DecodeError;
-// they must never substitute a zero-value struct on error. Issue eshu-hq/eshu#9556:
+// they must never substitute a zero-value struct on error.:
 // no reducer or query handler calls this yet — it exists so the checked-in
 // schema and fixture pack are honest against a real decode path ahead of the
-// consumers landing in sibling #9295 leaves.
+// consumers in sibling packages.
 func DecodeSSMHostApplication(env Envelope) (awsv1.SSMHostApplication, error) {
 	return decodeLatestMajor[awsv1.SSMHostApplication](FactKindSSMHostApplication, env)
 }
@@ -459,10 +459,10 @@ func EncodeSSMHostApplication(app awsv1.SSMHostApplication) (map[string]any, err
 // awsv1.SSMHostPlatform struct for the "aws_ssm_host_platform" fact kind,
 // dispatching on env.SchemaVersion major per Contract System v1 §3.2.
 // Callers receive either the decoded struct or a classified *DecodeError;
-// they must never substitute a zero-value struct on error. Issue eshu-hq/eshu#9556:
+// they must never substitute a zero-value struct on error.:
 // no reducer or query handler calls this yet — it exists so the checked-in
 // schema and fixture pack are honest against a real decode path ahead of the
-// consumers landing in sibling #9295 leaves.
+// consumers in sibling packages.
 func DecodeSSMHostPlatform(env Envelope) (awsv1.SSMHostPlatform, error) {
 	return decodeLatestMajor[awsv1.SSMHostPlatform](FactKindSSMHostPlatform, env)
 }

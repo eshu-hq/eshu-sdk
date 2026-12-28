@@ -3,7 +3,7 @@
 
 package status
 
-// StatusReadAdmissionContractVersion versions the #9669 D6
+// StatusReadAdmissionContractVersion versions the D6
 // admission-contract shape for the Status family reads the status
 // endpoints admit through Reader (ReadStatusSnapshot,
 // ReadStatusSnapshotFiltered). Canonical reads persist through explicit
@@ -25,9 +25,8 @@ const StatusReadAdmissionContractVersion = "v0"
 // implementing only this contract can serve status reads but cannot
 // acquire a write it did not bargain for through it.
 //
-// D-wave consumer: D6 (Status + SupplyChain reads, per the arbiter
-// D-wave ruling on #9669). The satellite records this pin in a
-// follow-up; a satellite PR consuming an unminted pin is invalid.
+// Consumer adoption records this pin explicitly for Status and SupplyChain
+// reads after parity verification.
 //
 // Scope, census Q196 (resolved in-lane): the D1 GovernanceAuditReadAdmission
 // pin does NOT cover the governance audit read on the Status path, and this
@@ -46,8 +45,8 @@ const StatusReadAdmissionContractVersion = "v0"
 // the compare handler admits only through the shared graph/content ports
 // (querycontract.GraphQuery plus service.EvidenceReader over the content
 // store), never through status.Reader. Pinning those shared ports here would
-// be a blanket pin, which the arbiter ruling forbids; a deliberate Compare
-// pin belongs to a later wave with arbiter review. Recorded, not covered.
+// be a blanket pin; a deliberate Compare pin belongs to a separate reviewed
+// contract version. Recorded, not covered.
 //
 // Also outside this pin: the index-status Neo4j repository counts, the
 // Retirements aggregate, the LiveActivity read model, and the narration

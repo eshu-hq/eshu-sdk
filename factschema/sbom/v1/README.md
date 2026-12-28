@@ -62,20 +62,20 @@ Field mutability encodes the contract, per Contract System v1 §3.1
 
 | Struct | Required identity fields | Why |
 | --- | --- | --- |
-| `Document` | `DocumentID` | Both collector document-envelope constructors always set it, and it is the reducer's sole index key for a document (`buildSBOMAttachmentIndex`). |
+| `Document` | `DocumentID` | Both collector document-envelope constructors always set it, and it is the reducer's sole index key for a document  (`buildSBOMAttachmentIndex`). |
 | `Component` | `DocumentID` | Always set by the collector; the reducer's join key from a component back to its document AND into the supply-chain impact index. |
-| `DependencyRelationship` | `DocumentID` | The reducer's join key from a dependency edge back to its document (`buildSBOMAttachmentIndex`, #5370). |
-| `ExternalReference` | `DocumentID` | The reducer's join key from an external reference back to its document (`buildSBOMAttachmentIndex`, #5370). |
-| `Warning` | none | Two collector paths emit this kind with two mutually-exclusive identity keys (`document_id` from the SBOM path, `statement_id` from the attestation path); neither can be required without dead-lettering half of this kind's real traffic. |
+| `DependencyRelationship` | `DocumentID` | The reducer's join key from a dependency edge back to its document  (`buildSBOMAttachmentIndex`). |
+| `ExternalReference` | `DocumentID` | The reducer's join key from an external reference back to its document  (`buildSBOMAttachmentIndex`). |
+| `Warning` | none | Two collector paths emit this kind with two mutually-exclusive identity keys  (`document_id` from the SBOM path, `statement_id` from the attestation path); neither can be required without dead-lettering half of this kind's real traffic. |
 | `Statement` | `StatementID` | The attestation collector always sets it, even on a parse-failure statement; it is the reducer's join key for verification/warning evidence. |
 | `SignatureVerification` | `StatementID` | The attestation collector always sets it; the reducer's primary join key, with `DocumentID` as an optional fallback. |
-| `SLSAProvenance` | `StatementID` | The SBOM runtime collector always sets it when it emits this kind; the reducer's join key back to the owning statement's attachment decision (`buildSBOMAttachmentIndex`, #5371). |
+| `SLSAProvenance` | `StatementID` | The SBOM runtime collector always sets it when it emits this kind; the reducer's join key back to the owning statement's attachment decision  (`buildSBOMAttachmentIndex`). |
 
 Missing a required identity field dead-letters as `input_invalid` rather than
 silently orphaning a component, warning, or verification result from its
 document/statement — this is the accuracy fix this package exists to add.
 
-## DSSE and Sigstore verification fields (eshu-sdk#110)
+## DSSE and Sigstore verification fields
 
 `SignatureVerification` adds optional `dsse_envelope_verified`,
 `verifier_identity`, `issuer`, `subject_alternative_name`, `rekor_log_index`,
@@ -96,8 +96,7 @@ envelope, so a flat struct with named fields covers the full payload.
 
 All eight fact kinds in this package now have both a collector emitter and a
 reducer decode/consume path — `DependencyRelationship` and `ExternalReference`
-were wired in #5370, and `SLSAProvenance` (the last typed-but-deferred kind)
-in #5371: the SBOM runtime collector
+were wired, and `SLSAProvenance` (the last typed-but-deferred kind): the SBOM runtime collector
 (`go/internal/collector/sbom/runtime/attestation.go`) emits it for a statement
 whose `predicateType` matches the closed SLSA provenance URI set, and
 `go/internal/reducer/sbom_attestation_attachment_index.go` decodes and joins
@@ -118,7 +117,7 @@ Regenerate after any struct change:
 
 ```bash
 cd factschema
-go generate ./...
+go generate./...
 ```
 
 `schema_gen_test.go`'s `TestSchemasHaveNoDrift` fails the build on drift. The

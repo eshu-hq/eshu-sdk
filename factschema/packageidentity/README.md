@@ -35,7 +35,7 @@ truth; reducers admit user-facing truth.
 - `EcosystemAliases` returns every spelling `NormalizeEcosystem` maps to the
   same canonical ecosystem. Both read one table (`ecosystem_aliases.go`), so a
   SQL prefilter bound from it admits exactly what the Go normalizer admits
-  (#9874: sources store raw slugs such as `go` and `gem`).
+  (sources store raw slugs such as `go` and `gem`).
 - `ManifestConsumptionKeys` turns one manifest dependency row into registry
   join keys. Every package manager but sbt goes through `ConsumptionKeys`
   unchanged; an sbt row joins the Maven artifact it publishes: `%` by its exact
@@ -53,10 +53,10 @@ truth; reducers admit user-facing truth.
   `group/artifact` or `group:artifact` name, because Maven and Gradle manifests
   store that coordinate while an advisory can name the package as a bare
   artifact, a slash Package URL path, or a package ID. It never feeds
-  `ConsumptionKeys`, so persisted join keys do not change (issue #9286).
+  `ConsumptionKeys`, so persisted join keys do not change.
 - `LowerASCII` is the only case fold package identity uses: it maps A-Z to
   a-z and keeps every other byte, so a non-ASCII letter such as U+0130 or the
-  Kelvin sign U+212A never folds onto an ASCII letter (#9584). It equals
+  Kelvin sign U+212A never folds onto an ASCII letter. It equals
   `strings.ToLower` on every ASCII input. `ContainsNonASCII` reports a name
   that holds any non-ASCII byte; the ingester counts those rows. Callers
   outside this package that require ASCII-only folding use `LowerASCII`
@@ -65,10 +65,10 @@ truth; reducers admit user-facing truth.
   `SwiftOSVSourceLocation` is the name the vulnerability planner sends OSV for
   a stored swift location: `host/path` with no scheme, credentials, port,
   query, fragment, trailing slash or `.git`, the host folded and the path case
-  kept, because OSV matches SwiftURL names byte for byte (#9804). A scheme-less
+  kept, because OSV matches SwiftURL names byte for byte. A scheme-less
   location or a dotless host such as `localhost` names no query.
   `SwiftRepositoryKey` is the ASCII-folded form of the same host/path that feed
-  names and stored locations compare on (#9777). Both call one parser, so the
+  names and stored locations compare on. Both call one parser, so the
   planner and the resolver cannot name a repository two ways. The OSV SwiftURL
   feed writes `github.com/apple/swift-nio`, a manifest writes a clone URL, and
   bare feed names have no key. The key drops `.git` in any case.
@@ -102,12 +102,12 @@ truth; reducers admit user-facing truth.
   not valid in a URL ([nuspec reference](https://learn.microsoft.com/en-us/nuget/reference/nuspec)).
   A non-ASCII name therefore keeps its non-ASCII letters in its keys and joins
   only an identically spelled advisory or registry record.
-- NuGet decision (#9594, confirmed 2026-11-06): keep ASCII-only, no
+- NuGet decision (confirmed 2026-11-06): keep ASCII-only, no
   per-ecosystem Unicode fold. NuGet.Client compares package IDs with
   `StringComparer.OrdinalIgnoreCase`
   ([`PackageIdentityComparer.cs` at `d4425db`](https://github.com/NuGet/NuGet.Client/blob/d4425db531b7bd34d4d7cb19a7e9c65fbcf4705b/src/NuGet.Core/NuGet.Packaging/Core/comparers/PackageIdentityComparer.cs#L70-L125):
   `Equals` (L84), `GetHashCode` (L99), `Compare` (L125)), and nuget.org
-  stores and serves packages under `id.ToLowerInvariant()`
+  stores and serves packages under `id.ToLowerInvariant`
   ([`FlatContainerPackagePathProvider.cs` at `0e80f87`](https://github.com/NuGet/NuGetGallery/blob/0e80f87628349207cdcaf55358491f8a6f1ca276/src/Catalog/FlatContainerPackagePathProvider.cs#L18-L34))
   while taking new IDs ASCII-only
   ([`PackageIdValidator.cs` at `2f271fb`](https://github.com/NuGet/NuGetGallery/blob/2f271fb8651906ecd841d0a658f9afc670e7021d/src/NuGetGallery.Core/Packaging/PackageIdValidator.cs#L13-L19):

@@ -43,15 +43,15 @@ type ConfigMapMetadata struct {
 	// Optional.
 	GroupVersionResource *string `json:"group_version_resource,omitempty"`
 
-	// DataKeys are the NAMES of the .data entries. Values are never
+	// DataKeys are the NAMES of the.data entries. Values are never
 	// collected. Optional.
 	DataKeys []string `json:"data_keys,omitempty"`
 
-	// BinaryDataKeys are the NAMES of the .binaryData entries. Values are
+	// BinaryDataKeys are the NAMES of the.binaryData entries. Values are
 	// never collected. Optional.
 	BinaryDataKeys []string `json:"binary_data_keys,omitempty"`
 
-	// Immutable is .immutable. Optional.
+	// Immutable is.immutable. Optional.
 	Immutable *bool `json:"immutable,omitempty"`
 
 	// Labels are the ConfigMap's labels. Optional.
@@ -98,11 +98,11 @@ type SecretMetadata struct {
 	// constrains it to those two values.
 	ObservationSource string `json:"observation_source" jsonschema:"enum=inferred_ref,enum=live_metadata"`
 
-	// SecretType is .type (for example "Opaque" or "kubernetes.io/tls").
+	// SecretType is.type (for example "Opaque" or "kubernetes.io/tls").
 	// Optional.
 	SecretType *string `json:"secret_type,omitempty"`
 
-	// DataKeys are the NAMES of the .data entries. Values are never read or
+	// DataKeys are the NAMES of the.data entries. Values are never read or
 	// emitted. Optional.
 	DataKeys []string `json:"data_keys,omitempty"`
 
@@ -110,7 +110,7 @@ type SecretMetadata struct {
 	// this Secret by name. Optional.
 	ReferencedByObjectIDs []string `json:"referenced_by_object_ids,omitempty"`
 
-	// Immutable is .immutable. Optional.
+	// Immutable is.immutable. Optional.
 	Immutable *bool `json:"immutable,omitempty"`
 
 	// Labels are the Secret's labels. Optional.

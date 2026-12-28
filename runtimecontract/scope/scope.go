@@ -51,8 +51,7 @@ const (
 	KindVaultCluster ScopeKind = "vault_cluster"
 	// KindRepositoryRef represents a non-default-branch repository snapshot scope
 	// isolated from canonical graph projection. Ref-scoped scopes carry identity
-	// repo_id@ref and their facts never reach the canonical graph (epic #5393,
-	// enabler #5417). The projector gate rejects this kind by default; it is only
+	// repo_id@ref and their facts never reach the canonical graph. The projector gate rejects this kind by default; it is only
 	// processed by ref-overlay consumers that explicitly opt in.
 	KindRepositoryRef ScopeKind = "repository_ref"
 )
@@ -62,7 +61,7 @@ const (
 // canonical repository id, and a ref scope appends "@<ref>". Every package
 // that builds or reads a git repository scope id names this constant, so one
 // edit cannot silently split how packages classify a repository scope
-// (#7879). recovery.GitRepositoryScopePrefix and (through it)
+// . recovery.GitRepositoryScopePrefix and (through it)
 // querycontract.GitRepositoryScopePrefix alias this constant.
 const GitRepositoryScopePrefix = "git-repository-scope:"
 
@@ -188,21 +187,21 @@ type ScopeGeneration struct {
 	// resync) rather than a full repository observation. The reconciliation sweep
 	// uses the most recent full (IsDelta=false) projected generation per scope to
 	// decide when a scope is overdue for a full re-observation that retracts any
-	// drift the delta path missed (epic #2340).
+	// drift the delta path missed.
 	IsDelta bool
 	// DeltaBaselineCommitSHA is the commit a delta generation's diff was taken
-	// from (#7319): the active generation's commit when the collector read its
+	// from: the active generation's commit when the collector read its
 	// baseline. The projector refuses the delta unless that is still the active
 	// commit. Set only when IsDelta is true; empty for full generations.
 	DeltaBaselineCommitSHA string
 	// DeltaUnionBaseCommitSHA is the commit of the newest activated full
-	// generation a delta's changed set was diffed from (#8780): the projector
+	// generation a delta's changed set was diffed from: the projector
 	// resolves the delta's union base at this commit, falling back to
 	// DeltaBaselineCommitSHA for a delta stored before the column existed.
 	// Set only when IsDelta is true; Validate rejects it on a full generation.
 	DeltaUnionBaseCommitSHA string
 	// ReconcileReason is the bounded reason a forced full reconciliation
-	// snapshot was taken (epic #2340, #7978), for example interval_elapsed or
+	// snapshot was taken, for example interval_elapsed or
 	// graph_dirty. Empty for an ordinary observation. It never changes
 	// FreshnessHint: when the reconciliation snapshot matches the active
 	// generation (same commit, same hint), the ingestion store re-projects that
@@ -210,20 +209,20 @@ type ScopeGeneration struct {
 	// generation payload as reconcile_reason.
 	ReconcileReason string
 	// DefaultBranchChanged marks a full observation taken because the remote
-	// default branch changed (#7678). The ingestion store always stores such a
+	// default branch changed. The ingestion store always stores such a
 	// generation, even when its hint and commit equal the active generation's,
 	// so the repository fact's default branch re-projects.
 	DefaultBranchChanged bool
 	// TrustedDeletion is the collector's explicit attestation that an empty
 	// or sharply shrunken successor is legitimate (for example a Jira
 	// target mid mass-resolve, set from explicit operator configuration).
-	// The ingestion store's successor-emptiness backstop (#7926) refuses to
+	// The ingestion store's successor-emptiness backstop refuses to
 	// replace a content-bearing generation with such a successor unless this
 	// is set, keeping the prior generation active. It defaults to false,
 	// is never persisted to scope_generations, and travels only in memory
 	// from the collector to the commit that evaluates it.
 	TrustedDeletion bool
-	// WriteOnce marks a generation of a write-once scope (#10037): the
+	// WriteOnce marks a generation of a write-once scope: the
 	// first committed generation is final, and the successor guard
 	// refuses any later generation while a pending or active prior
 	// exists, ahead of every other arm including TrustedDeletion. Like
@@ -234,20 +233,20 @@ type ScopeGeneration struct {
 	// under the next scope instead.
 	WriteOnce bool
 	// DeltaUnionBaseGenerationID names the base full generation a delta's
-	// projection input was overlaid on by the #7797 delta-base union. The
+	// projection input was overlaid on by the delta-base union. The
 	// projector sets it from the same fact load that built the overlay,
 	// just before Project, so the fact boundary accepts exactly the delta's
-	// own facts and that base's facts (#8779). It is never persisted or
+	// own facts and that base's facts. It is never persisted or
 	// serialized, is set only on a delta, and never names the generation
 	// itself; ValidateForScope rejects either misuse.
 	DeltaUnionBaseGenerationID string `json:"-"`
 	// DeltaUnionChained marks, for the build_projection stage log only, a
 	// delta whose union base is not its fence commit's generation: it was
-	// diffed over a prior delta in the chain (#8780). Set with
+	// diffed over a prior delta in the chain. Set with
 	// DeltaUnionBaseGenerationID from the same load; never persisted.
 	DeltaUnionChained bool `json:"-"`
 	// PreparseIdentity is the pre-parse identity of the snapshot this
-	// generation came from (#7978 follow-up, ruling a9-143): the content
+	// generation came from: the content
 	// version, commit, default branch, and configuration that determine its
 	// facts. The store keeps it on the generation so a later reconcile with an
 	// equal identity can skip the parse. Empty when unknown.
@@ -257,18 +256,18 @@ type ScopeGeneration struct {
 	// ruling a9-143.14). The facts of such a generation may differ from a later
 	// identical run, so the store records the drop in the payload instead of
 	// trusting the identity blindly: the identity stays (a persistent drop
-	// recurs identically, so the next equal snapshot may still skip, #8185),
+	// recurs identically, so the next equal snapshot may still skip),
 	// and the skip probe re-checks PreparseIdentityDroppedPaths first. A
 	// pointer keeps ScopeGeneration comparable; it is never persisted.
 	PreparseIdentityDropped *atomic.Bool `json:"-"`
 	// PreparseIdentityDroppedPaths accumulates the repository-relative paths
-	// the fact stream dropped (#8185). The store persists Sorted in the
+	// the fact stream dropped. The store persists Sorted in the
 	// generation payload next to the stream_dropped mark; the collector's
 	// skip probe reads them back through the active generation. A pointer
 	// keeps ScopeGeneration comparable; it is never persisted directly.
 	PreparseIdentityDroppedPaths *StreamDroppedPaths `json:"-"`
 	// SecurityAlertTargetSet is the repository set a security-alert target
-	// generation collected (#8838). The ingestion store persists it and its
+	// generation collected. The ingestion store persists it and its
 	// hash in the generation payload; it is the zero value for every other
 	// collector.
 	SecurityAlertTargetSet SecurityAlertTargetSet

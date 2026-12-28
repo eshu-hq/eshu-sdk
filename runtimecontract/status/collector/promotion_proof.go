@@ -85,7 +85,7 @@ type PromotionProof struct {
 	Health string
 	// ClaimDriven reports the catalog expectation for the family.
 	ClaimDriven bool
-	// ClaimState describes how the instance executes (claim_driven, direct, ...).
+	// ClaimState describes how the instance executes (claim_driven, direct,...).
 	ClaimState string
 	// SourceScope is the static scope kind the family collects against.
 	SourceScope string
@@ -93,7 +93,7 @@ type PromotionProof struct {
 	// must not be promoted to implemented on the strength of that evidence alone.
 	FixtureOnly bool
 	// EvidenceSources lists which evidence streams were observed (source_facts,
-	// reducer_facts, workflow_coordinator, ...).
+	// reducer_facts, workflow_coordinator,...).
 	EvidenceSources []string
 	// SourceSystems lists bounded, non-sensitive source-system names.
 	SourceSystems []string
@@ -106,7 +106,7 @@ type PromotionProof struct {
 	LastFailureOperation string
 	LastFailureAt        time.Time
 	// AcknowledgedFailure is the operator-acknowledged terminal failure of the
-	// instance (#8830), or nil. It is a partial-state blocker, not a failure:
+	// instance, or nil. It is a partial-state blocker, not a failure:
 	// the failure is real and still happening, so the proof never reads
 	// implemented.
 	AcknowledgedFailure *AcknowledgedFailure
@@ -118,7 +118,7 @@ type PromotionProof struct {
 	Blockers []string
 	// RetiredDisabledInstances lists disabled or deactivated sibling instances
 	// of the same collector family that coexist with at least one active
-	// instance (#12218). They are non-blocking historical metadata and never
+	// instance. They are non-blocking historical metadata and never
 	// override an active family's PromotionState.
 	RetiredDisabledInstances []RetiredInstance
 	DeniedServices           []string
@@ -337,11 +337,11 @@ func derivePromotionState(
 	case row.Health == "degraded":
 		return PromotionFailed, []string{degradedBlocker(row)}
 	case row.AcknowledgedFailure != nil:
-		// An operator acknowledged the failure (#8830). It is still happening,
+		// An operator acknowledged the failure. It is still happening,
 		// so the proof is partial with the failure named, never implemented.
 		return PromotionPartial, []string{acknowledgedFailureDetail(row.AcknowledgedFailure.FailureClass, row.AcknowledgedFailure.FailureOperation)}
 	case row.Health == "stale":
-		// An aged-out vulnerability source (#9477): the run completed, but its
+		// An aged-out vulnerability source: the run completed, but its
 		// last success is outside the source freshness window. It reads stale,
 		// like old evidence, so the operator is told to re-run the collector.
 		return PromotionStale, []string{staleSourceBlocker}

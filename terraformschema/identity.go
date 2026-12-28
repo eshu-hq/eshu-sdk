@@ -35,7 +35,7 @@ var identityKeyPatterns = []string{
 }
 
 // InferIdentityKeys picks the stable identity attributes of a resource. The
-// first preferred name (name, function_name, bucket, ...) that is a string
+// first preferred name (name, function_name, bucket,...) that is a string
 // attribute wins alone; otherwise every string attribute ending in "_name" or
 // "_identifier" is returned, sorted. Attributes that are sensitive or
 // write-only, or that contain such attributes, are never identity keys. The

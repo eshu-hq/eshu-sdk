@@ -54,7 +54,7 @@ type Summary struct {
 	// LiveSelectorCount is how many live rows the scope has, one per
 	// selector.
 	LiveSelectorCount int
-	// Classification is the upstream probe verdict (#8454) of the deciding
+	// Classification is the upstream probe verdict of the deciding
 	// not_listed row, set by WithUpstream. Empty unless Reason is not_listed
 	// and a probe reported.
 	Classification UpstreamClassification

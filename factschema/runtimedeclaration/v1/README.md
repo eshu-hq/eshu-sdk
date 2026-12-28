@@ -16,7 +16,7 @@ One fact kind decodes through this package today:
 
 | Fact kind | Struct | Decode function | Read by |
 | --- | --- | --- | --- |
-| `runtime_declaration.version` | `Version` | `factschema.DecodeRuntimeDeclarationVersion` | Nothing yet: the reducer projection is #8816 and the query tool is #8817 |
+| `runtime_declaration.version` | `Version` | `factschema.DecodeRuntimeDeclarationVersion` | Nothing yet: reducer projection and query tool are planned follow-ups |
 
 `Version` models one runtime version a repository declares in one file. The
 Eshu core git collector emits it from the version-pin files (`.nvmrc`,
@@ -75,7 +75,7 @@ Any field change here is a payload-schema change.
 
 ```bash
 cd factschema
-go generate ./...
+go generate./...
 cp schema/runtime_declaration.version.v1.schema.json fixturepack/schema/
 ```
 
@@ -91,4 +91,3 @@ None. This package has no runtime, network, queue, graph or telemetry path.
 - `https://github.com/eshu-hq/eshu/blob/eb62fa3056/docs/internal/design/contract-system-v1.md` — §3.1 module layout, §3.2
   decode seam, §5 versioning.
 - Parent module `README.md` (`factschema/README.md`).
-- Issues #8815 and #8807.

@@ -32,7 +32,7 @@ They are the deep detail behind the summaries above.
 | [Conformance grants](conformance-grants.md) | How trusted core fact context lets conformance checks cover reserved fact kinds |
 | [Identity migration](identity-migration.md) | Where `StableID` came from in core and how it landed in `factschema/identity` |
 | [Contracttest migration](contracttest-migration.md) | How the generic contract helpers moved into `factschema/contracttest` |
-| [Migration evidence](sdk-migration-evidence.md) and [evidence notes](evidence) | Recorded comparisons and consumer proofs for historical candidates |
+| [Migration evidence](sdk-migration-evidence.md) | Recorded schema comparisons and baseline proofs for module extraction |
 | [Provenance](provenance.md) | Which Eshu commit this code came from, file by file |
 | [Release checklist](release.md) | How a tag gets cut and proved in CI |
 

@@ -29,14 +29,14 @@ type NetworkPolicy struct {
 	// Optional.
 	GroupVersionResource *string `json:"group_version_resource,omitempty"`
 
-	// PodSelector is .spec.podSelector.matchLabels. Optional. An empty
+	// PodSelector is.spec.podSelector.matchLabels. Optional. An empty
 	// selector (podSelector: {}, which in Kubernetes selects every pod in the
 	// namespace) and an unobserved selector both encode as an absent key and
 	// decode to nil, and matchExpressions are not carried. Readers must not
 	// infer "selects all pods" or "selects none" from a nil PodSelector.
 	PodSelector map[string]string `json:"pod_selector,omitempty"`
 
-	// PolicyTypes are .spec.policyTypes (Ingress, Egress). Optional.
+	// PolicyTypes are.spec.policyTypes (Ingress, Egress). Optional.
 	PolicyTypes []string `json:"policy_types,omitempty"`
 
 	// IngressRuleCount is len(.spec.ingress). Optional.
@@ -77,26 +77,26 @@ type HPA struct {
 	// Optional.
 	GroupVersionResource *string `json:"group_version_resource,omitempty"`
 
-	// ScaleTargetKind is .spec.scaleTargetRef.kind (for example Deployment).
+	// ScaleTargetKind is.spec.scaleTargetRef.kind (for example Deployment).
 	// Optional.
 	ScaleTargetKind *string `json:"scale_target_kind,omitempty"`
 
-	// ScaleTargetName is .spec.scaleTargetRef.name. Optional.
+	// ScaleTargetName is.spec.scaleTargetRef.name. Optional.
 	ScaleTargetName *string `json:"scale_target_name,omitempty"`
 
-	// ScaleTargetAPIVersion is .spec.scaleTargetRef.apiVersion. Optional.
+	// ScaleTargetAPIVersion is.spec.scaleTargetRef.apiVersion. Optional.
 	ScaleTargetAPIVersion *string `json:"scale_target_api_version,omitempty"`
 
-	// MinReplicas is .spec.minReplicas. Optional.
+	// MinReplicas is.spec.minReplicas. Optional.
 	MinReplicas *int32 `json:"min_replicas,omitempty"`
 
-	// MaxReplicas is .spec.maxReplicas. Optional.
+	// MaxReplicas is.spec.maxReplicas. Optional.
 	MaxReplicas *int32 `json:"max_replicas,omitempty"`
 
-	// CurrentReplicas is .status.currentReplicas. Optional.
+	// CurrentReplicas is.status.currentReplicas. Optional.
 	CurrentReplicas *int32 `json:"current_replicas,omitempty"`
 
-	// DesiredReplicas is .status.desiredReplicas. Optional.
+	// DesiredReplicas is.status.desiredReplicas. Optional.
 	DesiredReplicas *int32 `json:"desired_replicas,omitempty"`
 
 	// Labels are the autoscaler's labels. Optional.
@@ -132,28 +132,28 @@ type PDB struct {
 	// Optional.
 	GroupVersionResource *string `json:"group_version_resource,omitempty"`
 
-	// Selector is .spec.selector.matchLabels. Optional. An empty selector
+	// Selector is.spec.selector.matchLabels. Optional. An empty selector
 	// (which policy/v1 treats as selecting every pod in the namespace) and an
 	// unobserved selector both decode to nil, and matchExpressions are not
 	// carried, so readers must not infer pod coverage from a nil Selector.
 	Selector map[string]string `json:"selector,omitempty"`
 
-	// MinAvailable is .spec.minAvailable as a string. Optional.
+	// MinAvailable is.spec.minAvailable as a string. Optional.
 	MinAvailable *string `json:"min_available,omitempty"`
 
-	// MaxUnavailable is .spec.maxUnavailable as a string. Optional.
+	// MaxUnavailable is.spec.maxUnavailable as a string. Optional.
 	MaxUnavailable *string `json:"max_unavailable,omitempty"`
 
-	// CurrentHealthy is .status.currentHealthy. Optional.
+	// CurrentHealthy is.status.currentHealthy. Optional.
 	CurrentHealthy *int32 `json:"current_healthy,omitempty"`
 
-	// DesiredHealthy is .status.desiredHealthy. Optional.
+	// DesiredHealthy is.status.desiredHealthy. Optional.
 	DesiredHealthy *int32 `json:"desired_healthy,omitempty"`
 
-	// DisruptionsAllowed is .status.disruptionsAllowed. Optional.
+	// DisruptionsAllowed is.status.disruptionsAllowed. Optional.
 	DisruptionsAllowed *int32 `json:"disruptions_allowed,omitempty"`
 
-	// ExpectedPods is .status.expectedPods. Optional.
+	// ExpectedPods is.status.expectedPods. Optional.
 	ExpectedPods *int32 `json:"expected_pods,omitempty"`
 
 	// Labels are the budget's labels. Optional.

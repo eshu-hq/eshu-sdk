@@ -46,7 +46,7 @@ These secrets_iam fact kinds decode through this package:
 
 The secrets_iam family keeps one historical split: `aws_iam_principal` uses
 `iam/v1.Principal`, while the other AWS IAM source-detail structs live here.
-W2c (#4796) owns the loader-side second-decode path for consumers that still
+W2c owns the loader-side second-decode path for consumers that still
 read raw JSONB; this package only defines the typed payload contract and the
 parent `factschema` decode/encode seam.
 
@@ -129,7 +129,7 @@ the whole `VaultACLPolicy` decode.
 
 ## Vault plaintext structural fields
 
-eshu-hq/eshu-sdk#111 adds optional plaintext structural fields to every Vault
+Optional plaintext structural fields are declared to every Vault
 kind and adds `vault_identity_group` at schema `1.0.0`. The existing
 fingerprint and join-key fields keep their required or optional status, so a
 producer that emits only fingerprints decodes unchanged.
@@ -177,7 +177,7 @@ Regenerate after any struct change:
 
 ```bash
 cd factschema
-go generate ./...
+go generate./...
 cp schema/<changed-kind>.v1.schema.json fixturepack/schema/
 ```
 

@@ -3,16 +3,14 @@
 
 package v1
 
-// This file types three more closed-shape parsed_file_data inner keys
-// (Contract System v1 §7 incremental migration, issue #5445 slice 1),
-// following the exact pattern parsed_file_data.go established for the #4750
-// S1 batch: name what a consumer reads, pass every other producer field
+// This file types three more closed-shape parsed_file_data inner keys (Contract System v1 §7 incremental migration),
+// following the exact pattern parsed_file_data.go established for the S1 batch: name what a consumer reads, pass every other producer field
 // through untyped via Attributes, and leave File.ParsedFileData itself an
 // open map[string]any so the wire schema stays byte-identical.
 //
 // terraform_modules and terragrunt_dependencies have TWO producers each on
 // different code paths of go/internal/parser/hcl/parser.go: the "module"
-// HCL block handler (parseTerraformBlocks, non-terragrunt .tf files) and the
+// HCL block handler (parseTerraformBlocks, non-terragrunt.tf files) and the
 // terragrunt-only helpers (parseTerragruntModuleSources,
 // parseTerragruntDependencies, terragrunt.hcl files only). The two producers
 // for terraform_modules write different field sets (the module-block row
@@ -25,7 +23,7 @@ package v1
 // TerraformModule is the typed view of one entry in a parsed_file_data
 // "terraform_modules" inner slice: a Terraform `module` block
 // (go/internal/parser/hcl/parser.go parseTerraformBlocks) or a Terragrunt
-// `terraform { source = ... }` block (parseTerragruntModuleSources). Only
+// `terraform { source =... }` block (parseTerragruntModuleSources). Only
 // Name and Source are named -- the two fields
 // discoverStructuredTerraformEvidence (go/internal/relationships/
 // terraform_evidence.go) reads to resolve a module source reference to a
@@ -41,7 +39,7 @@ type TerraformModule struct {
 	Name string `json:"name,omitempty"`
 	// Source is the module's declared source expression: a registry
 	// reference, a relative path, a git/https URL, or a Terragrunt
-	// HCL-function expression (get_repo_root(), path.module, ...) that
+	// HCL-function expression (get_repo_root, path.module,...) that
 	// normalizeTerraformEvidencePathExpression resolves further.
 	Source string `json:"source,omitempty"`
 	// Attributes carries every producer field with no named struct field

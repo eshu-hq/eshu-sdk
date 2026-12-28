@@ -251,7 +251,7 @@ type ObservedPagerDutyIntegration struct {
 //     bug this field-shape fix corrects. The reducer's coverage-warning mapper
 //     already tolerates a blank resource_class.
 //   - Provider and ProviderObjectID: live emitter only.
-//   - The state-locator fields (TerraformStateAddress, ResourceType, ...):
+//   - The state-locator fields (TerraformStateAddress, ResourceType,...):
 //     Terraform-state emitter only.
 //
 // The reducer reads Reason, SourceClass, SourceKind, and ResourceClass through

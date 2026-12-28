@@ -3,7 +3,7 @@
 
 package factschema
 
-// Additional observability v1 fact-kind identifiers (eshu-hq/eshu-sdk#109).
+// Additional observability v1 fact-kind identifiers.
 // Split into its own file because fact_kinds.go is near the 500-line file cap.
 const (
 	// FactKindObservabilityContactPoint is the "observability.contact_point"

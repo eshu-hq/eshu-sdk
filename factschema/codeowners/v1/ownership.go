@@ -5,7 +5,7 @@ package v1
 
 // Ownership is the schema-version-1 typed payload for the
 // "codeowners.ownership" fact kind (Contract System v1 §3.1,
-// docs/internal/design/contract-system-v1.md, issue #5419).
+// docs/internal/design/contract-system-v1.md).
 //
 // One Ownership fact is a single CODEOWNERS pattern-to-owners mapping: one
 // line of a repository's CODEOWNERS file. RepoID, SourcePath, Pattern, and

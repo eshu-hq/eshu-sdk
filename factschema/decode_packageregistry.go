@@ -81,7 +81,7 @@ func EncodePackageRegistrySourceHint(hint packageregistryv1.SourceHint) (map[str
 // DecodePackageRegistryPackageArtifact decodes env.Payload into the latest
 // packageregistryv1.PackageArtifact struct for the
 // "package_registry.package_artifact" fact kind. Consumed by the projector's
-// #5458 canonical extractor (packageRegistryArtifactRow in
+// canonical extractor (packageRegistryArtifactRow in
 // go/internal/projector/canonical/package_registry_artifact.go). A payload
 // missing a required identity field (package_id, version_id, artifact_key)
 // dead-letters as input_invalid.
@@ -94,8 +94,7 @@ func EncodePackageRegistrySourceHint(hint packageregistryv1.SourceHint) (map[str
 // (packageRegistryHashPairs in
 // go/internal/storage/cypher/package/registry/artifact_writer.go) and a colon
 // would make that split ambiguous. That silently narrowed the public v1
-// contract without a major version bump or compatibility shim (#5820 P2
-// review finding): the same schema version had always decoded these
+// contract without a major version bump or compatibility shim: the same schema version had always decoded these
 // payloads. The writer now escapes both the algorithm and digest instead
 // (packageRegistryEscapeHashSegment/packageRegistrySplitHashPair), so every
 // payload valid under v1 decodes here, and unambiguity is enforced at the one
@@ -131,10 +130,10 @@ func EncodePackageRegistryVulnerabilityHint(hint packageregistryv1.Vulnerability
 // DecodePackageRegistryRegistryEvent decodes env.Payload into the latest
 // packageregistryv1.RegistryEvent struct for the
 // "package_registry.registry_event" fact kind. Consumed by the projector's
-// #5458 canonical extractor (packageRegistryEventRow in
+// canonical extractor (packageRegistryEventRow in
 // go/internal/projector/canonical/package_registry_event.go), which projects
 // it onto a RegistryEvent node -- the per-version publish/yank/unyank/
-// deprecate/delete/unlist lifecycle timeline the epic names. A payload
+// deprecate/delete/unlist lifecycle timeline. A payload
 // missing a required field (event_key, event_type) dead-letters as
 // input_invalid; package_id/version_id are schema-optional (a registry-wide
 // event may report neither), so an absent value there is a valid decode the

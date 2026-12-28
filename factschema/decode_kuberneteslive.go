@@ -127,7 +127,7 @@ func DecodeKubernetesLiveNamespace(env Envelope) (kuberneteslivev1.Namespace, er
 // EncodeKubernetesLiveNamespace marshals a kuberneteslivev1.Namespace into
 // the map[string]any payload shape an Envelope carries. It is the inverse of
 // DecodeKubernetesLiveNamespace for schema-version-1 payloads. Annotations is
-// reserved for #5444 and is expected to be nil today; when set, it encodes
+// reserved and is expected to be nil today; when set, it encodes
 // like Labels for forward compatibility.
 func EncodeKubernetesLiveNamespace(namespace kuberneteslivev1.Namespace) (map[string]any, error) {
 	payload := map[string]any{

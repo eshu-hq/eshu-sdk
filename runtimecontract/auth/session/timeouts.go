@@ -13,7 +13,7 @@ import (
 )
 
 // ResolveSessionTimeouts resolves the idle/absolute session timeout for one
-// tenant (issue #4968, epic #4962), preferring a per-tenant SignInPolicy
+// tenant, preferring a per-tenant SignInPolicy
 // override and falling back to the caller-supplied process-wide defaults
 // (DefaultBrowserSessionIdleTimeout/AbsoluteTimeout, or a handler's
 // explicitly configured override) when no policy store is wired, the
@@ -26,7 +26,7 @@ import (
 // package query's requireSSODecision uses for the require_sso gate.
 //
 // Moved from root package query's session_timeout_policy.go
-// (resolveSessionTimeouts, #6642) so a handler-family subpackage can resolve
+// (resolveSessionTimeouts) so a handler-family subpackage can resolve
 // session timeouts without importing root.
 func ResolveSessionTimeouts(
 	ctx context.Context,

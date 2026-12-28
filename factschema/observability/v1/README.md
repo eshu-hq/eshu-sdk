@@ -93,7 +93,7 @@ domains) consume the decoded structs but live outside this module.
 
 ## Regeneration
 
-After changing any payload struct's fields, run `go generate ./...` from the
+After changing any payload struct's fields, run `go generate./...` from the
 module root (`factschema`) and commit the regenerated schema under
 `../../schema/`, refresh the embedded fixture-pack copy under
 `../../fixturepack/schema/`, and update the fixture-pack payload examples under

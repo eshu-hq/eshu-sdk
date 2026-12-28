@@ -104,7 +104,7 @@ func SplitFacts(facts []Fact, maxPageBytes int64) ([][]Fact, error) {
 	// facts retains len(facts) slots per page across the stream, which at
 	// first-scan scale (tens of thousands of facts over tens of pages)
 	// holds hundreds of megabytes of empty slots on the worker the paging
-	// contract exists to protect (eshu-hq/eshu#9635).
+	// contract exists to protect.
 	var current []Fact
 	var currentBytes int64
 	flush := func() {

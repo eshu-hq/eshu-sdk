@@ -24,7 +24,7 @@ See `doc.go` for the godoc contract.
   four enums are closed there.
 - `NormalizeStoredEvent` does the same for a row read back from storage, but
   keeps an enum value this build does not know when it is a bounded lowercase
-  token (#6574).
+  token.
 - `UnknownEnums` names the enum fields of a stored event whose values this
   build does not know and are bounded lowercase tokens, so the store can log
   them once per page; a value of any other shape is never reported.
@@ -64,14 +64,13 @@ metrics, spans, and structured logs.
   every constant has, and rejects anything else; hash, token, reason-code, and
   `occurred_at` guards run unchanged, and the actor-identity rule applies only
   to a class this build knows. The reason is rolling upgrades: a release that
-  adds a class has newer pods writing rows older pods must still list. Before
-  #6574 the Postgres scanner used the write-path validator and an old pod
+  adds a class has newer pods writing rows older pods must still list. previously the Postgres scanner used the write-path validator and an old pod
   answered the audit-list page with 500 until the rollout finished.
 - `actor_class` is closed on write too. `scoped_token` is a scoped-token or
   OIDC-bearer caller and `browser_session` is a cookie-authenticated dashboard
-  session (#6459); both need an `ActorIDHash` or `ServicePrincipalID`, and an
+  session; both need an `ActorIDHash` or `ServicePrincipalID`, and an
   emitter that has neither records `anonymous` instead. One credential maps
-  to one class on every event (#6566): `actorClassForAuth` in
+  to one class on every event: `actorClassForAuth` in
   `internal/query/auth_audit.go` is the single mapping behind route denials,
   allowed reads, identity mutations, and admin recovery actions. `operator`
   is identity-bearing too and is reserved for a human asserting an identity
@@ -80,8 +79,7 @@ metrics, spans, and structured logs.
   `operator`, so the two populations stay apart when an operator filters by
   class. A request that carries no credential in the open posture (auth
   enforcement not configured) is `anonymous` on recovery actions, where it
-  was `shared_token` with the synthetic identity before #6566. Rows written
-  before #6566 still carry `operator` (identity mutations) or `shared_token`
+  was `shared_token` with the synthetic identity previously. Rows written previously still carry `operator` (identity mutations) or `shared_token`
   (recovery actions by a cookie session or by an open-posture request) and
   are not rewritten; a filter by class that spans that window includes both.
 - `reason_code` is a bounded enum an operator filters and groups by, so the
@@ -105,6 +103,5 @@ metrics, spans, and structured logs.
 
 ## Related docs
 
-- #1900
 - `docs/public/operate/hosted-governance.md`
 - `docs/public/reference/http-api/status-admin.md`

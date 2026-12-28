@@ -2,7 +2,7 @@
 // Copyright (c) 2025-2026 eshu-hq
 
 // Package codeprovenance holds the closed resolution-provenance vocabulary for
-// code relationship edges defined by ADR #2222.
+// code relationship edges.
 //
 // The package is the single source of truth for how a CALLS, REFERENCES,
 // INHERITS, IMPLEMENTS, OVERRIDES, ALIASES, INSTANTIATES, or USES_METACLASS
@@ -17,6 +17,6 @@
 // branch that produced an already-admitted edge. It never gates edge creation,
 // changes which edges are written, or promotes a heuristic score to canonical
 // truth. The vocabulary is closed; adding a resolver branch requires extending
-// the Method constants, the confidence table, and the accuracy goldens (#2226)
+// the Method constants, the confidence table, and the accuracy goldens
 // together.
 package codeprovenance

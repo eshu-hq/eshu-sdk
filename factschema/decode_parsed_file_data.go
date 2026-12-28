@@ -10,7 +10,7 @@ import (
 )
 
 // This file holds the typed accessors for the closed-shape, single-producer
-// inner keys of a File fact's parsed_file_data map (issue #4750 S1). Each
+// inner keys of a File fact's parsed_file_data map ( S1). Each
 // accessor decodes ONE inner key on demand from the open ParsedFileData
 // map[string]any that DecodeCodegraphFile returns, leaving the container
 // untyped so the wire schema for parsed_file_data stays byte-identical (no
@@ -82,7 +82,7 @@ func DecodeParsedFileDataSCIPFunctionCalls(parsedFileData map[string]any) ([]cod
 // DecodeParsedFileDataDockerfileStages decodes the "dockerfile_stages" inner
 // slice of a parsed_file_data map into a typed []codegraphv1.DockerfileStage.
 // An absent key decodes to a nil slice with no error. The optional runtime
-// fields (platform, workdir, ...) survive in each stage's open Attributes
+// fields (platform, workdir,...) survive in each stage's open Attributes
 // pass-through.
 func DecodeParsedFileDataDockerfileStages(parsedFileData map[string]any) ([]codegraphv1.DockerfileStage, error) {
 	raw, present := parsedFileData["dockerfile_stages"]
@@ -135,7 +135,7 @@ func DecodeParsedFileDataImageOverrides(parsedFileData map[string]any) ([]codegr
 // parsed_file_data map into a []string, tolerating both the []string the groovy
 // producer emits and the []any a Postgres JSONB round trip yields. An absent or
 // non-slice value decodes to nil, matching the reducer's sliceValue read (which
-// only tests len() > 0).
+// only tests len > 0).
 func DecodeParsedFileDataPipelineCalls(parsedFileData map[string]any) []string {
 	return decodeParsedFileDataStringSlice(parsedFileData, "pipeline_calls")
 }
