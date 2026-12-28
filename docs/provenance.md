@@ -140,3 +140,21 @@ resolved lock files. Dependency closure: standard library only
 | `go/internal/terraformschema/schemas/<provider>-<version>.json.gz` (21 files) | `terraformschema/schemas/<namespace>.<type>.v<major>.json.gz` | Slimmed (descriptions, optionality, provider config, functions, ephemeral and identity schemas dropped); version moved from the file name to `index.json` |
 | `scripts/generate_terraform_provider_schema.sh`, `scripts/package_terraform_schemas.sh`, `terraform_providers/<provider>/versions.tf`, `.github/workflows/refresh-terraform-schemas.yml` | same paths under this repo (`terraform_providers/` moved into `terraformschema/` and keyed by bundle id) | Packaging no longer deletes other versions, checks the lock-file major and provider key, and upserts `index.json`; provider blocks removed from pins |
 | new | `terraformschema/source.go`, `version.go`, `registry.go`, `resolve.go`, `query.go`, `internal/bundle/`, `cmd/slimschema/` | Multi-major registry and resolver, provider-source and major-version parsing, bundle codec and packaging CLI |
+
+## Workflowv1 promotion (ADR-0005)
+
+Promoted from `github.com/eshu-hq/eshu-workflow` `origin/main` commit
+`7ee248ba2cfc50c67ac5d53e5a0975f2afdb5c0e` (`workflowv1/`) so both Eshu core
+and `eshu-workflow` depend on the standalone SDK contract module instead of
+core importing `eshu-workflow`. Every exported type, constant, JSON wire tag,
+route path, closed/open enum check, validator, pacing/fairness algorithm, and
+unit test is ported verbatim. Dependency closure: standard library only,
+`CGO_ENABLED=0` (`boundary_test.go`, `depguard_test.go`,
+`scripts/ci/check-workflowv1-deps.sh`).
+
+| Source (`eshu-workflow` at `7ee248ba2c`) | Destination | Permitted source transformation |
+| --- | --- | --- |
+| `workflowv1/{claim,commit,control,defaults,errors,fairness,http,identities,pacing,quota,read,report,types,validate,version}.go` | `workflowv1/` (same filenames) | Byte-identical verbatim port |
+| `workflowv1/*_test.go` (19 test files, including `boundary_test.go`) | `workflowv1/` (same filenames) | Byte-identical verbatim port |
+| `workflowv1/doc.go` | `workflowv1/doc.go` | Expanded package comment naming all four route planes (`claim`, `control`, `report`, `read`) and the SDK stdlib-only dependency guard |
+| new | `workflowv1/{go.mod,.golangci.yml,README.md,CHANGELOG.md,depguard_test.go,example_test.go}`, `scripts/ci/{check-workflowv1-deps.sh,test-workflowv1-depguard.sh}` | Standalone module metadata, lint configuration, runnable GoDoc example, and seeded RED/GREEN dependency guard |

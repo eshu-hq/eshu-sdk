@@ -17,7 +17,7 @@ flowchart LR
     C["Collector programs<br/>(separate repos)"] -->|"facts, using<br/>collector + factschema"| R["Eshu core reducer"]
     R --> G["Graph and API<br/>(runtimecontract + apicontract)"]
     G -->|"answers, decoded with<br/>wirecontract + apicontract"| CLI["Thin command-line clients"]
-    SDK["eshu-sdk (this repo):<br/>apicontract · collector · factschema · parsercontract · runtimecontract · terraformschema · wirecontract"] -.->|"shared types only"| C
+    SDK["eshu-sdk (this repo):<br/>apicontract · collector · factschema · parsercontract · runtimecontract · terraformschema · wirecontract · workflowv1"] -.->|"shared types only"| C
     SDK -.-> R
     SDK -.-> G
     SDK -.-> CLI
@@ -48,16 +48,20 @@ flowchart TB
         R["runtimecontract<br/>truth, scope, status, telemetry, exactdeadcode"]
         T["terraformschema<br/>embedded provider schema bundles, multi-major resolver"]
         W["wirecontract (+ deprecated apicontract)<br/>API envelopes, httpwire, codegraph, env registry"]
+        WF1["workflowv1<br/>workflow.v1 routes, claims, pacing, fairness"]
     end
     subgraph core["Eshu core"]
         HOST["extension host"]
         RED["reducer"]
         API["API / MCP surface"]
     end
+    WF["eshu-workflow<br/>(claim-plane + coordinator)"]
     CLI["Thin client or CLI"]
     CH --> C
     CH --> F
     HOST --> C
+    HOST --> WF1
+    WF --> WF1
     RED --> F
     RED --> P
     RED --> T
@@ -70,7 +74,8 @@ flowchart TB
 Text version: Collector handler code imports `collector` (including its
 `command`, `transport`, `entrypoints`, `marker`, `paging`, `scopecursor`,
 `stream`, and `conformance` subpackages) and `factschema`. In core, the
-extension host imports `collector` and the reducer imports `factschema`,
+extension host imports `collector` and `workflowv1` (shared with
+`eshu-workflow`), and the reducer imports `factschema`,
 `parsercontract`, and `terraformschema` (which the Terraform-state collector
 also imports for provider schemas). The API/MCP surface uses `runtimecontract`
 and pins its wire shapes to `wirecontract` (which replaces deprecated

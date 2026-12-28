@@ -11,6 +11,7 @@
 | `github.com/eshu-hq/eshu-sdk/runtimecontract` | You're building a standalone Eshu API/query server and need the shared runtime contracts (truth, scope, status, telemetry names, graph read-side leaf) without any parser, collector, or reducer code | `runtimecontract/truth`, `runtimecontract/scope` |
 | `github.com/eshu-hq/eshu-sdk/terraformschema` | You need Terraform provider schemas without Eshu core: which resource and data-source types a provider major defines, their attributes, which are sensitive or write-only, and inferred identity keys, from embedded multi-major bundles | `terraformschema` |
 | `github.com/eshu-hq/eshu-sdk/wirecontract` | You're building a thin client that decodes Eshu API answers and needs the envelopes, query profiles, freshness values, the MCP tool-definition shape, or the client env registry | `wirecontract` |
+| `github.com/eshu-hq/eshu-sdk/workflowv1` | You're building `eshu-workflow` (`claim-plane`, `workflow-coordinator`), Eshu core, or a `workflow.v1` client and need the 21-route table, claim/control/report/read DTOs, closed status enums, validators, coded error envelopes, pacing decisions, or family fairness scheduler | `workflowv1` |
 
 Each module has its own README with the full surface:
 [apicontract](../../apicontract/README.md),
@@ -18,8 +19,9 @@ Each module has its own README with the full surface:
 [factschema](../../factschema/README.md),
 [parsercontract](../../parsercontract/README.md),
 [runtimecontract](../../runtimecontract/README.md),
-[terraformschema](../../terraformschema/README.md), and
-[wirecontract](../../wirecontract/README.md).
+[terraformschema](../../terraformschema/README.md),
+[wirecontract](../../wirecontract/README.md), and
+[workflowv1](../../workflowv1/README.md).
 
 ## Requirements and dependencies
 
@@ -32,6 +34,7 @@ Each module has its own README with the full surface:
 | `runtimecontract` | 1.26.12+ | `go.opentelemetry.io/otel` and `go.opentelemetry.io/otel/trace` (API only); test-only: `github.com/stretchr/testify` (enforced test-only by [`runtimecontract/depguard_test.go`](../../runtimecontract/depguard_test.go) and [`scripts/ci/check-runtimecontract-deps.sh`](../../scripts/ci/check-runtimecontract-deps.sh)) |
 | `terraformschema` | 1.26.12+ | none (standard library only, `CGO_ENABLED=0`; enforced by [`terraformschema/depguard_test.go`](../../terraformschema/depguard_test.go) and [`scripts/ci/check-terraformschema-deps.sh`](../../scripts/ci/check-terraformschema-deps.sh)) |
 | `wirecontract` | 1.26.12+ | none (standard library only) |
+| `workflowv1` | 1.26.12+ | none (standard library only, `CGO_ENABLED=0`; enforced by [`workflowv1/depguard_test.go`](../../workflowv1/depguard_test.go) and [`scripts/ci/check-workflowv1-deps.sh`](../../scripts/ci/check-workflowv1-deps.sh)) |
 
 Check each module's `go.mod` for the exact requirements. Nothing here
 imports Eshu core at build time.

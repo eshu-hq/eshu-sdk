@@ -8,7 +8,7 @@ access opens Actions, chooses the `release` workflow, and runs it on `main`
 
 | Input | Value |
 | --- | --- |
-| `module` | `apicontract`, `collector`, `factschema`, `parsercontract`, `runtimecontract`, `terraformschema`, or `wirecontract` |
+| `module` | `apicontract`, `collector`, `factschema`, `parsercontract`, `runtimecontract`, `terraformschema`, `wirecontract`, or `workflowv1` |
 | `version` | the tag version, such as `v0.1.0-rc.11`; the tag is `<module>/<version>` |
 | `commit` | the full 40-hex SHA of a commit already on `main` |
 | `expect_file`, `expect_sha256` | optional pair: a file inside the module (repo-relative, starting with `<module>/`) and the SHA-256 it must have |
@@ -83,10 +83,12 @@ who can create tags. Recommended:
 
 ## Historical module release notes
 
-The initial GA tags for all seven modules (`apicontract/v0.1.1` deprecated,
+The initial GA tags for seven modules (`apicontract/v0.1.1` deprecated,
 `collector/v0.4.1`, `factschema/v0.2.0`, `parsercontract/v0.1.0`,
 `runtimecontract/v0.3.1`, `terraformschema/v0.1.0`, and `wirecontract/v0.3.0`)
-are published through the `release` workflow described above. See
+are published through the `release` workflow described above, and `workflowv1`
+is source-prepared at `v0.1.0` (`workflowv1/CHANGELOG.md`) for publication once
+merged on `main` with green `ci-complete`. See
 [compatibility.md](compatibility.md) for current published tags and each
 module's `CHANGELOG.md` for release-by-release changes.
 
@@ -104,8 +106,8 @@ Key release workflow notes per module:
   `fixturepack` copies match before dispatching the workflow.
 - **Consumer qualification and deployed acceptance:** Always remain separate
   acts verified in each consumer repository (`eshu`, `eshu-api`, `eshu-mcp`,
-  `eshu-cli`, `eshu-parser`, and extracted collectors) with exact version pins,
-  `GOWORK=off`, and no `replace` directives.
+  `eshu-cli`, `eshu-parser`, `eshu-workflow`, and extracted collectors) with
+  exact version pins, `GOWORK=off`, and no `replace` directives.
 
 ## Consumer qualification and cutover checklist
 

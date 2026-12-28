@@ -1,12 +1,12 @@
 # Concepts
 
-This repo is a set of agreements, not a program. Seven Go modules pin
-down the shapes and pure-Go contracts that collectors, `eshu-parser`, the
-Eshu core reducer, standalone API servers, and thin API clients swap with
-each other. Each side imports the contracts it needs and nobody has to import
-Eshu core to get them.
+This repo is a set of agreements, not a program. Eight Go modules pin
+down the shapes and pure-Go contracts that collectors, `eshu-parser`,
+`eshu-workflow`, the Eshu core reducer, standalone API servers, and thin API
+clients swap with each other. Each side imports the contracts it needs and
+nobody has to import Eshu core to get them.
 
-## The seven contracts
+## The eight contracts
 
 **`apicontract` freezes the HTTP API envelope media type (`EnvelopeMIMEType`).**
 It is deprecated for new callers in favor of `wirecontract/httpwire.EnvelopeMIME`
@@ -60,6 +60,17 @@ infers identity keys that are never secret. It is stdlib-only and CGO-free.
 response, truth, and error envelopes, query profiles, freshness values,
 the MCP tool-definition shape, and the client environment registry.
 Golden files pin every JSON field to core bytes.
+
+**`workflowv1` is the versioned `workflow.v1` protocol contract** (ADR-0005),
+promoted from `eshu-workflow/workflowv1` so both Eshu core and
+`eshu-workflow` (`claim-plane` and `workflow-coordinator`) import one leaf
+SDK module rather than core importing the `eshu-workflow` service module. It
+defines the 21 `POST /workflow.v1/<Operation>` routes across the claim,
+control, report, and read planes, closed/open workflow vocabularies,
+request/response validators, coded protocol error envelopes, commit payload
+size bounds, pure hysteresis claim-pacing decisions, and deterministic
+weighted round-robin family fairness scheduling. It is stdlib-only and
+CGO-free.
 
 ## Where each contract stops
 

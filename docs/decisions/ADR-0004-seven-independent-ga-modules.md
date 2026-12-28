@@ -2,7 +2,10 @@
 
 ## Status
 
-Accepted. Supersedes
+Superseded by [ADR-0005](ADR-0005-eight-independent-ga-modules.md) (which promotes
+`workflowv1` from `eshu-workflow/workflowv1` as the eighth independent Go
+module so Eshu core and `eshu-workflow` share a stdlib-only contract module).
+Previously superseded
 [ADR-0003](ADR-0003-six-independent-ga-modules.md). Recorded in
 [AGENTS.md](../../AGENTS.md), [provenance](../provenance.md), and the
 [compatibility policy](../compatibility.md).

@@ -17,7 +17,10 @@ answers with `wirecontract`, which core doesn't import at all. A standalone
 API server shares the query/runtime contract types (truth, scope, status,
 telemetry names, the graph read-side leaf) through `runtimecontract`, whose
 dependency guard keeps every parser, collector, reducer, and storage
-package out of its closure.
+package out of its closure. `eshu-workflow` (`claim-plane` and
+`workflow-coordinator`) and Eshu core share the stdlib-only `workflow.v1`
+HTTP/JSON protocol contract through `workflowv1`, so core never imports the
+`eshu-workflow` service module.
 
 The full picture, with a text version, is in
 [Diagrams: Who imports what](../diagrams/README.md#who-imports-what).
@@ -37,7 +40,7 @@ See [Diagrams: How a call moves](../diagrams/README.md#how-a-call-moves).
 - **No core import.** Nothing here imports Eshu core at build time.
   That separation is the whole point of the repo, and
   [AGENTS.md](../../AGENTS.md) states it as a rule.
-- **Seven independent modules.** No root module, no workspace, no
+- **Eight independent modules.** No root module, no workspace, no
   `replace` directives. Each module proves it stands alone with
   `GOWORK=off` (see [Contributing](../contributing/README.md)).
 - **Core keeps the authority.** Admission, grants, graph writes,
