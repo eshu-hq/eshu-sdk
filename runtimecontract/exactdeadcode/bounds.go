@@ -52,6 +52,7 @@ func applyBounds(
 ) ([]Candidate, []Candidate, []SuppressedSymbol, bool, bool) {
 	truncated := false
 	suppressedTruncated := false
+	origSuppressedLen := len(suppressed)
 
 	if opts.Offset > 0 {
 		truncated = true
@@ -59,6 +60,19 @@ func applyBounds(
 			dead = []Candidate{}
 		} else {
 			dead = dead[opts.Offset:]
+		}
+		if opts.Offset >= len(testOnly) {
+			testOnly = []Candidate{}
+		} else {
+			testOnly = testOnly[opts.Offset:]
+		}
+		if opts.Offset >= len(suppressed) {
+			suppressed = []SuppressedSymbol{}
+		} else {
+			suppressed = suppressed[opts.Offset:]
+		}
+		if origSuppressedLen > 0 {
+			suppressedTruncated = true
 		}
 	}
 	if opts.Limit > 0 {

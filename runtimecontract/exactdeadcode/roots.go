@@ -17,6 +17,13 @@ func IsGoTestFile(relPath string) bool {
 // ClassifyGoRoots merges pre-extracted snapshot.Roots with derived Go roots
 // (main/init entrypoints, library_public_api, modeled signature callbacks,
 // generated files, decorator overrides, and Go test roots) without duplicates.
+//
+// When FileRecord.PackageName is populated on a Go file, go.main_function is
+// derived only when PackageName == "main" (preventing a zero-arg func main()
+// helper in a non-main library package from becoming a root or demoting
+// library_public_api siblings). When FileRecord.PackageName is empty (snapshots
+// that do not record package clauses), a non-test zero-arg func main()
+// signature decides main-package context.
 func ClassifyGoRoots(snapshot Snapshot, opts Options) []SymbolRootRecord {
 	fileByPath := make(map[string]FileRecord, len(snapshot.Files))
 	for _, f := range snapshot.Files {
@@ -72,7 +79,7 @@ func ClassifyGoRoots(snapshot Snapshot, opts Options) []SymbolRootRecord {
 					Category: RootCategoryLanguageEntrypoints,
 					Kind:     "go.init_function",
 				})
-			} else if n.Name == "main" && isMainContext(n, mainDirs) {
+			} else if n.Name == "main" && (isGoMainFuncNode(n, fileByPath) || (strings.TrimSpace(f.PackageName) == "" && strings.TrimSpace(n.Signature) == "" && n.Path != "" && mainDirs[pathDir(n.Path)])) {
 				roots = append(roots, SymbolRootRecord{
 					UID:      n.UID,
 					Path:     n.Path,
@@ -112,22 +119,57 @@ func discoverMainDirs(snapshot Snapshot, fileByPath map[string]FileRecord) map[s
 	mainDirs := make(map[string]bool)
 	for _, r := range snapshot.Roots {
 		if r.Kind == "go.main_function" {
-			mainDirs[pathDir(r.Path)] = true
+			if p := normalizeRelPath(r.Path); p != "" {
+				mainDirs[pathDir(p)] = true
+			}
+		}
+	}
+	for _, f := range fileByPath {
+		if f.Path == "" || isTestFileRecord(f) || IsGoTestFile(f.Path) {
+			continue
+		}
+		if strings.EqualFold(strings.TrimSpace(f.Language), "go") && strings.TrimSpace(f.PackageName) == "main" {
+			mainDirs[pathDir(f.Path)] = true
 		}
 	}
 	for _, n := range snapshot.Nodes {
 		n.Path = normalizeRelPath(n.Path)
-		if !isGoNode(n, fileByPath) {
+		if n.Path == "" || !isGoNode(n, fileByPath) {
 			continue
 		}
 		if n.IsTest || isTestPath(n.Path, fileByPath) {
 			continue
 		}
-		if n.Kind == "function" && n.Name == "main" && n.Receiver == "" && isMainPathOrModule(n) {
+		if isGoMainFuncNode(n, fileByPath) {
 			mainDirs[pathDir(n.Path)] = true
 		}
 	}
 	return mainDirs
+}
+
+func isZeroArgMainSignature(sig string) bool {
+	norm := strings.Join(strings.Fields(sig), " ")
+	norm = strings.ReplaceAll(norm, "( )", "()")
+	norm = strings.ReplaceAll(norm, "main ()", "main()")
+	return norm == "func main()" || strings.HasSuffix(norm, " func main()")
+}
+
+func isGoMainFuncNode(n NodeRecord, fileByPath map[string]FileRecord) bool {
+	if n.Kind != "function" || n.Name != "main" || n.Receiver != "" {
+		return false
+	}
+	if f, ok := fileByPath[n.Path]; ok {
+		if pkg := strings.TrimSpace(f.PackageName); pkg != "" {
+			if pkg != "main" {
+				return false
+			}
+			return strings.TrimSpace(n.Signature) == "" || isZeroArgMainSignature(n.Signature)
+		}
+	}
+	if strings.TrimSpace(n.Signature) != "" {
+		return isZeroArgMainSignature(n.Signature)
+	}
+	return isMainPathOrModule(n)
 }
 
 func isMainFilePath(relPath string) bool {
@@ -148,6 +190,9 @@ func isMainPathOrModule(n NodeRecord) bool {
 func isMainContext(n NodeRecord, mainDirs map[string]bool) bool {
 	if isMainPathOrModule(n) {
 		return true
+	}
+	if normalizeRelPath(n.Path) == "" {
+		return false
 	}
 	return mainDirs[pathDir(n.Path)]
 }
