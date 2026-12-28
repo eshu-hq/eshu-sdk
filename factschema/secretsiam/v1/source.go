@@ -117,7 +117,7 @@ type VaultAuthMount struct {
 	MaxLeaseTTLSeconds       *int    `json:"max_lease_ttl_seconds,omitempty"`
 
 	// The fields below are optional plaintext structural metadata
-	// (eshu-hq/eshu-sdk#111). AuthMethod above already carries the method
+	//. AuthMethod above already carries the method
 	// type.
 
 	// MountPath is the auth mount path (for example "auth/kubernetes/").
@@ -148,7 +148,7 @@ type VaultIdentityEntity struct {
 	Disabled               *bool   `json:"disabled,omitempty"`
 
 	// The fields below are optional plaintext structural metadata
-	// (eshu-hq/eshu-sdk#111). Entity metadata values are never carried.
+	//. Entity metadata values are never carried.
 
 	// EntityID is the Vault entity ID (a UUID), the value
 	// vault_identity_group.member_entity_ids references.
@@ -179,7 +179,7 @@ type VaultIdentityAlias struct {
 	MountAccessorFingerprint *string `json:"mount_accessor_fingerprint,omitempty"`
 
 	// The fields below are optional plaintext structural metadata
-	// (eshu-hq/eshu-sdk#111).
+	//.
 
 	// AliasName is the alias name the auth method reports (for example a
 	// service-account UID or role name). Producers must omit alias names that
@@ -212,7 +212,7 @@ type VaultSecretEngineMount struct {
 	MaxLeaseTTLSeconds       *int    `json:"max_lease_ttl_seconds,omitempty"`
 
 	// The fields below are optional plaintext engine configuration metadata
-	// (eshu-hq/eshu-sdk#111). No key material, certificate, or connection
+	//. No key material, certificate, or connection
 	// string is ever carried.
 
 	// MountPath is the secrets engine mount path (for example "pki/").

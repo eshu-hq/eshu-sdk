@@ -41,7 +41,7 @@ type SupplyChainImpactFinding struct {
 	PriorityBucket        string           `json:"priority_bucket"`
 	PriorityReasonCodes   []string         `json:"priority_reason_codes"`
 	PriorityContributions []map[string]any `json:"priority_contributions"`
-	// ExploitedTier is the #9882 item-4.5 additive exploited rank (kev,
+	// ExploitedTier is the item-4.5 additive exploited rank (kev,
 	// ssvc_active, epss, none). Pointer with omitempty, additive-optional
 	// like OSPackageMatchDerivation: a payload written before the tier
 	// existed carries no key and decodes with a nil field.
@@ -57,11 +57,11 @@ type SupplyChainImpactFinding struct {
 	Environments        []string `json:"environments"`
 	// EnvironmentEvidence records, per environment name in Environments,
 	// whether the strongest deployment evidence observed for that
-	// environment was "deploy_event" or "declared" (issue #5426).
+	// environment was "deploy_event" or "declared".
 	EnvironmentEvidence map[string]string `json:"environment_evidence,omitempty"`
 	// CIDeclaredArtifactDigest and CIDeclaredImageRef carry the matched
 	// cicd_run_correlation deployment's OWN declared artifact identity
-	// (issue #5469), persisted only when that deployment matched through a
+	//, persisted only when that deployment matched through a
 	// strong artifact-identity branch (digest or image-ref equality), never
 	// the weak repository+environment+operational-anchor branch. Absent when
 	// no strong-branch CI/CD deployment evidence exists.
@@ -84,7 +84,7 @@ type SupplyChainImpactFinding struct {
 	SuppressionState         *string        `json:"suppression_state,omitempty"`
 	Remediation              map[string]any `json:"remediation,omitempty"`
 	// OSPackageMatchDerivation records which installed-row key an OS
-	// advisory finding joined through (eshu-hq/eshu#9859): "binary_package"
+	// advisory finding joined through: "binary_package"
 	// for the installed binary name, "source_package" for the installed
 	// row's source package name. Producers must not invent a third value.
 	// *string with omitempty, additive-optional: a payload written before
@@ -137,8 +137,7 @@ type AWSCloudRuntimeDriftFinding struct {
 }
 
 // TerraformConfigStateDriftFinding is the schema-version-1 payload for
-// "reducer_terraform_config_state_drift_finding" (issue #5442, extended by
-// #5594 and #5572). It carries four distinct row shapes distinguished by
+// "reducer_terraform_config_state_drift_finding". It carries four distinct row shapes distinguished by
 // Outcome:
 //
 //   - Outcome "exact": one row per drifted Terraform resource address whose
@@ -147,7 +146,7 @@ type AWSCloudRuntimeDriftFinding struct {
 //     DriftKind are populated; AmbiguousOwnerCandidates is empty.
 //   - Outcome "derived": one row per drifted Terraform resource address
 //     whose config-side Address depended on an unresolved module-prefix
-//     fallback (issue #5572) — a Terraform-Registry-shorthand
+//     fallback — a Terraform-Registry-shorthand
 //     misclassification of a genuinely local module source, or a local
 //     module chain deeper than the resolver's depth bound. Address and
 //     DriftKind are populated exactly like "exact"; the difference is
@@ -170,7 +169,7 @@ type AWSCloudRuntimeDriftFinding struct {
 //     declares this backend at all. Address and DriftKind are empty, and
 //     AmbiguousOwnerCandidates is empty too: unlike the ambiguous case there
 //     is no competing evidence to record, only the absence of any owner.
-//     Added by issue #5594 so a caller reading this scope's findings can tell
+//     Added by so a caller reading this scope's findings can tell
 //     "evaluated, no drift" (zero rows) apart from "ownership never resolved
 //     at all" (this one row) — both looked identical before.
 //
@@ -178,12 +177,12 @@ type AWSCloudRuntimeDriftFinding struct {
 // go/internal/correlation/drift/tfconfigstate/doc.go for why it is
 // unreachable with the evidence this handler has today.
 //
-// Schema version: adding "derived" (#5572) widened this closed label set
+// Schema version: adding "derived" widened this closed label set
 // and narrowed what "exact" asserts, without a payload-schema major bump.
 // That is a deliberate owner decision, recorded here so it is not
 // re-litigated: the change is a CORRECTION, not a redefinition. Findings
 // whose config-side address came from a module-prefix heuristic were
-// already being labelled "exact" wrongly -- #5572 exists precisely because
+// already being labelled "exact" wrongly -- this distinction exists precisely because
 // that label was a lie on those rows -- so the implementation was brought
 // in line with what "exact" was always meant to assert, rather than the
 // meaning being changed out from under a reader.
@@ -254,7 +253,7 @@ type CodeDriftedMember struct {
 }
 
 // CodeDriftedFinding is the schema-version-1 payload for
-// "reducer_code_drifted_finding" (epic #6833, child #6837). One row per
+// "reducer_code_drifted_finding". One row per
 // admitted drifted pair: two function bodies whose renamed 5-shingle sets
 // verify at Jaccard >= DriftedSimilarityThreshold (0.7) but share no
 // equality fingerprint, so neither the exact nor the renamed read surface

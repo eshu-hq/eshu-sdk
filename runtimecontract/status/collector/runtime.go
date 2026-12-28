@@ -65,7 +65,7 @@ type RuntimeStatus struct {
 	LastFailureTerminal  bool
 	LastFailureAt        time.Time
 	// AcknowledgedFailure is the newest unresolved terminal failure an operator
-	// acknowledged (#8830), or nil. It is separate from LastFailure*: the
+	// acknowledged, or nil. It is separate from LastFailure*: the
 	// failure is still happening, so health reads at least partial, never healthy
 	// (a stale or degraded row on the instance keeps the higher rank).
 	AcknowledgedFailure *AcknowledgedFailure
@@ -100,7 +100,7 @@ type runtimeStatusBuilder struct {
 	byKey    map[string]int
 	// extensionHosted holds the runtimeStatusKey of every coordinator instance
 	// marked InstanceSummary.ExtensionHosted, so terminal failures can bound
-	// their class by instance, not only by collector kind (#8951).
+	// their class by instance, not only by collector kind.
 	extensionHosted map[string]bool
 }
 
@@ -364,7 +364,7 @@ func combineRuntimeHealth(current string, next string) string {
 // stale ranks above partial and below degraded so the rank stays monotone with
 // the promotion severity that derivePromotionState maps each value to
 // (failed above stale above partial): combining rows never lowers the
-// instance's promotion severity (#9477).
+// instance's promotion severity.
 func runtimeHealthRank(value string) int {
 	switch value {
 	case "degraded":

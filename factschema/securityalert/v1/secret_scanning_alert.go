@@ -130,7 +130,7 @@ type SecretScanningAlert struct {
 	MultiRepo *bool `json:"multi_repo,omitempty"`
 
 	// LocationType is the kind of location the secret was found in (GitHub:
-	// "commit", "wiki_commit", "issue_body", "pull_request_comment", ...).
+	// "commit", "wiki_commit", "issue_body", "pull_request_comment",...).
 	// Optional.
 	LocationType *string `json:"location_type,omitempty"`
 
@@ -168,7 +168,7 @@ type SecretScanningAlert struct {
 	ResolvedAt *string `json:"resolved_at,omitempty"`
 
 	// SourceFreshness is the collector's freshness classification for the
-	// alert's coverage ("active", "partial", ...). Optional.
+	// alert's coverage ("active", "partial",...). Optional.
 	SourceFreshness *string `json:"source_freshness,omitempty"`
 
 	// CollectionCoverageState is the collector's coverage-completeness state
@@ -183,7 +183,7 @@ type SecretScanningAlert struct {
 	CollectionPagesFetched *int64 `json:"collection_pages_fetched,omitempty"`
 
 	// CollectionStateFilter is the provider alert state filter the collector
-	// requested ("all", "open", ...). Optional.
+	// requested ("all", "open",...). Optional.
 	CollectionStateFilter *string `json:"collection_state_filter,omitempty"`
 
 	// CollectionIncompleteReasons lists why coverage was incomplete. Optional.

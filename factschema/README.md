@@ -36,11 +36,11 @@ The migration is incremental, family by family (Contract System v1 §7,
   (the CI-declared workflow job gate alone). The two collections are siblings,
   not a replacement: a reader that only knows `environments` keeps working.
   It also carries `ci_declared_artifact_digest` and `ci_declared_image_ref`
-  (issue #5469), optional `*string` fields holding the matched
+, optional `*string` fields holding the matched
   `cicd_run_correlation` deployment's OWN declared artifact identity — baked
   only for a strong-branch match (digest or image-ref equality), never
   borrowed from the finding's own `subject_digest`/`image_ref`. Both are
-  additive-optional: a finding written before #5469 carries neither key, and
+  additive-optional: a finding written previously carries neither key, and
   decodes with both fields nil.
 - **vulnerabilitysuppression** — `vulnerabilitysuppression/v1`: the
   `vulnerability.suppression` payload shared by VEX, operator-policy, and
@@ -62,7 +62,7 @@ from a source that supplies one. The FIRST API does not supply it. The
 fact-schema codec validates its string shape. Selection among observations
 belongs to the consumer; this module preserves each observation as supplied.
 
-Optional plaintext structural fields (eshu-hq/eshu-sdk#111) sit next to the
+Optional plaintext structural fields sit next to the
 fingerprint fields on the GCP DNS, IAM policy, and image kinds, every Vault
 kind, the Jira `work_item.record` and `work_item.external_link` kinds, and the
 documentation document, section, and link kinds. The new
@@ -165,17 +165,17 @@ Kind-specific `Decode*` functions accept variadic `DecodeOption` values.
 Passing none preserves the historical decode exactly, so an existing caller is
 never affected. The options are opt-in performance knobs, not behavior changes.
 
-`WithoutAttributesRemainder()` is for a **named-field-only** hot caller — one
+`WithoutAttributesRemainder` is for a **named-field-only** hot caller — one
 that reads only named struct fields and never reads a polymorphic struct's
 `Attributes` pass-through map. The default decode rebuilds `Attributes` (a fresh
 map of every non-named payload key) on every call, and on a wide-`Attributes`
 payload that rebuild dominates the decode cost. The option skips it, leaving
-`Attributes` nil while every named field decodes identically (issue #4865):
+`Attributes` nil while every named field decodes identically:
 
 ```go
 // go/internal/relationships/gcp_evidence.go reads only source/target/type and
 // never Relationship.Attributes, so it opts out of the discarded remainder.
-rel, err := factschema.DecodeGCPCloudRelationship(env, factschema.WithoutAttributesRemainder())
+rel, err := factschema.DecodeGCPCloudRelationship(env, factschema.WithoutAttributesRemainder)
 ```
 
 A caller that reads `.Attributes` (for example the reducer's own decode site)
@@ -185,7 +185,7 @@ The remainder convention is explicit. Only a field named `Attributes` with the
 exact type `map[string]any` and tag `json:"-"` captures otherwise-unmodeled
 payload keys. A field with its own normal tag, including
 `json:"attributes,omitempty"`, is decoded as a named field and never suppressed
-by `WithoutAttributesRemainder()`. This keeps fully typed payloads such as
+by `WithoutAttributesRemainder`. This keeps fully typed payloads such as
 Terraform-state resources and warning facts separate from the intentional
 open-object `Resource` and `Relationship` envelopes.
 
@@ -266,12 +266,12 @@ load-bearing gets a named regression test alongside them;
 `reducer_supply_chain_impact_finding.environment_evidence` as an
 additive-optional string-valued map that round-trips, stays out of the schema's
 `required` set, and stays off the wire when empty, plus
-`ci_declared_artifact_digest`/`ci_declared_image_ref` (issue #5469) as
+`ci_declared_artifact_digest`/`ci_declared_image_ref` as
 additive-optional string fields that round-trip, decode cleanly with both
-absent on a payload written before #5469 existed, and stay out of the
+absent on a payload written previously, and stay out of the
 schema's `required` set. Add such a test in its own file. Keep each test file under 500 lines.
 `decode_aws_relationship_service_kind_test.go` pins
-`aws_relationship.service_kind` (issue #125) the same way: an optional named
+`aws_relationship.service_kind` the same way: an optional named
 field that decodes into `Relationship.ServiceKind` rather than the
 `Attributes` pass-through, decodes cleanly (as nil) when absent or null on a
 payload written before the field was declared, and stays out of the schema's

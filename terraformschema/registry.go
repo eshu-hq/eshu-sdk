@@ -53,7 +53,7 @@ var defaultRegistry = sync.OnceValues(LoadEmbedded)
 // process. A load error is returned on every call.
 func Default() (*Registry, error) { return defaultRegistry() }
 
-// LoadEmbedded loads a fresh registry from EmbeddedSchemasFS().
+// LoadEmbedded loads a fresh registry from EmbeddedSchemasFS.
 func LoadEmbedded() (*Registry, error) { return LoadFromFS(EmbeddedSchemasFS()) }
 
 // LoadFromDir loads a registry from a directory on disk (see LoadFromFS).

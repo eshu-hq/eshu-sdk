@@ -77,7 +77,7 @@ type RepositoryLink struct {
 	// counted as workload_handle_ambiguous) when the name spans more than
 	// one. The handle-only form is legacy: pair it with
 	// WorkloadRepositoryID so resolution never depends on global name
-	// uniqueness (#5385).
+	// uniqueness.
 	WorkloadID *string `json:"workload_id,omitempty"`
 
 	// WorkloadRepositoryID is the repository that defines the workload

@@ -118,7 +118,7 @@ func S3BucketPostureSchema() ([]byte, error) {
 }
 
 // SSMHostApplicationSchemaID is the checked-in JSON Schema $id for the
-// schema-version-1 "aws_ssm_host_application" payload (eshu-hq/eshu#9556).
+// schema-version-1 "aws_ssm_host_application" payload.
 const SSMHostApplicationSchemaID = schemaBaseID + "aws/v1/ssm_host_application.schema.json"
 
 // SSMHostApplicationSchema returns the JSON Schema bytes for
@@ -128,7 +128,7 @@ func SSMHostApplicationSchema() ([]byte, error) {
 }
 
 // SSMHostPlatformSchemaID is the checked-in JSON Schema $id for the
-// schema-version-1 "aws_ssm_host_platform" payload (eshu-hq/eshu#9556).
+// schema-version-1 "aws_ssm_host_platform" payload.
 const SSMHostPlatformSchemaID = schemaBaseID + "aws/v1/ssm_host_platform.schema.json"
 
 // SSMHostPlatformSchema returns the JSON Schema bytes for

@@ -21,7 +21,9 @@ func TestEmbeddedSchemasReturnDefensiveCopies(t *testing.T) {
 		fn   func() []byte
 	}{
 		{"detect_changes", DetectChangesSchemaJSON},
-		{"get_repo_map", GetRepoMapSchemaJSON},
+		{"get_repo_map", RepoMapSchemaJSON},
+		//nolint:staticcheck // SA1019: intentionally exercising the deprecated alias.
+		{"get_repo_map_deprecated_alias", GetRepoMapSchemaJSON},
 	}
 
 	for _, tc := range cases {
@@ -60,7 +62,7 @@ func TestEmbeddedSchemasLockstepWithStructs(t *testing.T) {
 	assertSchemaPropsMatchStruct(t, "detect_changes#response", detectDefs["response"], reflect.TypeOf(wirecontract.ResponseEnvelope{}))
 	assertFreshnessSchema(t, "detect_changes", detectDefs)
 
-	repoMapSchema := mustParseSchema(t, "get_repo_map", GetRepoMapSchemaJSON())
+	repoMapSchema := mustParseSchema(t, "get_repo_map", RepoMapSchemaJSON())
 	repoMapDefs := mustMap(t, repoMapSchema["$defs"], "get_repo_map.$defs")
 	assertSchemaMeta(t, "get_repo_map", repoMapSchema)
 	assertSchemaPropsMatchStruct(t, "get_repo_map#repo_map_hub", repoMapDefs["repo_map_hub"], reflect.TypeOf(RepoMapHub{}))
@@ -96,7 +98,7 @@ func TestPopulatedPayloadsMatchSchemaRequiredKeys(t *testing.T) {
 	}
 	assertPayloadConformsToDef(t, "detect_changes#response_data", detectDefs["response_data"], dcData)
 
-	repoMapSchema := mustParseSchema(t, "get_repo_map", GetRepoMapSchemaJSON())
+	repoMapSchema := mustParseSchema(t, "get_repo_map", RepoMapSchemaJSON())
 	repoMapDefs := mustMap(t, repoMapSchema["$defs"], "get_repo_map.$defs")
 	hub := RepoMapHub{
 		UID:       "sym:hub",

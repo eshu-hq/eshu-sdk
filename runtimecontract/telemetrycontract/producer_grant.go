@@ -3,7 +3,7 @@
 
 package telemetrycontract
 
-// Producer-grant decision telemetry (#6726). Grant admission decides allow or
+// Producer-grant decision telemetry. Grant admission decides allow or
 // deny for a core-owned fact kind at install, readback, activation, and on
 // every emitted result. This family gives an operator one closed-cardinality
 // signal that separates a grant allow from a grant deny, and says why.

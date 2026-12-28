@@ -4,7 +4,7 @@
 package telemetrycontract
 
 // SpanQueryFreshnessServiceChangedSince wraps the bounded service-scope
-// changed-since delta read (#1943) that diffs a prior service materialization
+// changed-since delta read that diffs a prior service materialization
 // generation's evidence snapshot set against the current active generation's set
 // in service_evidence_snapshots.
 const SpanQueryFreshnessServiceChangedSince = "query.freshness_service_changed_since"
@@ -26,7 +26,7 @@ const (
 	// computed because the service had no current active generation.
 	SpanAttrServiceChangedSinceUnavailable = "eshu.service_changed_since.unavailable"
 	// SpanAttrServiceChangedSinceGrantRefused records that the caller's
-	// repository grant refused the lineage read before it ran (#5167). The
+	// repository grant refused the lineage read before it ran. The
 	// route answers a refusal with the same body an unknown service gets, so
 	// this attribute is the only thing that tells an operator the two apart.
 	// It is set only on a refusal; its absence on a served request is the
@@ -40,11 +40,11 @@ const (
 	SpanAttrServiceChangedSinceGrantRefusedReason = "eshu.service_changed_since.grant_refused_reason"
 	// SpanAttrServiceChangedSinceUnattributed records that the served diff read
 	// an unattributed legacy lineage (scope_id NULL), which only an unscoped
-	// caller can resolve (#6475). A steady rate means legacy lineage rows are
+	// caller can resolve. A steady rate means legacy lineage rows are
 	// still being read and have not been re-materialized under a scope.
 	SpanAttrServiceChangedSinceUnattributed = "eshu.service_changed_since.unattributed"
 	// SpanAttrServiceChangedSinceAmbiguousScopeCount records how many admitted
-	// scope ids a 409 ambiguity answer listed (#6475). It is a count, never the
+	// scope ids a 409 ambiguity answer listed. It is a count, never the
 	// scope ids themselves, so it stays low-cardinality and non-identifying.
 	SpanAttrServiceChangedSinceAmbiguousScopeCount = "eshu.service_changed_since.ambiguous_scope_count"
 )
@@ -59,7 +59,7 @@ const (
 	ServiceChangedSinceGrantRefusalEmptyGrant = "empty_grant"
 	// ServiceChangedSinceGrantRefusalNotGranted marks a scoped caller for whom
 	// the requested service id holds lineage rows, but none in a scope its
-	// grant admits (#6475): the lineage belongs to another tenant's scope, or
+	// grant admits: the lineage belongs to another tenant's scope, or
 	// it is an unattributed legacy lineage no scoped caller may read.
 	ServiceChangedSinceGrantRefusalNotGranted = "not_granted"
 )

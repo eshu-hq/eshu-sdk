@@ -10,7 +10,7 @@ import (
 )
 
 // MaxRecordedStreamDroppedPaths caps the repository-relative paths a
-// generation records for files its fact stream could not read (#8185). The
+// generation records for files its fact stream could not read. The
 // set identifies a persistent drop so the next equal snapshot can verify it
 // still applies; it is not a fact inventory, so a bound keeps the generation
 // payload small. A generation that drops more files records the first
@@ -21,7 +21,7 @@ const MaxRecordedStreamDroppedPaths = 32
 
 // StreamDroppedPaths accumulates the repository-relative paths a generation's
 // fact stream dropped because it could not read them between the parse and
-// the emit (#8185). A pointer keeps ScopeGeneration comparable; it is never
+// the emit. A pointer keeps ScopeGeneration comparable; it is never
 // persisted directly. The store records Sorted in the generation payload, and
 // the collector's skip probe re-checks those paths before skipping the next
 // equal snapshot.

@@ -35,7 +35,7 @@ const (
 
 // WriteReadFailure answers a failed status or metrics read with a fixed body.
 //
-// message is the only text the client sees: never pass err.Error() or a string
+// message is the only text the client sees: never pass err.Error or a string
 // formatted with err, because backend errors quote SQL, hosts, and credentials.
 // A server fault answers 500, records err on the request span (exception event
 // and Error status), and logs err server-side so an operator can find it.
@@ -43,7 +43,7 @@ const (
 // A client cancel answers StatusClientClosedRequest (499) with the same fixed
 // body: err is not recorded or logged, the span status stays unset, and only
 // ClientCanceledEvent is added. It counts as a client cancel only when err
-// wraps context.Canceled AND r.Context() itself is canceled; a
+// wraps context.Canceled AND r.Context itself is canceled; a
 // context.Canceled from some inner context on a live request is a fault.
 func WriteReadFailure(w http.ResponseWriter, r *http.Request, err error, message string) {
 	ctx := r.Context()

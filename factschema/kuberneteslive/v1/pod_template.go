@@ -29,7 +29,7 @@ package v1
 // accuracy goal.
 type PodTemplate struct {
 	// ObjectID is the collector-derived stable identity for this live object
-	// (ObjectIdentity.ObjectID()). Required — it anchors the KubernetesWorkload
+	// (ObjectIdentity.ObjectID). Required — it anchors the KubernetesWorkload
 	// node, and the reducer's node-row gate already drops a fact lacking it
 	// rather than fabricating a node.
 	ObjectID string `json:"object_id"`
@@ -51,7 +51,7 @@ type PodTemplate struct {
 	WorkloadUID *string `json:"uid,omitempty"`
 
 	// GroupVersionResource is the object's api-group/version/resource label
-	// (ObjectIdentity.GroupVersionResource()). Optional.
+	// (ObjectIdentity.GroupVersionResource). Optional.
 	GroupVersionResource *string `json:"group_version_resource,omitempty"`
 
 	// ServiceAccount is the pod template's declared service account name.
@@ -84,7 +84,7 @@ type PodTemplate struct {
 	// It exists to carry the production-faithful declared->live identity
 	// signal that survives a Helm/Kustomize rename — so the reducer can bind
 	// a live workload back to its declared source without relying on a
-	// shared image digest (#5471 F2). This schema places no upper bound on
+	// shared image digest. This schema places no upper bound on
 	// map size or value length; the collector (see
 	// go/internal/collector/kuberneteslive/clientgo, identityAnnotationAllowlist)
 	// is responsible for the allowlist because raw Kubernetes annotation
@@ -101,21 +101,21 @@ type PodTemplate struct {
 	CorrelationAnchors []string `json:"correlation_anchors,omitempty"`
 
 	// DesiredReplicas is the DESIRED replica count declared on a Deployment or
-	// ReplicaSet's .Spec.Replicas. It is the desired-state truth basis, not an
+	// ReplicaSet's.Spec.Replicas. It is the desired-state truth basis, not an
 	// observation of running pods. Absent for a Pod object (a Pod has no
 	// replica spec) and absent when the source Spec.Replicas was nil. Optional.
 	DesiredReplicas *int32 `json:"desired_replicas,omitempty"`
 
 	// ReadyReplicas is the OBSERVED ready replica count from a Deployment or
-	// ReplicaSet's .Status.ReadyReplicas. Absent for a Pod object. Optional.
+	// ReplicaSet's.Status.ReadyReplicas. Absent for a Pod object. Optional.
 	ReadyReplicas *int32 `json:"ready_replicas,omitempty"`
 
 	// AvailableReplicas is the OBSERVED available replica count from a
-	// Deployment or ReplicaSet's .Status.AvailableReplicas. Absent for a Pod
+	// Deployment or ReplicaSet's.Status.AvailableReplicas. Absent for a Pod
 	// object. Optional.
 	AvailableReplicas *int32 `json:"available_replicas,omitempty"`
 
-	// PodPhase is the OBSERVED pod lifecycle phase from a Pod's .Status.Phase
+	// PodPhase is the OBSERVED pod lifecycle phase from a Pod's.Status.Phase
 	// (one of Pending, Running, Succeeded, Failed, or Unknown). Absent for a
 	// Deployment or ReplicaSet object (they carry a pod template spec, not pod
 	// status) and absent when the source phase was empty. Optional.
@@ -123,36 +123,36 @@ type PodTemplate struct {
 
 	// NodeName is the OBSERVED node a Pod is scheduled on (.spec.nodeName).
 	// Absent for a Deployment or ReplicaSet object and for an unscheduled
-	// Pod. Additive minor field (eshu-sdk#108). Optional.
+	// Pod. Additive minor field. Optional.
 	NodeName *string `json:"node_name,omitempty"`
 
 	// SecretRefs are the NAMES of Secrets the pod spec references (volumes,
 	// envFrom, env valueFrom, imagePullSecrets), in the object's namespace.
 	// Names only — the collector never reads a Secret's data. Additive minor
-	// field (eshu-sdk#108). Optional.
+	// field. Optional.
 	SecretRefs []string `json:"secret_refs,omitempty"`
 
 	// ConfigMapRefs are the NAMES of ConfigMaps the pod spec references
 	// (volumes, envFrom, env valueFrom). Names only. Additive minor field
-	// (eshu-sdk#108). Optional.
+	//. Optional.
 	ConfigMapRefs []string `json:"configmap_refs,omitempty"`
 
 	// PVCRefs are the NAMES of PersistentVolumeClaims the pod spec mounts.
-	// Additive minor field (eshu-sdk#108). Optional.
+	// Additive minor field. Optional.
 	PVCRefs []string `json:"pvc_refs,omitempty"`
 
 	// SecurityContext is the metadata-only pod security posture summary.
-	// Additive minor field (eshu-sdk#108). Optional.
+	// Additive minor field. Optional.
 	SecurityContext *PodSecurityContextSummary `json:"security_context,omitempty"`
 
 	// RestartCount is the OBSERVED sum of container restart counts from a
-	// Pod's .status.containerStatuses. Absent for a Deployment or ReplicaSet
-	// object. Additive minor field (eshu-sdk#108). Optional.
+	// Pod's.status.containerStatuses. Absent for a Deployment or ReplicaSet
+	// object. Additive minor field. Optional.
 	RestartCount *int32 `json:"restart_count,omitempty"`
 
 	// Conditions are the OBSERVED pod status conditions (type, status,
 	// reason; never the message). Absent for a Deployment or ReplicaSet
-	// object. Additive minor field (eshu-sdk#108). Optional.
+	// object. Additive minor field. Optional.
 	Conditions []ObjectConditionSummary `json:"conditions,omitempty"`
 }
 
@@ -193,28 +193,28 @@ type PodTemplateContainer struct {
 	ResolvedImageDigest *string `json:"resolved_image_digest,omitempty"`
 
 	// CPURequest is resources.requests.cpu as the Kubernetes quantity string
-	// (for example "250m"). Additive minor field (eshu-sdk#108). Optional.
+	// (for example "250m"). Additive minor field. Optional.
 	CPURequest *string `json:"cpu_request,omitempty"`
 
 	// CPULimit is resources.limits.cpu as the Kubernetes quantity string.
-	// Additive minor field (eshu-sdk#108). Optional.
+	// Additive minor field. Optional.
 	CPULimit *string `json:"cpu_limit,omitempty"`
 
 	// MemoryRequest is resources.requests.memory as the Kubernetes quantity
-	// string (for example "256Mi"). Additive minor field (eshu-sdk#108).
+	// string (for example "256Mi"). Additive minor field.
 	// Optional.
 	MemoryRequest *string `json:"memory_request,omitempty"`
 
 	// MemoryLimit is resources.limits.memory as the Kubernetes quantity
-	// string. Additive minor field (eshu-sdk#108). Optional.
+	// string. Additive minor field. Optional.
 	MemoryLimit *string `json:"memory_limit,omitempty"`
 
 	// SecurityContext is the metadata-only container security posture
-	// summary. Additive minor field (eshu-sdk#108). Optional.
+	// summary. Additive minor field. Optional.
 	SecurityContext *ContainerSecurityContextSummary `json:"security_context,omitempty"`
 
 	// RestartCount is the OBSERVED restart count from the matching
 	// .status.containerStatuses[] entry. Absent for a Deployment or
-	// ReplicaSet object. Additive minor field (eshu-sdk#108). Optional.
+	// ReplicaSet object. Additive minor field. Optional.
 	RestartCount *int32 `json:"restart_count,omitempty"`
 }

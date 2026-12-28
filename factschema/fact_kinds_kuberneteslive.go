@@ -3,7 +3,7 @@
 
 package factschema
 
-// The eshu-sdk#108 kubernetes_live fact-kind strings are DOTTED, matching the
+// The extended kubernetes_live fact-kind strings are DOTTED, matching the
 // existing kubernetes_live family in fact_kinds.go. Each value is the exact
 // wire kind the Kubernetes live collector emits and the reducer admits; the
 // core drift lock (TestFactSchemaKindsMatchWireFactKinds) asserts byte

@@ -41,7 +41,7 @@ type objectSchema struct {
 	// ignores.
 	properties map[string]propertySchema
 	// valueType constrains the type of every additional (undeclared) property
-	// value when set, modelling additionalProperties: {"type": ...} — the
+	// value when set, modelling additionalProperties: {"type":...} — the
 	// aws_resource "tags" string-map shape. Empty means additionalProperties is
 	// open (true) with no value-type constraint.
 	valueType string

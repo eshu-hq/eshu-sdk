@@ -12,7 +12,7 @@ import (
 // CertifyScope is the single authoritative fail-closed predicate that decides
 // whether a queried scope qualifies for TruthExact or must remain TruthDerived.
 //
-// It enforces all six exactness clauses from Arbiter Fork 4:
+// It enforces all six exactness clauses:
 //  1. Non-empty scope (len(F(S)) > 0).
 //  2. Fresh exact coverage: every file in scope has normalized file_exactness
 //     coverage_method in {"compiler_go", "scip"} with matching non-empty

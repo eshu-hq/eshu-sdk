@@ -68,7 +68,7 @@ See each struct's godoc for the full field list and the emitter grounding.
 ## Manifest-gate blind spot
 
 Some incident payload fields are read only by raw-SQL-JSONB loaders in
-`go/internal/storage/postgres`, which the #4573 payload-usage manifest gate
+`go/internal/storage/postgres`, which the payload-usage manifest gate
 cannot see. Those fields are still declared here, and the reducer-side
 `TestIncidentRoutingSQLProjectedFieldsAreSchemaDeclared` locks the coverage so a
 dropped field fails the build rather than silently breaking the SQL read.

@@ -4,8 +4,7 @@
 package v1
 
 // This file types the closed-shape, single-producer inner keys of a File
-// fact's parsed_file_data map (Contract System v1 §7 incremental migration,
-// issue #4750 S1). File.ParsedFileData itself stays an open map[string]any —
+// fact's parsed_file_data map (Contract System v1 §7 incremental migration, S1). File.ParsedFileData itself stays an open map[string]any —
 // these structs type only the specific inner keys the code-graph-core reducer
 // READS, decoded on demand through the parent factschema package's
 // DecodeParsedFileData* accessors (decode_parsed_file_data.go), mirroring the
@@ -14,31 +13,28 @@ package v1
 // producer field is dropped and the wire schema for parsed_file_data stays
 // byte-identical (no schema major bump).
 //
-// The first five keys below (GomodState through DockerfileStage) are #4750
+// The first five keys below (GomodState through DockerfileStage) are the initial
 // S1's original low-risk batch: each is produced by exactly one parser
 // subsystem with a stable, closed element shape, unlike the wide
 // per-language AST buckets (imports/functions/function_calls/classes/variables/
 // framework_semantics) whose element shape is a union of many independently
-// evolving per-language field sets, deferred to later #4750 increments. The
+// evolving per-language field sets, deferred to later increments. The
 // four dead-producer keys the issue originally listed (docker_compose_services,
 // github_actions_workflow_triggers, github_actions_reusable_workflow_refs,
 // jenkins_pipeline_calls) have zero producers on this branch and are tracked
-// separately by cleanup issue #4771, not typed here.
+// separately by cleanup, not typed here.
 //
-// ImageOverride (added by issue #5440) follows the same closed-shape,
+// ImageOverride follows the same closed-shape,
 // single-key-per-struct pattern but is typed proactively, ahead of any
-// reducer read: #5440 only adds the parser-side image_overrides bucket, and
-// this typed struct has no consumer yet (round-4 review corrected an
-// earlier, inaccurate #5441 citation here and at seven other sites -- #5441
-// is "iac: persist relationship Details and Terraform attributes at the
-// graph write" and has nothing to do with image_overrides). Issue #5445
+// reducer read: only the parser-side image_overrides bucket is defined here,
+// and this typed struct has no consumer yet.
 // ("contract the extraction surface: registry entries + typed accessors")
-// governs the typed-accessor CONTRACT this struct follows. Issue #5469
+// governs the typed-accessor CONTRACT this struct follows.
 // ("vuln: tiered deployed-version resolution") aims to judge a
 // vulnerability finding's version from the strongest available tier,
 // including branch-resolved manifest evidence; a Helm/Kustomize declared
 // image tag/digest (this struct's data) is the kind of evidence that tier
-// would use, though #5469 does not yet name this bucket explicitly -- do
+// would use, though the tiered resolver does not yet name this bucket explicitly -- do
 // not read that as a commitment. The accessor exists from day one so a
 // future consumer decodes through a typed struct rather than a raw map
 // lookup.
@@ -72,7 +68,7 @@ type GomodState struct {
 	// Attributes carries every gomod_state field with no named struct field
 	// above (go_version, toolchain, require_count, replace_count, exclude_count,
 	// retract_count, indirect_count, replaced_modules, parse_error,
-	// checksum_count, ambiguous_entry, ...), preserving each value's JSON-native
+	// checksum_count, ambiguous_entry,...), preserving each value's JSON-native
 	// Go type. It is the open pass-through that keeps the accessor from dropping
 	// producer evidence the reducer does not yet read.
 	Attributes map[string]any `json:"-"`
@@ -151,7 +147,7 @@ type DockerfileStage struct {
 // "image_overrides" inner slice, one declared container image override the
 // Helm values and Kustomize image-list parsers each emit
 // (go/internal/parser/yaml/image_overrides.go collectHelmImageOverrides /
-// collectKustomizeImageOverrides, issue #5440). It carries the per-image
+// collectKustomizeImageOverrides). It carries the per-image
 // tag/digest version truth that helm_values[].image_repositories and
 // kustomize_overlays[].image_refs intentionally discard from their own
 // stable, tag-less identity buckets. Both producers write the identical
@@ -170,8 +166,8 @@ type ImageOverride struct {
 	// safe to use for image identity across BOTH sources -- use it, not
 	// Name, unless the caller has already branched on Source and
 	// specifically wants the Kustomize match target. This is a one-bucket,
-	// two-meaning field by construction (issue #5440 review); splitting it
-	// into source-specific fields is a design decision issue #5445 (the
+	// two-meaning field by construction; splitting it
+	// into source-specific fields is a design decision (the
 	// extraction-surface/typed-accessor contract) would own, not made here.
 	Name string `json:"name,omitempty"`
 	// Repository is the resolved, version-stripped image repository: Helm's
@@ -191,7 +187,7 @@ type ImageOverride struct {
 	// Environment is the inferred deployment environment ("prod", "staging",
 	// ...), or "" when it cannot be confidently inferred. See
 	// go/internal/parser/yaml/image_overrides.go for the conservative,
-	// filename/path-based inference rule; issue #5444 owns broader
+	// filename/path-based inference rule; owns broader
 	// environment detection.
 	Environment string `json:"environment,omitempty"`
 	// Source identifies the producing parser: "helm" or "kustomize".

@@ -117,7 +117,7 @@ kind has one fixed field set across the documentation collector paths — none
 is a polymorphic multi-shape envelope, so a flat struct with named fields
 covers the full payload.
 
-## Plaintext structural fields (eshu-hq/eshu-sdk#111)
+## Plaintext structural fields
 
 Additive optional fields, all nullable and outside `required`:
 

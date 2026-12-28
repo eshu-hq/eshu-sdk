@@ -6,8 +6,7 @@ the MCP tool-definition shape, and the client-scoped environment-variable
 registry with its validator. It intentionally does not import
 `github.com/eshu-hq/eshu/go/internal` packages.
 
-Ported from Eshu core `sdk/go/apicontract` (Refs eshu-hq/eshu#9509, part of
-#6707), which itself ports `go/internal/query/querycontract` (envelope,
+Ported from Eshu core `sdk/go/apicontract`, which itself ports `go/internal/query/querycontract` (envelope,
 truth, profile, freshness), `go/internal/mcp/contract/tool` (tool
 definition), and `go/internal/envregistry` (client entries, validator).
 
@@ -49,7 +48,7 @@ The published surface includes:
 These subpackages are not core-pinned `sdk/go/apicontract` shapes; they are
 standard library only (plus parent `wirecontract` for `codegraph`).
 
-- [`codegraph`](codegraph/README.md): canonical DTOs, closed ADR #2222 and
+- [`codegraph`](codegraph/README.md): canonical DTOs, closed code-provenance and
   store/extractor/risk vocabularies, mode-conditional truth validators and
   request validators, and embedded Draft 2020-12 JSON Schemas for
   `detect_changes` and `get_repo_map` across local SQLite and hosted Neo4j

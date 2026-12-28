@@ -55,7 +55,7 @@ const (
 	// EventTypeAdminRecoveryAction covers refinalize, replay, repair, and recovery decisions.
 	EventTypeAdminRecoveryAction EventType = "admin_recovery_action"
 	// EventTypeAdminRetirementAction covers operator-driven repository
-	// retirement decisions, both denied and accepted (#7766).
+	// retirement decisions, both denied and accepted.
 	EventTypeAdminRetirementAction EventType = "admin_retirement_action"
 )
 
@@ -80,7 +80,7 @@ const (
 	// already resolved (a cookie session, a scoped bearer, the shared bearer)
 	// takes that credential's class instead, so identity mutations and
 	// recovery actions by a dashboard session are ActorClassBrowserSession
-	// (#6566). It is identity-bearing: an event with it needs an ActorIDHash
+	//. It is identity-bearing: an event with it needs an ActorIDHash
 	// or ServicePrincipalID.
 	ActorClassOperator ActorClass = "operator"
 	// ActorClassSystem marks internal system maintenance work.
@@ -175,7 +175,7 @@ const (
 	// enumTolerant keeps the value verbatim when it is shaped like a registry
 	// token. It is the read-path policy, so a row written by a newer build
 	// during a rolling upgrade is returned with the class it was stored with
-	// instead of failing the page (#6574).
+	// instead of failing the page.
 	enumTolerant
 )
 

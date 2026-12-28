@@ -9,7 +9,7 @@ import (
 	"github.com/eshu-hq/eshu-sdk/runtimecontract/governanceaudit"
 )
 
-// AuditAppendAdmissionContractVersion versions the #9669 O2
+// AuditAppendAdmissionContractVersion versions the O2
 // admission-contract shape for the audit-append port behind the 18
 // tier-C audit-emitting routes. The unversioned
 // GovernanceAuditAppender in this package carries no version constant
@@ -37,12 +37,8 @@ const AuditAppendAdmissionContractVersion = "v0"
 // the shared port — every non-audit consumer keeps its own standing
 // until a deliberate pin covers it.
 //
-// D-wave consumer: satellite records this pin in api/version.go with
-// per-route byte-parity/conformance plus D0 re-review;
-// until mint + arbiter review + record, all 18 routes carry tier-C
-// dispatch. A satellite PR consuming an unminted pin is invalid.
-// Arbiter review of this pin precedes satellite termination of any of
-// the 18 legs.
+// Consumer adoption requires recording this pin with per-route parity and
+// conformance verification before retiring direct tier-C dispatch.
 //
 // Rollback: revert this pin. The seam is unwired — no handler, route,
 // or caller depends on it yet — so rollback moves no traffic and

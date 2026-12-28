@@ -146,7 +146,7 @@ func (f RepositoryAccessFilter) GraphWhereClause(alias string) string {
 }
 
 // GraphCondition returns the raw grant condition text for alias's `id`
-// property, unconditionally (callers gate on Scoped()).
+// property, unconditionally (callers gate on Scoped).
 func (f RepositoryAccessFilter) GraphCondition(alias string) string {
 	return f.GraphConditionOnProperty(alias, "id")
 }
@@ -154,7 +154,7 @@ func (f RepositoryAccessFilter) GraphCondition(alias string) string {
 // GraphConditionOnProperty binds an arbitrary node property to the
 // caller's grant, for graph nodes whose grant key is a repository
 // reference held on a different property. It returns the raw condition
-// text unconditionally; callers gate on Scoped().
+// text unconditionally; callers gate on Scoped.
 func (f RepositoryAccessFilter) GraphConditionOnProperty(alias, property string) string {
 	return "(" + alias + "." + property + " IN $allowed_repository_ids OR " + alias + "." + property + " IN $allowed_scope_ids)"
 }

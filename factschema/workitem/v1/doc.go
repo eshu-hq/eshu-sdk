@@ -22,7 +22,7 @@
 //   - WorkItemMetadataWarning (work_item.metadata_warning)
 //
 // WorkItemRecord and WorkItemExternalLink also carry optional plaintext
-// structural metadata (eshu-hq/eshu-sdk#111): summaries, titles, priority,
+// structural metadata: summaries, titles, priority,
 // labels, sprint, parent, subtask, and issue-link structure, and sanitized
 // URLs with query credentials stripped. No struct declares an email address,
 // and person identity fields keep their redacted contract.

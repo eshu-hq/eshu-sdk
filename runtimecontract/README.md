@@ -11,8 +11,7 @@ OpenTelemetry API (`go.opentelemetry.io/otel`, `attribute`/`codes`/`trace`).
 
 Ported from Eshu core `go/internal/{truth,scope,graph,governanceaudit,status,telemetry,codeprovenance,buildinfo,tfstatewarning,query/auth,query/querycontract}`
 at the core commit recorded in
-[docs/provenance.md](../docs/provenance.md) (Refs eshu-hq/eshu-sdk#143,
-epic eshu-hq/eshu#13254). Core adopts these packages by alias in the
+[docs/provenance.md](../docs/provenance.md). Core adopts these packages by alias in the
 follow-up AC3 change; until then both copies must stay byte-identical in
 names, JSON tags, and string values.
 

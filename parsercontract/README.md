@@ -12,7 +12,7 @@ forbids Eshu core, sibling `eshu-sdk` modules, tree-sitter, `hashicorp/hcl`,
 `go-cty`, storage drivers, and any unlisted third-party package.
 
 Ported from Eshu core at the commit recorded in
-[docs/provenance.md](../docs/provenance.md) (Refs eshu-hq/eshu-sdk#159).
+[docs/provenance.md](../docs/provenance.md).
 
 ## Compatibility
 

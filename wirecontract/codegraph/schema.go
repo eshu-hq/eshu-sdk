@@ -19,10 +19,19 @@ func DetectChangesSchemaJSON() []byte {
 	return out
 }
 
-// GetRepoMapSchemaJSON returns a fresh copy of the canonical Draft 2020-12
+// RepoMapSchemaJSON returns a fresh copy of the canonical Draft 2020-12
 // JSON Schema for get_repo_map.
-func GetRepoMapSchemaJSON() []byte {
+func RepoMapSchemaJSON() []byte {
 	out := make([]byte, len(getRepoMapSchemaJSON))
 	copy(out, getRepoMapSchemaJSON)
 	return out
+}
+
+// GetRepoMapSchemaJSON returns a fresh copy of the canonical Draft 2020-12
+// JSON Schema for get_repo_map.
+//
+// Deprecated: Use RepoMapSchemaJSON instead.
+// DEFER(v0.4/v1.0): remove this compatibility alias in the next breaking release.
+func GetRepoMapSchemaJSON() []byte {
+	return RepoMapSchemaJSON()
 }

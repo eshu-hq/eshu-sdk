@@ -5,6 +5,7 @@ Shared URL credential redaction for collectors and hosts.
 | Symbol | Purpose |
 | --- | --- |
 | `Query(rawQuery, marker)` | Replace the value of every pair whose name `collector.IsSensitiveKeyName` flags; keep names, order, and separators. |
+| `SanitizeURL(raw)` | Strip userinfo, fragments, and sensitive/signed-URL query parameters (failing closed on unparseable or opaque-userinfo strings) for `SourceRef.URI` and logs. |
 | `PairSeparators` | The bytes (`?&;`) that end one `key=value` pair. |
 | `Authority(value)` / `CarriesUserinfo(value)` | Find userinfo in non-hierarchical URLs such as `svc:PASSWORD@host/path`. |
 | `ParseErrorReason(err)` | A `net/url` failure reason that never quotes the input. |

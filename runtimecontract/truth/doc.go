@@ -10,7 +10,7 @@
 // for that kind. Validate enforces non-empty source layers, rejects
 // canonical_asset as a source, and rejects duplicates.
 //
-// Evidence is the single canonical evidence value (issue #3489). It carries
+// Evidence is the single canonical evidence value. It carries
 // BOTH a bounded [0,1] Confidence AND a byte-level Citation (file or entity
 // locator, line range, byte offset/length, content hash, commit), plus typed
 // Provenance. It replaces three former shapes that each carried only part of
@@ -21,7 +21,7 @@
 //
 // DeploymentTruthTier is the closed, strictly-ranked vocabulary for the
 // strongest class of deployment evidence available for a traced workload
-// (#5471): runtime_confirmed (a live observation, e.g. an exact
+// : runtime_confirmed (a live observation, e.g. an exact
 // kubernetes_live correlation) outranks provenance_ci_declared (CI/CD or
 // supply-chain provenance), which outranks declared_ref (a named ref
 // declared deployed; not yet wired), which outranks config_only (only

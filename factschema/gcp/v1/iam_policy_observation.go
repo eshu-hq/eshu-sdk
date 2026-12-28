@@ -67,7 +67,7 @@ type IAMPolicyObservation struct {
 	// principals only: service accounts ("serviceAccount:..."), structural
 	// principal sets ("principalSet://...", workload identity pools), and
 	// special groups ("allUsers", "allAuthenticatedUsers",
-	// "projectOwner:..."). Optional and additive (eshu-hq/eshu-sdk#111).
+	// "projectOwner:..."). Optional and additive.
 	// Producers must never place a "user:" or "group:" member, or any other
 	// value that names a person or a personal email address, here; those
 	// members stay fingerprint-only in Members, which remains the required

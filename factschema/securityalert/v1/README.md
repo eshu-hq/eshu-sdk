@@ -11,7 +11,7 @@ Schema-version-1 typed payload struct for the `security_alert` fact family
 | `security_alert.repository_alert` | `RepositoryAlert` | reducer `security_alert_reconciliation` + `supply_chain_impact` |
 | `security_alert.code_scanning_alert` | `CodeScanningAlert` | reducer `security_alert_reconciliation` (scanning read model) |
 | `security_alert.secret_scanning_alert` | `SecretScanningAlert` | reducer `security_alert_reconciliation` (scanning read model) |
-| `security_alert.scanning_coverage` | `ScanningCoverage` | reducer `security_alert_reconciliation` (scanning coverage sweep, eshu#13065) |
+| `security_alert.scanning_coverage` | `ScanningCoverage` | reducer `security_alert_reconciliation` (scanning coverage sweep) |
 
 `security_alert.repository_alert` is one repository-scoped security alert
 reported by an external provider (GitHub Dependabot today). It is **provider
@@ -41,7 +41,7 @@ strict kinds: decode rejects a blank required field as `input_invalid`.
 
 1. The struct declares no field that can carry the raw secret, a snippet, or
    free text (`secret`, `secret_value`, `match`, `snippet`, `token`,
-   `resolution_comment`, ...), and no open map or nested object.
+   `resolution_comment`,...), and no open map or nested object.
 2. `DecodeSecurityAlertSecretScanningAlert` is closed-world: any payload key
    the struct does not declare dead-letters as `input_invalid`. Its errors name
    the key, never the value.
@@ -49,7 +49,7 @@ strict kinds: decode rejects a blank required field as `input_invalid`.
    (prereleases included): only the fields `SecretScanningAlert` declares are
    admitted, values must be a scalar, null, or an array of strings, and any
    undeclared root key fails closed before the context-free redaction
-   allowlist (`token_count`, `token_policy_join_keys`, ...) can exempt it. It
+   allowlist (`token_count`, `token_policy_join_keys`,...) can exempt it. It
    admits `secret_type` and `secret_type_display_name` only on this kind at
    schema release versions `1.x.y`, as string or null, and rejects
    raw-value-shaped keys (`snippet`, `match`, `value`, `raw`, `plaintext`,
@@ -67,8 +67,7 @@ admission, and a field admitted without the decoder change dead-letters as
 `input_invalid`.
 
 Any producer or host adopting this kind must pin
-`github.com/eshu-hq/eshu-sdk/collector` at or after the eshu-hq/eshu-sdk#110
-merge commit, in lockstep with this `factschema` version. An older `collector`
+`github.com/eshu-hq/eshu-sdk/collector` at or after the merge commit, in lockstep with this `factschema` version. An older `collector`
 pin does not enforce the closed allowlist, so it would admit undeclared root
 keys (for example `excerpt` or `token_count`) and commit them to fact storage
 before this decoder rejects them.

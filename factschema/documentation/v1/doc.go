@@ -22,8 +22,7 @@
 //     (the verifier), not a documentation collector, and record a read-only
 //     verification outcome plus its immutable evidence packet.
 //
-// Document, Section, and Link carry optional structural fields added in
-// eshu-hq/eshu-sdk#111 (document class, ancestors, space key, version author
+// Document, Section, and Link carry optional structural fields added (document class, ancestors, space key, version author
 // ID, heading level, macro type, and anchor text).
 //
 // Only two kinds have a real reducer decode site today:
@@ -41,7 +40,7 @@
 // are typed anyway so their identity join key is already established for a
 // future consumer, matching how the sbom_attestation family staged
 // DependencyRelationship/ExternalReference/SLSAProvenance typed-but-deferred
-// before each was wired to its own consumer (#5370, #5371).
+// before each was wired to its own consumer.
 //
 // documentation_section carries its OWN schema version
 // (facts.DocumentationSectionFactSchemaVersion, "1.1.0") distinct from every

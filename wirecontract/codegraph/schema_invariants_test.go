@@ -69,7 +69,7 @@ func TestEmbeddedSchemasModeConditionalInvariants(t *testing.T) {
 		hostedCap string
 	}{
 		{"detect_changes", DetectChangesSchemaJSON(), CapabilityLocalDetectChanges, CapabilityHostedDetectChanges},
-		{"get_repo_map", GetRepoMapSchemaJSON(), CapabilityLocalGetRepoMap, CapabilityHostedGetRepoMap},
+		{"get_repo_map", RepoMapSchemaJSON(), CapabilityLocalGetRepoMap, CapabilityHostedGetRepoMap},
 	}
 
 	for _, tc := range cases {
@@ -150,7 +150,7 @@ func TestEmbeddedSchemasVocabBoundsAndPatterns(t *testing.T) {
 
 	t.Run("get_repo_map", func(t *testing.T) {
 		t.Parallel()
-		schema := mustParseSchema(t, "get_repo_map", GetRepoMapSchemaJSON())
+		schema := mustParseSchema(t, "get_repo_map", RepoMapSchemaJSON())
 		defs := mustMap(t, schema["$defs"], "get_repo_map.$defs")
 
 		reqProps := mustMap(t, mustMap(t, defs["request"], "request")["properties"], "request.properties")
@@ -218,7 +218,7 @@ func TestEmbeddedSchemasLocalDataRestrictions(t *testing.T) {
 
 	t.Run("get_repo_map", func(t *testing.T) {
 		t.Parallel()
-		schema := mustParseSchema(t, "get_repo_map", GetRepoMapSchemaJSON())
+		schema := mustParseSchema(t, "get_repo_map", RepoMapSchemaJSON())
 		defs := mustMap(t, schema["$defs"], "get_repo_map.$defs")
 		respAllOf := mustSlice(t, mustMap(t, defs["response"], "response")["allOf"], "response.allOf")
 		localClause := mustMap(t, respAllOf[0], "response.allOf[0]")

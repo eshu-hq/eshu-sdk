@@ -69,7 +69,7 @@ type RepositoryAlert struct {
 	ProviderAlertNumber *int64 `json:"provider_alert_number,omitempty"`
 
 	// ProviderState is the provider-reported alert state ("open", "fixed",
-	// "dismissed", "auto_dismissed", ...). Optional: the reducer lower-cases it
+	// "dismissed", "auto_dismissed",...). Optional: the reducer lower-cases it
 	// and treats an empty value as an active, non-terminal alert.
 	ProviderState *string `json:"provider_state,omitempty"`
 
@@ -82,7 +82,7 @@ type RepositoryAlert struct {
 	// derives from the alert's affected package. Optional.
 	PackageID *string `json:"package_id,omitempty"`
 
-	// Ecosystem is the affected package's ecosystem ("npm", "pypi", ...).
+	// Ecosystem is the affected package's ecosystem ("npm", "pypi",...).
 	// Optional.
 	Ecosystem *string `json:"ecosystem,omitempty"`
 
@@ -94,11 +94,11 @@ type RepositoryAlert struct {
 	ManifestPath *string `json:"manifest_path,omitempty"`
 
 	// DependencyScope classifies the dependency's declared scope (runtime,
-	// development, ...). Optional.
+	// development,...). Optional.
 	DependencyScope *string `json:"dependency_scope,omitempty"`
 
 	// Relationship classifies how the dependency was declared (direct,
-	// transitive, ...). Optional.
+	// transitive,...). Optional.
 	Relationship *string `json:"relationship,omitempty"`
 
 	// GHSAID is a single GHSA advisory identifier. Optional: the reducer merges
@@ -167,7 +167,7 @@ type RepositoryAlert struct {
 	DismissedAt *string `json:"dismissed_at,omitempty"`
 
 	// SourceFreshness is the collector's freshness classification for the
-	// alert's coverage ("active", "partial", ...). Optional: set by the
+	// alert's coverage ("active", "partial",...). Optional: set by the
 	// alert-runtime source path; the reducer derives a fallback from
 	// CollectionCoverageState when absent.
 	SourceFreshness *string `json:"source_freshness,omitempty"`
@@ -186,7 +186,7 @@ type RepositoryAlert struct {
 	CollectionPagesFetched *int64 `json:"collection_pages_fetched,omitempty"`
 
 	// CollectionStateFilter is the provider alert state filter the collector
-	// requested ("open", ...). Optional: set by the alert-runtime source path.
+	// requested ("open",...). Optional: set by the alert-runtime source path.
 	CollectionStateFilter *string `json:"collection_state_filter,omitempty"`
 
 	// CollectionIncompleteReasons lists why coverage was incomplete. Optional:

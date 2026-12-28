@@ -21,11 +21,11 @@ and transition methods. Postgres rows for scopes and generations live in
 ```mermaid
 stateDiagram-v2
   [*] --> pending
-  pending --> active : MarkActive
-  pending --> failed : MarkFailed
-  active --> superseded : MarkSuperseded
-  active --> completed : MarkCompleted
-  active --> failed : MarkFailed
+  pending --> active: MarkActive
+  pending --> failed: MarkFailed
+  active --> superseded: MarkSuperseded
+  active --> completed: MarkCompleted
+  active --> failed: MarkFailed
   superseded --> [*]
   completed --> [*]
   failed --> [*]
@@ -53,7 +53,7 @@ this. `TransitionTo` enforces the table; forbidden transitions return an error.
   `CollectorSemanticExtraction`, `CollectorKubernetesLive`,
   `CollectorVaultLive`, `CollectorPrometheusMimir`, `CollectorTempo`,
   `CollectorGrafana`, `CollectorLoki`, `CollectorCloudflare`
-- `AllCollectorKinds()` — every `CollectorKind` in a stable, deterministic order;
+- `AllCollectorKinds` — every `CollectorKind` in a stable, deterministic order;
   the single source of truth for tooling that enumerates the full collector
   fleet (readiness reports, promotion proofs, fleet hygiene)
 - `TriggerKind` — `TriggerKindSnapshot`
@@ -65,7 +65,7 @@ this. `TransitionTo` enforces the table; forbidden transitions return an error.
 
 - `GitRepositoryScopePrefix` — the scope id prefix the git collector writes
   for repository scopes; the single source every builder and reader names
-  (#7879). `recovery.GitRepositoryScopePrefix` and (through it)
+. `recovery.GitRepositoryScopePrefix` and (through it)
   `querycontract.GitRepositoryScopePrefix` alias it.
 
 **Types**
@@ -76,17 +76,12 @@ this. `TransitionTo` enforces the table; forbidden transitions return an error.
   `Validate`, `HasPriorGeneration`, `MetadataCopy`.
 - `ScopeGeneration` — one observed snapshot: `GenerationID`, `ScopeID`,
   `ObservedAt`, `IngestedAt`, `Status`, `TriggerKind`, `FreshnessHint`,
-  `SourceCommitSHA`, `IsDelta`, `DeltaBaselineCommitSHA` (the #7319 fence
-  commit), `DeltaUnionBaseCommitSHA` (the #8780 union-base commit a cumulative
-  delta was diffed from; `Validate` rejects it on a full), `ReconcileReason`
-  (the forced reconcile reason; never blanks the hint, #7978), and
-  `DefaultBranchChanged` (#7678, always stored), `PreparseIdentity` (the
-  snapshot's pre-parse identity, #7978 follow-up), and `PreparseIdentityDropped`
+  `SourceCommitSHA`, `IsDelta`, `DeltaBaselineCommitSHA` ( the fence commit), `DeltaUnionBaseCommitSHA` ( the union-base commit a cumulative delta was diffed from; `Validate` rejects it on a full), `ReconcileReason`
+  (the forced reconcile reason; never blanks the hint), and
+  `DefaultBranchChanged` (always stored), `PreparseIdentity` (the snapshot's pre-parse identity), and `PreparseIdentityDropped`
   (a runtime-only `*atomic.Bool` the git fact stream sets when it dropped a file
   it could not read; the store then keeps the identity off and marks the row
-  `stream_dropped`; never persisted), and `SecurityAlertTargetSet` (the
-  repositories a security-alert generation collected, #8838; persisted in the
-  generation payload). Methods: `Validate`, `ValidateForScope`, `IsTerminal`, `CanTransitionTo`,
+  `stream_dropped`; never persisted), and `SecurityAlertTargetSet` (the repositories a security-alert generation collected; persisted in the generation payload). Methods: `Validate`, `ValidateForScope`, `IsTerminal`, `CanTransitionTo`,
   `TransitionTo`, `MarkActive`, `MarkCompleted`, `MarkSuperseded`, `MarkFailed`.
 - `SecurityAlertTargetSet` — the sorted, deduplicated slug set
   (`NewSecurityAlertTargetSet`, `Slugs`, `JSON`, `Hash`, `IsZero`), held as
@@ -100,17 +95,17 @@ this. `TransitionTo` enforces the table; forbidden transitions return an error.
   (`HasProjectedFull`, `LastProjectedFullAt`) and the newest full generation of
   any status (`HasLatestFull`, `LatestFullAt`, `LatestFullStatus`,
   `LatestFullProjected`). `internal/storage/postgres` fills it and the git
-  collector's sweep decides on it (#7288); it carries no behavior. While the
+  collector's sweep decides on it; it carries no behavior. While the
   newest activated full is still active, a reconcile re-projection request
-  (#7978) counts as its `LastProjectedFullAt`. `LastProjectedFullCommitSHA` and
-  the `Active*` fields let a delta sync reuse it as its baseline (#8780).
-- `DeltaSyncBaseline` — what a git delta sync diffs from (#8780): the active
+ counts as its `LastProjectedFullAt`. `LastProjectedFullCommitSHA` and
+  the `Active*` fields let a delta sync reuse it as its baseline.
+- `DeltaSyncBaseline` — what a git delta sync diffs from: the active
   generation's commit and delta flag, and the newest activated full's commit
   (the union base).
 - `NewTerraformStateSnapshotScope` — builds a stable `state_snapshot` scope from
   backend kind and locator hash. The embedded locator hash is version-agnostic
   by design and MUST stay aligned with `terraformstate.ScopeLocatorHash`; the
-  drift resolver compares the two byte-for-byte (issue #203).
+  drift resolver compares the two byte-for-byte.
 - `NewTerraformStateSnapshotGeneration` — builds the pending generation for one
   Terraform state serial and lineage.
 
@@ -134,11 +129,11 @@ This package emits no metrics, spans, or logs.
   rejects this ordering.
 - `ScopeGeneration.DeltaUnionBaseGenerationID` is projection-time only and
   never persisted (`json:"-"`). The projector sets it from the fact load that
-  built a delta's #7797 union, just before `Project`, and the fact boundary
-  accepts that base's rows (#8779). `ValidateForScope` rejects it on a
+  built a delta's union, just before `Project`, and the fact boundary
+  accepts that base's rows. `ValidateForScope` rejects it on a
   non-delta generation or when it names the generation itself.
   `DeltaUnionChained` rides the same path for the `build_projection` log only
-  (#8780) and is never persisted.
+ and is never persisted.
 - `TransitionTo` validates the generation before checking the transition table.
   A generation with blank identifiers or a zero timestamp returns an error from
   `Validate` before the transition check runs.

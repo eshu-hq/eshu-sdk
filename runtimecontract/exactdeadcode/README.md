@@ -55,7 +55,7 @@ and CLI/MCP entrypoints) emit structured logs and counters.
   `runtimecontract/depguard_test.go`).
 - Reads normalized `FileCoverage` (`file_exactness`) records exclusively; never
   parses `meta` JSON blobs.
-- `Truth` intentionally omits `Backend` per Arbiter Fork 3 C3.1; `Store: "sqlite"`
+- `Truth` intentionally omits `Backend`; `Store: "sqlite"`
   lives on `Report`.
 - `IMPLEMENTS` edges are ignored during reachability traversal so blank
   interface assertions never mask dead code.

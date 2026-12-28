@@ -9,7 +9,7 @@ import "regexp"
 // directory segment named test, tests, fixtures, testdata, or examples, in any
 // ASCII letter case. Only whole segments match, so packages/testing and
 // packages/attestation do not. A package manifest under such a directory is
-// test scaffolding or sample code, not a published package (#8223, #8244).
+// test scaffolding or sample code, not a published package.
 //
 // The case folding is spelled out as ASCII bracket classes on purpose. Go's
 // (?i) folds the long s (U+017F) to s and PostgreSQL's ~* does not, and ~* also

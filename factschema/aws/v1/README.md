@@ -105,7 +105,7 @@ Field mutability encodes the contract, per Contract System v1 §3.1
 | `SecurityGroupRule` | `AccountID`, `Region`, `GroupID`, `Direction`, `IPProtocol`, `SourceKind`, `SourceValue` | The collector emitter (`awscloud.NewSecurityGroupRuleEnvelope`) validates `group_id` non-empty and always emits the rest from a boundary and a normalized `(kind, value)` pair. `GroupID` anchors the `SecurityGroup` node the reachability edge hangs off. |
 | `Warning` | `AccountID`, `Region`, `WarningKind` | Warnings remain scoped to an account/region boundary and a bounded warning category; messages and attributes are optional evidence. |
 | `ServiceAttempt` | `AccountID`, `Region`, `ServiceKind`, `Outcome` | One collection attempt is scoped to an account, region, and service loader, so none of the three may be blank or whitespace-only. `Outcome` must be `succeeded`, `degraded`, or `failed`; any other value, the empty string included, dead-letters as `input_invalid`. It carries no counts, attributes, or message, so typed-evidence digests stay stable across clean empty generations. |
-| `CloudTrailActivitySummary` | `AccountID`, `Region`, `AnchorFindingUID`, `AnchorFindingUpdatedAt`, `AnchorKind`, `AnchorValue`, `WindowStart`, `WindowEnd`, `Events`, `Truncated` | Bounded, finding-anchored redacted CloudTrail LookupEvents summary (`eshu-hq/eshu#12858`). `AnchorKind` is closed (`access_key_id` or `principal_arn`); `WindowStart`, `WindowEnd`, and each event's `EventTime` must be valid RFC3339 timestamps (`WindowEnd >= WindowStart`). `Events` is an intentional required collection (empty windows encode as `[]`, capped at 50); each event's `UserAgent` is capped at 256 runes and `ResourceARNs` at 10 entries. Raw `CloudTrailEvent`, `requestParameters`, `responseElements`, `additionalEventData`, and `errorMessage` are excluded by construction. Retention: active generation only, with no history (`source_ip_address`, `user_agent`, and session names are personal data). |
+| `CloudTrailActivitySummary` | `AccountID`, `Region`, `AnchorFindingUID`, `AnchorFindingUpdatedAt`, `AnchorKind`, `AnchorValue`, `WindowStart`, `WindowEnd`, `Events`, `Truncated` | Bounded, finding-anchored redacted CloudTrail LookupEvents summary. `AnchorKind` is closed (`access_key_id` or `principal_arn`); `WindowStart`, `WindowEnd`, and each event's `EventTime` must be valid RFC3339 timestamps (`WindowEnd >= WindowStart`). `Events` is an intentional required collection (empty windows encode as `[]`, capped at 50); each event's `UserAgent` is capped at 256 runes and `ResourceARNs` at 10 entries. Raw `CloudTrailEvent`, `requestParameters`, `responseElements`, `additionalEventData`, and `errorMessage` are excluded by construction. Retention: active generation only, with no history (`source_ip_address`, `user_agent`, and session names are personal data). |
 | `EC2InstancePosture` | `AccountID`, `Region` | The emitter validates `instance_id` OR `arn` non-empty as an either-or identity, so neither `InstanceID` nor `ARN` can be required on its own — requiring one would dead-letter a valid fact identified only by the other. |
 | `RDSInstancePosture` | `AccountID`, `Region`, `PubliclyAccessible`, `StorageEncrypted`, `IAMDatabaseAuthenticationEnabled`, `MultiAZ`, `DeletionProtection`, `BackupRetentionPeriod`, `PerformanceInsightsEnabled`, `PerformanceInsightsRetentionDays` | RDS posture facts always emit these observed security flags and retention values, while resource identity and engine details remain optional. |
 | `S3BucketPosture` | `AccountID`, `Region` | Same either-or shape: the emitter validates `bucket_arn` OR `bucket_name` non-empty, so neither `BucketARN` nor `BucketName` is required on its own. |
@@ -131,7 +131,7 @@ applies to every `*bool` posture field on `EC2InstancePosture` and
 
 `Resource` and `Relationship` are **polymorphic generic envelopes**: one fact
 kind carries every AWS resource type (S3 buckets, IAM roles, EC2 instances,
-RDS instances, ...) or every relationship verb. A single typed struct cannot
+RDS instances,...) or every relationship verb. A single typed struct cannot
 fully type either without the optional-everything anti-pattern (design §3.3
 rejects it) or a per-resource-type redesign (out of scope for this issue).
 
@@ -144,16 +144,14 @@ map[string]any`, with JSON type fidelity preserved by a custom
 **The pass-through is nested, not flat.** The collector emitter does not
 write service-specific fields as top-level payload keys; it nests them one
 level deep under a single `"attributes"` object
-(`payload["attributes"] = {"engine": ..., "role_arns": ...}`). So a
+(`payload["attributes"] = {"engine":..., "role_arns":...}`). So a
 service-specific field lands at `Attributes["attributes"][key]`, not
 `Attributes[key]` directly.
 
 **A bounded subset of that nested pass-through is typed** across two distinct
 catalogs:
 
-- **Currently read by core reducers** (`attribute_shapes.go`,
-  `attribute_shapes_relationship.go`, and `attribute_shapes_running_image.go`;
-  issues #4631 and #5450): resource_type/relationship_type-keyed shapes (EC2
+- **Currently read by core reducers** (`attribute_shapes.go`, `attribute_shapes_relationship.go`, and `attribute_shapes_running_image.go`): resource_type/relationship_type-keyed shapes (EC2
   volume `encrypted`/`attachments`, KMS key `key_manager`, IAM instance-profile
   `role_arns`, EC2 instance `ami_id`, ECS task `containers`, Lambda function
   `image_uri`/`resolved_image_uri`, CloudWatch alarm `dimensions`, X-Ray
@@ -163,7 +161,7 @@ catalogs:
   `workload_id`/`workload_ids`/`service_name`/`service_names`/`environment`
   tags, `ResourceNestedAnchorAttributes` for the nested `service_name`/
   `service_names` a small allow-listed set of resource types publish).
-- **Staged contract-first for Epic `eshu-hq/eshu#12317`**
+- **Staged contract-first for`**
   (`attribute_shapes_attack_surface.go` and
   `attribute_shapes_attack_surface_security.go`): 10 attack-surface shapes
   (`DecodeResourceEC2LaunchTemplateAttributes`,
@@ -176,8 +174,8 @@ catalogs:
   `DecodeResourceVPCFlowLogAttributes`,
   `DecodeResourceCloudTrailTrailAttributes`, and
   `DecodeResourceGuardDutyDetectorAttributes`). No core reducer reads these 10
-  shapes yet; they are staged ahead of `#12304` (live `eshu-collector-aws-cloud`
-  loaders) and `#12305` (core reducers), whose Wave 1 PRs import this
+  shapes yet; they are staged ahead of the live `eshu-collector-aws-cloud`
+  loaders and core reducers, which import this
   `eshu-sdk/factschema` revision sequentially.
 
 Each shape has a validating `Decode<Resource|Relationship><Shape>` accessor; a
@@ -198,7 +196,7 @@ represents a wholly new kind of fact rather than a refinement of an existing
 `aws_resource`/`aws_relationship` envelope — mint a dedicated fact kind
 instead. Typing the remaining, not-yet-consumed service-specific fields ahead
 of a real consumer is deferred as a distinct, larger increment (design §7,
-remaining families, epic #4566). It is not a gap in this package's
+remaining families). It is not a gap in this package's
 identity-accuracy goal, which is complete and uniform across every
 `aws_resource` and `aws_relationship` consumer today.
 
@@ -247,8 +245,7 @@ emission path — see the module `README.md`'s no-observability-change note.
 ## Gotchas / invariants
 
 - Attributes nesting: reach a TYPED service-specific field through its
-  `Decode<Resource|Relationship><Shape>` accessor in `attribute_shapes*.go`
-  (issues #4631, #5450, and staged attack-surface shapes for #12317); reach an
+  `Decode<Resource|Relationship><Shape>` accessor in `attribute_shapes*.go` (and staged attack-surface shapes); reach an
   UNTYPED one through the reducer's own
   `payloadAttributes(resource.Attributes)["key"]` map lookup, never
   `Attributes["key"]` directly — see "The Attributes pass-through boundary"

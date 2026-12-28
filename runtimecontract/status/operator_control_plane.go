@@ -11,7 +11,7 @@ import (
 )
 
 // OperatorControlPlane is the unified operator read model for the control-plane
-// epic: one projection that answers what is broken, stale, blocked, or safe to
+// surface: one projection that answers what is broken, stale, blocked, or safe to
 // replay across the queue, reducer domains, collector families, and dead-letter
 // state. It is a pure projection of an already-loaded Report and performs no
 // I/O, so it adds no database or graph cost beyond the snapshot the caller has
@@ -75,11 +75,11 @@ type OperatorCollectorFamily struct {
 	CollectorKind string
 	// DisplayName is the operator-facing family label.
 	DisplayName string
-	// PromotionState is the derived promotion verdict (implemented, gated, ...).
+	// PromotionState is the derived promotion verdict (implemented, gated,...).
 	PromotionState string
 	// Health is the underlying runtime health, empty when no instance exists.
 	Health string
-	// ClaimState describes how the family executes (claim_driven, direct, ...).
+	// ClaimState describes how the family executes (claim_driven, direct,...).
 	ClaimState string
 	// ReducerReadback reports whether reducer-projected evidence is available.
 	ReducerReadback string
@@ -90,7 +90,7 @@ type OperatorCollectorFamily struct {
 	// Blockers are safe, human-readable reasons the family is not implemented.
 	Blockers []string
 	// RetiredDisabledInstances lists disabled or deactivated sibling instances
-	// coexisting with active instances of this family (#12218). Non-blocking
+	// coexisting with active instances of this family. Non-blocking
 	// historical metadata; empty when none exist or when the family is disabled.
 	RetiredDisabledInstances []collector.RetiredInstance
 }
@@ -234,7 +234,7 @@ func boundDriftCollectorFamilies(families []OperatorCollectorFamily) ([]Operator
 // rollupOperatorCollectorFamilies collapses instance-level promotion proofs to
 // one verdict per collector family via collector.RollupFamilyProofs, evaluating
 // active instances as authoritative and carrying retired disabled siblings as
-// non-blocking historical metadata (#12218).
+// non-blocking historical metadata.
 func rollupOperatorCollectorFamilies(proofs []collector.PromotionProof) []OperatorCollectorFamily {
 	rolled := collector.RollupFamilyProofs(proofs)
 	families := make([]OperatorCollectorFamily, 0, len(rolled))

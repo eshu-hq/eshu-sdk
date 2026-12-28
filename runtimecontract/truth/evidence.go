@@ -118,7 +118,7 @@ func (p Provenance) Validate() error {
 // citation), citation records (byte citation but no confidence), and versioned
 // documentation packets — into one value that carries BOTH a bounded
 // confidence score AND a byte-level Citation, plus typed Provenance. This is
-// the contract issue #3489 requires: no evidence is dropped, confidence
+// the contract requires: no evidence is dropped, confidence
 // semantics are preserved, and citations stay accurate to the cited bytes.
 type Evidence struct {
 	// Kind is the evidence-kind discriminator (for example a relationship

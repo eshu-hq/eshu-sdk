@@ -86,12 +86,11 @@ type Package struct {
 	CorrelationAnchors []string `json:"correlation_anchors,omitempty"`
 
 	// Licenses lists the package's declared license identifiers or SPDX
-	// expressions, as the registry reports them. Optional; added by
-	// eshu-sdk#110.
+	// expressions, as the registry reports them. Optional; added.
 	Licenses []string `json:"licenses,omitempty"`
 
 	// Maintainers lists the registry account names of the package's
 	// maintainers. Collectors must not put email addresses here. Optional;
-	// added by eshu-sdk#110.
+	// added.
 	Maintainers []string `json:"maintainers,omitempty"`
 }

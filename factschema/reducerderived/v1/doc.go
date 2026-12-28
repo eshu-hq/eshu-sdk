@@ -18,7 +18,7 @@
 // it was before. Environments is unchanged and remains the field readers
 // filter on; EnvironmentEvidence is a sibling, not a replacement.
 //
-// CIDeclaredArtifactDigest and CIDeclaredImageRef (issue #5469) carry the
+// CIDeclaredArtifactDigest and CIDeclaredImageRef carry the
 // matched cicd_run_correlation deployment's OWN declared artifact identity --
 // its own artifact_digest and image_ref, never SubjectDigest/ImageRef borrowed
 // from the finding itself. The reducer bakes these only when that deployment
@@ -27,11 +27,11 @@
 // presence signals a genuine, independently-declared artifact identity a
 // query-time resolver can compare against the finding's own claim. Both are
 // *string with omitempty, additive-optional like EnvironmentEvidence: a
-// payload written before #5469 carries neither key and decodes with both
+// payload written previously carries neither key and decodes with both
 // fields nil.
 //
 // OSPackageMatchDerivation, InstalledPackageName, and SourcePackage
-// (eshu-hq/eshu#9859) record how an OS advisory finding joined its installed
+// record how an OS advisory finding joined its installed
 // row. The derivation is exactly "binary_package" (the advisory named the
 // installed binary) or "source_package" (the advisory named the source the
 // binary was built from, for example "openssl" joining installed "libssl3");

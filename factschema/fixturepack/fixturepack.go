@@ -104,7 +104,7 @@ func ValidPayload(kind string) (map[string]any, bool) {
 // kinds that carry one (service_catalog.entity,
 // service_catalog.repository_link, vulnerability.suppression). It proves an
 // old collector's handle-only payload, with no workload_repository_id, still
-// validates against the regenerated schema (#5385 section 2.4). The ok result
+// validates against the regenerated schema. The ok result
 // is false when the pack ships no legacy-handle payload for the kind.
 func LegacyHandlePayload(kind string) (map[string]any, bool) {
 	return readPayload(payloadPath(kind, legacyHandleSuffix))

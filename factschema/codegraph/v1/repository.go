@@ -96,7 +96,7 @@ type Repository struct {
 	// GitRefs lists every source-observed branch head the collector captured
 	// for this repository. Optional: written only when at least one ref
 	// resolves. Schema-declared for the same reason as DefaultBranch — the
-	// projector reads it, not the reducer, but the #4573 payload-usage
+	// projector reads it, not the reducer, but the payload-usage
 	// manifest gate only sees reducer decode calls, so declaring it here keeps
 	// the schema honest.
 	GitRefs []GitRef `json:"git_refs,omitempty"`
@@ -114,7 +114,7 @@ type Repository struct {
 
 	// EmptyScope reports whether the collector walked this scope and
 	// observed zero files, so a file-less materialization is genuine
-	// emptiness rather than facts gone missing (#8657). Optional: written
+	// emptiness rather than facts gone missing. Optional: written
 	// only when declared, so absent stays distinct from an observed false.
 	EmptyScope *bool `json:"empty_scope,omitempty"`
 

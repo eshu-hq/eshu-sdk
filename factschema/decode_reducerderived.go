@@ -18,11 +18,10 @@ const (
 	// runtime drift finding written by the reducer.
 	FactKindReducerMultiCloudRuntimeDriftFinding = "reducer_multi_cloud_runtime_drift_finding"
 	// FactKindReducerTerraformConfigStateDriftFinding identifies one Terraform
-	// config-vs-state drift finding written by the reducer (issue #5442).
+	// config-vs-state drift finding written by the reducer.
 	FactKindReducerTerraformConfigStateDriftFinding = "reducer_terraform_config_state_drift_finding"
 	// FactKindReducerCodeDriftedFinding identifies one drifted
-	// parallel-implementation pair written by the reducer (epic #6833, child
-	// #6837).
+	// parallel-implementation pair written by the reducer.
 	FactKindReducerCodeDriftedFinding = "reducer_code_drifted_finding"
 	// FactKindReducerPackageOwnershipCorrelation identifies one reducer-owned
 	// package source-hint ownership decision.

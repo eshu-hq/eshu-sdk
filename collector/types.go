@@ -157,15 +157,14 @@ type Claim struct {
 	Deadline      time.Time `json:"deadline"`
 	ConfigHandle  string    `json:"config_handle"`
 	// ScopeQueries carries the per-scope query list for scope ids that
-	// name a shard rather than its contents (pinned virtual-slot scopes,
-	// eshu-hq/eshu#9432). It is empty for every legacy scope id, and
+	// name a shard rather than its contents (pinned virtual-slot scopes). It is empty for every legacy scope id, and
 	// omits from the wire then, so old satellites read byte-identical
 	// claims. At most MaxScopeQueries entries; the host enforces the same
 	// bound when resolving a claim, so a claim can carry one chunk.
 	ScopeQueries []ScopeQuery `json:"scope_queries,omitempty"`
 	// ScopeCVEIDs carries the per-scope CVE id list for scope ids that
 	// name a shard rather than its contents (findings-derived FIRST EPSS
-	// scopes, eshu-hq/eshu#9876). It is empty for every other scope id,
+	// scopes). It is empty for every other scope id,
 	// and omits from the wire then, so old satellites read byte-identical
 	// claims. At most MaxScopeCVEIDs entries; the host enforces the same
 	// bound when resolving a claim, so a claim can carry one chunk.

@@ -208,7 +208,7 @@ type Options struct {
 }
 
 // Truth carries wire-level truth metadata for a localgraph dead-code report.
-// Backend is intentionally omitted per Arbiter Fork 3 C3.1; Store lives on Report.
+// Backend is intentionally omitted; Store lives on Report.
 type Truth struct {
 	Level      string `json:"level"`
 	Basis      string `json:"basis"`

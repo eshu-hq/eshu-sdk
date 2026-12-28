@@ -4,7 +4,7 @@
 package selection
 
 // UpstreamClassification is the probe verdict for a scope whose live row is
-// Confirmed not_listed (#8454): what the upstream provider says about the
+// Confirmed not_listed: what the upstream provider says about the
 // repository the listing no longer names. The values match the
 // repository_selection_observations upstream_classification CHECK constraint.
 // The zero value ("") means unclassified: no probe has reported yet, which

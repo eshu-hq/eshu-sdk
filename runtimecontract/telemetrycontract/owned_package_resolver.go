@@ -3,7 +3,7 @@
 
 package telemetrycontract
 
-// Owned-package name resolver (#9777). The change-driven re-query path maps
+// Owned-package name resolver. The change-driven re-query path maps
 // the OSV package names a feed change touched onto the owned dependency
 // inventory; this span lets an operator see how many names a pass resolved,
 // how many statements it ran, and how many lookups were bare swift names whose

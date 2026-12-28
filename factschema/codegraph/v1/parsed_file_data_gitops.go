@@ -3,8 +3,7 @@
 
 package v1
 
-// This file types five more closed-shape parsed_file_data inner keys
-// (Contract System v1 §7 incremental migration, issue #5445 slice 1),
+// This file types five more closed-shape parsed_file_data inner keys (Contract System v1 §7 incremental migration),
 // following the same pattern as parsed_file_data.go and
 // parsed_file_data_terraform.go: name what go/internal/relationships reads,
 // leave everything else in an open Attributes pass-through, and leave

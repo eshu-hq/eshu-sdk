@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2025-2026 eshu-hq
 
-// Hoisted unchanged from eshu-mcp internal/resultshape (ported from Eshu core
-// go/internal/mcp/result/shape/shape.go at 9922b49).
-
 package resultshape
 
 import (

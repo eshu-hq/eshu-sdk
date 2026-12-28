@@ -6,7 +6,7 @@
 interprocedural taint pipeline. It derives a function's TITO summary from its
 control-flow graph and intraprocedural taint facts, feeds the incremental
 summary store, and assembles the interprocedural port graph. It is the first
-integration slice of the value-flow taint engine (epic #2705, issue #2823):
+integration slice of the value-flow taint engine:
 parse → per-function CFG + taint → summary effects → interprocedural program →
 findings.
 
@@ -56,7 +56,5 @@ None. Pure composition; a reducer that drives the pipeline owns metrics.
 
 ## Related docs
 
-- Epic #2705, integration issue #2823. Consumes #2727 (cfg), #2728 (taint),
-  #2729 (summary), #2730 (interproc).
 - Remaining: the Go-AST-to-`EffectsSpec` extraction (call resolution), a
   Postgres-backed summary store, and reducer projection.

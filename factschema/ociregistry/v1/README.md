@@ -78,7 +78,7 @@ behavior.
 synthesizes it from `(RepositoryID, Digest)` when absent, so its absence must
 stay a valid decode, not a dead-letter.
 
-## Multi-arch and provenance fields (eshu-sdk#110)
+## Multi-arch and provenance fields
 
 These optional fields let multi-arch builds carry platform and source/revision
 provenance. All are additive: an older payload without them still decodes.
@@ -140,7 +140,7 @@ Regenerate after any struct change and refresh the fixture pack copy:
 
 ```bash
 cd factschema
-go run ./internal/schemagen/cmd
+go run./internal/schemagen/cmd
 cp schema/oci_registry.*.v1.schema.json fixturepack/schema/
 ```
 

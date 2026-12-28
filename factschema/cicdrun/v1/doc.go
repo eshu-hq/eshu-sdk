@@ -7,9 +7,7 @@
 // factschema package's kind-keyed seam (decode.go, decode_cicdrun.go).
 //
 // Seven fact kinds live here. All seven are consumed by the reducer's
-// ci_cd_run_correlation domain (go/internal/reducer/cicdrun/ci_cd_run_correlation.go,
-// ci_cd_run_correlation_workflow_image.go — issue #6061 moved the domain out
-// of the flat reducer root into this family subpackage):
+// ci_cd_run_correlation domain (go/internal/reducer/cicdrun/ci_cd_run_correlation.go, ci_cd_run_correlation_workflow_image.go — moved the domain out of the flat reducer root into this family subpackage):
 //
 //   - Run (ci.run): one provider CI/CD run execution.
 //   - Artifact (ci.artifact): one artifact emitted by a provider run.
@@ -56,7 +54,7 @@
 // carrying omitempty, so an absent value decodes to nil and stays distinct
 // from an observed zero.
 //
-// eshu-sdk#110 added optional fields to Run (workflow_id, workflow_path,
+// Optional fields on Run include (workflow_id, workflow_path,
 // triggering_actor, head_commit, pull_requests, referenced_workflows; nested
 // shapes in run_refs.go) and provider_repository_id to DeploymentEvent. The
 // reducer does not read them yet.

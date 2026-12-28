@@ -87,4 +87,3 @@ here.
 ## Related docs
 
 - `docs/internal/naming.md` — the nesting rules this leaf was created under
-- Issue #6775 — the `internal/status` nest that introduced this package

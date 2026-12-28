@@ -74,7 +74,7 @@ func ContextWithAuthContext(ctx context.Context, auth AuthContext) context.Conte
 }
 
 // ScopedAuthContext reports whether ctx carries a scoped-token AuthContext.
-// It lives here (promoted from root package query for #6060 lane B B3) so
+// It lives here (promoted from root package query lane B B3) so
 // the repository freshness read and the status stayers share one check
 // without importing each other.
 func ScopedAuthContext(ctx context.Context) bool {
@@ -83,7 +83,7 @@ func ScopedAuthContext(ctx context.Context) bool {
 }
 
 // NormalizeAuthContext trims auth bounds and defaults an empty mode to scoped.
-// It lives here (hoisted from root package query for #6060 lane A) so a
+// It lives here (hoisted from root package query lane A) so a
 // handler-family subpackage can normalize the context it read without
 // importing root, which it cannot do without an import cycle.
 func NormalizeAuthContext(auth AuthContext) AuthContext {

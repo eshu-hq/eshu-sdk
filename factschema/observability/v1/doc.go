@@ -27,7 +27,7 @@
 // plaintext structural fields (names, titles, sanitized URLs, allowlisted
 // low-cardinality labels/annotations, referenced metrics/queries, volume
 // stats, and service-graph latency/rate aggregates) alongside the legacy
-// fingerprint fields so pre-#109 collectors remain backward-compatible.
+// fingerprint fields so earlier collectors remain backward-compatible.
 // By construction, no struct in this package declares fields for raw log
 // bodies, raw trace spans, datasource credentials/auth headers, webhook
 // secrets, tokens, or PII.

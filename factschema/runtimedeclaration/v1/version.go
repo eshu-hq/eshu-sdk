@@ -26,7 +26,7 @@ const (
 
 // Version is the schema-version-1 typed payload for the
 // "runtime_declaration.version" fact kind (Contract System v1 §3.1,
-// docs/internal/design/contract-system-v1.md, issue #8815, epic #8807).
+// docs/internal/design/contract-system-v1.md).
 //
 // One Version fact is one runtime version a repository declares in one file:
 // a version-pin file such as ".nvmrc" or ".tool-versions" today, and later

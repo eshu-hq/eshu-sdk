@@ -3,7 +3,7 @@
 
 package telemetrycontract
 
-// OSV delta replan (#9777 step 2). The change-driven re-query path admits
+// OSV delta replan. The change-driven re-query path admits
 // changed (advisory, ecosystem, package) tuples into the owned_target_replan
 // queue, drains one slot's extra scopes per pass, and advances the commit
 // watermark in the drain-commit transaction by compare-and-set. These spans

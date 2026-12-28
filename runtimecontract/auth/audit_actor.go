@@ -10,7 +10,7 @@ import (
 )
 
 // GovernanceAuditAppender records validation-safe governance audit events.
-// Moved from root package query's auth.go (#6642) so a handler-family
+// Moved from root package query's auth.go so a handler-family
 // subpackage can accept an audit appender without importing root.
 type GovernanceAuditAppender interface {
 	Append(context.Context, []governanceaudit.Event) error
@@ -23,12 +23,11 @@ type GovernanceAuditAppender interface {
 // denials, allowed reads, identity mutations, and admin recovery actions
 // all use it, so one credential maps to one class across the audit
 // vocabulary and an operator filtering by actor_class sees one population
-// per credential (#6566). governanceaudit.ActorClassOperator is not
+// per credential. governanceaudit.ActorClassOperator is not
 // produced here: it is reserved for a human asserting an identity through
 // an SSO login, which carries no AuthContext.
 //
-// Callers own the subject-hash rule, and each emitter keeps the rule it had
-// before #6566. Every class this returns except anonymous is
+// Callers own the subject-hash rule, and each emitter keeps the rule it had previously. Every class this returns except anonymous is
 // identity-bearing. Route denials, allowed reads, and admin recovery
 // downgrade to anonymous when the hash is blank.
 //
@@ -39,7 +38,7 @@ type GovernanceAuditAppender interface {
 // of its own. Only a blank mode reaches the final return: an AuthContext
 // nobody authenticated, and that is anonymous.
 //
-// Moved from root package query's auth_audit.go (actorClassForAuth, #6642)
+// Moved from root package query's auth_audit.go (actorClassForAuth)
 // so a handler-family subpackage can classify an AuthContext for its own
 // audit rows without importing root.
 func ActorClassForAuth(auth AuthContext) governanceaudit.ActorClass {

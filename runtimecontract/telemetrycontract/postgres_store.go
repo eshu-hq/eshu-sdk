@@ -5,12 +5,12 @@ package telemetrycontract
 
 const (
 	// EventPostgresStoreError names the structured log record emitted once per
-	// bounded Postgres driver failure (#7253). The client-facing error for the
+	// bounded Postgres driver failure. The client-facing error for the
 	// same failure is a fixed per-class string; this record carries the detail.
 	EventPostgresStoreError = "postgres.store.error"
 	// EventPostgresDeadClientBound names the record written once per pool open
 	// with the TCP settings that end a session whose client stopped answering
-	// (#12610).
+	//.
 	EventPostgresDeadClientBound = "postgres.session.dead_client_bound"
 
 	// LogKeyPostgresStoreOperation names the driver call that failed: connect,

@@ -86,7 +86,7 @@ type DataflowFunction struct {
 	ControlDependencies []map[string]any `json:"control_dependencies,omitempty"`
 
 	// Overflow reports whether the parser hit an analysis bound (block count,
-	// edge count, ...) while building this record. Optional: written only
+	// edge count,...) while building this record. Optional: written only
 	// when true.
 	Overflow *bool `json:"overflow,omitempty"`
 

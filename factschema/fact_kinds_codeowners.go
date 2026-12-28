@@ -9,5 +9,5 @@ package factschema
 // value MUST stay byte-equal to facts.CodeownersOwnershipFactKind
 // (go/internal/facts/codeowners.go); the contracts module cannot import
 // go/internal/facts, so the string is duplicated here, per Contract System
-// v1 §3.1. Issue #5419 (branch-aware CODEOWNERS ingestion), Phase 1.
+// v1 §3.1. (branch-aware CODEOWNERS ingestion), Phase 1.
 const FactKindCodeownersOwnership = "codeowners.ownership"

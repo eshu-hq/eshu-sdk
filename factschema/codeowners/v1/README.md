@@ -21,11 +21,11 @@ One `codeowners` fact kind decodes through this package today:
 repository's CODEOWNERS file (`repo_id`, `source_path`, `pattern`, `owners`,
 `order_index`).
 
-## Phase 1 of issue #5419
+## Phase 1 of
 
 This package is the payload contract (fact-kind constant, payload struct, JSON
 schema, registry entry, fixture pack) for the branch-aware CODEOWNERS
-ingestion epic (#5415, issue #5419). The runtime that consumes it lives in the
+ingestion pipeline. The runtime that consumes it lives in the
 `go/internal` tree, not here: the collector emits `codeowners.ownership`, the
 reducer's `codeowners_ownership` domain projects `DECLARES_CODEOWNER` edges,
 and the read surface serves them via `GET /api/v0/codeowners/ownership` and the
@@ -119,4 +119,3 @@ emission path — see the module `README.md`'s no-observability-change note.
 - `https://github.com/eshu-hq/eshu/blob/eb62fa3056/docs/internal/contract-system-contributor-summary.md`
 - Parent module `README.md` (`factschema/README.md`) — decode seam,
   classified errors, schema generation.
-- Issue #5419 (branch-aware CODEOWNERS ingestion) and epic #5415.

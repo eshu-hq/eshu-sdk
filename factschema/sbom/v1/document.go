@@ -51,7 +51,7 @@ type Document struct {
 	SubjectID *string `json:"subject_id,omitempty"`
 
 	// ParseStatus is the collector's parse outcome ("parsed", "unparseable",
-	// "malformed", ...). Optional: an absent value defaults to "parsed" on the
+	// "malformed",...). Optional: an absent value defaults to "parsed" on the
 	// reducer's read side (defaultStatus).
 	ParseStatus *string `json:"parse_status,omitempty"`
 
@@ -175,7 +175,7 @@ type Component struct {
 	Ecosystem *string `json:"ecosystem,omitempty"`
 
 	// DependencyScope classifies the component's declared scope (runtime,
-	// dev, ...). Optional.
+	// dev,...). Optional.
 	DependencyScope *string `json:"dependency_scope,omitempty"`
 
 	// DependencyType classifies how the dependency was declared. Optional.
@@ -273,7 +273,7 @@ type DependencyRelationship struct {
 
 // ExternalReference is the schema-version-1 typed payload for the
 // "sbom.external_reference" fact kind: one external reference (advisory,
-// website, VCS, ...) an SBOM component declares.
+// website, VCS,...) an SBOM component declares.
 //
 // This kind is TYPED-BUT-NOT-YET-CONSUMED, mirroring DependencyRelationship:
 // no reducer or storage read path decodes it today. DocumentID is required

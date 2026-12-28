@@ -9,7 +9,7 @@ import "strings"
 // lower-case, trimmed spelling NormalizeEcosystem accepts, grouped by the
 // canonical ecosystem it maps to. NormalizeEcosystem and EcosystemAliases both
 // read it, so a SQL prefilter bound from EcosystemAliases matches exactly the
-// rows the Go normalizer would admit (#9874).
+// rows the Go normalizer would admit.
 var ecosystemAliasTable = []struct {
 	canonical Ecosystem
 	aliases   []string

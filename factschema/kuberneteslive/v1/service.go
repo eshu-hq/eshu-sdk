@@ -12,7 +12,7 @@ package v1
 // selector).
 type Service struct {
 	// ObjectID is the collector-derived stable identity for this live object
-	// (ObjectIdentity.ObjectID()). Required.
+	// (ObjectIdentity.ObjectID). Required.
 	ObjectID string `json:"object_id"`
 
 	// ClusterID is the operator-declared cluster identity. Optional.
@@ -32,21 +32,21 @@ type Service struct {
 	// Optional.
 	GroupVersionResource *string `json:"group_version_resource,omitempty"`
 
-	// Type is .spec.type: ClusterIP, NodePort, LoadBalancer, or ExternalName.
+	// Type is.spec.type: ClusterIP, NodePort, LoadBalancer, or ExternalName.
 	// Optional.
 	Type *string `json:"type,omitempty"`
 
-	// ClusterIP is .spec.clusterIP ("None" for a headless Service). Optional.
+	// ClusterIP is.spec.clusterIP ("None" for a headless Service). Optional.
 	ClusterIP *string `json:"cluster_ip,omitempty"`
 
-	// ExternalName is .spec.externalName for an ExternalName Service.
+	// ExternalName is.spec.externalName for an ExternalName Service.
 	// Optional.
 	ExternalName *string `json:"external_name,omitempty"`
 
 	// Ports are the Service's declared ports. Optional.
 	Ports []ServicePort `json:"ports,omitempty"`
 
-	// Selector is .spec.selector, the pod label selector. Optional.
+	// Selector is.spec.selector, the pod label selector. Optional.
 	Selector map[string]string `json:"selector,omitempty"`
 
 	// LoadBalancerIngresses are the hostnames or IPs from
@@ -67,7 +67,7 @@ type Service struct {
 	CorrelationAnchors []string `json:"correlation_anchors,omitempty"`
 }
 
-// ServicePort is one entry of a Service's .spec.ports. Every field is
+// ServicePort is one entry of a Service's.spec.ports. Every field is
 // optional.
 type ServicePort struct {
 	// Name is the port name. Optional.
