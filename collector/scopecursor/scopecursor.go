@@ -314,8 +314,9 @@ func Encode(w io.Writer, result sdk.Result, update *Update) error {
 }
 
 // LogDecision emits one bounded structured JSON diagnostic line on stderr with
-// a closed cursor_decision label and optional closed reason token. Any reason
-// outside the closed invalid-reason token set is normalized to "other".
+// a closed cursor_decision label and optional closed reason token. Any
+// decision outside the six closed Decision constants or reason outside the
+// closed invalid-reason token set is normalized to "other".
 func LogDecision(stderr io.Writer, decision Decision, reason string) {
 	if stderr == nil {
 		return
@@ -326,11 +327,25 @@ func LogDecision(stderr io.Writer, decision Decision, reason string) {
 		Reason         string   `json:"reason,omitempty"`
 	}{
 		Event:          "scope_cursor",
-		CursorDecision: decision,
+		CursorDecision: normalizeLogDecision(decision),
 		Reason:         normalizeLogReason(reason),
 	}
 	if err := json.NewEncoder(stderr).Encode(record); err != nil {
 		return
+	}
+}
+
+func normalizeLogDecision(decision Decision) Decision {
+	switch decision {
+	case DecisionMiss,
+		DecisionUnchanged,
+		DecisionAdvanced,
+		DecisionHeld,
+		DecisionIgnoredInvalid,
+		DecisionBackstopForced:
+		return decision
+	default:
+		return Decision("other")
 	}
 }
 

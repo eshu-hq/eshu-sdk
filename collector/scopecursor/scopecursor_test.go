@@ -334,6 +334,12 @@ func TestEncodeAndPagedMarshalRules(t *testing.T) {
 		t.Fatalf("expected unknown reason normalized to other, got: %s", logBuf.String())
 	}
 	logBuf.Reset()
+	LogDecision(&logBuf, Decision(strings.Repeat("unbounded-decision-", 32)), "")
+	if !strings.Contains(logBuf.String(), `"cursor_decision":"other"`) ||
+		strings.Contains(logBuf.String(), "unbounded-decision") {
+		t.Fatalf("expected unknown decision normalized to other, got: %s", logBuf.String())
+	}
+	logBuf.Reset()
 	LogDecision(&logBuf, DecisionHeld, "")
 	if strings.Contains(logBuf.String(), `"reason"`) {
 		t.Fatalf("expected empty reason omitted, got: %s", logBuf.String())

@@ -6,6 +6,7 @@ package collector
 import (
 	"errors"
 	"testing"
+	"time"
 )
 
 func TestNewContract(t *testing.T) {
@@ -28,12 +29,26 @@ func TestNewContract(t *testing.T) {
 		t.Fatalf("unexpected source confidence: %+v", c.Facts[0].SourceConfidence)
 	}
 
-	custom := NewContract(ProtocolVersionV1Alpha3, "2.0.0", SourceConfidenceObserved, "demo.gamma")
+	custom := NewContract(ProtocolVersionV1Alpha3, " 2.0.0 ", SourceConfidenceObserved, " demo.gamma ", "   ", "")
 	if custom.ProtocolVersion != ProtocolVersionV1Alpha3 {
 		t.Fatalf("ProtocolVersion = %q, want %q", custom.ProtocolVersion, ProtocolVersionV1Alpha3)
 	}
+	if len(custom.Facts) != 1 || custom.Facts[0].Kind != "demo.gamma" {
+		t.Fatalf("Facts = %+v, want single trimmed kind demo.gamma", custom.Facts)
+	}
+	if len(custom.Facts[0].SchemaVersions) != 1 || custom.Facts[0].SchemaVersions[0] != "2.0.0" {
+		t.Fatalf("SchemaVersions = %+v, want [2.0.0]", custom.Facts[0].SchemaVersions)
+	}
 	if custom.Facts[0].SourceConfidence[0] != SourceConfidenceObserved {
 		t.Fatalf("SourceConfidence = %q, want %q", custom.Facts[0].SourceConfidence[0], SourceConfidenceObserved)
+	}
+
+	blankSchema := NewContract("", "   ", "", "demo.delta")
+	if len(blankSchema.Facts) != 1 {
+		t.Fatalf("len(blankSchema.Facts) = %d, want 1", len(blankSchema.Facts))
+	}
+	if len(blankSchema.Facts[0].SchemaVersions) != 0 {
+		t.Fatalf("blank schemaVersion produced SchemaVersions = %+v, want empty", blankSchema.Facts[0].SchemaVersions)
 	}
 }
 
@@ -76,7 +91,13 @@ func TestValidateRequestClaim(t *testing.T) {
 		CollectorKind: "demo",
 		SourceSystem:  "demo",
 		Scope:         Scope{ID: "scope-1", Kind: "account"},
+		SourceRunID:   "run-1",
 		GenerationID:  "gen-1",
+		WorkItemID:    "work-1",
+		FencingToken:  "fence-1",
+		Attempt:       1,
+		Deadline:      time.Date(2026, 12, 28, 0, 0, 0, 0, time.UTC),
+		ConfigHandle:  "cfg-1",
 	}
 	if err := ValidateRequestClaim(valid, "demo"); err != nil {
 		t.Fatalf("valid claim failed: %v", err)
@@ -101,7 +122,13 @@ func TestValidateRequestClaim(t *testing.T) {
 		{"source_system", func(c *Claim) { c.SourceSystem = "" }, "claim.source_system"},
 		{"scope.id", func(c *Claim) { c.Scope.ID = "" }, "claim.scope.id"},
 		{"scope.kind", func(c *Claim) { c.Scope.Kind = "" }, "claim.scope.kind"},
+		{"source_run_id", func(c *Claim) { c.SourceRunID = "" }, "claim.source_run_id"},
 		{"generation_id", func(c *Claim) { c.GenerationID = "" }, "claim.generation_id"},
+		{"work_item_id", func(c *Claim) { c.WorkItemID = "" }, "claim.work_item_id"},
+		{"fencing_token", func(c *Claim) { c.FencingToken = "" }, "claim.fencing_token"},
+		{"config_handle", func(c *Claim) { c.ConfigHandle = "" }, "claim.config_handle"},
+		{"attempt", func(c *Claim) { c.Attempt = 0 }, "claim.attempt"},
+		{"deadline", func(c *Claim) { c.Deadline = time.Time{} }, "claim.deadline"},
 	}
 	for _, tc := range missingCases {
 		t.Run(tc.name, func(t *testing.T) {

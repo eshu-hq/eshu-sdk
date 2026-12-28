@@ -8,24 +8,36 @@ import (
 	"strings"
 )
 
-// NewContract builds a Contract declaring every kind in kinds with the given
-// protocol version, schema version, and source confidence. Blank
+// NewContract builds a Contract declaring every non-blank kind in kinds with
+// the given protocol version, schema version, and source confidence. Blank
 // protocolVersion defaults to ProtocolVersionV1Alpha1; blank confidence
-// defaults to SourceConfidenceReported.
+// defaults to SourceConfidenceReported; blank schemaVersion omits
+// SchemaVersions so the contract never declares an invalid blank version;
+// blank kinds are skipped.
 func NewContract(protocolVersion, schemaVersion string, confidence SourceConfidence, kinds ...string) Contract {
 	version := strings.TrimSpace(protocolVersion)
 	if version == "" {
 		version = ProtocolVersionV1Alpha1
 	}
-	if confidence == "" {
-		confidence = SourceConfidenceReported
+	schema := strings.TrimSpace(schemaVersion)
+	conf := SourceConfidence(strings.TrimSpace(string(confidence)))
+	if conf == "" {
+		conf = SourceConfidenceReported
 	}
 	facts := make([]FactDeclaration, 0, len(kinds))
-	for _, kind := range kinds {
+	for _, rawKind := range kinds {
+		kind := strings.TrimSpace(rawKind)
+		if kind == "" {
+			continue
+		}
+		var versions []string
+		if schema != "" {
+			versions = []string{schema}
+		}
 		facts = append(facts, FactDeclaration{
 			Kind:             kind,
-			SchemaVersions:   []string{schemaVersion},
-			SourceConfidence: []SourceConfidence{confidence},
+			SchemaVersions:   versions,
+			SourceConfidence: []SourceConfidence{conf},
 		})
 	}
 	return Contract{
@@ -56,28 +68,15 @@ func MergeContractPayload(payload map[string]any, encode func() (map[string]any,
 	return nil
 }
 
-// ValidateRequestClaim checks the core claim identity fields required by
-// out-of-tree stdio collectors (component_id, instance_id, collector_kind,
-// source_system, scope.id, scope.kind, and generation_id). When
-// expectedCollectorKind is non-blank, it also requires claim.CollectorKind to
-// match that value.
+// ValidateRequestClaim checks the full claim contract enforced by Validator
+// (component_id, instance_id, collector_kind, source_system, scope.id,
+// scope.kind, source_run_id, generation_id, work_item_id, fencing_token,
+// config_handle, attempt >= 1, non-zero deadline, and bounded scope queries
+// and CVE IDs). When expectedCollectorKind is non-blank, it also requires
+// claim.CollectorKind to match that value.
 func ValidateRequestClaim(claim Claim, expectedCollectorKind string) error {
-	required := []struct {
-		field string
-		value string
-	}{
-		{"claim.component_id", claim.ComponentID},
-		{"claim.instance_id", claim.InstanceID},
-		{"claim.collector_kind", claim.CollectorKind},
-		{"claim.source_system", claim.SourceSystem},
-		{"claim.scope.id", claim.Scope.ID},
-		{"claim.scope.kind", claim.Scope.Kind},
-		{"claim.generation_id", claim.GenerationID},
-	}
-	for _, item := range required {
-		if strings.TrimSpace(item.value) == "" {
-			return validationErrorf(item.field, ErrInvalidClaim, "%s is required", item.field)
-		}
+	if err := validateClaim(claim); err != nil {
+		return err
 	}
 	expected := strings.TrimSpace(expectedCollectorKind)
 	if expected != "" && claim.CollectorKind != expected {
