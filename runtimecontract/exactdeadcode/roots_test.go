@@ -279,4 +279,43 @@ func TestClassifyGoRootsSignatureAwareMainAndRootPackages(t *testing.T) {
 			t.Fatalf("empty-path main root poisoned root library dir; roots = %+v", roots)
 		}
 	})
+
+	t.Run("non-main library package with zero-arg func main helper keeps PublicAPI as library_public_api", func(t *testing.T) {
+		t.Parallel()
+
+		snap := Snapshot{
+			Files: []FileRecord{
+				{Path: "pkg/lib/helper.go", Language: "go", PackageName: "lib", ContentHash: "h1"},
+			},
+			Nodes: []NodeRecord{
+				{UID: "pkg/lib/helper.go:function:main", Path: "pkg/lib/helper.go", Name: "main", Kind: "function", Language: "go", ModulePath: "pkg/lib", Signature: "func main()"},
+				{UID: "pkg/lib/helper.go:function:PublicAPI", Path: "pkg/lib/helper.go", Name: "PublicAPI", Kind: "function", Language: "go", ModulePath: "pkg/lib", Exported: true, Signature: "func PublicAPI()"},
+			},
+		}
+
+		roots := ClassifyGoRoots(snap, Options{})
+		if len(roots) != 1 || roots[0].UID != "pkg/lib/helper.go:function:PublicAPI" || roots[0].Category != RootCategoryLibraryPublicAPI {
+			t.Fatalf("expected only PublicAPI as library_public_api for package lib, got %+v", roots)
+		}
+	})
+
+	t.Run("explicit package main file recognizes main and excludes sibling exported symbol from library_public_api", func(t *testing.T) {
+		t.Parallel()
+
+		snap := Snapshot{
+			Files: []FileRecord{
+				{Path: "app.go", Language: "go", PackageName: "main", ContentHash: "h1"},
+				{Path: "helper.go", Language: "go", PackageName: "main", ContentHash: "h2"},
+			},
+			Nodes: []NodeRecord{
+				{UID: "app.go:function:main", Path: "app.go", Name: "main", Kind: "function", Language: "go", ModulePath: ".", Signature: "func main()"},
+				{UID: "helper.go:function:ExportedHelper", Path: "helper.go", Name: "ExportedHelper", Kind: "function", Language: "go", ModulePath: ".", Exported: true, Signature: "func ExportedHelper()"},
+			},
+		}
+
+		roots := ClassifyGoRoots(snap, Options{})
+		if len(roots) != 1 || roots[0].UID != "app.go:function:main" || roots[0].Kind != "go.main_function" {
+			t.Fatalf("expected only app.go:function:main as go.main_function, got %+v", roots)
+		}
+	})
 }

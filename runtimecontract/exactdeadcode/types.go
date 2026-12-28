@@ -121,6 +121,7 @@ func ModeledGoFrameworks() []string {
 type FileRecord struct {
 	Path        string `json:"path"`
 	Language    string `json:"language"`
+	PackageName string `json:"package_name,omitempty"`
 	ContentHash string `json:"content_hash"`
 	Extractor   string `json:"extractor"`
 	IsGenerated bool   `json:"is_generated"`
