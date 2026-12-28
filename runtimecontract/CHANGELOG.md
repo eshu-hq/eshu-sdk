@@ -7,6 +7,20 @@ publication and production consumer support are separate states.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-28
+
+### Fixed
+
+- `exactdeadcode`: recognize zero-arg `func main()` in any `package main` file
+  regardless of filename or directory (including root-level `app.go` with
+  `ModulePath == "."`), add optional `FileRecord.PackageName` so non-`main`
+  library `func main()` helpers are never misclassified as roots, and apply
+  `Options.Offset` uniformly across `dead`, `test_only_consumers`, and
+  `suppressed` while computing root/framework summaries from pre-bound totals
+  (eshu-hq/eshu-sdk#177).
+
+## [0.3.0] - 2026-12-28
+
 ### Added
 
 - `exactdeadcode`: pure-Go, stdlib-only per-scope dead-code evaluator and

@@ -85,7 +85,7 @@ who can create tags. Recommended:
 
 The initial GA tags for all seven modules (`apicontract/v0.1.1` deprecated,
 `collector/v0.4.1`, `factschema/v0.2.0`, `parsercontract/v0.1.0`,
-`runtimecontract/v0.3.0`, `terraformschema/v0.1.0`, and `wirecontract/v0.3.0`)
+`runtimecontract/v0.3.1`, `terraformschema/v0.1.0`, and `wirecontract/v0.3.0`)
 are published through the `release` workflow described above. See
 [compatibility.md](compatibility.md) for current published tags and each
 module's `CHANGELOG.md` for release-by-release changes.
