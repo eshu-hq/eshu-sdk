@@ -36,7 +36,7 @@ const (
 
 // BranchObservation is the schema-version-1 typed payload for the
 // "ref_overlay.branch_observation" fact kind (Contract System v1 §3.1,
-// docs/internal/design/contract-system-v1.md, issue #5393).
+// docs/internal/design/contract-system-v1.md).
 //
 // One BranchObservation fact is one deployment-referenced non-default ref:
 // the branch, tag, or commit a deployment actually names, observed so the

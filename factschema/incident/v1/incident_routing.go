@@ -24,12 +24,12 @@ package v1
 // (incident/repository_correlation_loader.go and
 // service_incident_evidence_loader.go) read from this fact kind. Those loaders
 // read `payload->>'field'` directly in SQL text and stay that way permanently —
-// see docs/internal/design/4683-incident-routing-sql-decision.md (#4683) —
+// see docs/internal/design/4683-incident-routing-sql-decision.md —
 // because the resource_class and provider_object_id predicates they push
 // down are load-bearing for the fact_records_incident_routing_applied_service_idx
 // partial index and the multi-fact-kind JOIN in serviceIncidentEvidenceQuery,
 // neither of which decode-in-Go could preserve. That keeps them outside the
-// factschema decode seam and so outside the #4573 payload-usage manifest
+// factschema decode seam and so outside the payload-usage manifest
 // gate's view; declaring the fields here is what keeps a future dropped field
 // a visible schema-diff break instead of a silent read of a missing column.
 // TestIncidentRoutingSQLProjectedFieldsAreSchemaDeclared locks that coverage.
@@ -45,7 +45,7 @@ type AppliedPagerDutyResource struct {
 	Outcome string `json:"outcome"`
 
 	// ResourceClass is the normalized PagerDuty resource class ("service",
-	// "escalation_policy", ...). Required — the applied-resource emitter always
+	// "escalation_policy",...). Required — the applied-resource emitter always
 	// sets it, and the incident-repository correlation query filters on
 	// resource_class = 'service' to select edge-anchorable rows.
 	ResourceClass string `json:"resource_class"`
@@ -77,7 +77,7 @@ type AppliedPagerDutyResource struct {
 	// StateLineage is the Terraform state lineage. Required.
 	StateLineage string `json:"state_lineage"`
 
-	// BackendKind is the Terraform backend kind (s3, gcs, azurerm, ...).
+	// BackendKind is the Terraform backend kind (s3, gcs, azurerm,...).
 	// Required — it is half of the durable backend-locator repository join key
 	// the incident-repository correlation reducer resolves.
 	BackendKind string `json:"backend_kind"`
@@ -170,7 +170,7 @@ type AppliedPagerDutyResource struct {
 
 // AppliedAlertRoute is the schema-version-1 typed payload for the
 // "incident_routing.applied_alert_route" fact kind: one alert route resource
-// (an AWS EventBridge rule, SNS topic, Lambda, ...) observed from applied
+// (an AWS EventBridge rule, SNS topic, Lambda,...) observed from applied
 // Terraform state that routes to PagerDuty.
 //
 // The required set matches the emitter (terraformstate.emitAppliedAlertRoute
@@ -227,7 +227,7 @@ type AppliedAlertRoute struct {
 	RedactionState string `json:"redaction_state"`
 
 	// RouteType is the alert-route resource type token (event_rule, sns_topic,
-	// lambda_function, ...). Required — the emitter always sets it on this path.
+	// lambda_function,...). Required — the emitter always sets it on this path.
 	RouteType string `json:"route_type"`
 
 	// StateSerial is the Terraform state serial. Optional.

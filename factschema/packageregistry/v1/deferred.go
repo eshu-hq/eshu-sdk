@@ -4,7 +4,7 @@
 package v1
 
 // PackageArtifact (this file) and RegistryEvent (deferred_events.go) gained
-// real projector consumers in #5458 (both slices of the same epic); they are
+// real projector consumers; they are
 // no longer typed-but-not-yet-consumed and this comment block, and the
 // "deferred" file name, now describe only the four REMAINING types across
 // this file and deferred_events.go — SourceHint, VulnerabilityHint,

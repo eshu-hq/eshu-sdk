@@ -3,9 +3,7 @@
 
 package factschema
 
-// Security finding, vulnerability posture, and Trusted Advisor fact kinds
-// (eshu-hq/eshu-sdk#118, eshu-hq/eshu#12404, eshu-hq/eshu-sdk#123,
-// eshu-hq/eshu#12453). Split into their own file because fact_kinds.go is near
+// Security finding, vulnerability posture, and Trusted Advisor fact kinds. Split into their own file because fact_kinds.go is near
 // the 500-line file cap.
 const (
 	// FactKindCloudSecurityFinding is the "cloud_security_finding" fact kind:

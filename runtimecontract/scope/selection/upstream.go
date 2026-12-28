@@ -5,7 +5,7 @@ package selection
 
 import "time"
 
-// WithUpstream annotates s with the probe verdict (#8454). It applies only
+// WithUpstream annotates s with the probe verdict. It applies only
 // when s.Reason is not_listed: the classification and successor slug of the
 // newest live not_listed row (newest evaluated_at wins, lowest selector id
 // breaks ties, the same order Summarize uses for Reason), and whether that

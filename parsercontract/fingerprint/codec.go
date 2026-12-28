@@ -12,14 +12,14 @@ import (
 
 // Entity-metadata keys carried on function bucket items, through the
 // collector snapshot and content materialization into the entity metadata
-// JSONB the #6836 grouping path reads (never source_cache).
+// JSONB the grouping path reads (never source_cache).
 const (
 	KeyExact      = "body_fp_exact"
 	KeyRenamed    = "body_fp_renamed"
 	KeySketch     = "body_sketch"
 	KeyTokenCount = "body_token_count"
 	// KeyShingles carries the sorted unique FNV-64a identities of the
-	// renamed 5-shingles (EncodeShingles hex) so the #6837 reducer can
+	// renamed 5-shingles (EncodeShingles hex) so the reducer can
 	// verify exact Jaccard without reading source_cache.
 	KeyShingles = "body_shingles"
 	// StatsKey is the top-level parser payload key carrying the per-file
@@ -195,7 +195,7 @@ func DecodeShingles(enc string) ([]uint64, error) {
 	return ids, nil
 }
 
-// BandHashes derives the LSHBands band keys for one sketch. The #6837
+// BandHashes derives the LSHBands band keys for one sketch. The
 // reducer expands bands from the persisted sketch with this function, so
 // the band hashes stored in code_fingerprint_band always match a
 // re-derivation from body_sketch. A sketch with the wrong register count

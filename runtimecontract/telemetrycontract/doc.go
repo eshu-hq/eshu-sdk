@@ -19,7 +19,7 @@
 // the AC3 follow-up.
 //
 // This package holds declarations and pure helpers only. It registers
-// nothing: it has no func init() and does not append to any ordered
+// nothing: it has no func init and does not append to any ordered
 // slice. Instruments, providers, OTEL exporters, and the ordered
 // registration slices stay in core's telemetry package, so a standalone
 // consumer creates its own tracer/meter with these names and never

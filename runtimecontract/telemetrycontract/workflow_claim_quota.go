@@ -3,7 +3,7 @@
 
 package telemetrycontract
 
-// Claim-quota telemetry (#8471). Per-component generation quotas throttle a
+// Claim-quota telemetry. Per-component generation quotas throttle a
 // component even on an idle system; without these signals a throttled system
 // is indistinguishable from a slow one. The budget is enforced per
 // (component, scope) per hour: each scope row independently allows up to the
@@ -35,7 +35,7 @@ const (
 const (
 	// QuotaKindGenerationsPerHour is the only runtime-enforced quota kind
 	// today; the manifest's facts-per-generation bound has no
-	// per-generation emitted-fact counter yet (follow-up on #8471).
+	// per-generation emitted-fact counter yet.
 	QuotaKindGenerationsPerHour = "generations_per_hour"
 )
 

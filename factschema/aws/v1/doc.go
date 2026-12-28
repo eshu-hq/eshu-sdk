@@ -26,7 +26,7 @@
 // Resource and Relationship are polymorphic generic envelopes: one fact kind
 // carries every AWS resource type or relationship verb, so each struct types
 // and validates only the shared identity contract and the common fields
-// multiple consumers read. Relationship.ServiceKind (issue #125) is one of
+// multiple consumers read. Relationship.ServiceKind is one of
 // those common fields, not part of the identity contract: an optional named
 // field matching Resource.ServiceKind. The emitter writes service_kind at
 // the top level and core transient carry-forward keys aws_relationship rows
@@ -37,15 +37,13 @@
 // verb-specific payload key passes through untyped in the struct's
 // Attributes field. The collector emitter does not flatten those fields to
 // the top level: it nests them one level deep under a single "attributes"
-// object (payload["attributes"] = {"engine": ..., "role_arns": ...}), so a
+// object (payload["attributes"] = {"engine":..., "role_arns":...}), so a
 // service field lands at Attributes["attributes"][key], not directly on
 // Attributes.
 //
 // Typed nested-attribute shapes cover two bounded catalogs:
 //
-// 1. Shapes currently read by core reducers (attribute_shapes.go,
-// attribute_shapes_relationship.go, attribute_shapes_running_image.go; issues
-// #4631 and #5450): resource_type/relationship_type-keyed structs
+// 1. Shapes currently read by core reducers (attribute_shapes.go, attribute_shapes_relationship.go, attribute_shapes_running_image.go): resource_type/relationship_type-keyed structs
 // (ResourceEC2VolumeAttributes, ResourceKMSKeyAttributes,
 // ResourceIAMInstanceProfileAttributes, ResourceEC2InstanceAttributes,
 // ResourceECSTaskAttributes, ResourceLambdaFunctionImageAttributes,
@@ -56,8 +54,7 @@
 // ResourceNestedAnchorAttributes) for the workload/service-anchor tags a
 // resource of any type may carry.
 //
-// 2. Ten attack-surface shapes staged contract-first for Epic
-// eshu-hq/eshu#12317 (attribute_shapes_attack_surface.go and
+// 2. Ten attack-surface shapes staged contract-first for (attribute_shapes_attack_surface.go and
 // attribute_shapes_attack_surface_security.go):
 // ResourceEC2LaunchTemplateAttributes, ResourceELBv2LoadBalancerAttributes,
 // RelationshipELBv2TargetGroupTargetsInstanceAttributes,
@@ -65,8 +62,8 @@
 // ResourceWAFv2WebACLAttributes, ResourceOpenSearchDomainAttributes,
 // ResourceVPCFlowLogAttributes, ResourceCloudTrailTrailAttributes, and
 // ResourceGuardDutyDetectorAttributes. No core reducer reads these 10 shapes
-// yet; they are staged ahead of #12304 (live eshu-collector-aws-cloud loaders)
-// and #12305 (core reducers), whose Wave 1 PRs import this
+// yet; they are staged ahead of the live eshu-collector-aws-cloud loaders
+// and core reducers, which import this
 // eshu-sdk/factschema revision sequentially.
 //
 // Each shape has a validating Decode* accessor

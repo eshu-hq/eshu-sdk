@@ -26,6 +26,22 @@ version — pinning this module pins the fixture pack too.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-28
+
+Additive minor release on schema major 1: `kubernetes_live.gitops_application`
+gains optional multi-source and named-destination fields, so payloads from
+older producers decode unchanged.
+
+### Added
+
+- `kuberneteslive/v1` adds `GitOpsSource` (`repo_url`, `path`, `chart`,
+  `target_revision`, `ref`) and four optional fields on `GitOpsApplication`:
+  `sources`, `source_repo_urls`, `destination_name`, and
+  `destination_cluster_id`. Regenerated
+  `kubernetes_live.gitops_application.v1` JSON Schema and fixture-pack copy;
+  legacy single-source payloads without the new fields still decode and
+  validate.
+
 ## [0.2.0] - Prepared (unpublished)
 
 ### Added

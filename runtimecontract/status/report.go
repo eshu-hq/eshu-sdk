@@ -46,13 +46,13 @@ type RawSnapshot struct {
 	CollectorGenerationDeadLetters collector.GenerationDeadLetterSnapshot
 	CollectorFactEvidence          []collector.FactEvidence
 	// SupplyChainStuckPartials carries the durable per-scope pass state
-	// behind the #10389 degraded reason: one entry per scope whose last
+	// behind the degraded reason: one entry per scope whose last
 	// recorded supply-chain impact pass ended partial. Empty when no scope
 	// is stuck partial or the reader did not surface the section.
 	SupplyChainStuckPartials []SupplyChainStuckPartialScope
 	// RepositorySelection counts the live repository selection observations
 	// by state and, for not_listed rows, by upstream probe classification
-	// (#8454). Empty when the reader did not surface selection evidence.
+	//. Empty when the reader did not surface selection evidence.
 	RepositorySelection RepositorySelectionCounts
 	// AWSCloudScansTruncated reports that the reader returned the configured
 	// row cap instead of every AWS scan tuple.
@@ -69,15 +69,15 @@ type RawSnapshot struct {
 	TerraformStateRecentWarnings []tfstate.LocatorWarning
 	// ActiveWorkSource records whether the queue, stage, backlog, blockage,
 	// and latest-failure sections came from the stored summary or the live
-	// statement (#7009). Zero when the reader reports none.
+	// statement. Zero when the reader reports none.
 	ActiveWorkSource ActiveWorkSource
 	// TerraformStateSource records where TerraformStateLastSerials and
 	// TerraformStateRecentWarnings came from: the stored terraform_state
-	// summary row or the live statements (#7009). Zero when the reader
+	// summary row or the live statements. Zero when the reader
 	// reports none or the selection skipped the Terraform-state reads.
 	TerraformStateSource ActiveWorkSource
 	// CoordinatorSource records where Coordinator came from: the stored
-	// coordinator_snapshot row or the live workflow statements (#8828). A
+	// coordinator_snapshot row or the live workflow statements. A
 	// stored row's counts are true at AsOf and its ages are advanced to the
 	// read; Age is the freshness bound of the whole section. Zero when the
 	// reader reports none.
@@ -108,7 +108,7 @@ type SnapshotSelection struct {
 	// by default.
 	SkipTerraformStateEvidence bool
 	// StoredActiveWorkOnly makes the active-work part of the snapshot come
-	// from the stored summary row alone, never from the live statement (#7009).
+	// from the stored summary row alone, never from the live statement.
 	// It is for a caller that polls on a timer from every process, the runtime
 	// /metrics scrape, where a live fallback herd would recreate the load the
 	// stored row removes. A row that cannot be served is answered with the
@@ -116,7 +116,7 @@ type SnapshotSelection struct {
 	// when it can decode none, and ActiveWorkSource says which (with Stale true).
 	// The scrape never runs the live statement while a servable stored row
 	// exists, even with the stored-summary reader flag off: a flag-off
-	// process serves the same stored row under the same fences (#10872).
+	// process serves the same stored row under the same fences.
 	// With no servable row the flag-off scrape runs the live statement
 	// (reason flag_off) instead of presenting zeros. The flag only decides
 	// whether status routes may use the stored row.
@@ -125,7 +125,7 @@ type SnapshotSelection struct {
 
 // WithStoredActiveWorkOnly returns a copy of s that never runs the live
 // active-work statement while a servable stored row exists, whether the
-// stored-summary reader is on or off (#10872); with no servable row the
+// stored-summary reader is on or off; with no servable row the
 // flag-off scrape runs the live statement instead. It applies to the
 // standard mode only; a semantic-only selection fails Validate.
 func (s SnapshotSelection) WithStoredActiveWorkOnly() SnapshotSelection {
@@ -181,7 +181,7 @@ func (s SnapshotSelection) Validate() error {
 // section. It is the back-compatible default used by full status-report
 // surfaces (CLI status, runtime admin status, pipeline status). Surfaces that
 // never render Terraform-state evidence use
-// FullSnapshotSelection().WithoutTerraformStateEvidence().
+// FullSnapshotSelection.WithoutTerraformStateEvidence.
 func FullSnapshotSelection() SnapshotSelection {
 	return SnapshotSelection{
 		IncludeCollectorFactEvidence: true,
@@ -192,7 +192,7 @@ func FullSnapshotSelection() SnapshotSelection {
 // Reader loads the raw status snapshot from an underlying storage backend.
 type Reader interface {
 	// ReadStatusSnapshot returns the full snapshot. It behaves as
-	// ReadStatusSnapshotFiltered called with FullSnapshotSelection().
+	// ReadStatusSnapshotFiltered called with FullSnapshotSelection.
 	ReadStatusSnapshot(context.Context, time.Time) (RawSnapshot, error)
 	// ReadStatusSnapshotFiltered returns a snapshot whose optional sections are
 	// gathered according to the selection. Excluded sections are left at their
@@ -239,7 +239,7 @@ type StageSummary struct {
 }
 
 // RepositorySelectionCounts is the aggregate status section for the
-// repository selection observations (#8454): live observation rows by
+// repository selection observations: live observation rows by
 // state, and the not_listed rows by upstream probe verdict. The zero value
 // (both maps empty or nil) means the reader surfaced no selection evidence
 // and renders as absent.
@@ -267,7 +267,7 @@ type Report struct {
 	GenerationTotals      map[string]int
 	// RepositorySelection counts the live repository selection observations
 	// by state and, for not_listed rows, by upstream probe classification
-	// (#8454). Empty when the reader did not surface selection evidence.
+	//. Empty when the reader did not surface selection evidence.
 	RepositorySelection            RepositorySelectionCounts
 	StageSummaries                 []StageSummary
 	DomainBacklogs                 []DomainBacklog
@@ -293,7 +293,7 @@ type Report struct {
 	// domains existed than DomainBacklogsLimit, so DomainBacklogs holds only
 	// the top DomainBacklogsLimit rows by outstanding work (topDomainBacklogs,
 	// status.go). Consumers that snapshot DomainBacklogs into a portable
-	// artifact -- such as the live evidence bundle route (#4045) -- MUST
+	// artifact -- such as the live evidence bundle route -- MUST
 	// surface this flag rather than let a capped list read as complete.
 	DomainBacklogsTruncated bool
 	// DomainBacklogsLimit is the opts.DomainLimit cap actually applied when
@@ -322,11 +322,9 @@ func DefaultOptions() Options {
 	}
 }
 
-// InfraInventorySnapshot describes the infra read model (#6793): whether
+// InfraInventorySnapshot describes the infra read model: whether
 // unscoped infra aggregate reads use the Postgres table, and if not, why.
-// State is one of not_installed, fenced, or ready (see
-// storage/postgres/infra/inventory.FenceState; backfilling is legacy after
-// #12922 retired the one-shot backfill). Reported is false when the reader did
+// State is one of not_installed, fenced, or ready (see storage/postgres/infra/inventory.FenceState; backfilling is legacy after the one-shot backfill was retired). Reported is false when the reader did
 // not produce the snapshot.
 type InfraInventorySnapshot struct {
 	Reported       bool

@@ -11,17 +11,17 @@
 // (go/internal/projector/canonical/package_registry.go) and decode through the
 // seam on the read path:
 //
-//   - Package             (package_registry.package)
-//   - PackageVersion       (package_registry.package_version)
-//   - PackageDependency    (package_registry.package_dependency)
-//   - PackageArtifact      (package_registry.package_artifact) — gained a real
-//     consumer in #5458: it carries the per-artifact hash digests
+//   - Package (package_registry.package)
+//   - PackageVersion (package_registry.package_version)
+//   - PackageDependency (package_registry.package_dependency)
+//   - PackageArtifact (package_registry.package_artifact) — gained a real
+//     consumer: it carries the per-artifact hash digests
 //     (Hashes map[string]string) the PackageVersion node's
 //     checksum_algorithms property drops (algorithm names only, no digest).
-//   - RegistryEvent        (package_registry.registry_event) — gained a real
-//     consumer in the same #5458 epic's registry_event slice: it carries the
+//   - RegistryEvent (package_registry.registry_event) — gained a real
+//     consumer in the registry_event projector: it carries the
 //     per-version publish/yank/unyank/deprecate/delete/unlist lifecycle
-//     timeline, the last of the epic's four orphan package_registry kinds.
+//     timeline, completing the four deferred package_registry kinds.
 //
 // Four are TYPED-BUT-NOT-YET-CONSUMED by any decode-seam read path today, so
 // this wave ships their struct, schema, and fixture pack without converting a
@@ -30,10 +30,10 @@
 // typed Candidate/ProviderBinding/Warning ahead of their consumer
 // (terraformstate/v1/doc.go):
 //
-//   - SourceHint           (package_registry.source_hint)
-//   - VulnerabilityHint    (package_registry.vulnerability_hint)
-//   - RepositoryHosting    (package_registry.repository_hosting)
-//   - Warning              (package_registry.warning)
+//   - SourceHint (package_registry.source_hint)
+//   - VulnerabilityHint (package_registry.vulnerability_hint)
+//   - RepositoryHosting (package_registry.repository_hosting)
+//   - Warning (package_registry.warning)
 //
 // SourceHint's payload IS read today, but only by the reducer's
 // package_source_correlation domain (go/internal/reducer/packages/correlation/source.go
@@ -47,7 +47,7 @@
 // decode site is out of scope for this wave.
 //
 // Three of the typed-but-not-yet-consumed kinds' payload fields ARE read by a
-// raw-SQL-JSONB loader that the #4573 payload-usage manifest gate cannot see
+// raw-SQL-JSONB loader that the payload-usage manifest gate cannot see
 // (it scans decode-seam call sites only):
 // go/internal/storage/postgres/facts_active_supply_chain_impact.go reads
 // VulnerabilityHint's package_id, and
@@ -70,18 +70,18 @@
 // whose ABSENCE produces a broken or empty graph identity in the projector
 // today — the accuracy fix Contract System v1 exists to protect:
 //
-//   - Package.PackageID              — the package node uid; an absent
+//   - Package.PackageID — the package node uid; an absent
 //     package_id drops the row today (package_registry_canonical.go
 //     packageRegistryPackageRow) with no operator signal; an absent value must
 //     dead-letter instead.
-//   - PackageVersion.PackageID, .VersionID, and .Version — the version node's
+//   - PackageVersion.PackageID,.VersionID, and.Version — the version node's
 //     uid and its owning package join key; any one absent drops the row today
 //     (packageRegistryVersionRow).
-//   - PackageDependency.PackageID, .VersionID, and .DependencyPackageID — the
+//   - PackageDependency.PackageID,.VersionID, and.DependencyPackageID — the
 //     dependency edge's three join keys; any one absent drops the row today
 //     (packageRegistryDependencyRow). The edge's own uid additionally requires
 //     a non-blank StableFactKey, enforced on the envelope, not the payload.
-//   - PackageArtifact.PackageID, .VersionID, and .ArtifactKey — the artifact
+//   - PackageArtifact.PackageID,.VersionID, and.ArtifactKey — the artifact
 //     node's owning package/version join keys and its own identity within
 //     that version; any one absent drops the row (packageRegistryArtifactRow).
 //     The node's own uid additionally requires a non-blank StableFactKey,
@@ -93,8 +93,7 @@
 //     that the canonical graph writer flattens Hashes into a sorted
 //     "algorithm:digest" string list (Cypher node properties cannot hold a
 //     nested map) and a colon would make that split ambiguous; that silently
-//     narrowed the public v1 contract without a major bump (#5820 P2 review
-//     finding). The writer now escapes both the algorithm and digest instead
+//     narrowed the public v1 contract without a major bump. The writer now escapes both the algorithm and digest instead
 //     (packageRegistryEscapeHashSegment/packageRegistrySplitHashPair in
 //     go/internal/storage/cypher/package/registry/artifact_writer.go), so
 //     unambiguity is enforced where the encoding actually happens, not by
@@ -116,7 +115,7 @@
 // identity value was simply dropped as non-materializable rather than errored.
 // Only an ABSENT key (or explicit null) dead-letters.
 //
-// eshu-sdk#110 added optional licenses and maintainers to Package, and
+// Optional licenses and maintainers to Package, and
 // licenses and attestations_present to PackageVersion.
 //
 // The reducer/projector decodes only the latest struct for each kind. Version

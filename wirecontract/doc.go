@@ -6,7 +6,7 @@
 //
 // It carries the response envelope, truth, and profile shapes from
 // go/internal/query/querycontract (envelope, profile, freshness) via the
-// in-tree sdk/go/apicontract module (Refs eshu-hq/eshu#9509), the MCP
+// in-tree sdk/go/apicontract module, the MCP
 // tool-definition shape from go/internal/mcp/contract/tool, and the
 // client-scoped environment-variable registry data plus its pure validator
 // from go/internal/envregistry. Every JSON field name, tag, and enum value is
@@ -38,7 +38,7 @@
 // The httpwire and resultshape subpackages are the one deliberate exception to
 // "no server surfaces": they hold the response writer, content negotiation,
 // correlation-ID, and MCP result-layout helpers that eshu-api and eshu-mcp
-// otherwise hand-copy (eshu-hq/eshu-sdk#144). They are not core-pinned wire
+// otherwise hand-copy. They are not core-pinned wire
 // shapes, are standard library only, and are covered by their own goldens.
 //
 // Sync rule: a core change to any ported shape or entry must update the

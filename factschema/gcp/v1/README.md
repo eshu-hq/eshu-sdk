@@ -95,7 +95,7 @@ decodes (the emitter never produces one), but an absent or null `members` key
 dead-letters. That is the meaningful contract boundary here — the key must be
 present.
 
-## Plaintext structural fields (eshu-hq/eshu-sdk#111)
+## Plaintext structural fields
 
 These optional fields are additive; every existing fingerprint field keeps its
 required or optional status, so a producer that emits only fingerprints
@@ -139,7 +139,7 @@ struct field (`collector_instance_id`, `parent_scope_kind`, ancestry, labels,
 reads these from here today.
 
 Typing per-asset-type `Resource` attributes (mirroring the AWS
-per-resource-type deferral, design §7, issue #4631) is deferred follow-up
+per-resource-type deferral, design §7) is deferred follow-up
 work, not a gap in this package's identity-accuracy goal.
 
 `CollectionWarning`, `DNSRecord`, `IAMPolicyObservation`, `TagObservation`,

@@ -40,8 +40,9 @@ The public surface includes:
   `PageBoundForStdout`, `FactWireBytes`, and `SplitFacts` for versioned
   (`collector-sdk/v1alpha3`) multi-call pagination of results that would not
   fit one bounded stdout write.
-- `Contract`, `FactDeclaration`, `Validator`, and `ValidationReport` for
-  fail-closed host validation.
+- `Contract`, `NewContract`, `FactDeclaration`, `Validator`, `ValidationReport`,
+  `ValidateRequestClaim`, and `MergeContractPayload` for contract construction,
+  payload merging, and fail-closed host/collector validation.
 - `Request` and `RequestJSONSchema` for the core-owned command input.
 
 `Request.Validate()` checks known and matching request/contract protocols and
@@ -90,6 +91,11 @@ See [redaction helpers](redact/README.md).
 (`CanonicalFactOrder`, `PageDigest`, versioned `Cursor` codec,
 `SplitFactsWithLimit`, `SplitFactsWithBounds`, and `PaginateResult`). See
 [pagination helpers](paging/README.md).
+
+`scopecursor/` implements the additive host-owned scope cursor wire contract
+(`ExtractFromConfig`, `ValidateUpdate`, `GuardMatch`, `BackstopDue`,
+`NewMetadata`, `MarshalResult`, `MarshalPagedResult`, `Encode`, `Hold`, and
+`LogDecision`). See [scope cursor helpers](scopecursor/README.md).
 
 `stream/` implements the additive `collector-sdk/v1alpha4` NDJSON streaming
 wire protocol (`Frame`, `Terminal`, thread-safe `Emitter`, satellite `Run`,

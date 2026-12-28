@@ -15,7 +15,7 @@ import (
 // querycontract.CoreReadContractsVersion for the read-contract counterpart.
 const AuthLoginContractsVersion = "v0"
 
-// GitHub sign-in errors (issue #5166, F-5) let the connector map fail-closed
+// GitHub sign-in errors (F-5) let the connector map fail-closed
 // outcomes to stable HTTP statuses without leaking provider, org, or team
 // details. github.com user login is plain OAuth2, not OIDC — see
 // internal/githublogin's doc.go — so these are distinct from
@@ -27,8 +27,7 @@ var (
 	ErrGitHubLoginDenied         = errors.New("github login denied")
 )
 
-// GitHubLoginAdmissionContractVersion versions the #8872
-// admission-contract shape for GitHub login (GET
+// GitHubLoginAdmissionContractVersion versions the admission-contract shape for GitHub login (GET
 // /api/v0/auth/github/login, GET /api/v0/auth/github/callback).
 // Canonical logins persist through explicit core-owned admission
 // contracts: eshu-api keeps the HTTP shape and calls this versioned
@@ -121,8 +120,7 @@ var (
 	ErrOIDCLoginDenied         = errors.New("oidc login denied")
 )
 
-// OIDCLoginAdmissionContractVersion versions the #8872
-// admission-contract shape for OIDC login (GET
+// OIDCLoginAdmissionContractVersion versions the admission-contract shape for OIDC login (GET
 // /api/v0/auth/oidc/login, GET /api/v0/auth/oidc/callback). Canonical
 // logins persist through explicit core-owned admission contracts:
 // eshu-api keeps the HTTP shape and calls this versioned port, which the
@@ -217,7 +215,7 @@ type OIDCRegisteredProvider struct {
 // ErrGitHubLoginUnavailable, ErrOIDCLoginDenied, or ErrOIDCLoginUnavailable —
 // with the specific classification that produced it (e.g. "org_not_allowed",
 // "no_grants"). The githublogin and oidclogin CompleteXLogin implementations
-// already compute this classification internally (issue #5601: it used to be
+// already compute this classification internally (it used to be
 // logged via slog and then discarded); wrapping it here lets the query-layer
 // callback handler record WHY a login was denied as a governance-audit
 // ReasonCode instead of a generic catch-all, without changing the HTTP
@@ -266,7 +264,7 @@ func SSOLoginDenialReason(err error, fallback string) string {
 // ErrBearerCredentialUnrecognized marks a bearer-credential denial where the
 // presented credential was never a recognized issued token for this deployment
 // — a JWT whose issuer is not in the active bearer-validation snapshot, or a
-// pre-verify unparseable JWT (issue #5163, F-2). A ScopedTokenResolver wraps it
+// pre-verify unparseable JWT (F-2). A ScopedTokenResolver wraps it
 // with %w at exactly those PRE-match outcomes (see
 // internal/oidcbearer.Resolver.deny) and never at a POST-match denial (expired,
 // bad signature, wrong audience, malformed verified claims, no grants): a

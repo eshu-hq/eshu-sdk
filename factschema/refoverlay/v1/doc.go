@@ -3,7 +3,7 @@
 
 // Package v1 defines the schema-version-1 typed payload structs for the
 // "ref_overlay" fact family (Contract System v1 §3.1,
-// docs/internal/design/contract-system-v1.md, issue #5393).
+// docs/internal/design/contract-system-v1.md).
 //
 // This package types the family's two fact kinds: BranchObservation
 // (ref_overlay.branch_observation), one deployment-referenced non-default
@@ -13,7 +13,7 @@
 // (factschema.DecodeRefOverlayBranchObservation and
 // factschema.DecodeConfigKeyDivergence, decode_ref_overlay.go).
 //
-// This package is the payload contract for issue #5393's Phase 1 isolated
+// This package is the payload contract for's Phase 1 isolated
 // branch/config observations. The collector that extracts deployed refs and
 // compares configs (go/internal/collector), the reducer-side isolation
 // handling, and the ref-scoped read surfaces (go/internal/query,

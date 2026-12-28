@@ -40,7 +40,7 @@ type Classification struct {
 
 const (
 	// WarningKindProviderSchemaNotCovered marks a Terraform resource type the
-	// loaded provider-schema bundle does not carry (#5870).
+	// loaded provider-schema bundle does not carry.
 	//
 	// Exported, along with the two reasons below, because the emitter lives in
 	// the satellite Terraform-state collector and this package decides the
@@ -140,7 +140,7 @@ func Classify(warningKind string, reason string) (Classification, bool) {
 		if reason == ReasonProviderNotInSchemaBundle || reason == ReasonResourceTypeNotInSchemaBundle {
 			// Same actionability as an unsupported composite: the fix is to add
 			// the provider's schema to the bundle. Not blocking, because the
-			// identity-join-key exemption (#5870) keeps the resource's drift
+			// identity-join-key exemption keeps the resource's drift
 			// truth correct meanwhile -- what is degraded is the rest of its
 			// attributes, not the join.
 			return Classification{

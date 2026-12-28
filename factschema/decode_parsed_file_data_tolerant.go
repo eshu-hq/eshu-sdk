@@ -16,16 +16,16 @@ import (
 //
 // This is a deliberately more tolerant contract than asObjectSlice's
 // abort-on-first-malformed-element behavior (decode_parsed_file_data.go),
-// which the #4750 S1 / issue #5440 accessors above use. Those accessors had
+// which the S1 / accessors above use. Those accessors had
 // no real production caller yet when they were written, so choosing
 // observability (abort + surface an error) over silent tolerance cost
-// nothing. The issue #5445 slice 1 accessors that use this helper
+// nothing. The slice 1 accessors that use this helper
 // (terraform_modules, terragrunt_dependencies, terragrunt_configs,
 // helm_charts, helm_values, argocd_applications, argocd_applicationsets,
 // flux_git_repositories) migrate REAL production call sites in
 // go/internal/relationships whose pre-typing raw-map read explicitly
 // tolerated one malformed row in an otherwise-good multi-row bucket: every
-// one of those call sites does `item, ok := raw.(map[string]any); if !ok {
+// one of those call sites does `item, ok:= raw.(map[string]any); if !ok {
 // continue }` with no per-field type validation at all (payloadString/
 // csvValues silently return a zero value for a wrong-typed field, never an
 // error). Aborting the WHOLE decode because one Helm chart or one ArgoCD
@@ -34,7 +34,7 @@ import (
 //
 // A skipped element is otherwise invisible: (out, true) with a len-0 out is
 // indistinguishable from "this file legitimately has no rows for this
-// bucket." Issue #5445 finding 2: a producer regression that starts emitting
+// bucket." finding 2: a producer regression that starts emitting
 // a malformed element for one bucket would silently degrade that bucket's
 // evidence to zero with no operator signal. When at least one element is
 // skipped, this helper emits one slog.Warn record naming the decoded

@@ -35,8 +35,7 @@ type WorkItemRecord struct {
 	// work-item payload. Optional: boundary metadata, not graph identity.
 	RedactionPolicyVersion *string `json:"redaction_policy_version,omitempty"`
 
-	// Summary is the issue summary. Optional. Collectors before
-	// eshu-hq/eshu-sdk#111 redact it to the empty string; a collector may now
+	// Summary is the issue summary. Optional. Collectors previously redact it to the empty string; a collector may now
 	// carry the plaintext summary. See SummaryPresent for the presence signal.
 	Summary *string `json:"summary,omitempty"`
 
@@ -63,8 +62,7 @@ type WorkItemRecord struct {
 	// ProjectKey is the provider project key. Optional.
 	ProjectKey *string `json:"project_key,omitempty"`
 
-	// ProjectName is the project display name. Optional. Collectors before
-	// eshu-hq/eshu-sdk#111 redact it to the empty string; a collector may now
+	// ProjectName is the project display name. Optional. Collectors previously redact it to the empty string; a collector may now
 	// carry the plaintext name. See ProjectNamePresent for the presence
 	// signal.
 	ProjectName *string `json:"project_name,omitempty"`
@@ -114,8 +112,7 @@ type WorkItemRecord struct {
 	// self URL. Optional: empty when the source self URL was blank.
 	SelfURLFingerprint *string `json:"self_url_fingerprint,omitempty"`
 
-	// SourceURL is the issue's browse URL. Optional. Collectors before
-	// eshu-hq/eshu-sdk#111 redact it to the empty string; a collector may now
+	// SourceURL is the issue's browse URL. Optional. Collectors previously redact it to the empty string; a collector may now
 	// carry a sanitized URL: scheme, host, and path only, with the query
 	// string, fragment, and any userinfo stripped so no credential survives.
 	// See SourceURLFingerprint for the derived fingerprint.
@@ -130,7 +127,7 @@ type WorkItemRecord struct {
 	CollectorInstanceID *string `json:"collector_instance_id,omitempty"`
 
 	// The fields below are optional structural issue metadata
-	// (eshu-hq/eshu-sdk#111). None of them names a person; assignee and
+	//. None of them names a person; assignee and
 	// reporter identity stays redacted, and no field carries an email
 	// address.
 
@@ -276,7 +273,7 @@ type WorkItemExternalLink struct {
 	// Relationship is the provider-reported link relationship. Optional.
 	Relationship *string `json:"relationship,omitempty"`
 
-	// URL is the link URL. Optional. Collectors before eshu-hq/eshu-sdk#111
+	// URL is the link URL. Optional. Collectors previously
 	// redact it to the empty string; a collector may now carry a sanitized
 	// URL with the query string, fragment, and any userinfo stripped. See
 	// URLFingerprint for the derived fingerprint.
@@ -294,8 +291,7 @@ type WorkItemExternalLink struct {
 	// URLRedacted reports whether the link URL was redacted. Optional.
 	URLRedacted *bool `json:"url_redacted,omitempty"`
 
-	// Title is the link title. Optional. Collectors before
-	// eshu-hq/eshu-sdk#111 redact it to the empty string; a collector may now
+	// Title is the link title. Optional. Collectors previously redact it to the empty string; a collector may now
 	// carry the plaintext title.
 	Title *string `json:"title,omitempty"`
 
@@ -330,7 +326,7 @@ type WorkItemExternalLink struct {
 	CollectorInstanceID *string `json:"collector_instance_id,omitempty"`
 
 	// The fields below are optional structural link metadata
-	// (eshu-hq/eshu-sdk#111). Every URL field is sanitized: scheme, host, and
+	//. Every URL field is sanitized: scheme, host, and
 	// path only, with the query string, fragment, and any userinfo stripped.
 
 	// CommitSHA is the linked commit SHA, for a development-status link.

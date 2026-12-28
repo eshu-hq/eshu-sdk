@@ -12,7 +12,7 @@ Every reducer registration, proof-domain assertion, and query-side
 `truth.layer` / `truth.backend` response field reaches for these symbols
 rather than redefining them locally.
 
-### Canonical evidence (issue #3489)
+### Canonical evidence
 
 `Evidence` is the single evidence record that carries BOTH a bounded `[0,1]`
 `Confidence` AND a byte-level `Citation`, plus typed `Provenance`. It unifies
@@ -30,7 +30,7 @@ and the `ContentHash` / `CommitSHA` that pin the cited bytes. `Provenance`
 records the `Basis` (source content, graph projection, assertion, derived),
 `Rationale`, `Actor`, and `Source`.
 
-### Deployment truth tiers (#5471)
+### Deployment truth tiers
 
 `DeploymentTruthTier` is a closed, strictly-ranked vocabulary classifying the
 strongest class of deployment evidence available for a traced workload:
@@ -39,7 +39,7 @@ strongest class of deployment evidence available for a traced workload:
 | --- | --- | --- |
 | `runtime_confirmed` | 4 (strongest) | Live observation confirms the workload runs (exact `kubernetes_live` correlation, cloud-observed instance). |
 | `provenance_ci_declared` | 3 | CI/CD or supply-chain provenance declares a deployment. |
-| `declared_ref` | 2 | A named ref declared deployed via a future `DEPLOYS_REF` edge (constant defined; evidence source not yet wired, #5393). |
+| `declared_ref` | 2 | A named ref declared deployed via a future `DEPLOYS_REF` edge (constant defined; evidence source not yet wired). |
 | `config_only` | 1 (weakest) | Only config-materialization evidence (config-derived `WorkloadInstance`, deployment sources, config environments) exists. |
 
 `ClassifyDeploymentTruthTier(hasLiveEvidence, hasInstances,
@@ -88,7 +88,7 @@ The package has no internal-package imports and no runtime state.
   `DeploymentTruthTier.Compare`.
 - `ParseDeploymentTruthTier(raw string) (DeploymentTruthTier, error)` —
   trims whitespace and validates one tier string against the known set.
-- `AllDeploymentTruthTiers() []DeploymentTruthTier` — every known tier in
+- `AllDeploymentTruthTiers []DeploymentTruthTier` — every known tier in
   strict descending rank order.
 - `ClassifyDeploymentTruthTier(hasLiveEvidence, hasInstances,
   hasDeploymentSources, hasConfigEnvironments bool) DeploymentTruthTier` —

@@ -26,7 +26,7 @@ type Node struct {
 	// Optional.
 	GroupVersionResource *string `json:"group_version_resource,omitempty"`
 
-	// ProviderID is .spec.providerID (for example
+	// ProviderID is.spec.providerID (for example
 	// "aws:///us-east-1a/i-0123456789abcdef0"), the cloud-instance join key.
 	// Optional.
 	ProviderID *string `json:"provider_id,omitempty"`
@@ -44,14 +44,14 @@ type Node struct {
 	// node-group label (for example eks.amazonaws.com/nodegroup). Optional.
 	Nodegroup *string `json:"nodegroup,omitempty"`
 
-	// KubeletVersion is .status.nodeInfo.kubeletVersion. Optional.
+	// KubeletVersion is.status.nodeInfo.kubeletVersion. Optional.
 	KubeletVersion *string `json:"kubelet_version,omitempty"`
 
 	// Ready reports the Ready condition's status as a boolean. Absent when
 	// the collector did not observe a Ready condition. Optional.
 	Ready *bool `json:"ready,omitempty"`
 
-	// Unschedulable is .spec.unschedulable (true for a cordoned node).
+	// Unschedulable is.spec.unschedulable (true for a cordoned node).
 	// Optional.
 	Unschedulable *bool `json:"unschedulable,omitempty"`
 

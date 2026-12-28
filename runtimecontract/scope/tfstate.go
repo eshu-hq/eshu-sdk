@@ -81,7 +81,7 @@ func NewTerraformStateSnapshotGeneration(
 // tfstate.ScopeLocatorHash (go/internal/tfstate/identity.go);
 // the drift resolver compares the two byte-for-byte, and any divergence
 // silently rejects every drift candidate with ErrNoConfigRepoOwnsBackend
-// (issue #203). The contract is locked by
+// . The contract is locked by
 // TestScopeLocatorHashAgreesWithStateSnapshotScopeID under
 // go/internal/tfstate (file
 // locator_hash_scope_alignment_test.go).

@@ -4,7 +4,7 @@
 package factschema
 
 // Additional incident and incident_routing v1 fact-kind identifiers
-// (eshu-hq/eshu-sdk#109). Split into its own file because fact_kinds.go is
+// . Split into its own file because fact_kinds.go is
 // near the 500-line file cap.
 const (
 	// FactKindIncidentRoutingObservedPagerDutyEscalationPolicy is the

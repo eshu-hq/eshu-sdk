@@ -8,12 +8,12 @@ and Tempo. Each collector gets an `Observe` span (workflow claim through
 source fact envelope production) and a `Fetch` span (one bounded REST
 metadata call). These used to live directly in root package `telemetry` as
 `contract_grafana.go`, `contract_loki.go`, `contract_prometheus_mimir.go`,
-and `contract_tempo.go` (issue #6777).
+and `contract_tempo.go`.
 
 ## Ownership boundary
 
 Declarations only — span name constants, one file per source. No
-registration order, no `func init()`, no `go/internal/*` imports (including
+registration order, no `func init`, no `go/internal/*` imports (including
 root package `telemetry`, which would cycle).
 
 ## Exported surface

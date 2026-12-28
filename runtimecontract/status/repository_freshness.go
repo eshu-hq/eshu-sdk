@@ -11,13 +11,13 @@ import (
 )
 
 // RepositoryFreshnessVerdict is the coarse verdict rendered for
-// GET /api/v0/repositories/{id}/freshness (issue #5143): does eshu's
+// GET /api/v0/repositories/{id}/freshness: does eshu's
 // evidence for one repository reflect its latest commit, and is that
 // evidence fully built.
 type RepositoryFreshnessVerdict string
 
 // The eight verdicts a repository freshness read can render, including the
-// two retirement verdicts (#7766). See
+// two retirement verdicts. See
 // ComputeRepositoryFreshnessVerdict for the precedence between them.
 const (
 	RepositoryFreshnessCurrent     RepositoryFreshnessVerdict = "current"
@@ -29,7 +29,7 @@ const (
 )
 
 // RepositoryFreshnessSelection is the scope's collector selection evidence
-// (#7625): whether the live selectors that observe this scope still select
+// : whether the live selectors that observe this scope still select
 // it. It is selection.Summary, computed by selection.Summarize over the
 // scope's live repository_selection_observations rows.
 type RepositoryFreshnessSelection = selection.Summary
@@ -142,7 +142,7 @@ type RepositoryFreshnessSnapshot struct {
 	// (unresolved or ungenerated); neither changes the verdict.
 	Selection RepositoryFreshnessSelection
 	// Retirement is the repository's retirement tombstone evidence
-	// (#7766), read before scope resolution. Nil when no tombstone row
+	//, read before scope resolution. Nil when no tombstone row
 	// is open or complete for the repository. A non-nil value decides
 	// the verdict as rule 0, ahead of every rule below.
 	Retirement *RepositoryFreshnessRetirement
@@ -156,14 +156,14 @@ type RepositoryFreshnessSnapshot struct {
 //
 // Precedence (evaluated top to bottom; the first matching rule wins):
 //
-//  0. retiring/retired (#7766): the snapshot carries a retirement
+//  0. retiring/retired: the snapshot carries a retirement
 //     tombstone. An open non-complete row answers retiring, a complete
 //     row answers retired, even when no scope or generation resolved
 //     (a purged repository has no scope left to resolve).
 //  1. unknown: no scope/generation resolved for this repository, or the
 //     resolved scope is not a git ("repository") scope and carries no
 //     commit -- freshness-by-commit is not a meaningful question for it.
-//  2. not_selected (#7625): Selection.State is not_selected -- the scope
+//  2. not_selected: Selection.State is not_selected -- the scope
 //     has at least one live selector observation, none of them selects it,
 //     every one is confirmed exclusion evidence (the same state over at
 //     least two evaluations spanning selection.ConfirmationMinSpan), and no

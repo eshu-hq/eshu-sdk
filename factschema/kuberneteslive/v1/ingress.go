@@ -30,7 +30,7 @@ type Ingress struct {
 	// Optional.
 	GroupVersionResource *string `json:"group_version_resource,omitempty"`
 
-	// IngressClass is .spec.ingressClassName (or the legacy class
+	// IngressClass is.spec.ingressClassName (or the legacy class
 	// annotation). Optional.
 	IngressClass *string `json:"ingress_class,omitempty"`
 
@@ -44,7 +44,7 @@ type Ingress struct {
 	// .status.loadBalancer.ingress[]. Optional.
 	LoadBalancerIngresses []string `json:"load_balancer_ingresses,omitempty"`
 
-	// TLSSecretNames are the .spec.tls[].secretName values: Secret object
+	// TLSSecretNames are the.spec.tls[].secretName values: Secret object
 	// NAMES only. Optional.
 	TLSSecretNames []string `json:"tls_secret_names,omitempty"`
 
@@ -61,7 +61,7 @@ type Ingress struct {
 	CorrelationAnchors []string `json:"correlation_anchors,omitempty"`
 }
 
-// IngressPath is one flattened .spec.rules[].http.paths[] entry. Every field
+// IngressPath is one flattened.spec.rules[].http.paths[] entry. Every field
 // is optional.
 type IngressPath struct {
 	// Host is the owning rule's host (empty for a host-less rule). Optional.

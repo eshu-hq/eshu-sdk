@@ -10,10 +10,10 @@ import (
 )
 
 // This file holds the typed accessors for three more closed-shape
-// parsed_file_data inner keys (issue #5445 slice 1): terraform_modules,
+// parsed_file_data inner keys: terraform_modules,
 // terragrunt_dependencies, and terragrunt_configs. Each uses
 // decodeParsedFileDataTolerantSlice (decode_parsed_file_data_tolerant.go),
-// NOT the abort-on-first-malformed-element asObjectSlice the #4750 S1 batch
+// NOT the abort-on-first-malformed-element asObjectSlice the S1 batch
 // uses -- see that helper's doc comment for why: these accessors migrate
 // real go/internal/relationships call sites whose pre-typing raw-map read
 // tolerated one malformed row in an otherwise-good multi-row bucket, and

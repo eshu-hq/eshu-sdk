@@ -48,7 +48,7 @@ type Observation struct {
 	// writing collector stores its ESHU_REPO_SELECTION_LIVENESS_WINDOW.
 	LivenessWindow time.Duration
 	// Classification, SuccessorSlug, and ClassifiedAt are the upstream probe
-	// verdict (#8454): meaningful only for not_listed rows, empty and zero
+	// verdict: meaningful only for not_listed rows, empty and zero
 	// otherwise. An empty Classification means no probe has reported yet.
 	Classification UpstreamClassification
 	SuccessorSlug  string

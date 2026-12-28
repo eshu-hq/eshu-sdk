@@ -19,18 +19,17 @@
 // backend kind plus locator hash, while generation identity carries state serial
 // and lineage so serial changes do not rewrite the scope boundary.
 // The state-snapshot scope hash MUST agree with terraformstate.ScopeLocatorHash
-// byte-for-byte; the drift resolver join breaks if the two diverge (issue
-// #203).
+// byte-for-byte; the drift resolver join breaks if the two diverge.
 // FullReconcileState is the value the git reconciliation sweep decides on: the
 // newest activated full generation and the newest full generation of any
 // status for one scope, filled by the Postgres ingestion store.
-// DeltaSyncBaseline is what a git delta sync diffs from (#8780): the active
-// commit, which a delta records as its #7319 fence commit, and the newest
+// DeltaSyncBaseline is what a git delta sync diffs from: the active
+// commit, which a delta records as its fence commit, and the newest
 // activated full's commit, the union base its cumulative changed set is
 // diffed from (ScopeGeneration.DeltaUnionBaseCommitSHA).
 // UncoveredProjectionWriter is a generation that started writing the graph,
 // never activated, and is not covered by a later activated full generation
-// (#7389); the git collector forces a full snapshot while one exists.
+// ; the git collector forces a full snapshot while one exists.
 // AllCollectorKinds enumerates every collector kind in a stable order and is the
 // single source of truth for tooling that must cover the full collector fleet
 // (readiness reports, promotion proofs, fleet hygiene); adding a collector means

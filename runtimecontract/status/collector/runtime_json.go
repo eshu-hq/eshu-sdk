@@ -34,7 +34,7 @@ type RuntimeStatusJSON struct {
 	LastFailureTerminal  bool   `json:"last_failure_terminal,omitempty"`
 	LastFailureAt        string `json:"last_failure_at,omitempty"`
 	// AcknowledgedFailure describes an operator-acknowledged terminal failure
-	// (#8830); omitted when there is none. The operator's reason is never in it.
+	//; omitted when there is none. The operator's reason is never in it.
 	AcknowledgedFailure *AcknowledgedFailureJSON `json:"acknowledged_failure,omitempty"`
 	DeniedServices      []string                 `json:"denied_services,omitempty"`
 	SkippedServices     []string                 `json:"skipped_services,omitempty"`

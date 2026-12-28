@@ -13,7 +13,7 @@ import (
 )
 
 // SourcePacingSnapshot publishes one source system's per-source reducer
-// backpressure state (#10882 AC6): whether intake from the source is
+// backpressure state: whether intake from the source is
 // slowed, why, and the claimable reducer observation behind the verdict.
 // It carries only source identity and bounded queue numbers, so the
 // operator status surface stays credential-safe like BackpressureSnapshot.

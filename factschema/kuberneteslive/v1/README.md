@@ -13,9 +13,9 @@ structs, validated.
 ## Purpose
 
 Eighteen Kubernetes live fact kinds decode through this package. The first
-four are the original family; thirteen were added by eshu-sdk#108
-(Wave 0 of eshu-hq/eshu#12233) as additive minor contracts; and
-`kubernetes_live.platform_resource` was added by eshu-hq/eshu#12643 as one
+four are the original family; thirteen were added
+ as additive minor contracts; and
+`kubernetes_live.platform_resource` was added as one
 additive minor contract for Argo CD, Crossplane, Karpenter, and Grafana
 platform resources.
 
@@ -41,7 +41,7 @@ platform resources.
 | `kubernetes_live.platform_resource` | `PlatformResource` | `factschema.DecodeKubernetesLivePlatformResource` |
 
 Each kind has a matching `Encode*` function in the parent package. The
-eshu-sdk#108 kinds encode reflectively (`encodeDirectPayload`); `PodTemplate`
+The extended kinds encode reflectively (`encodeDirectPayload`); `PodTemplate`
 keeps its hand-written encoder, which writes every additive key explicitly.
 
 ## Ownership boundary
@@ -137,7 +137,7 @@ certificate, or an unbounded annotation map:
   application data.
 
 `TestKubernetesLiveSchemasCarryNoDataValues` (`schema_gen_kuberneteslive_test.go`)
-fails the build if the `pod_template` schema or any eshu-sdk#108 schema
+fails the build if the `pod_template` schema or any extended schema
 declares a `data`, `string_data`, `binary_data`, `values`, or `*value*`
 property.
 
@@ -180,7 +180,7 @@ emission path — see the module `README.md`'s no-observability-change note.
 - Kubernetes IntOrString values (`ServicePort.TargetPort`,
   `IngressPath.BackendPort`, `PDB.MinAvailable`, `PDB.MaxUnavailable`) are
   strings ("8080", "http", "50%"). Resource and storage quantities
-  (`CPURequest`, `RequestedStorage`, ...) are Kubernetes quantity strings, not
+  (`CPURequest`, `RequestedStorage`,...) are Kubernetes quantity strings, not
   parsed numbers. `RunAsUser` and `FSGroup` are int64, matching the API.
 - The valid fixture payloads for `ingress`, `gateway_route`,
   `external_secret`, and `secret_metadata` omit `tls_secret_names`,

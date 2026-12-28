@@ -10,12 +10,12 @@
 // source-local canonical extractor (go/internal/projector/canonical/terraform_state.go)
 // and decode through the seam on the read path:
 //
-//   - Snapshot            (terraform_state_snapshot)
-//   - Resource            (terraform_state_resource)
-//   - Module              (terraform_state_module)
-//   - Output              (terraform_state_output)
-//   - TagObservation      (terraform_state_tag_observation)
-//   - ProviderBinding     (terraform_state_provider_binding, consumed since #5446)
+//   - Snapshot (terraform_state_snapshot)
+//   - Resource (terraform_state_resource)
+//   - Module (terraform_state_module)
+//   - Output (terraform_state_output)
+//   - TagObservation (terraform_state_tag_observation)
+//   - ProviderBinding (terraform_state_provider_binding)
 //
 // Two are TYPED-BUT-NOT-YET-CONSUMED: their payloads have no read-side
 // decode consumer in the current codebase (a candidate fact is discovery
@@ -27,8 +27,8 @@
 // regression test, and a benchmark in the change that first reads them, not in
 // this wave:
 //
-//   - Candidate           (terraform_state_candidate)
-//   - Warning             (terraform_state_warning)
+//   - Candidate (terraform_state_candidate)
+//   - Warning (terraform_state_warning)
 //
 // Required vs optional. Each struct's required fields are non-pointer with no
 // omitempty tag; the decode seam rejects a payload that omits one, or supplies
@@ -41,13 +41,13 @@
 // whose ABSENCE produces a broken or empty graph identity in the projector
 // today — the accuracy fix Contract System v1 exists to protect:
 //
-//   - Resource.Address            — the projector drops a resource with an
+//   - Resource.Address — the projector drops a resource with an
 //     empty address (tfstate_canonical.go terraformStateResourceRow) and folds
 //     it into the resource node uid; an absent address must dead-letter, not
 //     fabricate an empty-address node.
-//   - Module.ModuleAddress        — the module uid and aggregation key; an
+//   - Module.ModuleAddress — the module uid and aggregation key; an
 //     absent module_address is a broken module identity.
-//   - Output.Name                 — the output uid key; an absent name is a
+//   - Output.Name — the output uid key; an absent name is a
 //     broken output identity.
 //   - TagObservation.ResourceAddress and TagObservation.TagKeyHash — the two
 //     join keys the projector matches a tag to its resource on; either absent

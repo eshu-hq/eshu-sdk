@@ -19,60 +19,60 @@ const (
 
 	// AttrSecurityAlertFanoutRepositories is the span attribute key recording
 	// how many allowlisted repositories inside the target organization the
-	// per-repository fan-out considered after a truncated org read (#8805).
+	// per-repository fan-out considered after a truncated org read.
 	// It is a count, never a repository name.
 	AttrSecurityAlertFanoutRepositories = "eshu.security_alert.org_fanout.repositories"
 	// AttrSecurityAlertFanoutRequested is the span attribute key recording how
-	// many bounded per-repository reads the fan-out issued (#8805).
+	// many bounded per-repository reads the fan-out issued.
 	AttrSecurityAlertFanoutRequested = "eshu.security_alert.org_fanout.requested"
 	// AttrSecurityAlertFanoutIncomplete is the span attribute key recording how
 	// many fan-out repositories still have incomplete coverage: truncated,
-	// failed, rate limited, or skipped at the repository cap (#8805).
+	// failed, rate limited, or skipped at the repository cap.
 	AttrSecurityAlertFanoutIncomplete = "eshu.security_alert.org_fanout.incomplete"
 	// AttrSecurityAlertFanoutRateLimited is the span attribute key recording
-	// whether the provider rate limited the fan-out and stopped it (#8805).
+	// whether the provider rate limited the fan-out and stopped it.
 	AttrSecurityAlertFanoutRateLimited = "eshu.security_alert.org_fanout.rate_limited"
 	// AttrSecurityAlertFanoutStopped is the span attribute key recording
 	// whether a read failure other than not_found stopped the fan-out early,
-	// a rate limit included (#8805).
+	// a rate limit included.
 	AttrSecurityAlertFanoutStopped = "eshu.security_alert.org_fanout.stopped"
 	// AttrSecurityAlertOrgReadTruncated is the span attribute key recording
 	// whether the organization stream stopped at max_pages for the claim that
-	// persisted the org read state (#8943). It is a flag, never a repository
+	// persisted the org read state. It is a flag, never a repository
 	// name.
 	AttrSecurityAlertOrgReadTruncated = "eshu.security_alert.org_read_truncated"
 	// AttrSecurityAlertFanoutStartOffset is the span attribute key recording
 	// the position, among the target organization's allowlisted repositories
-	// in allowlist order, where this claim's fan-out started reading (#8946).
+	// in allowlist order, where this claim's fan-out started reading.
 	// It is an index, never a repository name.
 	AttrSecurityAlertFanoutStartOffset = "eshu.security_alert.org_fanout.start_offset"
 	// AttrSecurityAlertFanoutNextOffset is the span attribute key recording the
-	// position where the next claim's fan-out starts (#8946). It equals the
+	// position where the next claim's fan-out starts. It equals the
 	// start offset in the normal steady state: a claim that read every
 	// repository (0), a rate limit, or a start settled behind a repository whose
 	// read stops the fan-out on every claim.
 	AttrSecurityAlertFanoutNextOffset = "eshu.security_alert.org_fanout.next_offset"
 	// AttrSecurityAlertFanoutLapped is the span attribute key recording whether
-	// the org target is in a lap after this claim (#8946): a failed read at the
+	// the org target is in a lap after this claim: a failed read at the
 	// last allowlist position returned the start to the top, where it stays until
 	// a claim reads every repository or that repository leaves the allowlist.
 	AttrSecurityAlertFanoutLapped = "eshu.security_alert.org_fanout.lapped"
 	// AttrSecurityAlertShardCount is the span attribute key recording how many
-	// shard scopes the claim's org target is collected as (#9019): 1 for a
+	// shard scopes the claim's org target is collected as: 1 for a
 	// target of at most 100 same-org repositories. It is a count, never a
 	// scope id or repository name.
 	AttrSecurityAlertShardCount = "eshu.security_alert.shard.count"
 	// AttrSecurityAlertShardRepositories is the span attribute key recording
 	// how many same-org allowlisted repositories the claim's shard covers
-	// (#9019), 0 on a retirement claim.
+	//, 0 on a retirement claim.
 	AttrSecurityAlertShardRepositories = "eshu.security_alert.shard.repositories"
 	// AttrSecurityAlertRetirement is the span attribute key recording whether
-	// the claim retired a scope its org target no longer plans (#9019) instead
+	// the claim retired a scope its org target no longer plans instead
 	// of reading the provider.
 	AttrSecurityAlertRetirement = "eshu.security_alert.retirement"
 )
 
-// Org-scope security-alert fan-out outcomes (#8805), recorded on the existing
+// Org-scope security-alert fan-out outcomes, recorded on the existing
 // outcome dimension of eshu_dp_security_alert_org_fanout_repositories_total.
 // The value set is closed: one value per allowlisted repository per truncated
 // org read.

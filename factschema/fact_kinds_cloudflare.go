@@ -6,7 +6,7 @@ package factschema
 // The cloudflare family fact-kind strings are underscore-separated, matching
 // the cloud-provider families (aws, gcp, azure). Each constant MUST stay
 // byte-equal to its corresponding wire fact-kind string emitted by the
-// Cloudflare collector and admitted by the reducer (eshu-hq/eshu#12301).
+// Cloudflare collector and admitted by the reducer.
 const (
 	// FactKindCloudflareZone is the "cloudflare_zone" fact kind.
 	FactKindCloudflareZone = "cloudflare_zone"

@@ -14,8 +14,7 @@ package v1
 // code_import_repo_edge.go, code_import_repo_edge_retract.go): before this
 // contract, a fact missing repo_id or relative_path decoded through
 // payloadStr(env.Payload, "repo_id") to "", producing an empty-string graph
-// identity segment instead of a visible failure (issue #4749 §1 accuracy
-// hole). They are REQUIRED here so that gap dead-letters as input_invalid
+// identity segment instead of a visible failure ( §1 accuracy hole). They are REQUIRED here so that gap dead-letters as input_invalid
 // instead.
 //
 // The required set tracks what the reducer READS for identity/extraction, not
@@ -33,9 +32,9 @@ package v1
 // JSON object (map[string]any) — the code-graph-core handlers reach into it
 // for every edge — but its INNER shape is intentionally left unmodeled: the
 // parser's output varies by language and by parser version, and typing that
-// AST is deferred follow-up work tracked by issue #4750. Reducer code must
+// AST is deferred follow-up work tracked by. Reducer code must
 // keep reading ParsedFileData's inner keys (`imports`, `functions`,
-// `function_calls`, ...) as an untyped map, exactly as before this contract;
+// `function_calls`,...) as an untyped map, exactly as before this contract;
 // only the outer envelope identity is typed here.
 type File struct {
 	// RepoID is the owning repository's canonical id. Required: it is the join
@@ -54,8 +53,7 @@ type File struct {
 	// ParsedFileData is the parser's untyped per-file payload (imports,
 	// functions, function_calls, classes, and other language-specific
 	// analysis keys). Required-present and must decode as a JSON object; its
-	// inner shape is intentionally opaque (deferred to issue #4750, the
-	// inner-AST typing follow-up) and MUST be read as map[string]any by
+	// inner shape is intentionally opaque (deferred to, the inner-AST typing follow-up) and MUST be read as map[string]any by
 	// consumers, mirroring the aws_resource/Attributes open-object pattern
 	// in factschema/aws/v1.
 	ParsedFileData map[string]any `json:"parsed_file_data"`

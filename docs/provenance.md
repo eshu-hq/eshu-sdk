@@ -9,13 +9,13 @@ recorded in the module changelogs; they are not part of that source snapshot.
 | `sdk/go/collector/` | `collector/` | Module and import prefix substitution |
 | `sdk/go/factschema/` | `factschema/` | Module/import and contributor-path metadata substitution; test-only splitting and dispatch consolidation |
 | `go/internal/collector/sdk/` | `collector/transport/` | Package declaration and documentation changes; three inherited public comments corrected |
-| `sdk/go/apicontract/` (Refs eshu-hq/eshu#9509) | `wirecontract/` | Module and package rename `apicontract` to `wirecontract`, error-prefix substitution, doc path updates; envelope/profile/freshness/tool/env bytes unchanged, goldens copied. Port source: core commit `c606960c97` (last apicontract change), verified against checkout `fb4b777757ab`; fallback tag `sdk/go/apicontract/v0.1.0` NOT cut at port time |
+| `sdk/go/apicontract/` | `wirecontract/` | Module and package rename `apicontract` to `wirecontract`, error-prefix substitution, doc path updates; envelope/profile/freshness/tool/env bytes unchanged, goldens copied. Port source: core commit `c606960c97` (last apicontract change), verified against checkout `fb4b777757ab`; fallback tag `sdk/go/apicontract/v0.1.0` NOT cut at port time |
 | `go/internal/query/querycontract/` (`http.go` envelope media type only) | `apicontract/` | Frozen copy of `EnvelopeMIMEType` only; MIME-constant module, not a port of core `sdk/go/apicontract/` (that port is `wirecontract/` above); stdlib only, no core-internal imports |
-| `eshu-mcp` `internal/resultshape/` (itself ported from core `go/internal/mcp/result/shape/shape.go` at `9922b49`; eshu-hq/eshu-sdk#144) | `wirecontract/resultshape/` | SPDX header and package `doc.go` added; code and tests unchanged |
-| core `go/internal/query/querycontract/http.go` (`WriteJSON`, `AcceptsEnvelope`, `EnvelopeMIMEType`) and `DocumentationCorrelationID`, as hand-copied into `eshu-api` `api/auth.go` and `eshu-mcp` `internal/mcpserver/auth.go` (eshu-hq/eshu-sdk#144) | `wirecontract/httpwire/` | New code pinned to core's bytes: encoder with HTML escaping off and a trailing newline (`eshu-api` had used `json.Marshal`); nil-safe `AcceptsEnvelope` and `CorrelationID`; standard library only |
-| core `go/internal/urlredact/` `authority.go`, `escape.go`, `query.go`, via `eshu-cli` `internal/urlredact/`; byte-identical to core `4818aa17ee` when hoisted (eshu-hq/eshu-sdk#144) | `collector/urlredact/` | Verbatim code; new `doc.go`, README, examples, and the eshu-cli tests renamed. The free-text scanner (`FreeText`) and its boundary corpora stay in core. Lives in `collector` because `Query` calls `collector.IsSensitiveKeyName`, which `wirecontract` (standard library only) cannot import |
-| Collector satellites' `health.go` (loki, pagerduty, aws-cloud, terraform-state, cloudflare), `cmd/collector/seed.go` (loki, pagerduty, jira, package-registry, tempo, kubernetes-live), and `parseSDKStdio` config accessors (cloudflare, terraform-state, aws-cloud, gcp-cloud, azure-cloud) (eshu-hq/eshu-sdk#144) | `collector/health/`, `collector/seed/`, `collector/stdio/` | Consolidated, not copied: the variants differ, so each package fixes one behavior and `collector/CHANGELOG.md` lists the choices (retry method renamed `ObserveRetryAttempt`, `omitzero`, exactly-one-image stamping, null config fails closed) |
-| `internal/httpx` forks in `eshu-collector-jira` and `eshu-collector-pagerduty` (eshu-hq/eshu-sdk#144) | `collector/transport/` | Only the hardening `transport` lacked, as opt-in or stricter additions: response cap, `Retry-After` clamp, `http`/`https`-only `ParseBaseURL` with no input echo, `NoRedirectHTTPClient`, `StatusPolicy.TerminalRedirects`. The forks' other code already existed in `transport` |
+| `eshu-mcp` `internal/resultshape/` (itself ported from core `go/internal/mcp/result/shape/shape.go` at `9922b49`) | `wirecontract/resultshape/` | SPDX header and package `doc.go` added; code and tests unchanged |
+| core `go/internal/query/querycontract/http.go` (`WriteJSON`, `AcceptsEnvelope`, `EnvelopeMIMEType`) and `DocumentationCorrelationID`, as hand-copied into `eshu-api` `api/auth.go` and `eshu-mcp` `internal/mcpserver/auth.go` | `wirecontract/httpwire/` | New code pinned to core's bytes: encoder with HTML escaping off and a trailing newline (`eshu-api` had used `json.Marshal`); nil-safe `AcceptsEnvelope` and `CorrelationID`; standard library only |
+| core `go/internal/urlredact/` `authority.go`, `escape.go`, `query.go`, via `eshu-cli` `internal/urlredact/`; byte-identical to core `4818aa17ee` when hoisted | `collector/urlredact/` | Verbatim code; new `doc.go`, README, examples, and the eshu-cli tests renamed. The free-text scanner (`FreeText`) and its boundary corpora stay in core. Lives in `collector` because `Query` calls `collector.IsSensitiveKeyName`, which `wirecontract` (standard library only) cannot import |
+| Collector satellites' `health.go` (loki, pagerduty, aws-cloud, terraform-state, cloudflare), `cmd/collector/seed.go` (loki, pagerduty, jira, package-registry, tempo, kubernetes-live), and `parseSDKStdio` config accessors (cloudflare, terraform-state, aws-cloud, gcp-cloud, azure-cloud) | `collector/health/`, `collector/seed/`, `collector/stdio/` | Consolidated, not copied: the variants differ, so each package fixes one behavior and `collector/CHANGELOG.md` lists the choices (retry method renamed `ObserveRetryAttempt`, `omitzero`, exactly-one-image stamping, null config fails closed) |
+| `internal/httpx` forks in `eshu-collector-jira` and `eshu-collector-pagerduty` | `collector/transport/` | Only the hardening `transport` lacked, as opt-in or stricter additions: response cap, `Retry-After` clamp, `http`/`https`-only `ParseBaseURL` with no input echo, `NoRedirectHTTPClient`, `StatusPolicy.TerminalRedirects`. The forks' other code already existed in `transport` |
 
 The initial relocation proof counted 1,076 source files. All 730 non-Go schema and fixture data files were byte identical in the relocation specimen. The original and relocated suites discovered the same 46 collector and 144 factschema Test/Benchmark names. The two original factschema decoder switches bound the same 179 fact-kind and public-decoder pairs; the relocated test map preserves that set. These are pre-publication local proofs, not consumer or deployment evidence.
 
@@ -56,7 +56,7 @@ release decision packet will bind any candidate tag to its final reviewed,
 merged source commit and green CI; this provenance note does not preselect
 that changing commit SHA.
 
-## Runtimecontract port (eshu-hq/eshu-sdk#143)
+## Runtimecontract port
 
 Ported from Eshu core commit `495ec0002259b803b345587b56195fd5782e33f3`
 (`git -C eshu rev-parse HEAD` at port time). Every exported name, JSON
@@ -80,6 +80,7 @@ cut as AC4 between the two changes.
 | `go/internal/telemetry/contract.go`, `go/internal/telemetry/contract/`, `go/internal/telemetry/logging.go` | `runtimecontract/telemetrycontract/` (+ `observability/`, `thirdparty/`) | Contract leaf only. Package renamed `telemetry`/`contract` to `telemetrycontract`; the `contract/` family files are flattened into the package keeping their `z_`/`zz_`/`zzz_`/`zzzz_` filename prefixes; `contract.go` split into `contract_namespace.go`, `contract_dimensions.go`, `contract_spans.go`, `contract_spans_more.go`, `contract_logkeys.go`, `bootstrap.go` with every constant name/value preserved (verified mechanically by Go AST against core commit `495ec00022`: 629 exported string constants / 630 total in top-level `telemetrycontract`, 664 exported string constants across `telemetrycontract` + `observability` + `thirdparty`, zero missing, zero changed), including the frozen `InstrumentationScopeName = "eshu/go/internal/telemetry"`. `Instruments`, providers, exporters, and registration stay core-owned; registry-slice tests stay with them |
 | `go/internal/query/auth/`, `go/internal/query/auth/session/` | `runtimecontract/auth/`, `runtimecontract/auth/session/` | Stdlib-only auth/context, permission-catalog, sign-in policy/audit-append/login admission, MFA recovery, and browser-session cookie/timeout contracts; import prefix rewrite to `runtimecontract/governanceaudit` and `runtimecontract/auth`. Route-policy ledgers (`scoped_routes_*`, browser-session route policy, route-denial signal) and `go/internal/core/auth` DB/keyring wiring stay in core |
 | `go/internal/query/querycontract/` (+ `fields/`, `pagination/`, `rowvalue/`) | `runtimecontract/querycontract/` (+ `fields/`, `pagination/`, `rowvalue/`) | Stdlib-only query wire envelopes, truth/freshness/profile vocabularies, capability registry, bounded graph-read error mapping, repository-access authz, collector-list readiness, `GraphQuery`/`ContentStore` read ports, sparse field projection, cursor pagination, and row-value decoding; import prefix rewrite to sibling `runtimecontract/{auth,scope,querycontract/{fields,rowvalue}}`. Core PostgreSQL reader sentinels (`ErrReaderStale`, `ErrReaderUnavailable`, `ErrSnapshotExportUnqualified`, `ReaderRetryAfterSeconds`) and `EnvelopeMIMEType` are re-declared with byte-identical values and pinned by contract tests so this module stays driver- and cross-module-import-free |
+| `go/internal/storage/localgraph/exactdeadcode/` (core `a313715285`) | `runtimecontract/exactdeadcode/` | Verbatim stdlib-only port (zero external imports, enforced by `TestExactDeadCodeStdlibOnly`); relative core-repo doc links trimmed from `README.md`. Core deletes its internal copy on adopting `runtimecontract/v0.3.0` |
 
 Explicitly out of this port: `go/internal/graph` schema DDL and
 writers, `graph/anchor`, `graph/capture`, `graph/legacy`,
@@ -92,7 +93,7 @@ Tests added by this port (direct package tests where core covers the
 same code through the status root) are named in each file's header
 comment.
 
-## Parsercontract port (eshu-hq/eshu-sdk#159, ADR-0003)
+## Parsercontract port (ADR-0003)
 
 Ported from Eshu core `origin/main` commit `4cf1194e9b`. Every ported
 pure-Go contract preserves byte-identical outputs, verified by committed
@@ -119,7 +120,7 @@ library plus `github.com/pelletier/go-toml/v2` (`depguard_test.go` and
 | `go/internal/parser/packer/detect.go` (`IsHCLPath`, `IsJSONDocument`) | `parsercontract/packer/` | Pure detection predicates only (zero `hashicorp/hcl/v2`, zero `go-cty`) |
 | `go/internal/terraformschema/` (`ClassifyResourceCategory`, `ClassifyResourceService`, `terraformResourceServicePart`, `categories.go`, `classify_test.go`) | `parsercontract/terraform/resource/` | Static classifier only; `LoadProviderSchema`, `InferIdentityKeys`, `EmbeddedSchemasFS`, and `schemas/*.json.gz` stay in core `internal/terraformschema` |
 
-## Terraformschema port (eshu-hq/eshu-sdk#168, ADR-0004)
+## Terraformschema port (ADR-0004)
 
 Ported from Eshu core `origin/main` commit `21406ab79f`. The 21 bundles came
 from `go/internal/terraformschema/schemas/`, last changed in `fe5a6a7c5f`.

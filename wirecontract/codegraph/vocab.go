@@ -40,7 +40,7 @@ const (
 	TokenEstimateMethodBytesDiv4 = "bytes_div_4"
 )
 
-// Closed ADR #2222 ResolutionMethod vocabulary. Local SQLite mode admits only
+// Closed code-provenance ResolutionMethod vocabulary. Local SQLite mode admits only
 // the four local methods; hosted Neo4j mode additionally admits SCIP and
 // declared resolution provenance.
 const (
@@ -81,7 +81,7 @@ const (
 )
 
 // IsLocalResolutionMethod reports whether method is one of the four closed
-// ADR #2222 resolution methods permitted in local SQLite mode.
+// Code-provenance resolution methods permitted in local SQLite mode.
 func IsLocalResolutionMethod(method string) bool {
 	switch method {
 	case ResolutionSameFile,
@@ -95,7 +95,7 @@ func IsLocalResolutionMethod(method string) bool {
 }
 
 // IsValidResolutionMethod reports whether method is a member of the closed
-// ADR #2222 resolution method vocabulary across local and hosted modes.
+// Code-provenance resolution method vocabulary across local and hosted modes.
 func IsValidResolutionMethod(method string) bool {
 	if IsLocalResolutionMethod(method) {
 		return true

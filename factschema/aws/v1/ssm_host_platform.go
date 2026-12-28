@@ -5,8 +5,7 @@ package v1
 
 import "strings"
 
-// Platform-evidence provenance constants for SSMHostPlatform.SourceType
-// (eshu-hq/eshu#9556, accepted record #9302). Inventory-sourced platform
+// Platform-evidence provenance constants for SSMHostPlatform.SourceType. Inventory-sourced platform
 // evidence carries the inventory capture time; DescribeInstanceInformation
 // evidence carries only its observation time with that provenance — the
 // AWS cloud collector (eshu-collector-aws-cloud) enforces the provenance
@@ -27,7 +26,7 @@ const (
 
 // SSMHostPlatform is the schema-version-1 typed payload for the
 // "aws_ssm_host_platform" fact kind (Contract System v1 §3.1,
-// docs/internal/design/contract-system-v1.md, issues #9302 and #9556).
+// docs/internal/design/contract-system-v1.md).
 //
 // One fact is the platform observation for one EC2 managed node: the host
 // tuple (Partition, AccountID, Region, InstanceID, ResourceType), the

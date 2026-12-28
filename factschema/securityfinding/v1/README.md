@@ -2,8 +2,7 @@
 
 This package holds the schema-version-1 typed payload structs for the
 provider-neutral security finding, resource vulnerability posture, and Trusted
-Advisor fact kinds (`eshu-hq/eshu-sdk#118`, `eshu-hq/eshu#12404`,
-`eshu-hq/eshu-sdk#123`, `eshu-hq/eshu#12453`, `eshu-hq/eshu-sdk#133`).
+Advisor fact kinds.
 Collectors and reducer/query consumers meet here through `factschema.Decode*` and `factschema.Encode*`.
 
 - Go import path: `github.com/eshu-hq/eshu-sdk/factschema/securityfinding/v1`
@@ -49,13 +48,13 @@ violation:
   `remediation_action`, `archived_count`, plus container image fields on
   `AffectedResource` (`platform`, `image_digest`, `image_tags`,
   `repository_name`).
-- **Additive optional actor session identity** (`eshu-hq/eshu-sdk#133`), on
+- **Additive optional actor session identity**, on
   `ActorSummary`: `principal_id` (raw provider principal ID such as
   `AROA...:alice@example.com` or `AIDA...`), `role_session_name` (session name
   parsed from AssumedRole, SSO, or federated sessions), and `user_name`
   (provider user or role display name, for example GuardDuty
   `AccessKeyDetails.UserName`). All three are `*string` with `omitempty`.
-- **Additive optional sample flag** (`eshu-hq/eshu-sdk#133`): `is_sample`
+- **Additive optional sample flag**: `is_sample`
   (`*bool`, `omitempty`) is `true` for provider-generated synthetic findings
   (for example GuardDuty `CreateSampleFindings`), `false` when the source
   explicitly reported a real finding, and absent (`nil`) when the source did not

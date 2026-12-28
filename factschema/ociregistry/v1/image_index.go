@@ -46,7 +46,7 @@ type ImageIndex struct {
 	// Optional control-plane metadata.
 	CollectorInstanceID *string `json:"collector_instance_id,omitempty"`
 
-	// The fields below were added by eshu-sdk#110. All are optional, so a
+	// The fields below were added. All are optional, so a
 	// payload from an older collector still decodes. The provenance fields
 	// mirror the index's own annotations; per-platform provenance lives on
 	// PlatformManifests.
@@ -94,7 +94,7 @@ type ImageIndex struct {
 }
 
 // PlatformManifest summarizes one child platform manifest of an image index
-// (eshu-sdk#110). It is a nested shape, not a fact kind. Every field is
+// . It is a nested shape, not a fact kind. Every field is
 // optional: a collector that could not fetch a child manifest still reports
 // the platform selector it read from the index.
 type PlatformManifest struct {

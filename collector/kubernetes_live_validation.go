@@ -29,7 +29,7 @@ type kubernetesLiveField struct{ kind, key string }
 // kubernetesLiveReferenceFields lists the metadata-only Secret reference
 // fields at the root of version-1 kubernetes_live facts whose JSON names
 // contain "secret". Each records which Secret an object points at (a name or a
-// Secret type), never a Secret value (eshu-hq/eshu#12233). The match is
+// Secret type), never a Secret value. The match is
 // exact on (kind, root key) and on value shape; these names are deliberately
 // absent from redactionSafePayloadKeys, so the context-free walks still
 // reject them.

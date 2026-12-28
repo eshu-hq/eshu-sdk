@@ -41,8 +41,8 @@ func EncodeGCPCloudResource(resource gcpv1.Resource) (map[string]any, error) {
 //
 // opts accepts DecodeOption values; passing none preserves the default decode.
 // A named-field-only caller that never reads Relationship.Attributes may pass
-// WithoutAttributesRemainder() to skip rebuilding the discarded remainder map
-// (issue #4865), leaving Attributes nil while every named field decodes
+// WithoutAttributesRemainder to skip rebuilding the discarded remainder map
+// , leaving Attributes nil while every named field decodes
 // identically.
 func DecodeGCPCloudRelationship(env Envelope, opts ...DecodeOption) (gcpv1.Relationship, error) {
 	return decodeLatestMajor[gcpv1.Relationship](FactKindGCPCloudRelationship, env, opts...)

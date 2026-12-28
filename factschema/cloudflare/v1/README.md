@@ -1,7 +1,7 @@
 # Cloudflare Fact Payloads (schema version 1)
 
 This package holds the schema-version-1 typed payload structs for the
-`cloudflare` fact family (`eshu-hq/eshu#12301`). A reducer or query handler
+`cloudflare` fact family. A reducer or query handler
 never reads `Envelope.Payload["some_key"]` directly; it decodes through the
 parent `factschema` package's kind-keyed seam (`factschema.DecodeCloudflare*`)
 and receives a validated struct.
@@ -88,4 +88,4 @@ None. This package has no runtime, network, queue, graph, or telemetry path.
 ## Related docs
 
 - Parent module `README.md` (`factschema/README.md`).
-- Issue `eshu-hq/eshu#12301`.
+-`.

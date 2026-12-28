@@ -7,6 +7,45 @@ publication and production consumer support are separate states.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-28
+
+### Added
+
+- `graph`: add `KubernetesCrossplaneResource` to the UID uniqueness
+  constraint label set, so `HasUIDUniquenessConstraint` and
+  `UIDUniquenessConstrainedLabels` cover live Crossplane resources.
+
+## [0.3.1] - 2026-12-28
+
+### Fixed
+
+- `exactdeadcode`: recognize zero-arg `func main()` in any `package main` file
+  regardless of filename or directory (including root-level `app.go` with
+  `ModulePath == "."`), add optional `FileRecord.PackageName` so non-`main`
+  library `func main()` helpers are never misclassified as roots, and apply
+  `Options.Offset` uniformly across `dead`, `test_only_consumers`, and
+  `suppressed` while computing root/framework summaries from pre-bound totals
+  (eshu-hq/eshu-sdk#177).
+
+## [0.3.0] - 2026-12-28
+
+### Added
+
+- `exactdeadcode`: pure-Go, stdlib-only per-scope dead-code evaluator and
+  6-clause fail-closed exactness certifier (`Evaluate`, `CertifyScope`,
+  `ClassifyGoRoots`, `IsGoTestFile`, `ModeledGoFrameworks`) extracted from Eshu
+  core so core `eshu` and `eshu-mcp` share one authoritative exactness
+  predicate (eshu-hq/eshu-mcp#165).
+
+## [0.2.0] - 2026-12-27
+
+### Added
+
+- `codeprovenance.MethodCompilerTypeCheck` (`"compiler_type_check"`, derived
+  confidence `0.98`, non-inferred, reason `"Resolved by compiler type-checker analysis"`)
+  so compiler type-checked edges such as pure-Go `go/types` no longer overload
+  `MethodDeclared` (`0.95`, equal to `LegacyConfidence`) (eshu-hq/eshu-sdk#167).
+
 ## [0.1.0] - 2026-12-24
 
 Published stable (non-RC) tag `runtimecontract/v0.1.0` at commit `2ed3d06` (PR #153).

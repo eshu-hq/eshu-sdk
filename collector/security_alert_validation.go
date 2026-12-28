@@ -11,8 +11,7 @@ import (
 )
 
 // securityAlertSecretScanningKind is the metadata-only leaked-credential
-// alert kind (factschema securityalert/v1.SecretScanningAlert,
-// eshu-hq/eshu-sdk#110).
+// alert kind (factschema securityalert/v1.SecretScanningAlert).
 const securityAlertSecretScanningKind = "security_alert.secret_scanning_alert"
 
 // securityAlertSchemaV1 matches the release versions of the version-1 schema
@@ -82,7 +81,7 @@ var secretScanningDetectorFields = map[string]struct{}{
 
 // secretScanningRawValueKeyPattern matches keys that could carry a raw secret
 // or a snippet of matched content but slip past sensitiveQueryPattern
-// ("match", "snippet", "value", ...). A secret scanning alert rejects them at
+// ("match", "snippet", "value",...). A secret scanning alert rejects them at
 // any depth and for any schema version, so a collector that forwards the
 // provider's raw fields fails closed before host commit.
 var secretScanningRawValueKeyPattern = regexp.MustCompile(`(?i)(snippet|match|raw|plaintext|value|resolution_comment)`)
@@ -95,7 +94,7 @@ var errSecretScanningNotFlat = errors.New("must be a scalar, null, or an array o
 // admitSecretScanningRootField applies the version-1 secret scanning root
 // rules to one root key. It runs before the generic key heuristic, so the
 // context-free redactionSafePayloadKeys allowlist (token_count,
-// token_policy_join_keys, ...) can never exempt an undeclared key on this
+// token_policy_join_keys,...) can never exempt an undeclared key on this
 // kind.
 //
 // It returns skipGeneric=true when it fully validated the field (the

@@ -10,7 +10,7 @@ import "context"
 //
 // It lives here rather than beside either handler because those two handlers
 // no longer share a package: the semantic-search family moved to
-// internal/query/semanticsearch for #6060 while the ask handler stayed in root
+// internal/query/semanticsearch while the ask handler stayed in root
 // package query. Two copies of the string would authorize against two
 // different feature names, and a caller granted one would be denied by the
 // other with nothing at either call site to show for it.
@@ -21,8 +21,7 @@ const PermissionFeatureAskSearch = "ask_search"
 // reads/mutations.
 //
 // It lives here for the same reason PermissionFeatureAskSearch does: the
-// admin handlers moved to internal/query/admin/{identity,provider/config}
-// for #6060 and no longer share a package with the root permission catalog,
+// admin handlers moved to internal/query/admin/{identity,provider/config} and no longer share a package with the root permission catalog,
 // while local-identity and sign-in-policy handlers still authorize against
 // the same names from the root. Two copies of a string would authorize
 // against two different feature names.

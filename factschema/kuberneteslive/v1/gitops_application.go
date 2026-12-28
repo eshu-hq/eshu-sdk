@@ -65,6 +65,22 @@ type GitOpsApplication struct {
 	// DestinationNamespace is the destination namespace. Optional.
 	DestinationNamespace *string `json:"destination_namespace,omitempty"`
 
+	// DestinationName is the named destination cluster (Argo CD
+	// spec.destination.name). Optional.
+	DestinationName *string `json:"destination_name,omitempty"`
+
+	// DestinationClusterID is the operator-declared identity of the
+	// destination cluster. Optional.
+	DestinationClusterID *string `json:"destination_cluster_id,omitempty"`
+
+	// Sources are the application's declared sources (Argo CD
+	// spec.sources for a multi-source application). Optional.
+	Sources []GitOpsSource `json:"sources,omitempty"`
+
+	// SourceRepoURLs are the repository URLs of every declared source.
+	// Optional.
+	SourceRepoURLs []string `json:"source_repo_urls,omitempty"`
+
 	// TrackingID is the controller's resource tracking id, matching the
 	// argocd.argoproj.io/tracking-id annotation on managed objects. Optional.
 	TrackingID *string `json:"tracking_id,omitempty"`
@@ -78,4 +94,24 @@ type GitOpsApplication struct {
 	// CorrelationAnchors are redaction-safe join anchors (the object id and
 	// tracking id). Optional.
 	CorrelationAnchors []string `json:"correlation_anchors,omitempty"`
+}
+
+// GitOpsSource is one declared source of a GitOps application (one entry of
+// Argo CD spec.sources, or the single spec.source flattened the same way).
+// Every field is optional.
+type GitOpsSource struct {
+	// RepoURL is the source repository or Helm repository URL. Optional.
+	RepoURL string `json:"repo_url,omitempty"`
+
+	// Path is the source path inside the repository. Optional.
+	Path string `json:"path,omitempty"`
+
+	// Chart is the Helm chart name for a chart source. Optional.
+	Chart string `json:"chart,omitempty"`
+
+	// TargetRevision is the declared source revision. Optional.
+	TargetRevision string `json:"target_revision,omitempty"`
+
+	// Ref is the source reference name other sources can point at. Optional.
+	Ref string `json:"ref,omitempty"`
 }

@@ -19,24 +19,23 @@ evidence.
 ## 2. Add the modules you need
 
 ```sh
-go get github.com/eshu-hq/eshu-sdk/apicontract@v0.1.0
-go get github.com/eshu-hq/eshu-sdk/collector@v0.2.0
-go get github.com/eshu-hq/eshu-sdk/factschema@v0.1.0
-go get github.com/eshu-hq/eshu-sdk/runtimecontract@v0.1.0
-go get github.com/eshu-hq/eshu-sdk/wirecontract@v0.1.0
+go get github.com/eshu-hq/eshu-sdk/collector@v0.4.1
+go get github.com/eshu-hq/eshu-sdk/factschema@v0.2.0
+go get github.com/eshu-hq/eshu-sdk/parsercontract@v0.1.0
+go get github.com/eshu-hq/eshu-sdk/runtimecontract@v0.3.1
+go get github.com/eshu-hq/eshu-sdk/terraformschema@v0.1.0
+go get github.com/eshu-hq/eshu-sdk/wirecontract@v0.3.0
 ```
 
 You rarely need all seven:
 
 - **Out-of-tree collectors:** `collector` + `factschema`.
-- **Parsers and core reducer/relationships/storage:** `parsercontract` (once
-  tagged; see [compatibility policy](../compatibility.md)).
+- **Parsers and core reducer/relationships/storage:** `parsercontract`.
 - **Terraform provider schema lookups (core relationships, Terraform-state
-  collector):** `terraformschema` (once tagged).
-- **Thin API clients / CLIs:** `wirecontract` (plus `apicontract` if you check
-  `EnvelopeMIMEType`).
-- **Standalone API/runtime services:** `runtimecontract` + `wirecontract` +
-  `apicontract`.
+  collector):** `terraformschema`.
+- **Thin API clients / CLIs:** `wirecontract` (including
+  `wirecontract/httpwire.EnvelopeMIME`; `apicontract` is deprecated).
+- **Standalone API/runtime services:** `runtimecontract` + `wirecontract`.
 
 See [Reference](../reference/README.md) for the full seven-module table.
 
@@ -70,8 +69,9 @@ the public Go proxy, then build a fresh consumer with `GOWORK=off` and no
 `replace` directive. That proves the published module works on its own instead
 of quietly leaning on a local checkout.
 
-The [provenance note](../provenance.md) and [evidence notes](../evidence)
-record historical extraction lineage and consumer proofs.
+The [provenance note](../provenance.md) and
+[migration evidence](../sdk-migration-evidence.md) record historical extraction
+lineage and schema comparisons.
 
 ## Where to go next
 

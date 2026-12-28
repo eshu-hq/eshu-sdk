@@ -14,7 +14,7 @@ import "slices"
 
 // uidConstraintLabels is copied byte-for-byte from core schema_tables.go.
 var uidConstraintLabels = []string{
-	// AlertRule backs the uid MERGE for Grafana/Mimir alert rules (#12236).
+	// AlertRule backs the uid MERGE for Grafana/Mimir alert rules.
 	"AlertRule",
 	"AnalyticsModel",
 	"Annotation",
@@ -26,12 +26,12 @@ var uidConstraintLabels = []string{
 	"Class",
 	"CloudResource",
 	// CloudSecurityFinding backs the uid uniqueness constraint on normalized
-	// cloud security, posture, vulnerability, and health finding nodes (#12405).
+	// cloud security, posture, vulnerability, and health finding nodes.
 	"CloudSecurityFinding",
-	// CloudFormation extended entities (#5954). Registered here rather than as
+	// CloudFormation extended entities. Registered here rather than as
 	// composite (name, path, line_number) constraints in schemaConstraints: the
 	// projector MERGEs these by uid, and schemaConstraints entries pass through
-	// dialect.constraint(), which drops composite constraints for NornicDB --
+	// dialect.constraint, which drops composite constraints for NornicDB --
 	// the DEFAULT backend. A composite entry would leave these labels with no
 	// uniqueness constraint exactly where it matters most.
 	"CloudFormationCondition",
@@ -57,15 +57,15 @@ var uidConstraintLabels = []string{
 	"DataOwner",
 	"DataQualityCheck",
 	// DocumentationDocument and DocumentationSection back the uid MERGE in
-	// canonical/node/documentation_edges.go (#12263). DocumentationSection
-	// carried only the Neo4j-only #7057 documentation_section_uid RANGE index
+	// canonical/node/documentation_edges.go. DocumentationSection
+	// carried only the Neo4j-only documentation_section_uid RANGE index
 	// before; the uniqueness constraint replaces it on Neo4j and gives
 	// NornicDB a seek for the same MERGE.
 	"DocumentationDocument",
 	"DocumentationSection",
 	"Enum",
 	// EscalationPolicy backs the uid MERGE for live PagerDuty escalation
-	// policies (#12236 observability/PagerDuty topology).
+	// policies (observability/PagerDuty topology).
 	"EscalationPolicy",
 	"ExternalPrincipal",
 	"File",
@@ -78,30 +78,31 @@ var uidConstraintLabels = []string{
 	"Function",
 	"GitlabJob",
 	"GitlabPipeline",
-	// GrafanaDashboard backs the uid MERGE for live Grafana dashboards (#12236).
+	// GrafanaDashboard backs the uid MERGE for live Grafana dashboards.
 	"GrafanaDashboard",
 	"HelmChart",
 	"HelmValues",
 	"HelmValueDefinition",
 	"HelmTemplateValueUsage",
 	// IAMWildcardScope backs the uid uniqueness constraint on broad/wildcard IAM
-	// permission scope nodes (#12305).
+	// permission scope nodes.
 	"IAMWildcardScope",
 	"ImplBlock",
-	// Incident backs the uid MERGE for provider incident records (#12236).
+	// Incident backs the uid MERGE for provider incident records.
 	"Incident",
 	"IncidentRoutingEvidence",
 	"Interface",
 	"K8sResource",
 	// KubernetesNamespace backs the uid MERGE in
-	// kubernetes/namespace.go (issue #5651): before this constraint
+	// kubernetes/namespace.go: before this constraint
 	// existed, MERGE (n:KubernetesNamespace {uid: row.uid}) fell back to an
 	// unindexed KubernetesNamespace label scan on every reducer write. See the
 	// kubernetes_namespace_cluster_id / kubernetes_namespace_namespace read
 	// indexes in schema_tables_indexes.go for the sibling read-path fix.
 	"KubernetesNamespace",
-	// The #12231 live topology labels back the kubernetes/topology writer's
+	// The live topology labels back the kubernetes/topology writer's
 	// uid MERGE and its MATCH-MATCH-MERGE edge endpoints.
+	"KubernetesCrossplaneResource",
 	"KubernetesExternalSecret",
 	"KubernetesGatewayRoute",
 	"KubernetesGitOpsApplication",
@@ -112,17 +113,17 @@ var uidConstraintLabels = []string{
 	"KubernetesService",
 	"KubernetesWorkload",
 	"KustomizeOverlay",
-	// LokiLogStream backs the uid MERGE for live Loki log streams (#12236).
+	// LokiLogStream backs the uid MERGE for live Loki log streams.
 	"LokiLogStream",
 	"Macro",
 	"Module",
 	// ObservabilitySource backs the uid MERGE for Grafana datasources and
-	// other observability source instances (#12236).
+	// other observability source instances.
 	"ObservabilitySource",
-	// OnCallSchedule backs the uid MERGE for PagerDuty schedules (#12236).
+	// OnCallSchedule backs the uid MERGE for PagerDuty schedules.
 	"OnCallSchedule",
 	"PagerDutyDeclaration",
-	// PagerDutyService backs the uid MERGE for live PagerDuty services (#12236).
+	// PagerDutyService backs the uid MERGE for live PagerDuty services.
 	"PagerDutyService",
 	"Package",
 	"PackageArtifact",
@@ -140,14 +141,14 @@ var uidConstraintLabels = []string{
 	"QueryExecution",
 	"Record",
 	// RegistryEvent/PackageRegistryRegistryEvent back one source-reported
-	// package_registry.registry_event fact (#5458): a publish/yank/unyank/
+	// package_registry.registry_event fact: a publish/yank/unyank/
 	// deprecate/delete/unlist lifecycle record scoped to a PackageVersion, the
-	// per-version timeline the epic names.
+	// per-version timeline.
 	"RegistryEvent",
 	// ResourceVulnerabilityPosture backs the uid uniqueness constraint on
-	// per-resource vulnerability scan posture nodes (#12455).
+	// per-resource vulnerability scan posture nodes.
 	"ResourceVulnerabilityPosture",
-	// SSM host inventory observation labels (eshu-hq/eshu#9558): MERGEd by
+	// SSM host inventory observation labels: MERGEd by
 	// stable uid, so each backend seeks the uid constraint below instead of
 	// scanning the label per row.
 	"SSMHostApplication",
@@ -179,7 +180,7 @@ var uidConstraintLabels = []string{
 	"TerraformRemovedBlock",
 	"TerraformResource",
 	// TerraformStateResource is the state-side sibling of TerraformResource
-	// (#5443). Before this split, both config-declared and Terraform-state-
+	//. Before this split, both config-declared and Terraform-state-
 	// observed resources shared the TerraformResource label; the state-side
 	// canonical writer (tfstate_canonical_writer.go) now MERGEs its own label
 	// so config-declared and state-applied resources are distinguishable by
@@ -190,20 +191,20 @@ var uidConstraintLabels = []string{
 	// line_number of 1, so uid — already a collision-resistant sha256 over
 	// kind/scope/lineage/address — is state resources' only meaningful
 	// identity key).
-	// TempoService backs the uid MERGE for traced runtime services (#12236).
+	// TempoService backs the uid MERGE for traced runtime services.
 	"TempoService",
 	"TerraformBlock",
 	"TerraformStateResource",
 	"TerraformVariable",
 	"TerragruntConfig",
 	// TrustedAdvisorCheck backs the uid uniqueness constraint on deduplicated
-	// Trusted Advisor check/recommendation nodes (#12455).
+	// Trusted Advisor check/recommendation nodes.
 	"TrustedAdvisorCheck",
 	"TerragruntDependency",
 	"TerragruntInput",
 	"TerragruntLocal",
 	// ToxicCombinationFinding backs the uid uniqueness constraint on Phase 3
-	// compound host risk finding nodes (#12306).
+	// compound host risk finding nodes.
 	"ToxicCombinationFinding",
 	"TypeAlias",
 	"TypeAnnotation",
@@ -212,7 +213,7 @@ var uidConstraintLabels = []string{
 	"Union",
 	"Variable",
 	// WorkItem backs the uid MERGE for Jira work items projected from winning
-	// work_items_current rows (#12263, storage/cypher/edge/writer/workitem).
+	// work_items_current rows (storage/cypher/edge/writer/workitem).
 	"WorkItem",
 	"Component",
 	"OciImageDescriptor",

@@ -12,7 +12,7 @@ import (
 )
 
 // Payload keys of a security-alert generation's recorded target set in
-// scope_generations.payload (#8838). The ingestion store writes them and the
+// scope_generations.payload. The ingestion store writes them and the
 // security-alert collection-state read reads them, so both name these
 // constants.
 const (
@@ -23,7 +23,7 @@ const (
 )
 
 // SecurityAlertTargetSet is the set of owner/name repository slugs one
-// security-alert target generation collected (#8838): the repository of a
+// security-alert target generation collected: the repository of a
 // repository target, or the organization's allowlisted repositories of an
 // organization target. The ingestion store records it in the generation
 // payload, so the query path can tell a repository the generation collected

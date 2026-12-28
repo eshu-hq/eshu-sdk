@@ -4,13 +4,13 @@
 package telemetrycontract
 
 // MetricDimensionBlock labels eshu_dp_deferred_backfill_block_duration_seconds
-// with the block of the deferred relationship maintenance pass that ran (#8082).
+// with the block of the deferred relationship maintenance pass that ran.
 // The value set is closed: the nine DeferredBackfillBlock* constants below.
 // It never carries a scope, repository, or reopen-domain identifier; the
 // per-domain split of the reopen block lives only on its span and log line.
 const MetricDimensionBlock = "block"
 
-// The closed set of structured log line names a block can emit (#8082). A
+// The closed set of structured log line names a block can emit. A
 // block emits exactly one of them: completed on success, failed when the pass
 // failed because of it, degraded when the block failed but the pass fell back
 // and continued (today only the memo gate).

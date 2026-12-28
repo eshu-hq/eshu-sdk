@@ -4,7 +4,7 @@
 
 `interproc` solves interprocedural, cross-repo taint as reachability over a port
 graph and reports source-to-sink paths. It is the final layer of the value-flow
-taint engine (epic #2705): it composes function summaries across call edges,
+taint engine: it composes function summaries across call edges,
 crosses repository boundaries, and closes the closure and field-flow
 false-negative classes that summary-only engines miss. A sink may be a correlated
 cloud fact, terminating a code-to-cloud reachability path.
@@ -57,6 +57,5 @@ None. The solver is pure; a reducer that drives it owns metrics and spans.
 
 ## Related docs
 
-- Epic #2705 (value-flow taint engine), child issue #2730 (this pass).
-- Consumes function summaries (#2729) and the intraprocedural taint model
-  (#2728); the cloud sink joins code-to-cloud reachability (epic #2710).
+- Consumes function summaries and the intraprocedural taint model
+; the cloud sink joins code-to-cloud reachability.

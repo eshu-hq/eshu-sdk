@@ -56,7 +56,7 @@ type VaultAuthRole struct {
 	TokenPolicyJoinKeys []string `json:"token_policy_join_keys,omitempty"`
 
 	// The fields below are optional plaintext structural metadata
-	// (eshu-hq/eshu-sdk#111). They name mounts, roles, policies, and binding
+	//. They name mounts, roles, policies, and binding
 	// selectors; none of them carries a secret ID, an AppRole role ID, a
 	// token, a lease, or any other value that could authenticate. A producer
 	// that emits only the join keys above keeps decoding unchanged.
@@ -136,7 +136,7 @@ type VaultACLPolicyRule struct {
 
 	// Path is the plaintext Vault policy path pattern this rule governs (for
 	// example "secret/data/app/*"). Optional and additive
-	// (eshu-hq/eshu-sdk#111): a path pattern is structural metadata, never a
+	//: a path pattern is structural metadata, never a
 	// secret value. PathFingerprint stays the join anchor to
 	// vault_kv_metadata.
 	Path *string `json:"path,omitempty"`
@@ -177,7 +177,7 @@ type VaultACLPolicy struct {
 	Rules []VaultACLPolicyRule `json:"rules,omitempty"`
 
 	// PolicyName is the plaintext ACL policy name. Optional and additive
-	// (eshu-hq/eshu-sdk#111); the raw policy body is never carried.
+	//; the raw policy body is never carried.
 	PolicyName *string `json:"policy_name,omitempty"`
 
 	// Namespace is the Vault Enterprise namespace path. Optional.
@@ -196,7 +196,7 @@ type VaultACLPolicy struct {
 // VaultKVMetadata is the schema-version-1 typed payload for the
 // "vault_kv_metadata" fact kind: one Vault KV v2 metadata path. It never
 // carries secret data; the optional plaintext path and metadata key names
-// added in eshu-hq/eshu-sdk#111 are structural only.
+// added are structural only.
 //
 // MountJoinKey and KVPathFingerprint are both required: the collector
 // emitter (secretsiam.NewVaultKVMetadataEnvelope) always derives both, and
@@ -222,7 +222,7 @@ type VaultKVMetadata struct {
 	PathDepth *int `json:"path_depth,omitempty"`
 
 	// The fields below are optional plaintext KV v2 metadata
-	// (eshu-hq/eshu-sdk#111). They describe where a secret lives and how it
+	//. They describe where a secret lives and how it
 	// is versioned; secret data, data keys, and custom metadata values are
 	// never carried.
 

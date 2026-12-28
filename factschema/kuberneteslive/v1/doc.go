@@ -9,11 +9,11 @@
 // Eighteen fact kinds live here. The original four are PodTemplate
 // (kubernetes_live.pod_template), Relationship (kubernetes_live.relationship),
 // Warning (kubernetes_live.warning), and Namespace (kubernetes_live.namespace).
-// eshu-sdk#108 added thirteen as additive minor contracts: Service, Ingress,
+// Thirteen additional additive minor contracts cover: Service, Ingress,
 // Node, PersistentVolumeClaim, PersistentVolume, ConfigMapMetadata,
 // SecretMetadata, NetworkPolicy, HPA, PDB, ExternalSecret, GatewayRoute, and
 // GitOpsApplication, each under the matching dotted kubernetes_live.* kind.
-// eshu#12643 added PlatformResource (kubernetes_live.platform_resource) as one
+// PlatformResource (kubernetes_live.platform_resource) as one
 // additive minor contract for platform-controller custom resources (Argo CD
 // AppProject, Crossplane Configuration/ProviderConfig/dynamic Claim/XR,
 // Karpenter NodePool/EC2NodeClass, and Grafana GrafanaDashboard/GrafanaFolder).

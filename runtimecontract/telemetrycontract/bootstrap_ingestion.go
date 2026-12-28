@@ -13,10 +13,10 @@ package telemetrycontract
 //
 // The bootstrap-index pipeline ran 70+ minutes with 4 log lines and zero
 // per-stage duration metrics, forcing strace/DB forensics to locate bottlenecks
-// (#3678). These constants drive two new instruments:
+//. These constants drive two new instruments:
 //
 //   - eshu_dp_content_entity_emitted_total (source_file_kind) — lets operators
-//     spot a lockfile or config entity explosion (like #3676) from metrics
+//     spot a lockfile or config entity explosion from metrics
 //     without manual SQL.
 //   - eshu_dp_bootstrap_pipeline_phase_seconds (bootstrap_phase) — shows the
 //     long pole in a full-corpus run (collection vs. projection vs. backfill

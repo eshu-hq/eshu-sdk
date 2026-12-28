@@ -5,7 +5,7 @@ package factschema
 
 // The ref_overlay family has one DOTTED kind (ref_overlay.branch_observation,
 // matching the incident/service_catalog/submodule convention) and one BARE
-// kind (config_key_divergence, the exact wire string issue #5393 names).
+// kind (config_key_divergence, the exact wire string names).
 // The values MUST stay byte-equal to facts.RefOverlayBranchObservationFactKind
 // and facts.ConfigKeyDivergenceFactKind (go/internal/facts/ref_overlay.go);
 // the contracts module cannot import go/internal/facts, so the strings are

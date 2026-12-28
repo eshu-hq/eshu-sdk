@@ -2,11 +2,10 @@
 
 > **New to Eshu?** Start at [eshu-hq/eshu](https://github.com/eshu-hq/eshu) ([Start Here](https://github.com/eshu-hq/eshu/blob/main/docs/public/start-here.md) · [Glossary](https://github.com/eshu-hq/eshu/blob/main/docs/public/glossary.md) · [Repository Map](https://github.com/eshu-hq/eshu/blob/main/REPOSITORIES.md)).
 
-Status: seven independent Go modules — five have stable GA tags
-(`apicontract/v0.1.0`, `collector/v0.2.0`, `factschema/v0.1.0`,
-`runtimecontract/v0.1.0`, `wirecontract/v0.1.0`), `parsercontract` is
-source-prepared for `v0.1.0-rc.1` / `v0.1.0`, and `terraformschema` is
-source-prepared for `v0.1.0`. See the
+Status: seven independent Go modules — all seven have published GA tags
+(`collector/v0.4.1`, `factschema/v0.2.0`, `parsercontract/v0.1.0`,
+`runtimecontract/v0.3.1`, `terraformschema/v0.1.0`, `wirecontract/v0.3.0`,
+and deprecated `apicontract/v0.1.1`). See the
 [compatibility policy](docs/compatibility.md) for exact versions, consumer
 qualification rules, and release-candidate history.
 
@@ -55,22 +54,25 @@ All seven modules require Go `1.26.12` or newer (check the `go` line in each
 [compatibility policy](docs/compatibility.md); never use `@latest` as release
 evidence.
 
-| Module | Latest GA tag | Purpose |
+| Module | Latest published tag | Purpose |
 | --- | --- | --- |
-| `github.com/eshu-hq/eshu-sdk/apicontract` | `apicontract/v0.1.0` | Shared API envelope MIME type constant (`EnvelopeMIMEType`) |
-| `github.com/eshu-hq/eshu-sdk/collector` | `collector/v0.2.0` | Out-of-tree collector request/result protocol, paging, validation, redaction, conformance |
-| `github.com/eshu-hq/eshu-sdk/factschema` | `factschema/v0.1.0` | Canonical typed fact payload structs, JSON Schemas, fixtures, and `StableID` helpers |
-| `github.com/eshu-hq/eshu-sdk/parsercontract` | prepared (`v0.1.0-rc.1` / `v0.1.0`) | Pure-Go parser/core analysis engines, fingerprint codec/math, TOML bounds guard, manifest helpers, path/line-ending rules, Packer detection predicates, and Terraform resource classifier |
-| `github.com/eshu-hq/eshu-sdk/runtimecontract` | `runtimecontract/v0.1.0` | Zero-parser shared runtime, auth/session, truth, scope, and query contracts |
-| `github.com/eshu-hq/eshu-sdk/terraformschema` | prepared (`v0.1.0`) | Embedded multi-major Terraform provider schema bundles, strict loader, exact/union resolver, sensitive and write-only attributes, identity keys (stdlib only) |
-| `github.com/eshu-hq/eshu-sdk/wirecontract` | `wirecontract/v0.1.0` | HTTP API wire envelopes, query profiles, MCP tool-definition shape, and client env registry |
+| `github.com/eshu-hq/eshu-sdk/apicontract` **(deprecated)** | `apicontract/v0.1.1` | Deprecated: frozen API envelope MIME type constant (`EnvelopeMIMEType`); use `wirecontract/httpwire.EnvelopeMIME` for new code |
+| `github.com/eshu-hq/eshu-sdk/collector` | `collector/v0.4.1` | Out-of-tree collector request/result protocol, paging, streaming, scope cursors, validation, redaction, conformance |
+| `github.com/eshu-hq/eshu-sdk/factschema` | `factschema/v0.2.0` | Canonical typed fact payload structs, JSON Schemas, fixtures, and `StableID` helpers |
+| `github.com/eshu-hq/eshu-sdk/parsercontract` | `parsercontract/v0.1.0` | Pure-Go parser/core analysis engines, fingerprint codec/math, TOML bounds guard, manifest helpers, path/line-ending rules, Packer detection predicates, and Terraform resource classifier |
+| `github.com/eshu-hq/eshu-sdk/runtimecontract` | `runtimecontract/v0.3.1` | Zero-parser shared runtime, auth/session, truth, scope, query, telemetry, and exact dead-code contracts |
+| `github.com/eshu-hq/eshu-sdk/terraformschema` | `terraformschema/v0.1.0` | Embedded multi-major Terraform provider schema bundles, strict loader, exact/union resolver, sensitive and write-only attributes, identity keys (stdlib only) |
+| `github.com/eshu-hq/eshu-sdk/wirecontract` | `wirecontract/v0.3.0` | HTTP API wire envelopes, `httpwire`, `resultshape`, `codegraph` DTOs/schemas, query profiles, MCP tool-definition shape, and client env registry |
 
 ```sh
-go get github.com/eshu-hq/eshu-sdk/apicontract@v0.1.0
-go get github.com/eshu-hq/eshu-sdk/collector@v0.2.0
-go get github.com/eshu-hq/eshu-sdk/factschema@v0.1.0
-go get github.com/eshu-hq/eshu-sdk/runtimecontract@v0.1.0
-go get github.com/eshu-hq/eshu-sdk/wirecontract@v0.1.0
+go get github.com/eshu-hq/eshu-sdk/collector@v0.4.1
+go get github.com/eshu-hq/eshu-sdk/factschema@v0.2.0
+go get github.com/eshu-hq/eshu-sdk/parsercontract@v0.1.0
+go get github.com/eshu-hq/eshu-sdk/runtimecontract@v0.3.1
+go get github.com/eshu-hq/eshu-sdk/terraformschema@v0.1.0
+go get github.com/eshu-hq/eshu-sdk/wirecontract@v0.3.0
+# Deprecated (existing consumers only; new code should use wirecontract/httpwire.EnvelopeMIME):
+# go get github.com/eshu-hq/eshu-sdk/apicontract@v0.1.1
 ```
 
 Then import what you need. [Getting started](docs/getting-started/README.md)
@@ -139,7 +141,7 @@ release procedures:
 - [Release checklist](docs/release.md) — how a tag gets cut and proved in CI
 - [Identity migration](docs/identity-migration.md) — where `StableID` came from in core and how it landed in `factschema/identity`
 - [Contracttest migration](docs/contracttest-migration.md) — how the generic contract helpers moved into `factschema/contracttest`
-- [Migration evidence](docs/sdk-migration-evidence.md) and [evidence notes](docs/evidence) — recorded comparisons and consumer proofs for historical release candidates
+- [Migration evidence](docs/sdk-migration-evidence.md) — recorded schema comparisons and baseline proofs for module extraction
 - [Provenance](docs/provenance.md) — source commit provenance, file by file
 
 ## Contributing, security, and license

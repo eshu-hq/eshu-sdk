@@ -33,7 +33,7 @@
 //
 // The Vault structs carry optional plaintext structural metadata (mount
 // paths, role and policy names, binding selectors, KV paths, and identity
-// group membership) next to their fingerprints (eshu-hq/eshu-sdk#111). They
+// group membership) next to their fingerprints. They
 // never carry a secret value, secret ID, AppRole role ID, token, lease, or
 // other credential; key-name fields carry names only.
 //

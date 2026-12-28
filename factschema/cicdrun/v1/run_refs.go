@@ -4,7 +4,7 @@
 package v1
 
 // HeadCommit is the head commit metadata a provider reports on a run (GitHub:
-// workflow_run.head_commit), added to Run by eshu-sdk#110. It is a nested
+// workflow_run.head_commit), added to Run. It is a nested
 // shape, not a fact kind. It deliberately omits the commit message and the
 // author and committer email addresses: the message is unbounded free text and
 // the emails are personal data the correlation does not need. Every field is
@@ -27,7 +27,7 @@ type HeadCommit struct {
 }
 
 // PullRequestRef is one pull request a provider associates with a run
-// (GitHub: workflow_run.pull_requests[]), added to Run by eshu-sdk#110. It is a
+// (GitHub: workflow_run.pull_requests[]), added to Run. It is a
 // nested shape, not a fact kind. Every field is optional.
 type PullRequestRef struct {
 	// Number is the pull request number within its repository. Optional.
@@ -55,7 +55,7 @@ type PullRequestRef struct {
 }
 
 // ReferencedWorkflow is one reusable workflow a run called (GitHub:
-// workflow_run.referenced_workflows[]), added to Run by eshu-sdk#110. It is a
+// workflow_run.referenced_workflows[]), added to Run. It is a
 // nested shape, not a fact kind. Every field is optional.
 type ReferencedWorkflow struct {
 	// Path is the called workflow's path, including the repository and ref

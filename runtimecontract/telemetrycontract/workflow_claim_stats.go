@@ -3,7 +3,7 @@
 
 package telemetrycontract
 
-// Workflow work-item statistics telemetry (#9871). A freshly bulk-loaded
+// Workflow work-item statistics telemetry. A freshly bulk-loaded
 // workflow_work_items table carries no planner statistics until autovacuum
 // analyzes it, and the fair-claim candidate plans a 19 s family-index scan in
 // that window. The admission paths run ANALYZE (SKIP_LOCKED) once, right after
@@ -27,7 +27,7 @@ const (
 	SpanWorkflowWorkItemsStatsAnalyze = "workflow.work_items.stats_analyze"
 )
 
-// Workflow stats-analyze sites (#9871): the in-tree admission paths that can
+// Workflow stats-analyze sites: the in-tree admission paths that can
 // leave a cold table behind.
 const (
 	// WorkflowStatsAnalyzeSiteEnqueue is the unguarded bulk insert path
@@ -40,7 +40,7 @@ const (
 	WorkflowStatsAnalyzeSiteScanner = "scanner"
 )
 
-// Workflow stats-analyze outcomes (#9871), recorded on the existing outcome
+// Workflow stats-analyze outcomes, recorded on the existing outcome
 // dimension.
 const (
 	// WorkflowStatsAnalyzeOutcomeAnalyzed means the gate found no statistics

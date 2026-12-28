@@ -26,7 +26,7 @@ is on (`go/internal/collector/repo/git/snapshot_dataflow_function.go`,
 `git_snapshot_function_summary.go`, `git_snapshot_function_source.go`,
 `git_snapshot_taint_evidence.go`, `git_snapshot_interproc_evidence.go`,
 `followup_facts.go`). None are registered in
-`specs/fact-kind-registry.v1.yaml` (deferred to issue #4752): they are
+`specs/fact-kind-registry.v1.yaml`: they are
 version-less on the wire, so the Postgres persist layer stamps
 `SchemaVersion="0.0.0"` for every one of them
 (`go/internal/storage/postgres/facts_streaming.go`, calling
@@ -150,7 +150,7 @@ emission path.
   today — do not assume adding one is in scope for an unrelated change; see
   `doc.go` for the family's scope.
 - These six kinds are deliberately NOT registered in
-  `specs/fact-kind-registry.v1.yaml` (issue #4752 tracks that follow-up);
+  `specs/fact-kind-registry.v1.yaml`;
   registration couples to schema-version admission, a pipeline-wide change out
   of scope here.
 

@@ -131,7 +131,7 @@ type SignatureVerification struct {
 	// subject fields. Optional.
 	VerificationSubject *string `json:"verification_subject,omitempty"`
 
-	// The fields below were added by eshu-sdk#110 for DSSE envelope and
+	// The fields below were added for DSSE envelope and
 	// Cosign/Sigstore keyless verification evidence. All are optional, so a
 	// payload from an older collector still decodes. They record what the
 	// verifier checked; they never carry the signature, certificate, or
@@ -183,13 +183,12 @@ type SignatureVerification struct {
 // (https://slsa.dev/provenance/{v1,v0.2,v0.1}); PredicateType and BuilderID
 // are decoded from the predicate at the field path each version defines (v1:
 // runDetails.builder.id; v0.2/v0.1: builder.id). Materials and ConfigSource
-// (#5456) extend this same version-aware decode: v1 sources them from
+// extend this same version-aware decode: v1 sources them from
 // buildDefinition.resolvedDependencies[]/externalParameters.configSource,
 // v0.2/v0.1 from predicate.materials[]/invocation.configSource. The reducer's
 // buildSBOMAttachmentIndex decodes and joins this kind onto its owning
 // statement's attachment decision by StatementID, surfacing
-// SLSAProvenancePredicateType/SLSAProvenanceBuilderID (and, since #5456, the
-// materials/config source evidence) on the attachments read surface.
+// SLSAProvenancePredicateType/SLSAProvenanceBuilderID (and,, the materials/config source evidence) on the attachments read surface.
 // StatementID is required, matching the join-key discipline every other kind
 // in this family uses.
 type SLSAProvenance struct {

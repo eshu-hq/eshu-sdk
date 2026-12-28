@@ -4,7 +4,7 @@
 package v1
 
 // VaultIdentityGroup is the schema-version-1 typed payload for the
-// "vault_identity_group" fact kind (schema 1.0.0, eshu-hq/eshu-sdk#111): one
+// "vault_identity_group" fact kind (schema 1.0.0): one
 // Vault identity group with its policy and membership structure.
 //
 // GroupJoinKey is the only required field. It is the collector-derived stable

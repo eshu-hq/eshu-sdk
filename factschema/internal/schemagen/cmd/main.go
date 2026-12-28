@@ -2,11 +2,11 @@
 // Copyright (c) 2025-2026 eshu-hq
 
 // Command schemagen regenerates the checked-in JSON Schema artifacts under
-// factschema/schema/. Run it via `go generate ./...` from the
+// factschema/schema/. Run it via `go generate./...` from the
 // factschema module root (see the //go:generate directive in
 // decode.go), or directly with:
 //
-//	go run ./internal/schemagen/cmd
+//	go run./internal/schemagen/cmd
 //
 // The command is deterministic: running it twice in a row against an
 // unchanged struct produces byte-identical output, which is what
@@ -175,14 +175,14 @@ func run() error {
 		{name: "vulnerability.go_module_evidence.v1.schema.json", generate: schemagen.VulnerabilityGoModuleEvidenceSchema},
 		{name: "vulnerability.go_call_reachability.v1.schema.json", generate: schemagen.VulnerabilityGoCallReachabilitySchema},
 		// vulnerability.reference and vulnerability.source_snapshot have no
-		// reducer decode call; they are typed anyway (issue #4717) so the
+		// reducer decode call; they are typed anyway so the
 		// go/internal/query SQL-schema lockstep test can lock their raw-SQL
 		// reads to a committed schema (vulnerability/v1/doc.go).
 		// vulnerability.warning stays untyped — it has neither a reducer
 		// decode call nor a raw-SQL read-model consumer.
 		{name: "vulnerability.reference.v1.schema.json", generate: schemagen.VulnerabilityReferenceSchema},
 		{name: "vulnerability.source_snapshot.v1.schema.json", generate: schemagen.VulnerabilitySourceSnapshotSchema},
-		// vulnerability.changed_name is contract-first (eshu-hq/eshu#9777):
+		// vulnerability.changed_name is contract-first:
 		// the OSV delta poller emits it, no reducer decode call reads it yet.
 		{name: "vulnerability.changed_name.v1.schema.json", generate: schemagen.VulnerabilityChangedNameSchema},
 		{name: "vulnerability.suppression.v1.schema.json", generate: schemagen.VulnerabilitySuppressionSchema},
@@ -190,8 +190,7 @@ func run() error {
 		// other family here: they are the git collector's original,
 		// pre-Contract-System literal kinds ("file", "repository"). Only the
 		// outer envelope identity is typed; parsed_file_data stays an opaque
-		// map[string]any pass-through (issue #4750 defers the inner-AST
-		// typing).
+		// map[string]any pass-through ( defers the inner-AST typing).
 		{name: "file.v1.schema.json", generate: schemagen.CodegraphFileSchema},
 		{name: "repository.v1.schema.json", generate: schemagen.CodegraphRepositorySchema},
 		// The codedataflow family fact kinds are also BARE (no family prefix),
@@ -267,10 +266,9 @@ func run() error {
 		// The security_alert family has one DOTTED fact kind (like the incident
 		// family). Its single decode site (ExtractProviderSecurityAlerts) feeds
 		// both the reconciliation read surface and the supply-chain-impact
-		// seeder, so the typed struct mirrors the existing payload exactly
-		// (Contract System v1 Wave 4e, #4566/#4582).
+		// seeder, so the typed struct mirrors the existing payload exactly.
 		{name: "security_alert.repository_alert.v1.schema.json", generate: schemagen.SecurityAlertRepositoryAlertSchema},
-		// Code and secret scanning alerts (eshu-sdk#110). Secret scanning is
+		// Code and secret scanning alerts. Secret scanning is
 		// metadata only; its decode seam enforces a closed key set.
 		{name: "security_alert.code_scanning_alert.v1.schema.json", generate: schemagen.SecurityAlertCodeScanningAlertSchema},
 		{name: "security_alert.secret_scanning_alert.v1.schema.json", generate: schemagen.SecurityAlertSecretScanningAlertSchema},
@@ -342,25 +340,25 @@ func run() error {
 		// The submodule family fact kind is DOTTED, matching the incident/
 		// service_catalog convention above. The git collector emits it and
 		// the reducer decodes and projects it into PINS_SUBMODULE graph
-		// edges (issue #5420).
+		// edges.
 		{name: "submodule.pin.v1.schema.json", generate: schemagen.SubmodulePinSchema},
-		// The codeowners family is Phase 1 of issue #5419 (branch-aware
-		// CODEOWNERS ingestion, epic #5415): the contract only. No collector
+		// The codeowners family is Phase 1 of (branch-aware
+		// CODEOWNERS ingestion): the contract only. No collector
 		// or reducer/query consumer exists yet for this kind.
 		{name: "codeowners.ownership.v1.schema.json", generate: schemagen.CodeownersOwnershipSchema},
-		// The ref_overlay family is Phase 1 of epic #5393 (branch-aware
+		// The ref_overlay family is Phase 1 of (branch-aware
 		// coverage): the contract only. The branch observation kind is
 		// DOTTED like its submodule/codeowners siblings; the divergence
-		// kind keeps the exact bare wire string the epic names. No
+		// kind keeps the exact bare wire string. No
 		// collector, reducer, or query consumer exists yet for either kind.
 		{name: "ref_overlay.branch_observation.v1.schema.json", generate: schemagen.RefOverlayBranchObservationSchema},
 		{name: "config_key_divergence.v1.schema.json", generate: schemagen.ConfigKeyDivergenceSchema},
-		// The runtime_declaration family (issue #8815, epic #8807): one runtime
+		// The runtime_declaration family: one runtime
 		// version a repository declares in one file. The Eshu core git collector
 		// emits it from the version-pin files; no reducer or query consumer
 		// exists yet.
 		{name: "runtime_declaration.version.v1.schema.json", generate: schemagen.RuntimeDeclarationVersionSchema},
-		// The cloudflare family (eshu-hq/eshu#12301): eight underscore-separated
+		// The cloudflare family: eight underscore-separated
 		// fact kinds covering Cloudflare zones, DNS records, WAF rulesets, edge
 		// rules, Zero Trust tunnels, Access apps, Logpush jobs, and collection
 		// warnings (metadata and fingerprints only—never secrets or raw payloads).
@@ -372,8 +370,7 @@ func run() error {
 		{name: "cloudflare_access_app.v1.schema.json", generate: schemagen.CloudflareAccessAppSchema},
 		{name: "cloudflare_logpush_job.v1.schema.json", generate: schemagen.CloudflareLogpushJobSchema},
 		{name: "cloudflare_collection_warning.v1.schema.json", generate: schemagen.CloudflareCollectionWarningSchema},
-		// The securityfinding family (eshu-hq/eshu-sdk#118, eshu-hq/eshu#12404,
-		// eshu-hq/eshu-sdk#123, eshu-hq/eshu#12453): provider-neutral cloud
+		// The securityfinding family: provider-neutral cloud
 		// security findings, vulnerability posture, and Trusted Advisor checks
 		// and resources.
 		{name: "cloud_security_finding.v1.schema.json", generate: schemagen.CloudSecurityFindingSchema},

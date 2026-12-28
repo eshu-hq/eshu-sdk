@@ -5,7 +5,7 @@ package telemetrycontract
 
 // EventAuthIdentityStoreUnavailable names the structured log record emitted when
 // a credential could not be evaluated because the identity store (PostgreSQL)
-// was unreachable or timed out (#7586). It carries the bounded failure_class
+// was unreachable or timed out. It carries the bounded failure_class
 // (unavailable, timeout, or topology) and never the credential or the driver's
 // error text. When the failure came through the bounded pool, the paired
 // postgres.store.error record carries the failure detail; a bare deadline or a

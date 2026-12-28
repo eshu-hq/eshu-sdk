@@ -11,8 +11,7 @@ OpenTelemetry API (`go.opentelemetry.io/otel`, `attribute`/`codes`/`trace`).
 
 Ported from Eshu core `go/internal/{truth,scope,graph,governanceaudit,status,telemetry,codeprovenance,buildinfo,tfstatewarning,query/auth,query/querycontract}`
 at the core commit recorded in
-[docs/provenance.md](../docs/provenance.md) (Refs eshu-hq/eshu-sdk#143,
-epic eshu-hq/eshu#13254). Core adopts these packages by alias in the
+[docs/provenance.md](../docs/provenance.md). Core adopts these packages by alias in the
 follow-up AC3 change; until then both copies must stay byte-identical in
 names, JSON tags, and string values.
 
@@ -38,9 +37,10 @@ independently.
   `Reader` seam, JSON/text rendering, and the HTTP handler.
 - `telemetrycontract/` plus `observability`, `thirdparty` — span names,
   metric dimension keys, log keys, bootstrap settings, and loggers.
-- `governanceaudit/`, `codeprovenance/`, `buildinfo/`,
-  `tfstatewarning/` — audit events, code provenance methods, build
-  version reporting, and Terraform state warning classification.
+- `governanceaudit/`, `codeprovenance/`, `exactdeadcode/`, `buildinfo/`,
+  `tfstatewarning/` — audit events, code provenance methods, pure-Go per-scope
+  dead-code reachability evaluator and 6-clause fail-closed exactness certifier,
+  build version reporting, and Terraform state warning classification.
 - `auth/`, `auth/session/` — request-scoped auth context, permission-catalog
   gates, sign-in policy/audit-append/login admission ports, MFA recovery
   code issuance, and browser-session cookie/timeout contracts.

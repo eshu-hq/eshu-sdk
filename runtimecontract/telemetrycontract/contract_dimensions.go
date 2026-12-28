@@ -19,14 +19,14 @@ const (
 	// value space is the closed rank set, so it stays low-cardinality.
 	MetricDimensionClaimPriority = "claim_priority"
 	// MetricDimensionClaimMode labels reducer live-lease-conflict deferrals
-	// (#11081) with the closed claim path that deferred: "batch"
+	// with the closed claim path that deferred: "batch"
 	// (ReducerQueue.ClaimBatch) or "single" (ReducerQueue.Claim). Derived
 	// from the caller, never from row data.
 	MetricDimensionClaimMode = "claim_mode"
 	// MetricDimensionConstraint labels reducer live-lease-conflict deferrals
-	// (#11081) with the closed unique index that rejected the claim:
+	// with the closed unique index that rejected the claim:
 	// "main" (fact_work_items_reducer_live_lease_uniq) or the retained closed
-	// label "mirror" (retired with fact_work_item_leases in #12918 PR 3).
+	// label "mirror" (retired).
 	// Derived from pgconn pgErr.ConstraintName, never from row data.
 	MetricDimensionConstraint = "constraint"
 	// MetricDimensionFairnessKey labels the bounded top-N per-key depth
@@ -36,7 +36,7 @@ const (
 	// belong on spans and logs, never on any other metric label.
 	MetricDimensionFairnessKey = "fairness_key"
 	MetricDimensionDomain      = "domain"
-	// MetricDimensionPacingSignal labels claim-pacing instruments (#8470)
+	// MetricDimensionPacingSignal labels claim-pacing instruments
 	// with the engaging depth signal. The value space is the closed pair
 	// "domain" / "global", so it stays low-cardinality.
 	MetricDimensionPacingSignal = "pacing_signal"
@@ -68,48 +68,46 @@ const (
 	MetricDimensionWritePhase = "write_phase"
 	MetricDimensionOutcome    = "outcome"
 	// MetricDimensionStatement labels the per-statement impact write-transaction
-	// histogram (#11430) with the closed 14-member set: conflict_lock,
+	// histogram with the closed 14-member set: conflict_lock,
 	// suppression_diff, affected_product_diff, admission, stored_read, fact_insert,
 	// supports_upsert, winners_capture, retract, supports_delete, recovery_read,
 	// pass_state, go_evidence_close, commit — never a raw statement, scope,
 	// generation, CVE, fact id or repository.
 	MetricDimensionStatement = "statement"
 	// MetricDimensionAdvisoryType labels the GHSA rolling-window signals
-	// (#10037) with the closed advisory type: reviewed or malware.
+	// with the closed advisory type: reviewed or malware.
 	// Producers must never use raw scope ids or window bounds here.
 	MetricDimensionAdvisoryType = "advisory_type"
-	// MetricDimensionPhase labels the delta-baseline fence counter (#7319)
+	// MetricDimensionPhase labels the delta-baseline fence counter
 	// with the closed phase that decided: preflight or ack. The
-	// package-consumption scope-rebuild counter (#7663) uses it for its
+	// package-consumption scope-rebuild counter uses it for its
 	// closed pass phase: initial or dirty_repair. The keyed winners tick
-	// (#9975) uses it for its closed tick phase, the
+	// uses it for its closed tick phase, the
 	// SupplyChainImpactWinnersPhase* constants.
 	MetricDimensionPhase = "phase"
 	// MetricDimensionWriter labels the Repository stub-creation counter
-	// (#7446) with the closed shared-edge writer: repo_dependency or
+	// with the closed shared-edge writer: repo_dependency or
 	// submodule_pin.
 	MetricDimensionWriter = "writer"
-	// MetricDimensionDirection labels the retired-relationship counter
-	// (#7324 item: per-direction split) with the closed direction of the
+	// MetricDimensionDirection labels the retired-relationship counter (per-direction split) with the closed direction of the
 	// dropped edge from the retired Repository: incoming or outgoing.
 	// Producers must never use raw relationship types here; those stay in
 	// the log's capped per-type map.
 	MetricDimensionDirection = "direction"
-	// MetricDimensionEdgeClass labels the retired-relationship counter
-	// (#7324 item: per-type split) with the closed owner family derived
+	// MetricDimensionEdgeClass labels the retired-relationship counter (per-type split) with the closed owner family derived
 	// from the dropped edge's evidence_source: projector (projector/*),
 	// reducer (any other present source), or other (missing source).
 	MetricDimensionEdgeClass = "class"
 	// MetricDimensionState labels the repository selection scope gauge
-	// (#7625) with the closed selection state: selected, not_listed_pending,
+	// with the closed selection state: selected, not_listed_pending,
 	// not_listed, archived_excluded, or rule_excluded.
 	MetricDimensionState = "state"
 	// MetricDimensionSelectorKind labels the repository selection evaluation
-	// counter (#7625, #7765) with the closed selector kind: github_org,
+	// counter with the closed selector kind: github_org,
 	// explicit, or gitlab_group.
 	MetricDimensionSelectorKind = "selector_kind"
 	// MetricDimensionClassification labels the repository selection probe
-	// counter and classification gauge (#8454) with the closed upstream
+	// counter and classification gauge with the closed upstream
 	// classification: transferred, renamed, still_present,
 	// not_found_or_inaccessible, kept_prior (counter only), or unclassified
 	// (gauge only).
@@ -166,7 +164,7 @@ const (
 	// MetricDimensionReason, which the metricDimensionKeys registry
 	// deduplicates on -- but the constant exists so this counter's closed
 	// vocabulary is anchored to the contract. The producer is the eshu-mcp
-	// satellite's transport-auth layer since #13258 retired the in-tree MCP
+	// satellite's transport-auth layer retired the in-tree MCP
 	// transport; core keeps the label contract so dashboards and alerts keep
 	// one vocabulary.
 	MetricDimensionMCPTransportAuthDenyReason = "reason"
@@ -201,7 +199,7 @@ const (
 	// materializer writes), "semantic" (the semantic entity write path), or
 	// "aggregate" (the legacy-only-mode outer pool that bounds the combined
 	// canonical+semantic total to the legacy ceiling; only emits while neither
-	// per-class env is set). Splitting the pool by gate is issue #4448: before
+	// per-class env is set). Splitting the pool by gate is: before
 	// the split, a slow semantic write could starve canonical writes (and vice
 	// versa) because both drew from one shared permit pool (head-of-line
 	// blocking). The value space is this closed three-member set plus
@@ -234,7 +232,7 @@ const (
 	// allowed. The bucket set is closed, so it stays low-cardinality.
 	MetricDimensionAttempt = "attempt"
 	// MetricDimensionOrigin labels the advisory-group projection
-	// winners-watermark wait verdicts (#11080) with the closed advisory
+	// winners-watermark wait verdicts with the closed advisory
 	// origin the verdict attributes to: "nvd" for CVE-class groups,
 	// "ghsa" for GHSA-class groups, "other" for anything else. Producers
 	// MUST pass one of the three closed values; raw advisory or group ids
@@ -243,10 +241,10 @@ const (
 	MetricDimensionFactKind = "fact_kind"
 	// MetricDimensionSourceFileKind labels content-entity emission counters with
 	// a bounded classification of the originating source file:
-	//   "code"             — ordinary source file parsed by the language engine
+	//   "code" — ordinary source file parsed by the language engine
 	//   "package_manifest" — dependency manifest or lockfile (go.mod, package-lock.json, Cargo.lock, etc.)
-	//   "config"           — infra / config artifact (Dockerfile, Terraform, Helm, etc.)
-	//   "other"            — any other artifact type returned by the parser
+	//   "config" — infra / config artifact (Dockerfile, Terraform, Helm, etc.)
+	//   "other" — any other artifact type returned by the parser
 	//
 	// This dimension lets operators distinguish a content_entity explosion caused
 	// by a lockfile parser from normal code-entity growth without manual SQL.
@@ -272,7 +270,7 @@ const (
 	MetricDimensionWarningKind = "warning_kind"
 	// MetricDimensionPack labels correlation metrics with the rule-pack
 	// identifier (e.g. "terraform_config_state_drift"). The value space is the
-	// fixed set of pack names registered through FirstPartyRulePacks().
+	// fixed set of pack names registered through FirstPartyRulePacks.
 	MetricDimensionPack = "pack"
 	// MetricDimensionRule labels correlation metrics with one rule name from
 	// the rule pack (e.g. "match-config-against-state"). Cardinality is
@@ -321,7 +319,7 @@ const (
 	//
 	// The wire key intentionally shares the "reason" string with
 	// MetricDimensionReason and MetricDimensionDriftUnresolvedModuleReason
-	// because the metricDimensionKeys() registry deduplicates on the wire
+	// because the metricDimensionKeys registry deduplicates on the wire
 	// label; the constant exists so the composite counter's semantic
 	// dimension is anchored to this contract and grep-by-constant locates
 	// every counter that uses it.
@@ -340,10 +338,9 @@ const (
 	// MetricDimensionOwnershipFamily labels graphowner's per-writer-family
 	// signals with a closed enum of writer names. Two independent closed sets
 	// share this key (the metricDimensionKeys registry dedupes on the wire
-	// label, matching MetricDimensionReason's documented sharing convention):
-	// the #5007 cross-scope ownership contention counter
+	// label, matching MetricDimensionReason's documented sharing convention): the cross-scope ownership contention counter
 	// (eshu_dp_cross_scope_ownership_contended_rows_total) uses cloud_resource,
-	// ec2_instance, kubernetes_workload; the #5101 lock-only gate locked-rows
+	// ec2_instance, kubernetes_workload; the lock-only gate locked-rows
 	// counter and lock-wait histogram
 	// (eshu_dp_lock_only_gate_locked_rows_total,
 	// eshu_dp_lock_only_gate_lock_wait_seconds) use rds_posture,
@@ -351,10 +348,10 @@ const (
 	// s3_internet_exposure, ec2_instance_identity, indirect_exposure,
 	// cloudflare_node_properties. It lets an operator answer
 	// "which node family is losing cross-scope contention, or generating
-	// lock-only gating volume/wait, and how often?" at 3 AM. The #12258
+	// lock-only gating volume/wait, and how often?" at 3 AM. The
 	// supply-chain graph counter (eshu_dp_supply_chain_graph_writes_total)
 	// reuses it for sbom_attestation_graph, cicd_graph,
-	// security_alert_graph, and advisory_group_impact. The #12263 graph
+	// security_alert_graph, and advisory_group_impact. The graph
 	// bridge counter (eshu_dp_graph_bridge_writes_total) reuses it for
 	// work_item_graph, incident_work_item_tracking,
 	// documentation_document_graph, and incident_security_finding.
@@ -388,7 +385,7 @@ const (
 	// 3 AM.
 	MetricDimensionPrincipalKind = "principal_kind"
 	// MetricDimensionCloudFormationSection labels
-	// CloudFormationPositionFallbacks (issue #5328) with the closed
+	// CloudFormationPositionFallbacks with the closed
 	// CloudFormation section name the fallback occurred in: Parameters,
 	// Conditions, Resources, or Outputs. Never a raw entity or export name.
 	MetricDimensionCloudFormationSection = "cloudformation_section"
@@ -401,24 +398,24 @@ const (
 	// (scope_counts, active_work_summary, coordinator, and so on).
 	// It also labels the eshu_dp_package_manifest_dependency_read_* histograms
 	// with the query text a manifest dependency read ran: plain or
-	// maven_family (#9586). It labels
+	// maven_family. It labels
 	// eshu_dp_crossplane_redrive_targets_enqueued_total and
 	// eshu_dp_crossplane_redrive_pages_processed_total with the redrive
-	// discovery leg: active or delta_base (#10094).
+	// discovery leg: active or delta_base.
 	MetricDimensionRead = "read"
 
 	// MetricDimensionCaller labels eshu_dp_terraform_backend_canonical_read_duration_seconds
 	// with the service that ran the read. The value set is closed: one
 	// constant per production wiring site (api, workflow-coordinator,
 	// reducer, ingester, bootstrap-index, projector) plus unknown for reads
-	// whose caller was not threaded through (#10102). Raw caller strings
+	// whose caller was not threaded through. Raw caller strings
 	// must never reach the wire: the tfstate sensor normalizes anything
 	// outside the closed set to unknown.
 	MetricDimensionCaller = "caller"
 
 	// MetricDimensionGauge labels the eshu_dp_gauge_snapshot_* metrics with the
 	// observable gauge (or gauge family) whose graph-backed values a background
-	// snapshot refresher serves to /metrics scrapes (#7062). The value set is
+	// snapshot refresher serves to /metrics scrapes. The value set is
 	// closed: one constant per registered refresher source in
 	// go/cmd/reducer (edges_by_source_tool, files_by_language,
 	// graph_orphan_nodes).
@@ -427,7 +424,7 @@ const (
 	// MetricDimensionProperty labels
 	// eshu_dp_graph_oversized_index_keys_skipped_total with the indexed
 	// graph property whose value was too large. The value set is closed: the
-	// properties the Go-owned graph schema indexes (#7058).
+	// properties the Go-owned graph schema indexes.
 	MetricDimensionProperty = "property"
 
 	// MetricDimensionTable labels the six unscoped content-search instruments
@@ -435,7 +432,7 @@ const (
 	// tail-cancel, step-cancel and no-progress siblings) with the table the
 	// budgeted walk searched. For those six instruments the value set is
 	// closed: content_files for the file route and content_entities for the
-	// entity route (#7009). The key is shared: the generation-retention
+	// entity route. The key is shared: the generation-retention
 	// rows-pruned counter (eshu_dp_generation_retention_rows_pruned_total)
 	// also carries "table", with its own bounded retention table names, so a
 	// consumer must not read the two-value set off the key alone.

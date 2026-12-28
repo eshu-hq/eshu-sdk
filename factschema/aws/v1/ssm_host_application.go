@@ -11,8 +11,7 @@ import (
 )
 
 // SSMInventoryTypeApplication is the expected SSM inventory source type for
-// v1.0.0 aws_ssm_host_application facts (eshu-hq/eshu#9556, accepted record
-// #9302). Custom inventory, file and network entries, registry contents, and
+// v1.0.0 aws_ssm_host_application facts. Custom inventory, file and network entries, registry contents, and
 // arbitrary command output are excluded at the collector boundary: the poll
 // allowlist (SSMHostInventoryLimits.AllowedSourceTypes, enforced by
 // AssessSSMHostCapture in the AWS cloud collector, eshu-collector-aws-cloud)
@@ -24,7 +23,7 @@ const SSMInventoryTypeApplication = "AWS:Application"
 
 // SSMHostApplication is the schema-version-1 typed payload for the
 // "aws_ssm_host_application" fact kind (Contract System v1 §3.1,
-// docs/internal/design/contract-system-v1.md, issues #9302 and #9556).
+// docs/internal/design/contract-system-v1.md).
 //
 // One fact is one allowlisted AWS:Application inventory row for one EC2
 // managed node in one dated capture: the host tuple (Partition, AccountID,

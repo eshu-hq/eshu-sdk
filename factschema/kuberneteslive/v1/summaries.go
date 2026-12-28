@@ -4,7 +4,7 @@
 package v1
 
 // ObjectConditionSummary is the metadata-only view of one Kubernetes status
-// condition (a Pod, Node, or other object's .status.conditions[] entry). It
+// condition (a Pod, Node, or other object's.status.conditions[] entry). It
 // carries the condition's type, status, and machine-readable reason only —
 // never the free-text message, which can echo operator or application data.
 // Every field is optional so a partially populated condition still decodes.
@@ -28,24 +28,24 @@ type ObjectConditionSummary struct {
 // profile bodies, or any value read from a Secret. Every field is optional so
 // "not declared" stays distinct from an observed false or zero.
 type PodSecurityContextSummary struct {
-	// RunAsNonRoot is .spec.securityContext.runAsNonRoot. Optional.
+	// RunAsNonRoot is.spec.securityContext.runAsNonRoot. Optional.
 	RunAsNonRoot *bool `json:"run_as_non_root,omitempty"`
 
-	// RunAsUser is .spec.securityContext.runAsUser (an int64 uid in the
+	// RunAsUser is.spec.securityContext.runAsUser (an int64 uid in the
 	// Kubernetes API). Optional.
 	RunAsUser *int64 `json:"run_as_user,omitempty"`
 
-	// FSGroup is .spec.securityContext.fsGroup (an int64 gid in the
+	// FSGroup is.spec.securityContext.fsGroup (an int64 gid in the
 	// Kubernetes API). Optional.
 	FSGroup *int64 `json:"fs_group,omitempty"`
 
-	// HostNetwork is .spec.hostNetwork. Optional.
+	// HostNetwork is.spec.hostNetwork. Optional.
 	HostNetwork *bool `json:"host_network,omitempty"`
 
-	// HostPID is .spec.hostPID. Optional.
+	// HostPID is.spec.hostPID. Optional.
 	HostPID *bool `json:"host_pid,omitempty"`
 
-	// HostIPC is .spec.hostIPC. Optional.
+	// HostIPC is.spec.hostIPC. Optional.
 	HostIPC *bool `json:"host_ipc,omitempty"`
 }
 

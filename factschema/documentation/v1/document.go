@@ -133,7 +133,7 @@ type Document struct {
 
 	// DocumentClass is the document's coarse class. Documented values are
 	// "runbook", "adr", "architecture", and "general". Optional and additive
-	// (eshu-hq/eshu-sdk#111). The value set is not schema-enforced, so a new
+	//. The value set is not schema-enforced, so a new
 	// class is an additive change.
 	DocumentClass *string `json:"document_class,omitempty"`
 
@@ -233,7 +233,7 @@ type Section struct {
 	ContainsWarnings *bool `json:"contains_warnings,omitempty"`
 
 	// HeadingLevel is the section heading's level (1 for a top-level
-	// heading). Optional and additive (eshu-hq/eshu-sdk#111).
+	// heading). Optional and additive.
 	HeadingLevel *int `json:"heading_level,omitempty"`
 }
 
@@ -282,7 +282,7 @@ type Link struct {
 
 	// MacroType is the source macro that produced the link (for example a
 	// Confluence "jira" or "include" macro). Optional and additive
-	// (eshu-hq/eshu-sdk#111).
+	//.
 	MacroType *string `json:"macro_type,omitempty"`
 
 	// AnchorText is the link's plaintext anchor text. Optional and additive;
