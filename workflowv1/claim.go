@@ -104,6 +104,27 @@ func (m ClaimMutation) Validate() error {
 	if m.FailureStatusCode < 0 || m.FailureStatusCode > 599 {
 		return fmt.Errorf("failure_status_code must be a valid HTTP status or 0")
 	}
+	if err := validateFailureOperation(m.FailureOperation); err != nil {
+		return err
+	}
+	return nil
+}
+
+const maxFailureOperationLen = 128
+
+func validateFailureOperation(op string) error {
+	if op == "" {
+		return nil
+	}
+	if len(op) > maxFailureOperationLen {
+		return fmt.Errorf("failure_operation exceeds %d bytes", maxFailureOperationLen)
+	}
+	for i := 0; i < len(op); i++ {
+		c := op[i]
+		if (c < 'a' || c > 'z') && (c < '0' || c > '9') && c != '_' {
+			return fmt.Errorf("failure_operation must contain only [a-z0-9_]")
+		}
+	}
 	return nil
 }
 
