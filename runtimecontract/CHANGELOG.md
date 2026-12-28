@@ -7,6 +7,14 @@ publication and production consumer support are separate states.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-28
+
+### Added
+
+- `graph`: add `KubernetesCrossplaneResource` to the UID uniqueness
+  constraint label set, so `HasUIDUniquenessConstraint` and
+  `UIDUniquenessConstrainedLabels` cover live Crossplane resources.
+
 ## [0.3.1] - 2026-12-28
 
 ### Fixed

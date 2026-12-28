@@ -30,6 +30,18 @@
         "null"
       ]
     },
+    "destination_cluster_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "destination_name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "destination_namespace": {
       "type": [
         "string",
@@ -93,6 +105,57 @@
     "repo_url": {
       "type": [
         "string",
+        "null"
+      ]
+    },
+    "source_repo_urls": {
+      "items": {
+        "type": "string"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "sources": {
+      "items": {
+        "additionalProperties": true,
+        "properties": {
+          "chart": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "repo_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_revision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "type": [
+        "array",
         "null"
       ]
     },

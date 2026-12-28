@@ -49,7 +49,7 @@ func TestIDUniquenessConstrainedLabelsPin(t *testing.T) {
 func TestUIDUniquenessConstrainedLabelsPin(t *testing.T) {
 	t.Parallel()
 
-	for _, label := range []string{"CloudSecurityFinding", "TrustedAdvisorCheck", "WorkItem"} {
+	for _, label := range []string{"CloudSecurityFinding", "KubernetesCrossplaneResource", "TrustedAdvisorCheck", "WorkItem"} {
 		if !HasUIDUniquenessConstraint(label) {
 			t.Errorf("HasUIDUniquenessConstraint(%q) = false, want true", label)
 		}
