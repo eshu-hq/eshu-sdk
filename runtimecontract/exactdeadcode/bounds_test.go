@@ -165,4 +165,36 @@ func TestApplyBoundsOffsetAndSuppressedDecoupling(t *testing.T) {
 			t.Fatalf("suppressed = %#v, want non-nil empty slice", gotSupp)
 		}
 	})
+
+	t.Run("paging past suppressed preserves root categories and frameworks from UID-matched roots", func(t *testing.T) {
+		t.Parallel()
+
+		snap := Snapshot{
+			Files: []FileRecord{
+				{Path: "internal/srv/srv.go", Language: "go", ContentHash: "h1", Extractor: "go_ast"},
+			},
+			Coverage: []FileCoverage{
+				{Path: "internal/srv/srv.go", CoverageMethod: CoverageCompilerGo, ContentHash: "h1"},
+			},
+			Nodes: []NodeRecord{
+				{UID: "internal/srv/srv.go:function:handleA", Path: "internal/srv/srv.go", Name: "handleA", Kind: "function", Language: "go", StartLine: 5},
+				{UID: "internal/srv/srv.go:function:deadA", Path: "internal/srv/srv.go", Name: "deadA", Kind: "function", Language: "go", StartLine: 15},
+			},
+			Roots: []SymbolRootRecord{
+				// Path omitted so summarizeRootsAndFrameworks discovers category/framework via suppressed slice.
+				{UID: "internal/srv/srv.go:function:handleA", Path: "", Category: RootCategoryHTTPAndRPCRoots, Kind: "go.http_handler", Framework: FrameworkChi},
+			},
+		}
+
+		report := Evaluate(snap, Options{ScopePrefix: "internal/srv/", Limit: 1, Offset: 5})
+		if len(report.Suppressed) != 0 {
+			t.Fatalf("expected empty suppressed after offset=5, got %+v", report.Suppressed)
+		}
+		if !slices.Contains(report.Analysis.RootCategoriesUsed, RootCategoryHTTPAndRPCRoots) {
+			t.Fatalf("RootCategoriesUsed = %v, want %q preserved across paging", report.Analysis.RootCategoriesUsed, RootCategoryHTTPAndRPCRoots)
+		}
+		if !slices.Contains(report.Analysis.FrameworksRecognized, FrameworkChi) {
+			t.Fatalf("FrameworksRecognized = %v, want %q preserved across paging", report.Analysis.FrameworksRecognized, FrameworkChi)
+		}
+	})
 }

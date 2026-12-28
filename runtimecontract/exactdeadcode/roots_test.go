@@ -232,21 +232,51 @@ func TestClassifyGoRootsSignatureAwareMainAndRootPackages(t *testing.T) {
 			Files: []FileRecord{
 				{Path: "tools/spaced/app.go", Language: "go", ContentHash: "h1"},
 				{Path: "tools/annotated/app.go", Language: "go", ContentHash: "h2"},
+				{Path: "tools/spaceparen/app.go", Language: "go", ContentHash: "h3"},
 			},
 			Nodes: []NodeRecord{
 				{UID: "tools/spaced/app.go:function:main", Path: "tools/spaced/app.go", Name: "main", Kind: "function", Language: "go", Signature: "func   main( )"},
 				{UID: "tools/annotated/app.go:function:main", Path: "tools/annotated/app.go", Name: "main", Kind: "function", Language: "go", Signature: "@entry func main()"},
+				{UID: "tools/spaceparen/app.go:function:main", Path: "tools/spaceparen/app.go", Name: "main", Kind: "function", Language: "go", Signature: "func main ()"},
 			},
 		}
 
 		roots := ClassifyGoRoots(snap, Options{})
-		if len(roots) != 2 {
-			t.Fatalf("expected 2 go.main_function roots, got %+v", roots)
+		if len(roots) != 3 {
+			t.Fatalf("expected 3 go.main_function roots, got %+v", roots)
 		}
 		for _, r := range roots {
 			if r.Kind != "go.main_function" {
 				t.Fatalf("expected go.main_function, got %+v", r)
 			}
+		}
+	})
+
+	t.Run("empty-path go.main_function root does not poison root library directory", func(t *testing.T) {
+		t.Parallel()
+
+		snap := Snapshot{
+			Files: []FileRecord{
+				{Path: "mylib.go", Language: "go", ContentHash: "h1"},
+			},
+			Nodes: []NodeRecord{
+				{UID: "mylib.go:function:PublicAPI", Path: "mylib.go", Name: "PublicAPI", Kind: "function", Language: "go", ModulePath: ".", Exported: true, Signature: "func PublicAPI()"},
+				{UID: "orphan:function:main", Path: "", Name: "main", Kind: "function", Language: "go", Signature: "func main()"},
+			},
+			Roots: []SymbolRootRecord{
+				{UID: "other:function:main", Path: "", Category: RootCategoryLanguageEntrypoints, Kind: "go.main_function"},
+			},
+		}
+
+		roots := ClassifyGoRoots(snap, Options{})
+		foundPublicAPI := false
+		for _, r := range roots {
+			if r.UID == "mylib.go:function:PublicAPI" && r.Category == RootCategoryLibraryPublicAPI {
+				foundPublicAPI = true
+			}
+		}
+		if !foundPublicAPI {
+			t.Fatalf("empty-path main root poisoned root library dir; roots = %+v", roots)
 		}
 	})
 }

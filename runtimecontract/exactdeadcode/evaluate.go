@@ -71,12 +71,12 @@ func Evaluate(snapshot Snapshot, opts Options) Report {
 	totalDead := len(dead)
 	totalTestOnly := len(testOnly)
 
+	rootCats, frameworks := summarizeRootsAndFrameworks(roots, suppressed, scopePrefix, opts, fileByPath, totalTestOnly > 0)
+
 	dead, testOnly, suppressed, pageTruncated, suppressedTruncated := applyBounds(dead, testOnly, suppressed, opts)
 	if pageTruncated {
 		truncated = true
 	}
-
-	rootCats, frameworks := summarizeRootsAndFrameworks(roots, suppressed, scopePrefix, opts, fileByPath, totalTestOnly > 0)
 
 	cert := CertifyScope(snapshot, opts, truncated)
 	report := Report{
