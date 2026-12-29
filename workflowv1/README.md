@@ -44,7 +44,7 @@ with a JSON body (`RouteFor` resolves an `Operation` to its `Route`):
 | Claim (9) | `ClaimNext`, `CheckClaimPacing`, `HeartbeatClaim`, `CompleteClaim`, `ReleaseClaim`, `FailClaimRetryable`, `FailClaimTerminal`, `ValidateAndPinClaimForCommit`, `CommitClaimFacts` | Lease out work items, extend or settle claims by fencing token, pin a claim across fact commit, and pass bounded commit envelopes (`MaxCommitResultBytes` = 4 MiB, `MaxCommitBodyBytes` = 4 MiB + 64 KiB) to core |
 | Control (6) | `CreateRun`, `EnqueueWorkItems`, `ReconcileCollectorInstances`, `UpsertCompletenessStates`, `ReconcileWorkflowRuns`, `ReapExpiredClaims` | Coordinator seams for admitting runs and idempotent work-item batches, reconciling desired collector instances and drained runs, recording completeness checkpoints, and expiring stale claims |
 | Report (1) | `ReportRunProgress` | Core pushes per-family work-item, published-phase, factless-completed, and terminal-dead-letter counts so `eshu-workflow` never reads core tables |
-| Read (5) | `GetRunStatus`, `ListRuns`, `GetRunCompleteness`, `ListCollectorInstances`, `QueueDepthSnapshot` | Status, completeness, instance, and queue-depth reads replacing direct table queries |
+| Read (6) | `GetRunStatus`, `ListRuns`, `GetRunCompleteness`, `ListCollectorInstances`, `QueueDepthSnapshot`, `CoordinatorStatusSnapshot` | Status, completeness, instance, queue-depth, and coordinator-status aggregate reads replacing direct table queries |
 
 ## Surface summary
 
@@ -55,7 +55,12 @@ with a JSON body (`RouteFor` resolves an `Operation` to its `Route`):
 - **Claim, commit, control, report, and read DTOs:** typed request and
   response structs with `.Validate()` methods enforcing non-blank identifiers,
   non-zero timestamps, all-or-none tenant tuples, positive fencing tokens and
-  leases, HTTP status bounds, and byte caps.
+  leases, HTTP status bounds, and byte caps. The coordinator status
+  snapshot (`CoordinatorStatusSnapshotRequest`, `CoordinatorStatusSnapshot`,
+  `NamedCount`, `CollectorBackpressureRow`, `UnresolvedTerminalFailure`,
+  `RegistryCollectorWorkCounts`, `RegistryMetadataEcosystemCounts`) carries
+  every workflow-DB-owned status aggregate in one read so core never reads
+  the workflow database directly.
 - **Protocol errors and version header:** `ProtocolError`, `ErrorEnvelope`,
   `CheckVersion`, `Supported`, and stable error codes (`CodeInvalid`,
   `CodeNotFound`, `CodeClaimConflict`, `CodeStaleFence`, `CodeLeaseExpired`,

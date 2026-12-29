@@ -30,11 +30,12 @@ const (
 	// Report plane.
 	OpReportRunProgress Operation = "ReportRunProgress"
 	// Read plane.
-	OpGetRunStatus           Operation = "GetRunStatus"
-	OpListRuns               Operation = "ListRuns"
-	OpGetRunCompleteness     Operation = "GetRunCompleteness"
-	OpListCollectorInstances Operation = "ListCollectorInstances"
-	OpQueueDepthSnapshot     Operation = "QueueDepthSnapshot"
+	OpGetRunStatus              Operation = "GetRunStatus"
+	OpListRuns                  Operation = "ListRuns"
+	OpGetRunCompleteness        Operation = "GetRunCompleteness"
+	OpListCollectorInstances    Operation = "ListCollectorInstances"
+	OpQueueDepthSnapshot        Operation = "QueueDepthSnapshot"
+	OpCoordinatorStatusSnapshot Operation = "CoordinatorStatusSnapshot"
 )
 
 // Route binds one operation to its HTTP method and path. Every route is a
@@ -69,6 +70,7 @@ var RouteTable = []Route{
 	{OpGetRunCompleteness, "POST", "/workflow.v1/GetRunCompleteness"},
 	{OpListCollectorInstances, "POST", "/workflow.v1/ListCollectorInstances"},
 	{OpQueueDepthSnapshot, "POST", "/workflow.v1/QueueDepthSnapshot"},
+	{OpCoordinatorStatusSnapshot, "POST", "/workflow.v1/CoordinatorStatusSnapshot"},
 }
 
 // RouteFor returns the route for one operation.
