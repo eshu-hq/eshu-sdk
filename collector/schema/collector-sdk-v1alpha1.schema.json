@@ -1,40 +1,69 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://eshu.dev/schemas/collector-sdk/v1alpha1/result.schema.json",
-  "title": "Eshu Collector SDK Result",
-  "type": "object",
-  "additionalProperties": false,
-  "required": ["protocol_version", "state", "claim", "generation"],
-  "properties": {
-    "protocol_version": {
-      "const": "collector-sdk/v1alpha1"
-    },
-    "state": {
-      "enum": ["complete", "unchanged", "partial", "retryable", "terminal"]
-    },
-    "claim": {
-      "$ref": "#/$defs/claim"
-    },
-    "generation": {
-      "$ref": "#/$defs/generation"
-    },
-    "facts": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/fact"
-      }
-    },
-    "statuses": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/status"
-      }
-    }
-  },
   "$defs": {
     "claim": {
-      "type": "object",
       "additionalProperties": false,
+      "properties": {
+        "attempt": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "collector_kind": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "component_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "config_handle": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "deadline": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "fencing_token": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "generation_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "instance_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "scope_cve_ids": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "scope_queries": {
+          "items": {
+            "$ref": "#/$defs/scope_query"
+          },
+          "type": "array"
+        },
+        "source_run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "source_system": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "work_item_id": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
       "required": [
         "component_id",
         "instance_id",
@@ -49,55 +78,81 @@
         "deadline",
         "config_handle"
       ],
-      "properties": {
-        "component_id": { "type": "string", "minLength": 1 },
-        "instance_id": { "type": "string", "minLength": 1 },
-        "collector_kind": { "type": "string", "minLength": 1 },
-        "source_system": { "type": "string", "minLength": 1 },
-        "scope": { "$ref": "#/$defs/scope" },
-        "source_run_id": { "type": "string", "minLength": 1 },
-        "generation_id": { "type": "string", "minLength": 1 },
-        "work_item_id": { "type": "string", "minLength": 1 },
-        "fencing_token": { "type": "string", "minLength": 1 },
-        "attempt": { "type": "integer", "minimum": 1 },
-        "deadline": { "type": "string", "format": "date-time" },
-        "config_handle": { "type": "string", "minLength": 1 },
-        "scope_cve_ids": { "type": "array", "items": { "type": "string", "minLength": 1 } },
-        "scope_queries": { "type": "array", "items": { "$ref": "#/$defs/scope_query" } }
-      }
+      "type": "object"
     },
-    "scope_query": {
-      "type": "object",
+    "counter_delta": {
       "additionalProperties": false,
-      "required": ["package_name", "version"],
       "properties": {
-        "ecosystem": { "type": "string" },
-        "package_name": { "type": "string", "minLength": 1 },
-        "version": { "type": "string", "minLength": 1 }
-      }
-    },
-    "scope": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["id", "kind"],
-      "properties": {
-        "id": { "type": "string", "minLength": 1 },
-        "kind": { "type": "string", "minLength": 1 }
-      }
-    },
-    "generation": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["id", "observed_at"],
-      "properties": {
-        "id": { "type": "string", "minLength": 1 },
-        "observed_at": { "type": "string", "format": "date-time" },
-        "freshness_hint": { "type": "string" }
-      }
+        "labels": {
+          "additionalProperties": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "maxProperties": 12,
+          "type": "object"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "unit": {
+          "maxLength": 32,
+          "type": "string"
+        },
+        "value": {
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "type": "object"
     },
     "fact": {
-      "type": "object",
       "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "payload": {
+          "type": "object"
+        },
+        "redactions": {
+          "items": {
+            "$ref": "#/$defs/redaction"
+          },
+          "type": "array"
+        },
+        "schema_version": {
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "type": "string"
+        },
+        "source_confidence": {
+          "enum": [
+            "observed",
+            "reported",
+            "inferred",
+            "derived"
+          ]
+        },
+        "source_ref": {
+          "$ref": "#/$defs/source_ref"
+        },
+        "stable_key": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "tombstone": {
+          "type": "boolean"
+        }
+      },
       "required": [
         "kind",
         "schema_version",
@@ -107,26 +162,164 @@
         "source_ref",
         "payload"
       ],
+      "type": "object"
+    },
+    "generation": {
+      "additionalProperties": false,
       "properties": {
-        "kind": { "type": "string", "minLength": 1 },
-        "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
-        "stable_key": { "type": "string", "minLength": 1 },
-        "source_confidence": { "enum": ["observed", "reported", "inferred", "derived"] },
-        "observed_at": { "type": "string", "format": "date-time" },
-        "tombstone": { "type": "boolean" },
-        "source_ref": { "$ref": "#/$defs/source_ref" },
-        "payload": { "type": "object" },
-        "redactions": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/redaction"
-          }
+        "freshness_hint": {
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "type": "string"
         }
-      }
+      },
+      "required": [
+        "id",
+        "observed_at"
+      ],
+      "type": "object"
+    },
+    "histogram_delta": {
+      "additionalProperties": false,
+      "properties": {
+        "bounds": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "bucket_counts": {
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "labels": {
+          "additionalProperties": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "maxProperties": 12,
+          "type": "object"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sum": {
+          "type": "number"
+        },
+        "unit": {
+          "maxLength": 32,
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "bounds",
+        "bucket_counts",
+        "count",
+        "sum"
+      ],
+      "type": "object"
+    },
+    "redaction": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "scope": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "kind": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "scope_query": {
+      "additionalProperties": false,
+      "properties": {
+        "ecosystem": {
+          "type": "string"
+        },
+        "package_name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "version": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "package_name",
+        "version"
+      ],
+      "type": "object"
     },
     "source_ref": {
-      "type": "object",
       "additionalProperties": false,
+      "properties": {
+        "fact_key": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "generation_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "record_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "scope_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "source_system": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "uri": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
       "required": [
         "source_system",
         "scope_id",
@@ -135,37 +328,111 @@
         "uri",
         "record_id"
       ],
-      "properties": {
-        "source_system": { "type": "string", "minLength": 1 },
-        "scope_id": { "type": "string", "minLength": 1 },
-        "generation_id": { "type": "string", "minLength": 1 },
-        "fact_key": { "type": "string", "minLength": 1 },
-        "uri": { "type": "string", "minLength": 1 },
-        "record_id": { "type": "string", "minLength": 1 }
-      }
-    },
-    "redaction": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["field", "reason"],
-      "properties": {
-        "field": { "type": "string", "minLength": 1 },
-        "reason": { "type": "string", "minLength": 1 }
-      }
+      "type": "object"
     },
     "status": {
-      "type": "object",
       "additionalProperties": false,
-      "required": ["class"],
       "properties": {
-        "class": { "enum": ["progress", "warning", "failure", "complete"] },
-        "failure_class": { "type": "string" },
-        "retry_after_seconds": { "type": "integer", "minimum": 0 },
-        "partial": { "type": "boolean" },
-        "warning_count": { "type": "integer", "minimum": 0 },
-        "fact_count": { "type": "integer", "minimum": 0 },
-        "source_latency_ms": { "type": "integer", "minimum": 0 }
-      }
+        "class": {
+          "enum": [
+            "progress",
+            "warning",
+            "failure",
+            "complete"
+          ]
+        },
+        "fact_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "failure_class": {
+          "type": "string"
+        },
+        "partial": {
+          "type": "boolean"
+        },
+        "retry_after_seconds": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "source_latency_ms": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "warning_count": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "class"
+      ],
+      "type": "object"
+    },
+    "telemetry": {
+      "additionalProperties": false,
+      "properties": {
+        "counters": {
+          "items": {
+            "$ref": "#/$defs/counter_delta"
+          },
+          "type": "array"
+        },
+        "histograms": {
+          "items": {
+            "$ref": "#/$defs/histogram_delta"
+          },
+          "type": "array"
+        }
+      },
+      "required": [],
+      "type": "object"
     }
-  }
+  },
+  "$id": "https://eshu.dev/schemas/collector-sdk/v1alpha1/result.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "claim": {
+      "$ref": "#/$defs/claim"
+    },
+    "facts": {
+      "items": {
+        "$ref": "#/$defs/fact"
+      },
+      "type": "array"
+    },
+    "generation": {
+      "$ref": "#/$defs/generation"
+    },
+    "protocol_version": {
+      "const": "collector-sdk/v1alpha1"
+    },
+    "state": {
+      "enum": [
+        "complete",
+        "unchanged",
+        "partial",
+        "retryable",
+        "terminal"
+      ]
+    },
+    "statuses": {
+      "items": {
+        "$ref": "#/$defs/status"
+      },
+      "type": "array"
+    },
+    "telemetry": {
+      "$ref": "#/$defs/telemetry"
+    }
+  },
+  "required": [
+    "protocol_version",
+    "state",
+    "claim",
+    "generation"
+  ],
+  "title": "Eshu Collector SDK Result",
+  "type": "object"
 }

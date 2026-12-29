@@ -102,16 +102,20 @@ func resultSchema() map[string]any {
 			"generation": ref("#/$defs/generation"),
 			"facts":      arrayOf(ref("#/$defs/fact")),
 			"statuses":   arrayOf(ref("#/$defs/status")),
+			"telemetry":  ref("#/$defs/telemetry"),
 		},
 		"$defs": map[string]any{
-			"claim":       claimSchema(),
-			"scope":       scopeSchema(),
-			"scope_query": scopeQuerySchema(),
-			"generation":  generationSchema(),
-			"fact":        factSchema(),
-			"source_ref":  sourceRefSchema(),
-			"redaction":   redactionSchema(),
-			"status":      statusSchema(),
+			"claim":           claimSchema(),
+			"scope":           scopeSchema(),
+			"scope_query":     scopeQuerySchema(),
+			"generation":      generationSchema(),
+			"fact":            factSchema(),
+			"source_ref":      sourceRefSchema(),
+			"redaction":       redactionSchema(),
+			"status":          statusSchema(),
+			"telemetry":       telemetrySchema(),
+			"counter_delta":   counterDeltaSchema(),
+			"histogram_delta": histogramDeltaSchema(),
 		},
 	}
 }
@@ -257,6 +261,53 @@ func statusSchema() map[string]any {
 			"warning_count":       map[string]any{"type": "integer", "minimum": 0},
 			"fact_count":          map[string]any{"type": "integer", "minimum": 0},
 			"source_latency_ms":   map[string]any{"type": "integer", "minimum": 0},
+		},
+	)
+}
+
+func traceContextSchema() map[string]any {
+	return objectSchema(
+		[]string{},
+		map[string]any{
+			"traceparent": map[string]any{"type": "string"},
+			"tracestate":  map[string]any{"type": "string", "maxLength": MaxTracestateLen},
+		},
+	)
+}
+
+func telemetrySchema() map[string]any {
+	return objectSchema(
+		[]string{},
+		map[string]any{
+			"counters":   arrayOf(ref("#/$defs/counter_delta")),
+			"histograms": arrayOf(ref("#/$defs/histogram_delta")),
+		},
+	)
+}
+
+func counterDeltaSchema() map[string]any {
+	return objectSchema(
+		[]string{"name", "value"},
+		map[string]any{
+			"name":   nonEmptyString(),
+			"unit":   map[string]any{"type": "string", "maxLength": MaxTelemetryUnitLen},
+			"labels": map[string]any{"type": "object", "additionalProperties": map[string]any{"type": "string", "maxLength": MaxTelemetryLabelValueLen}, "maxProperties": MaxTelemetryLabels},
+			"value":  map[string]any{"type": "number", "minimum": 0},
+		},
+	)
+}
+
+func histogramDeltaSchema() map[string]any {
+	return objectSchema(
+		[]string{"name", "bounds", "bucket_counts", "count", "sum"},
+		map[string]any{
+			"name":          nonEmptyString(),
+			"unit":          map[string]any{"type": "string", "maxLength": MaxTelemetryUnitLen},
+			"labels":        map[string]any{"type": "object", "additionalProperties": map[string]any{"type": "string", "maxLength": MaxTelemetryLabelValueLen}, "maxProperties": MaxTelemetryLabels},
+			"bounds":        map[string]any{"type": "array", "items": map[string]any{"type": "number"}, "maxItems": MaxTelemetryHistogramBuckets},
+			"bucket_counts": map[string]any{"type": "array", "items": map[string]any{"type": "integer", "minimum": 0}},
+			"count":         map[string]any{"type": "integer", "minimum": 0},
+			"sum":           map[string]any{"type": "number"},
 		},
 	)
 }

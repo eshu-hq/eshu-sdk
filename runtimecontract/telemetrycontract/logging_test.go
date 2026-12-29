@@ -7,8 +7,10 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"io"
 	"log/slog"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -304,4 +306,176 @@ func TestTraceHandlerWithGroup(t *testing.T) {
 
 	// Verify output contains grouped structure
 	assert.True(t, strings.Contains(output, "test_group"))
+}
+
+func TestTraceHandlerWithAttrsDoesNotAliasSiblings(t *testing.T) {
+	t.Parallel()
+
+	// Build a parent handler whose internal attrs slice has spare capacity
+	// (3 elements via chained WithAttrs grows capacity past len) so an
+	// unclamped append in WithAttrs overwrites sibling child attributes.
+	var bufA, bufB bytes.Buffer
+	base := &TraceHandler{
+		inner: slog.NewJSONHandler(&bufA, &slog.HandlerOptions{Level: slog.LevelInfo, ReplaceAttr: unifiedReplaceAttr}),
+	}
+	parentA := base.
+		WithAttrs([]slog.Attr{slog.String("a", "1")}).
+		WithAttrs([]slog.Attr{slog.String("b", "2"), slog.String("c", "3")})
+	childA1 := parentA.WithAttrs([]slog.Attr{slog.String("sibling", "first")})
+	childA2 := parentA.WithAttrs([]slog.Attr{slog.String("sibling", "second")})
+
+	slog.New(childA1).Info("from first")
+	var entry1 map[string]any
+	require.NoError(t, json.Unmarshal(bufA.Bytes(), &entry1))
+	assert.Equal(t, "1", entry1["a"])
+	assert.Equal(t, "2", entry1["b"])
+	assert.Equal(t, "3", entry1["c"])
+	assert.Equal(t, "first", entry1["sibling"])
+
+	bufA.Reset()
+	slog.New(childA2).Info("from second")
+	var entry2 map[string]any
+	require.NoError(t, json.Unmarshal(bufA.Bytes(), &entry2))
+	assert.Equal(t, "second", entry2["sibling"])
+
+	// Mutating the caller's slice after WithAttrs must not leak into handlers.
+	callerAttrs := []slog.Attr{slog.String("service", "eshu")}
+	bufB.Reset()
+	fromCaller := (&TraceHandler{
+		inner: slog.NewJSONHandler(&bufB, &slog.HandlerOptions{Level: slog.LevelInfo, ReplaceAttr: unifiedReplaceAttr}),
+	}).WithAttrs(callerAttrs)
+	callerAttrs[0] = slog.String("service", "mutated")
+	slog.New(fromCaller).Info("after caller mutation")
+	var entryCaller map[string]any
+	require.NoError(t, json.Unmarshal(bufB.Bytes(), &entryCaller))
+	assert.Equal(t, "eshu", entryCaller["service"])
+
+	// Separate children derived via NewLoggerWithWriter.With must also stay isolated.
+	bufB.Reset()
+	b, err := NewBootstrap("test-service")
+	require.NoError(t, err)
+	root := NewLoggerWithWriter(b, "api", "api", &bufB).With(slog.String("k1", "v1"))
+	logger1 := root.With(slog.String("worker", "alpha"))
+	logger2 := root.With(slog.String("worker", "beta"))
+
+	logger1.Info("msg1")
+	var line1 map[string]any
+	require.NoError(t, json.Unmarshal(bufB.Bytes(), &line1))
+	assert.Equal(t, "alpha", line1["worker"])
+
+	bufB.Reset()
+	logger2.Info("msg2")
+	var line2 map[string]any
+	require.NoError(t, json.Unmarshal(bufB.Bytes(), &line2))
+	assert.Equal(t, "beta", line2["worker"])
+}
+
+func TestTraceHandlerWithGroupEmitsTopLevelTraceFields(t *testing.T) {
+	t.Parallel()
+
+	traceID, err := trace.TraceIDFromHex("4bf92f3577b34da6a3ce929d0e0e4736")
+	require.NoError(t, err)
+	spanID, err := trace.SpanIDFromHex("00f067aa0ba902b7")
+	require.NoError(t, err)
+	ctx := trace.ContextWithSpanContext(context.Background(), trace.NewSpanContext(trace.SpanContextConfig{
+		TraceID:    traceID,
+		SpanID:     spanID,
+		TraceFlags: trace.FlagsSampled,
+	}))
+
+	b, err := NewBootstrap("test-service")
+	require.NoError(t, err)
+
+	t.Run("single group keeps trace and base attrs top-level", func(t *testing.T) {
+		t.Parallel()
+		var buf bytes.Buffer
+		logger := NewLoggerWithWriter(b, "collector", "ingester", &buf)
+		grouped := logger.WithGroup("http").With(slog.String("method", "GET"))
+		grouped.InfoContext(ctx, "request handled", slog.Int("status", 200))
+
+		var entry map[string]any
+		require.NoError(t, json.Unmarshal(buf.Bytes(), &entry))
+
+		assert.Equal(t, "4bf92f3577b34da6a3ce929d0e0e4736", entry["trace_id"])
+		assert.Equal(t, "00f067aa0ba902b7", entry["span_id"])
+		assert.Equal(t, float64(9), entry["severity_number"])
+		assert.Equal(t, "test-service", entry["service_name"])
+		assert.Equal(t, "eshu", entry["service_namespace"])
+		assert.Equal(t, "collector", entry["component"])
+		assert.Equal(t, "ingester", entry["runtime_role"])
+
+		httpGroup, ok := entry["http"].(map[string]any)
+		require.True(t, ok, "expected http group object, got %T (%v)", entry["http"], entry)
+		assert.Equal(t, "GET", httpGroup["method"])
+		assert.Equal(t, float64(200), httpGroup["status"])
+		assert.NotContains(t, httpGroup, "trace_id")
+		assert.NotContains(t, httpGroup, "span_id")
+		assert.NotContains(t, httpGroup, "severity_number")
+		assert.NotContains(t, httpGroup, "service_name")
+	})
+
+	t.Run("nested groups preserve hierarchy and top-level trace fields", func(t *testing.T) {
+		t.Parallel()
+		var buf bytes.Buffer
+		logger := NewLoggerWithWriter(b, "api", "serve", &buf)
+		nested := logger.
+			WithGroup("http").
+			With(slog.String("method", "POST")).
+			WithGroup("tls").
+			With(slog.String("version", "1.3"))
+		nested.WarnContext(ctx, "tls detail", slog.Bool("resumed", true))
+
+		var entry map[string]any
+		require.NoError(t, json.Unmarshal(buf.Bytes(), &entry))
+
+		assert.Equal(t, "4bf92f3577b34da6a3ce929d0e0e4736", entry["trace_id"])
+		assert.Equal(t, "00f067aa0ba902b7", entry["span_id"])
+		assert.Equal(t, float64(13), entry["severity_number"])
+		assert.Equal(t, "test-service", entry["service_name"])
+
+		httpGroup, ok := entry["http"].(map[string]any)
+		require.True(t, ok, "expected http group")
+		assert.Equal(t, "POST", httpGroup["method"])
+		assert.NotContains(t, httpGroup, "trace_id")
+
+		tlsGroup, ok := httpGroup["tls"].(map[string]any)
+		require.True(t, ok, "expected nested tls group")
+		assert.Equal(t, "1.3", tlsGroup["version"])
+		assert.Equal(t, true, tlsGroup["resumed"])
+		assert.NotContains(t, tlsGroup, "trace_id")
+		assert.NotContains(t, tlsGroup, "span_id")
+		assert.NotContains(t, tlsGroup, "severity_number")
+	})
+
+	t.Run("empty group omits group key while emitting top-level trace fields", func(t *testing.T) {
+		t.Parallel()
+		var buf bytes.Buffer
+		logger := NewLoggerWithWriter(b, "api", "serve", &buf)
+		logger.WithGroup("empty").InfoContext(ctx, "no group attrs")
+
+		var entry map[string]any
+		require.NoError(t, json.Unmarshal(buf.Bytes(), &entry))
+
+		assert.Equal(t, "4bf92f3577b34da6a3ce929d0e0e4736", entry["trace_id"])
+		assert.Equal(t, "00f067aa0ba902b7", entry["span_id"])
+		assert.Equal(t, float64(9), entry["severity_number"])
+		assert.NotContains(t, entry, "empty")
+	})
+}
+
+func TestTraceHandlerConcurrentUseRaceFree(t *testing.T) {
+	t.Parallel()
+	b, err := NewBootstrap("test-service")
+	require.NoError(t, err)
+	root := NewLoggerWithWriter(b, "api", "serve", io.Discard)
+	var wg sync.WaitGroup
+	for i := range 8 {
+		wg.Add(1)
+		go func(id int) {
+			defer wg.Done()
+			child := root.With("worker", id).WithGroup("req").With("idx", id)
+			child.InfoContext(context.Background(), "concurrent")
+		}(i)
+	}
+	wg.Wait()
 }

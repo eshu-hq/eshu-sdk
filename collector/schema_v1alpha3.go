@@ -38,6 +38,7 @@ func RequestJSONSchemaV1Alpha3() ([]byte, error) {
 	properties := schema["properties"].(map[string]any)
 	properties["protocol_version"] = map[string]any{"const": ProtocolVersionV1Alpha3}
 	properties["continuation"] = ref("#/$defs/continuation")
+	properties["trace_context"] = ref("#/$defs/trace_context")
 	defs := schema["$defs"].(map[string]any)
 	contract := defs["contract"].(map[string]any)
 	contract["properties"].(map[string]any)["protocol_version"] = map[string]any{"const": ProtocolVersionV1Alpha3}
@@ -45,6 +46,7 @@ func RequestJSONSchemaV1Alpha3() ([]byte, error) {
 		[]string{"cursor"},
 		map[string]any{"cursor": nonEmptyString()},
 	)
+	defs["trace_context"] = traceContextSchema()
 	raw, err := json.MarshalIndent(schema, "", "  ")
 	if err != nil {
 		return nil, err

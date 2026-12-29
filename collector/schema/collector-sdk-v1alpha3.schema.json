@@ -80,6 +80,36 @@
       ],
       "type": "object"
     },
+    "counter_delta": {
+      "additionalProperties": false,
+      "properties": {
+        "labels": {
+          "additionalProperties": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "maxProperties": 12,
+          "type": "object"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "unit": {
+          "maxLength": 32,
+          "type": "string"
+        },
+        "value": {
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "type": "object"
+    },
     "fact": {
       "additionalProperties": false,
       "properties": {
@@ -152,6 +182,56 @@
       "required": [
         "id",
         "observed_at"
+      ],
+      "type": "object"
+    },
+    "histogram_delta": {
+      "additionalProperties": false,
+      "properties": {
+        "bounds": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "bucket_counts": {
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "labels": {
+          "additionalProperties": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "maxProperties": 12,
+          "type": "object"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sum": {
+          "type": "number"
+        },
+        "unit": {
+          "maxLength": 32,
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "bounds",
+        "bucket_counts",
+        "count",
+        "sum"
       ],
       "type": "object"
     },
@@ -309,6 +389,25 @@
         "class"
       ],
       "type": "object"
+    },
+    "telemetry": {
+      "additionalProperties": false,
+      "properties": {
+        "counters": {
+          "items": {
+            "$ref": "#/$defs/counter_delta"
+          },
+          "type": "array"
+        },
+        "histograms": {
+          "items": {
+            "$ref": "#/$defs/histogram_delta"
+          },
+          "type": "array"
+        }
+      },
+      "required": [],
+      "type": "object"
     }
   },
   "$id": "https://eshu.dev/schemas/collector-sdk/v1alpha3/result.schema.json",
@@ -347,6 +446,9 @@
         "$ref": "#/$defs/status"
       },
       "type": "array"
+    },
+    "telemetry": {
+      "$ref": "#/$defs/telemetry"
     }
   },
   "required": [

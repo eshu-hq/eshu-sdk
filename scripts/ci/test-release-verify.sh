@@ -246,6 +246,15 @@ run fail "v2.0.0 on an unsuffixed path is refused" "major >= 2" verify wirecontr
 run pass "v1.0.0 on an unsuffixed path" "" verify wirecontract v1.0.0 "$mod_sha"
 mod_commit github.com/eshu-hq/eshu-sdk/wirecontract/v2 2.0.0 1.0.0
 run fail "v2.0.0 on a /v2 path is refused until prove supports it" "major >= 2" verify wirecontract v2.0.0 "$mod_sha"
+
+printf 'module github.com/eshu-hq/eshu-sdk/wirecontract\n\ngo 1.26.10\n\nreplace github.com/eshu-hq/eshu-sdk/collector => ../collector\n' >"$tmp/work/wirecontract/go.mod"
+printf '# Changelog\n\n## [0.1.0] - 2026-10-01\n' >"$tmp/work/wirecontract/CHANGELOG.md"
+git -C "$tmp/work" add -A
+git -C "$tmp/work" commit -q -m "wirecontract with replace directive"
+replace_sha="$(git -C "$tmp/work" rev-parse HEAD)"
+git -C "$tmp/work" push -q origin HEAD:main 2>/dev/null
+git -C "$tmp/work" fetch -q origin
+run fail "go.mod with replace directive is refused" "replace directive" verify wirecontract v0.1.0 "$replace_sha"
 run fail "v1.0.0 on a /v2 path" "expected github.com/eshu-hq/eshu-sdk/wirecontract" verify wirecontract v1.0.0 "$mod_sha"
 
 # --- Workflow shape ---

@@ -33,6 +33,8 @@ var (
 	ErrPageBoundExceeded = errors.New("page bound exceeded")
 	// ErrInvalidRequest reports an invalid collector request envelope or continuation.
 	ErrInvalidRequest = errors.New("invalid request")
+	// ErrInvalidTelemetry reports malformed, unbounded, or unsafe collector telemetry deltas.
+	ErrInvalidTelemetry = errors.New("invalid telemetry")
 )
 
 // ValidationError describes one contract validation failure without carrying

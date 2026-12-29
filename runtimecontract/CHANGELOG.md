@@ -5,7 +5,15 @@ module path. It starts an independent version line; there is no prior
 in-tree tag for this path. Candidate entries describe source changes; tag
 publication and production consumer support are separate states.
 
-## [Unreleased]
+## [0.5.0] - 2026-12-29
+
+### Fixed
+
+- `telemetrycontract.TraceHandler`: clone attribute slices in `WithAttrs` via
+  immutable parent-linked nodes (`slices.Clip`) so sibling child loggers never
+  alias backing arrays, and keep `trace_id`, `span_id`, `severity_number`, and
+  pre-group attributes at the top level of canonical JSON log records even when
+  `WithGroup` (including nested groups) is used (eshu-hq/eshu-sdk#182).
 
 ## [0.4.0] - 2026-12-28
 

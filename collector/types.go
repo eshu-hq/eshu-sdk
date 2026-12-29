@@ -105,6 +105,7 @@ type Result struct {
 	Facts           []Fact      `json:"facts,omitempty"`
 	Statuses        []Status    `json:"statuses,omitempty"`
 	Page            *ResultPage `json:"page,omitempty"`
+	Telemetry       *Telemetry  `json:"telemetry,omitempty"`
 }
 
 // ResultPage carries versioned multi-call continuation for one result page.

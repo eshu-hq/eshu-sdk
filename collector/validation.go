@@ -127,7 +127,7 @@ func (v Validator) validateResultEnvelope(result Result) error {
 	if result.Generation.ID != result.Claim.GenerationID {
 		return validationErrorf("generation.id", ErrInvalidClaim, "generation.id %q does not match claim generation %q", result.Generation.ID, result.Claim.GenerationID)
 	}
-	return nil
+	return result.Telemetry.Validate()
 }
 
 func validateClaim(claim Claim) error {
