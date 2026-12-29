@@ -7,6 +7,7 @@
 | `github.com/eshu-hq/eshu-sdk/apicontract` | You need the frozen HTTP API envelope media type constant (`EnvelopeMIMEType`) with zero third-party dependencies | `apicontract` |
 | `github.com/eshu-hq/eshu-sdk/collector` | You're writing or hosting an out-of-tree collector and need the request/result records, validators, paging for large results, `transport` HTTP helpers, the `command.Run` stdio runner, or the `entrypoints` generator | `collector`, `collector/transport`, `collector/command` |
 | `github.com/eshu-hq/eshu-sdk/factschema` | You produce or decode fact payloads and want a typed struct per fact kind, the shared `Envelope`, checked-in JSON Schemas, stable fact IDs from `identity`, shared fixtures from `fixturepack`, or assertions from `contracttest` | `factschema`, `factschema/aws/v1` and the other `<family>/v1` packages |
+| `github.com/eshu-hq/eshu-sdk/otel` | You're building an Eshu service or short-lived `--sdk-stdio` collector and need canonical OpenTelemetry/Prometheus/OTLP bootstrap, global W3C propagation, `otelhttp` helpers, canonical JSON logging, or `ManualReader` to `collector.Result.Telemetry` relay (see [telemetry.md](telemetry.md)) | `otel` |
 | `github.com/eshu-hq/eshu-sdk/parsercontract` | You're building `eshu-parser` or Eshu core (reducer, relationships, storage, replay) and need the shared pure-Go analysis engines, fingerprint codec/math, TOML bounds guard, manifest helpers, path/line-ending rules, Packer detection predicates, or Terraform resource classifier without tree-sitter or HCL | `parsercontract/analysis/interproc`, `parsercontract/fingerprint`, `parsercontract/toml/bounds`, `parsercontract/terraform/resource` |
 | `github.com/eshu-hq/eshu-sdk/runtimecontract` | You're building a standalone Eshu API/query server and need the shared runtime contracts (truth, scope, status, telemetry names, graph read-side leaf) without any parser, collector, or reducer code | `runtimecontract/truth`, `runtimecontract/scope` |
 | `github.com/eshu-hq/eshu-sdk/terraformschema` | You need Terraform provider schemas without Eshu core: which resource and data-source types a provider major defines, their attributes, which are sensitive or write-only, and inferred identity keys, from embedded multi-major bundles | `terraformschema` |
@@ -17,11 +18,13 @@ Each module has its own README with the full surface:
 [apicontract](../../apicontract/README.md),
 [collector](../../collector/README.md),
 [factschema](../../factschema/README.md),
+[otel](../../otel/README.md),
 [parsercontract](../../parsercontract/README.md),
 [runtimecontract](../../runtimecontract/README.md),
 [terraformschema](../../terraformschema/README.md),
 [wirecontract](../../wirecontract/README.md), and
 [workflowv1](../../workflowv1/README.md).
+See [telemetry.md](telemetry.md) for the full `eshu-sdk/otel` reference.
 
 ## Requirements and dependencies
 
@@ -30,6 +33,7 @@ Each module has its own README with the full surface:
 | `apicontract` | 1.26.12+ | none (standard library only) |
 | `collector` | 1.26.12+ | `gopkg.in/yaml.v3` |
 | `factschema` | 1.26.12+ | `github.com/invopop/jsonschema` |
+| `otel` | 1.26.12+ | `github.com/eshu-hq/eshu-sdk/collector`, `github.com/eshu-hq/eshu-sdk/runtimecontract`, OpenTelemetry SDK/exporters/`otelhttp`, `github.com/prometheus/client_golang` (enforced by [`otel/depguard_test.go`](../../otel/depguard_test.go) and [`scripts/ci/check-otel-deps.sh`](../../scripts/ci/check-otel-deps.sh)) |
 | `parsercontract` | 1.26.12+ | `github.com/pelletier/go-toml/v2` (enforced by [`parsercontract/depguard_test.go`](../../parsercontract/depguard_test.go) and [`scripts/ci/check-parsercontract-deps.sh`](../../scripts/ci/check-parsercontract-deps.sh)) |
 | `runtimecontract` | 1.26.12+ | `go.opentelemetry.io/otel` and `go.opentelemetry.io/otel/trace` (API only); test-only: `github.com/stretchr/testify` (enforced test-only by [`runtimecontract/depguard_test.go`](../../runtimecontract/depguard_test.go) and [`scripts/ci/check-runtimecontract-deps.sh`](../../scripts/ci/check-runtimecontract-deps.sh)) |
 | `terraformschema` | 1.26.12+ | none (standard library only, `CGO_ENABLED=0`; enforced by [`terraformschema/depguard_test.go`](../../terraformschema/depguard_test.go) and [`scripts/ci/check-terraformschema-deps.sh`](../../scripts/ci/check-terraformschema-deps.sh)) |
@@ -41,9 +45,12 @@ imports Eshu core at build time.
 
 ## Configuration
 
-There is none. These libraries read no environment variables and take
-no flags. The one runnable tool in the tree is the entrypoint
-generator, `collector/cmd/collector-entrypoints-gen`, documented in
+The eight leaf contract modules read no environment variables and take no flags.
+`github.com/eshu-hq/eshu-sdk/otel` reads standard OpenTelemetry/W3C environment
+variables (`OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_PROTOCOL`,
+`OTEL_EXPORTER_OTLP_INSECURE`, `TRACEPARENT`, `TRACESTATE`); see
+[telemetry.md](telemetry.md). The one runnable tool in the tree is the
+entrypoint generator, `collector/cmd/collector-entrypoints-gen`, documented in
 [its own README](../../collector/cmd/collector-entrypoints-gen/README.md).
 
 ## Versioning, as it actually works today
