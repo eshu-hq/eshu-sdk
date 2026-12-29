@@ -7,6 +7,20 @@ consumer support are separate states.
 
 ## [Unreleased]
 
+- Minor-additive read-plane operation `CoordinatorStatusSnapshot`
+  (`OpCoordinatorStatusSnapshot`, `POST /workflow.v1/CoordinatorStatusSnapshot`,
+  route table 21 → 22) so `eshu-workflow` serves every workflow-DB-owned
+  coordinator status aggregate over HTTP and Eshu core never reads the
+  workflow database directly. New DTOs with strict `.Validate()` checks
+  (non-negative counts, finite non-negative ages, valid collector kinds,
+  non-zero `as_of`): `CoordinatorStatusSnapshotRequest` (optional
+  recent-failure window, default `DefaultRecentFailureWindowSeconds` = 1800,
+  plus per-instance `TerminalFailureCutoff` entries),
+  `CoordinatorStatusSnapshot`, `NamedCount`, `CoordinatorRecentFailures`,
+  `CollectorBackpressureRow`, `UnresolvedTerminalFailure` (core applies its
+  terminal-failure acknowledgements against these rows client-side),
+  `RegistryCollectorWorkCounts`, and `RegistryMetadataEcosystemCounts`.
+
 ## [0.1.0] - 2026-12-28
 
 Initial pure-Go, stdlib-only `workflow.v1` protocol contract module

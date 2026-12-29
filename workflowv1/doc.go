@@ -11,8 +11,9 @@
 // instances and workflow runs, upserts completeness checkpoints, and reaps
 // expired claims), the report plane (core pushes run progress the service may
 // no longer read from core tables), and the read plane (run status, run
-// lists, completeness, collector instances, and queue-depth snapshots that
-// replace direct table reads).
+// lists, completeness, collector instances, queue-depth snapshots, and the
+// coordinator status snapshot carrying every workflow-DB-owned status
+// aggregate, all replacing direct table reads).
 //
 // The service holds its own database. Shared physical tables are not part
 // of this contract: every cross-service read or write travels through one
