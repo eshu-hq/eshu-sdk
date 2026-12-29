@@ -10,6 +10,7 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"slices"
 	"time"
 
 	"go.opentelemetry.io/otel/trace"
@@ -17,7 +18,10 @@ import (
 
 // unifiedReplaceAttr renames the built-in slog keys to match the platform's
 // canonical Go logging schema.
-func unifiedReplaceAttr(_ []string, a slog.Attr) slog.Attr {
+func unifiedReplaceAttr(groups []string, a slog.Attr) slog.Attr {
+	if len(groups) > 0 {
+		return a
+	}
 	switch a.Key {
 	case slog.TimeKey:
 		a.Key = "timestamp"
@@ -82,12 +86,23 @@ func severityNumber(level slog.Level) int {
 	}
 }
 
-// TraceHandler wraps an slog.Handler and injects trace_id and span_id from
-// the active OTEL span context on every log record.
+// traceAttrNode forms an immutable parent-linked chain of WithAttrs and
+// WithGroup scopes. Keeping groups out of inner ensures trace_id, span_id, and
+// severity_number are always emitted at the top level of canonical JSON records,
+// while cloning attrs per node prevents sibling child loggers from aliasing
+// backing arrays.
+type traceAttrNode struct {
+	parent *traceAttrNode
+	group  string
+	attrs  []slog.Attr
+}
+
+// TraceHandler wraps an slog.Handler and injects trace_id, span_id, and
+// severity_number at the top level of every log record when an OTEL span
+// context is active, even when WithGroup is used.
 type TraceHandler struct {
 	inner slog.Handler
-	group string
-	attrs []slog.Attr
+	node  *traceAttrNode
 }
 
 // Enabled reports whether the handler handles records at the given level.
@@ -96,44 +111,89 @@ func (h *TraceHandler) Enabled(ctx context.Context, level slog.Level) bool {
 }
 
 // Handle processes a log record, injecting trace context and severity number
-// when a valid span is active.
+// at the top level when a valid span is active, and nesting any WithGroup
+// scopes and attributes beneath their respective group keys.
 func (h *TraceHandler) Handle(ctx context.Context, record slog.Record) error {
+	current := make([]slog.Attr, 0, record.NumAttrs())
+	record.Attrs(func(a slog.Attr) bool {
+		if !a.Equal(slog.Attr{}) {
+			current = append(current, a)
+		}
+		return true
+	})
+
+	for n := h.node; n != nil; n = n.parent {
+		if n.group != "" {
+			if len(current) > 0 {
+				current = []slog.Attr{{
+					Key:   n.group,
+					Value: slog.GroupValue(current...),
+				}}
+			}
+			continue
+		}
+		if len(n.attrs) > 0 {
+			merged := make([]slog.Attr, 0, len(n.attrs)+len(current))
+			merged = append(merged, n.attrs...)
+			merged = append(merged, current...)
+			current = merged
+		}
+	}
+
+	out := slog.NewRecord(record.Time, record.Level, record.Message, record.PC)
 	spanCtx := trace.SpanContextFromContext(ctx)
 	if spanCtx.IsValid() {
-		record.AddAttrs(
+		out.AddAttrs(
 			slog.String("trace_id", spanCtx.TraceID().String()),
 			slog.String("span_id", spanCtx.SpanID().String()),
 			slog.Int("severity_number", severityNumber(record.Level)),
 		)
 	}
-
-	// Apply any accumulated attrs from WithAttrs
-	for _, attr := range h.attrs {
-		record.AddAttrs(attr)
+	if len(current) > 0 {
+		out.AddAttrs(current...)
 	}
 
-	return h.inner.Handle(ctx, record)
+	return h.inner.Handle(ctx, out)
 }
 
-// WithAttrs returns a new handler with the given attributes added.
+// WithAttrs returns a new handler with a cloned copy of the given attributes
+// added at the current group depth.
 func (h *TraceHandler) WithAttrs(attrs []slog.Attr) slog.Handler {
+	if len(attrs) == 0 {
+		return h
+	}
+	cloned := make([]slog.Attr, 0, len(attrs))
+	for _, a := range attrs {
+		if !a.Equal(slog.Attr{}) {
+			cloned = append(cloned, a)
+		}
+	}
+	if len(cloned) == 0 {
+		return h
+	}
 	return &TraceHandler{
 		inner: h.inner,
-		group: h.group,
-		attrs: append(h.attrs, attrs...),
+		node: &traceAttrNode{
+			parent: h.node,
+			attrs:  slices.Clip(cloned),
+		},
 	}
 }
 
-// WithGroup returns a new handler with the given group name.
+// WithGroup returns a new handler that nests subsequent attributes and record
+// fields under name while keeping trace_id, span_id, and severity_number at the
+// top level.
 func (h *TraceHandler) WithGroup(name string) slog.Handler {
 	if name == "" {
 		return h
 	}
 
 	return &TraceHandler{
-		inner: h.inner.WithGroup(name),
-		group: name,
-		attrs: h.attrs,
+		inner: h.inner,
+		node: &traceAttrNode{
+			parent: h.node,
+			group:  name,
+		},
 	}
 }
 

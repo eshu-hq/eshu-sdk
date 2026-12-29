@@ -23,7 +23,21 @@ this module version lines up with core Eshu releases and the wire protocol.
 Tags for the new module use the Go subdirectory-module format after separate release approval:
 `collector/vX.Y.Z`.
 
-## [Unreleased]
+## [0.5.0] - 2026-12-29
+
+### Added
+
+- Additive W3C trace propagation `TraceContext` (`traceparent`, `tracestate`,
+  JSON `trace_context,omitempty`) on `Request` (gated to `collector-sdk/v1alpha3`
+  and `collector-sdk/v1alpha4` so legacy strict decoders never break) and bounded
+  `Telemetry` delta snapshot types (`CounterDelta`, `HistogramDelta`, JSON
+  `telemetry,omitempty`) on `Result` and `stream.Terminal`, with strict
+  fail-closed validation (`ErrInvalidTelemetry`, `MaxTelemetrySeries`,
+  `MaxTelemetryLabels`, `MaxTelemetryHistogramBuckets`, finite/non-negative
+  checks, sensitive-key and secret-value screening, non-nil histogram bounds,
+  and duplicate-series denial) and updated `v1alpha1`/`v1alpha3` JSON Schemas
+  (`v1alpha1` request schema unchanged; `trace_context` added to `v1alpha3`
+  request schema) (eshu-hq/eshu-sdk#182).
 
 ## [0.4.1] - 2026-12-27
 
@@ -131,62 +145,28 @@ headings carry that label so the release verifier's `## [0.2.0]` match can only 
   metadata values; nested objects, undeclared keys, and raw-secret canaries
   still fail closed.
 - Payload validation admits the redaction-safe GCP metadata-only keys
-  `resource_is_secret` as plain Go `bool` (or untyped `nil`) on
-  `gcp_iam_permission_policy` v1 payloads, and `secret_mount_count` and
-  `dns_authorization_count` as non-negative whole numeric counts (or untyped
-  `nil`) in `gcp_cloud_resource.attributes` payloads (eshu-hq/eshu#12265):
-  these fields record only whether a target resource is a Secret Manager secret
-  or how many secret mounts / DNS authorizations exist, and never carry secret
-  values or credentials. Any string, wrong type, negative number, fractional
-  number, or non-finite float under those keys is still rejected fail-closed.
+  `resource_is_secret` (plain `bool` or `nil`) on `gcp_iam_permission_policy`
+  v1 payloads, and `secret_mount_count` and `dns_authorization_count`
+  (non-negative whole numeric counts or `nil`) in `gcp_cloud_resource.attributes`
+  (eshu-hq/eshu#12265); wrong types, negatives, or non-finite floats fail closed.
 - Payload validation closes the root of `security_alert.secret_scanning_alert`
-  payloads on the schema `1.x` line, prereleases included
-  (eshu-hq/eshu-sdk#110). Only the declared fields of factschema
-  `securityalert/v1.SecretScanningAlert` are admitted; any other root key
-  (such as `excerpt`, `context`, `body`,
-  `push_protection_bypass_request_comment`, or the redaction-allowlisted
-  `token_count` and `token_policy_join_keys`) fails closed before the
-  context-free redaction allowlist runs. Declared values must be a scalar,
-  null, or an array of strings; nested objects fail closed. A drift test pins
-  the allowlist to the factschema JSON Schema properties. This is
-  admission-first: a host must deploy a `collector` pin at or after the #110
-  merge commit before any collector emits this kind, and a new field must
-  land in this allowlist and the factschema decoder before it is emitted.
+  payloads on schema `1.x` (eshu-hq/eshu-sdk#110) to declared
+  `securityalert/v1.SecretScanningAlert` fields (scalar, null, or string array);
+  undeclared keys, nested objects, and raw-secret canaries fail closed.
 - `secret_type` and `secret_type_display_name` are admitted at the root of
-  that kind at schema release versions `1.x.y` as string or null only. Both
-  name the detector, never the leaked value. The same kind rejects
-  raw-value-shaped keys (`snippet`, `match`, `value`, `raw`, `plaintext`,
-  `resolution_comment`) at any depth and any schema version, and the existing
-  sensitive-key heuristic still rejects `secret`, `secret_value`,
-  `raw_secret`, and `token`. Errors name the key path, never the value.
-- Conformance payload schema validation no longer echoes a rejected value: an
-  out-of-enum value and a malformed `date-time` string are reported by field
-  name only, so a credential forwarded into a closed field never reaches host
-  logs or findings.
-- Payload validation admits the metadata-only Secret reference fields of
-  `kubernetes_live.*` payloads at schema major `1` (eshu-hq/eshu#12233,
-  eshu-hq/eshu-sdk#108): `secret_refs` on `pod_template`, `tls_secret_names`
-  on `ingress` and `gateway_route`, `secret_type` on `secret_metadata`, and
-  `target_secret_name` plus `remote_refs[].secret_key` on `external_secret`.
-  Each is scoped to its exact fact kind, root key path, and value shape
-  (string, string array, or null); these names stay out of
-  `redactionSafePayloadKeys`, so `ValidateShareSafeKeys` and
-  `IsSensitiveKeyName` still reject them. Other kinds, other schema majors,
-  other paths, wrong value types, and other sensitive-looking keys inside
-  `remote_refs[]` still fail closed.
-- Payload validation admits the redaction-safe `http_tokens` and
-  `imds_http_tokens` AWS IMDSv2 configuration enum keys as exact plain Go
-  string `"required"` or `"optional"` (or untyped nil) on Terraform state
-  `aws_launch_template` (`metadata_options.http_tokens`) and AWS
-  `aws_ec2_launch_template` (`attributes.imds_http_tokens`) payloads
-  (eshu-hq/eshu#12317): these fields record only the IMDSv2 token-requirement
-  mode and never carry a credential. Any other string or Go type under either
-  key is still rejected.
-- Payload validation admits the redaction-safe `bearer_token_authentication_enabled`
-  flag as a plain Go bool (or untyped nil) on `aws_cloudwatch_log_group`
-  payloads (eshu-hq/eshu-sdk#71): the flag records only whether bearer-token
-  authentication is enabled and never carries a credential. Any other Go type
-  under that key is still rejected.
+  `security_alert.secret_scanning_alert` schema `1.x.y` as string or null only;
+  raw-value-shaped keys fail closed at any depth without echoing values.
+- Conformance payload schema validation reports out-of-enum and malformed
+  `date-time` failures by field name only, never echoing rejected values.
+- Payload validation admits metadata-only Secret reference fields on
+  `kubernetes_live.*` schema major `1` (`secret_refs`, `tls_secret_names`,
+  `secret_type`, `target_secret_name`, `remote_refs[].secret_key`;
+  eshu-hq/eshu#12233, eshu-hq/eshu-sdk#108) scoped to exact kind/path/shape.
+- Payload validation admits AWS IMDSv2 enum keys `http_tokens` and
+  `imds_http_tokens` (`"required"`, `"optional"`, or `nil`) on Terraform
+  `aws_launch_template` and AWS `aws_ec2_launch_template` (eshu-hq/eshu#12317).
+- Payload validation admits `bearer_token_authentication_enabled` (`bool` or
+  `nil`) on `aws_cloudwatch_log_group` payloads (eshu-hq/eshu-sdk#71).
 
 ## [0.2.0-rc.4] - Prepared (unpublished)
 

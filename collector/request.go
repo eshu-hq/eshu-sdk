@@ -17,6 +17,12 @@ type Request struct {
 	// continuation call. It is absent on the first call and on every call
 	// to a collector that never paginates.
 	Continuation *PageContinuation `json:"continuation,omitempty"`
+	// TraceContext carries optional W3C Trace Context headers propagated from
+	// the host span into a short-lived stdio collector on collector-sdk/v1alpha3
+	// and collector-sdk/v1alpha4. It is rejected on legacy v1alpha1/v1alpha2
+	// requests whose strict decoders do not recognize the field; hosts pass
+	// TRACEPARENT/TRACESTATE via process environment for universal compatibility.
+	TraceContext *TraceContext `json:"trace_context,omitempty"`
 }
 
 // Validate checks request structure and protocol agreement. A continuation
@@ -40,6 +46,14 @@ func (r Request) Validate() error {
 		}
 		if strings.TrimSpace(r.Continuation.Cursor) == "" {
 			return newValidationError("continuation.cursor", ErrInvalidRequest, "request continuation cursor is required")
+		}
+	}
+	if r.TraceContext != nil {
+		if r.ProtocolVersion != ProtocolVersionV1Alpha3 && r.ProtocolVersion != ProtocolVersionV1Alpha4 {
+			return newValidationError("trace_context", ErrInvalidRequest, "request trace_context requires collector-sdk/v1alpha3 or collector-sdk/v1alpha4")
+		}
+		if err := r.TraceContext.Validate(); err != nil {
+			return err
 		}
 	}
 	return validateClaim(r.Claim)

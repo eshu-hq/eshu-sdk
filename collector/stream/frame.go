@@ -100,6 +100,9 @@ type Terminal struct {
 	// Metadata carries optional bounded, share-safe terminal metadata (for example
 	// resolved delta paths, preparse decision, fallback reason, or summary metrics).
 	Metadata map[string]any `json:"metadata,omitempty"`
+	// Telemetry carries optional bounded metric deltas captured in-process
+	// during the collector invocation for host-side cumulative replay.
+	Telemetry *collector.Telemetry `json:"telemetry,omitempty"`
 }
 
 // Validate checks frame structural invariants: positive sequence, known frame
@@ -173,6 +176,9 @@ func (t Terminal) Validate() error {
 		}
 	}
 	if err := validateMetadata(t.Metadata); err != nil {
+		return fmt.Errorf("%w: %w", ErrInvalidTerminal, err)
+	}
+	if err := t.Telemetry.Validate(); err != nil {
 		return fmt.Errorf("%w: %w", ErrInvalidTerminal, err)
 	}
 	return nil

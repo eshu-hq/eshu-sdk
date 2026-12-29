@@ -183,6 +183,20 @@
         "version"
       ],
       "type": "object"
+    },
+    "trace_context": {
+      "additionalProperties": false,
+      "properties": {
+        "traceparent": {
+          "type": "string"
+        },
+        "tracestate": {
+          "maxLength": 512,
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object"
     }
   },
   "$id": "https://eshu.dev/schemas/collector-sdk/v1alpha3/request.schema.json",
@@ -206,6 +220,9 @@
     },
     "protocol_version": {
       "const": "collector-sdk/v1alpha3"
+    },
+    "trace_context": {
+      "$ref": "#/$defs/trace_context"
     }
   },
   "required": [

@@ -124,7 +124,10 @@ ok "tag $tag does not exist locally or on $TAG_REMOTE"
 gomod="$(git show "${sha}:${module}/go.mod" 2>/dev/null)" || fail "${module}/go.mod does not exist at $sha"
 declared="$(printf '%s\n' "$gomod" | awk '$1 == "module" { print $2; exit }')"
 need release_check_major "$version" "$declared" "github.com/eshu-hq/eshu-sdk/${module}"
-ok "${module}/go.mod declares $declared, which fits $version"
+if printf '%s\n' "$gomod" | awk '$1 == "replace" { found = 1 } END { exit !found }'; then
+  fail "${module}/go.mod at $sha contains a replace directive; remove all replace directives before tagging"
+fi
+ok "${module}/go.mod declares $declared, which fits $version, with no replace directives"
 
 # 9. The optional file-hash pair is valid and true at the commit, so a wrong
 #    value stops the run here, before a tag exists that prove could never match.
