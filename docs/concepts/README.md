@@ -1,12 +1,13 @@
 # Concepts
 
-This repo is a set of agreements, not a program. Eight Go modules pin
-down the shapes and pure-Go contracts that collectors, `eshu-parser`,
+This repo is a set of agreements, not a program. Nine Go modules (eight leaf
+contract modules plus the shared `otel` telemetry bootstrap module) pin
+down the shapes, telemetry setup, and pure-Go contracts that collectors, `eshu-parser`,
 `eshu-workflow`, the Eshu core reducer, standalone API servers, and thin API
 clients swap with each other. Each side imports the contracts it needs and
 nobody has to import Eshu core to get them.
 
-## The eight contracts
+## The nine modules (eight leaf contracts + `otel` bootstrap)
 
 **`apicontract` freezes the HTTP API envelope media type (`EnvelopeMIMEType`).**
 It is deprecated for new callers in favor of `wirecontract/httpwire.EnvelopeMIME`

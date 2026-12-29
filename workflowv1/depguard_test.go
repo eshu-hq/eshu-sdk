@@ -62,6 +62,7 @@ func checkDeps(t *testing.T, deps []string) {
 		{"github.com/eshu-hq/eshu-sdk/apicontract", "sibling eshu-sdk module"},
 		{"github.com/eshu-hq/eshu-sdk/collector", "sibling eshu-sdk module"},
 		{"github.com/eshu-hq/eshu-sdk/factschema", "sibling eshu-sdk module"},
+		{"github.com/eshu-hq/eshu-sdk/otel", "sibling eshu-sdk module"},
 		{"github.com/eshu-hq/eshu-sdk/parsercontract", "sibling eshu-sdk module"},
 		{"github.com/eshu-hq/eshu-sdk/runtimecontract", "sibling eshu-sdk module"},
 		{"github.com/eshu-hq/eshu-sdk/terraformschema", "sibling eshu-sdk module"},

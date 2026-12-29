@@ -16,8 +16,8 @@ contributor guide. This page summarizes the day-to-day commands and module rules
 make pre-push
 ```
 
-That builds, tests, vets, and lints all eight modules (`apicontract/`,
-`collector/`, `factschema/`, `parsercontract/`, `runtimecontract/`,
+That builds, tests, vets, and lints all nine modules (`apicontract/`,
+`collector/`, `factschema/`, `otel/`, `parsercontract/`, `runtimecontract/`,
 `terraformschema/`, `wirecontract/`, and `workflowv1/`), and checks tidy state, generation drift, and the 500-line
 file cap — with `GOWORK=off` so each module proves it stands alone. For a
 single module, run its `GOWORK=off go test ./... -count=1` and `go vet ./...`.

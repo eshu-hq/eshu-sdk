@@ -1,8 +1,8 @@
 # Getting started with eshu-sdk
 
-There's no root Go module here. Each of the **eight** modules builds, tests,
+There's no root Go module here. Each of the **nine** modules builds, tests,
 and versions on its own, with its own `go.mod`, changelog, and tags shaped like
-`<module>/vX.Y.Z`. All eight modules require Go `1.26.12` or newer (check the
+`<module>/vX.Y.Z`. All nine modules require Go `1.26.12` or newer (check the
 `go` line in each `go.mod`).
 
 All new collectors, API clients, and standalone services should import
@@ -12,22 +12,22 @@ All new collectors, API clients, and standalone services should import
 ## 1. Pick exact GA versions
 
 Start with the [compatibility policy](../compatibility.md). It lists the
-published GA tags, prepared candidates, and acceptance states for all eight
+published GA tags, prepared candidates, and acceptance states for all nine
 modules. Pin exact versions in `go.mod` and never use `@latest` as release
 evidence.
 
 ## 2. Add the modules you need
 
 ```sh
-go get github.com/eshu-hq/eshu-sdk/collector@v0.4.1
-go get github.com/eshu-hq/eshu-sdk/factschema@v0.2.0
+go get github.com/eshu-hq/eshu-sdk/collector@v0.5.0
+go get github.com/eshu-hq/eshu-sdk/factschema@v0.3.0
 go get github.com/eshu-hq/eshu-sdk/parsercontract@v0.1.0
-go get github.com/eshu-hq/eshu-sdk/runtimecontract@v0.3.1
+go get github.com/eshu-hq/eshu-sdk/runtimecontract@v0.5.0
 go get github.com/eshu-hq/eshu-sdk/terraformschema@v0.1.0
 go get github.com/eshu-hq/eshu-sdk/wirecontract@v0.3.0
 ```
 
-You rarely need all eight:
+You rarely need all nine:
 
 - **Out-of-tree collectors:** `collector` + `factschema`.
 - **Parsers and core reducer/relationships/storage:** `parsercontract`.

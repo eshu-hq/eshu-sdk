@@ -1,12 +1,13 @@
 # Contributing to eshu-sdk
 
-Thank you for contributing to `eshu-sdk`. This repository publishes eight
+Thank you for contributing to `eshu-sdk`. This repository publishes nine
 independently versioned Go modules that define Eshu's shared collector,
-fact-schema, parser/core, Terraform provider schema, API wire, workflow protocol, and shared runtime/query contracts without importing Eshu core internals:
+fact-schema, telemetry bootstrap, parser/core, Terraform provider schema, API wire, workflow protocol, and shared runtime/query contracts without importing Eshu core internals:
 
 - `apicontract/` (`github.com/eshu-hq/eshu-sdk/apicontract`)
 - `collector/` (`github.com/eshu-hq/eshu-sdk/collector`)
 - `factschema/` (`github.com/eshu-hq/eshu-sdk/factschema`)
+- `otel/` (`github.com/eshu-hq/eshu-sdk/otel`)
 - `parsercontract/` (`github.com/eshu-hq/eshu-sdk/parsercontract`)
 - `runtimecontract/` (`github.com/eshu-hq/eshu-sdk/runtimecontract`)
 - `terraformschema/` (`github.com/eshu-hq/eshu-sdk/terraformschema`)
@@ -26,9 +27,12 @@ For a compact quick-reference version of these rules, see
 
 ## Repository layout and module rules
 
-- Keep `apicontract/`, `collector/`, `factschema/`, `parsercontract/`, `runtimecontract/`, `terraformschema/`, `wirecontract/`, and `workflowv1/` as eight
+- Keep `apicontract/`, `collector/`, `factschema/`, `otel/`, `parsercontract/`, `runtimecontract/`, `terraformschema/`, `wirecontract/`, and `workflowv1/` as nine
   independent Go modules. Do not add a root `go.mod`, a `go.work` workspace,
-  `replace` directives, or imports of `github.com/eshu-hq/eshu/go/internal/...`.
+  or imports of `github.com/eshu-hq/eshu/go/internal/...`. Published release
+  tags must contain no `replace` directives (when `otel` requires new sibling
+  types in `collector` or `runtimecontract`, tag those leaf modules first and
+  pin them in `otel/go.mod` before tagging `otel`).
 - Always run Go commands with `GOWORK=off` inside each module directory so each
   module proves it builds and passes tests on its own.
 - Every new Go source file must include the repository SPDX header:
@@ -48,6 +52,7 @@ Run focused tests for a single module:
 (cd apicontract    && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
 (cd collector      && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
 (cd factschema     && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
+(cd otel           && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
 (cd parsercontract && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
 (cd runtimecontract && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
 (cd terraformschema && GOWORK=off CGO_ENABLED=0 go test -count=1 ./... && GOWORK=off go vet ./...)
@@ -55,10 +60,10 @@ Run focused tests for a single module:
 (cd workflowv1     && GOWORK=off CGO_ENABLED=0 go test -count=1 ./... && GOWORK=off go vet ./...)
 ```
 
-Run runnable GoDoc examples across all eight modules:
+Run runnable GoDoc examples across all nine modules:
 
 ```sh
-for mod in apicontract collector factschema parsercontract runtimecontract terraformschema wirecontract workflowv1; do
+for mod in apicontract collector factschema otel parsercontract runtimecontract terraformschema wirecontract workflowv1; do
   (cd "$mod" && GOWORK=off go test -v -run '^Example' ./...)
 done
 ```
@@ -86,7 +91,7 @@ make pre-push
 ```
 
 `make pre-push` runs `build`, `test`, `vet`, `lint`, `tidy-check`,
-`generate-check`, `file-cap`, and `git diff --check` across all eight modules
+`generate-check`, `file-cap`, and `git diff --check` across all nine modules
 with `GOWORK=off`.
 
 For full local parity with CI (including race detection, coverage floors,

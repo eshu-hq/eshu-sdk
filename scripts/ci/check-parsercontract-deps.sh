@@ -63,7 +63,7 @@ while IFS= read -r path; do
       printf 'FAIL: %s (core queue package)\n' "$path" >&2; failures=$((failures + 1)); continue ;;
     github.com/eshu-hq/eshu/*)
       printf 'FAIL: %s (Eshu core module)\n' "$path" >&2; failures=$((failures + 1)); continue ;;
-    github.com/eshu-hq/eshu-sdk/apicontract*|github.com/eshu-hq/eshu-sdk/collector*|github.com/eshu-hq/eshu-sdk/factschema*|github.com/eshu-hq/eshu-sdk/runtimecontract*|github.com/eshu-hq/eshu-sdk/terraformschema*|github.com/eshu-hq/eshu-sdk/wirecontract*|github.com/eshu-hq/eshu-sdk/workflowv1*)
+    github.com/eshu-hq/eshu-sdk/apicontract*|github.com/eshu-hq/eshu-sdk/collector*|github.com/eshu-hq/eshu-sdk/factschema*|github.com/eshu-hq/eshu-sdk/otel*|github.com/eshu-hq/eshu-sdk/runtimecontract*|github.com/eshu-hq/eshu-sdk/terraformschema*|github.com/eshu-hq/eshu-sdk/wirecontract*|github.com/eshu-hq/eshu-sdk/workflowv1*)
       printf 'FAIL: %s (sibling eshu-sdk module)\n' "$path" >&2; failures=$((failures + 1)); continue ;;
     *tree-sitter*)
       printf 'FAIL: %s (tree-sitter parser)\n' "$path" >&2; failures=$((failures + 1)); continue ;;
