@@ -208,16 +208,27 @@ func TestUnresolvedTerminalFailureValidate(t *testing.T) {
 	if err := base.Validate(); err != nil {
 		t.Fatal(err)
 	}
+	withPrior := base
+	withPrior.PriorCompletedAt = base.ObservedAt.Add(-time.Minute)
+	if err := withPrior.Validate(); err != nil {
+		t.Fatalf("prior_completed_at strictly before observed_at failed: %v", err)
+	}
 	for name, mutate := range map[string]func(*UnresolvedTerminalFailure){
-		"collector_kind": func(f *UnresolvedTerminalFailure) { f.CollectorKind = "" },
-		"instance_id":    func(f *UnresolvedTerminalFailure) { f.InstanceID = "" },
-		"scope_id":       func(f *UnresolvedTerminalFailure) { f.ScopeID = " " },
-		"work_item_id":   func(f *UnresolvedTerminalFailure) { f.WorkItemID = "" },
-		"observed_at":    func(f *UnresolvedTerminalFailure) { f.ObservedAt = time.Time{} },
+		"collector_kind":          func(f *UnresolvedTerminalFailure) { f.CollectorKind = "" },
+		"instance_id":             func(f *UnresolvedTerminalFailure) { f.InstanceID = "" },
+		"scope_id":                func(f *UnresolvedTerminalFailure) { f.ScopeID = " " },
+		"work_item_id":            func(f *UnresolvedTerminalFailure) { f.WorkItemID = "" },
+		"observed_at":             func(f *UnresolvedTerminalFailure) { f.ObservedAt = time.Time{} },
+		"prior_completed_at":      func(f *UnresolvedTerminalFailure) { f.PriorCompletedAt = f.ObservedAt },
+		"prior_completed_at_late": func(f *UnresolvedTerminalFailure) { f.PriorCompletedAt = f.ObservedAt.Add(time.Second) },
 	} {
 		failure := base
 		mutate(&failure)
-		wantErrContaining(t, failure.Validate(), name)
+		want := name
+		if want == "prior_completed_at_late" {
+			want = "prior_completed_at"
+		}
+		wantErrContaining(t, failure.Validate(), want)
 	}
 }
 

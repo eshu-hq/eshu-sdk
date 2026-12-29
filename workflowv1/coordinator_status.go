@@ -166,7 +166,10 @@ func (r CollectorBackpressureRow) Validate() error {
 // UnresolvedTerminalFailure is one failed_terminal work item with no later
 // completed work item for the same (collector_kind, collector_instance_id,
 // scope_id). Core filters these against its own terminal-failure
-// acknowledgements, which the workflow service cannot see.
+// acknowledgements, which the workflow service cannot see. PriorCompletedAt
+// carries the latest completed work-item updated_at strictly before ObservedAt
+// for the same target (zero when none exists) so core can lapse an older
+// acknowledgement when the target recovered and later failed again.
 type UnresolvedTerminalFailure struct {
 	CollectorKind    CollectorKind `json:"collector_kind"`
 	InstanceID       string        `json:"instance_id"`
@@ -175,6 +178,7 @@ type UnresolvedTerminalFailure struct {
 	FailureClass     string        `json:"failure_class,omitempty"`
 	FailureOperation string        `json:"failure_operation,omitempty"`
 	ObservedAt       time.Time     `json:"observed_at"`
+	PriorCompletedAt time.Time     `json:"prior_completed_at,omitempty"`
 }
 
 // Validate checks the unresolved terminal failure.
@@ -191,7 +195,13 @@ func (f UnresolvedTerminalFailure) Validate() error {
 	if err := validateIdentifier("work_item_id", f.WorkItemID); err != nil {
 		return err
 	}
-	return validateTime("observed_at", f.ObservedAt)
+	if err := validateTime("observed_at", f.ObservedAt); err != nil {
+		return err
+	}
+	if !f.PriorCompletedAt.IsZero() && !f.PriorCompletedAt.Before(f.ObservedAt) {
+		return fmt.Errorf("prior_completed_at must be strictly before observed_at")
+	}
+	return nil
 }
 
 // RegistryCollectorWorkCounts aggregates registry collector work

@@ -56,8 +56,9 @@ with a JSON body (`RouteFor` resolves an `Operation` to its `Route`):
   response structs with `.Validate()` methods enforcing non-blank identifiers,
   non-zero timestamps, all-or-none tenant tuples, positive fencing tokens and
   leases, HTTP status bounds, and byte caps. The coordinator status
-  snapshot (`CoordinatorStatusSnapshotRequest`, `CoordinatorStatusSnapshot`,
-  `NamedCount`, `CollectorBackpressureRow`, `UnresolvedTerminalFailure`,
+  snapshot (`CoordinatorStatusSnapshotRequest`, `TerminalFailureCutoff`,
+  `CoordinatorStatusSnapshot`, `CoordinatorRecentFailures`, `NamedCount`,
+  `CollectorBackpressureRow`, `UnresolvedTerminalFailure`,
   `RegistryCollectorWorkCounts`, `RegistryMetadataEcosystemCounts`) carries
   every workflow-DB-owned status aggregate in one read so core never reads
   the workflow database directly.
