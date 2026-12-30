@@ -26,6 +26,12 @@ version — pinning this module pins the fixture pack too.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-30
+
+### Added
+
+- New `factschema/docfacts` package hoisting the documentation-fact helpers the document-import and media-import collectors each carried internally: `DocumentFactKind` (`1.0.0`) / `SectionFactKind` (`1.1.0`), a typed `SourceConfidence` with `ValidSourceConfidence`, `DocumentPayload` / `SectionPayload` with `OwnerRef` and `ACLSummary` aliased to `documentation/v1`, `DocumentStableID` / `SectionStableID` / `StableID` over `factschema/identity`, `EncodeDocument` / `EncodeSection` in JSON-round-trip shape, and a collector-neutral `Ref` / `Envelope`. `SDKFactFromEnvelope` stays local to each collector so this module never imports `eshu-sdk/collector`; `factschema/go.mod` unchanged; golden tests pin stable IDs and encoded payloads to both collectors' current outputs. Refs eshu-hq/eshu-sdk#190.
+
 ## [0.3.0] - 2026-12-28
 
 Additive minor release on schema major 1: `kubernetes_live.gitops_application`

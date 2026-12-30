@@ -5,8 +5,10 @@ package scopecursor
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"strings"
 	"testing"
 	"time"
@@ -343,5 +345,131 @@ func TestEncodeAndPagedMarshalRules(t *testing.T) {
 	LogDecision(&logBuf, DecisionHeld, "")
 	if strings.Contains(logBuf.String(), `"reason"`) {
 		t.Fatalf("expected empty reason omitted, got: %s", logBuf.String())
+	}
+}
+
+func captureScopeCursorLog(t *testing.T, decision Decision, reason string) map[string]any {
+	t.Helper()
+	var buf bytes.Buffer
+	logger := slog.New(slog.NewJSONHandler(&buf, nil))
+	LogDecisionContext(context.Background(), logger, decision, reason)
+	var record map[string]any
+	if err := json.Unmarshal(buf.Bytes(), &record); err != nil {
+		t.Fatalf("decode slog record %q: %v", buf.String(), err)
+	}
+	return record
+}
+
+func TestLogDecisionContext(t *testing.T) {
+	t.Parallel()
+
+	decisions := []Decision{
+		DecisionMiss, DecisionUnchanged, DecisionAdvanced,
+		DecisionHeld, DecisionIgnoredInvalid, DecisionBackstopForced,
+	}
+	for _, decision := range decisions {
+		t.Run("decision "+string(decision), func(t *testing.T) {
+			t.Parallel()
+			record := captureScopeCursorLog(t, decision, "")
+			if record["msg"] != "scope_cursor" || record["event"] != "scope_cursor" {
+				t.Fatalf("record = %v, want scope_cursor msg and event", record)
+			}
+			if record["level"] != "INFO" {
+				t.Fatalf("level = %v, want INFO", record["level"])
+			}
+			if record["cursor_decision"] != string(decision) {
+				t.Fatalf("cursor_decision = %v, want %q", record["cursor_decision"], decision)
+			}
+			if _, present := record["reason"]; present {
+				t.Fatalf("empty reason must omit the reason key, got %v", record)
+			}
+			for key := range record {
+				switch key {
+				case "time", "level", "msg", "event", "cursor_decision":
+				default:
+					t.Fatalf("unexpected log key %q in %v", key, record)
+				}
+			}
+		})
+	}
+
+	reasons := []string{
+		InvalidReasonNotObject, InvalidReasonDecodeFailed,
+		InvalidReasonBoundsExceeded, InvalidReasonInvalidTime,
+		InvalidReasonInvalidMetadata,
+	}
+	for _, reason := range reasons {
+		t.Run("reason "+reason, func(t *testing.T) {
+			t.Parallel()
+			record := captureScopeCursorLog(t, DecisionIgnoredInvalid, reason)
+			if record["reason"] != reason {
+				t.Fatalf("reason = %v, want %q", record["reason"], reason)
+			}
+		})
+	}
+
+	t.Run("unknown values normalize to other without echoing input", func(t *testing.T) {
+		t.Parallel()
+		var buf bytes.Buffer
+		logger := slog.New(slog.NewJSONHandler(&buf, nil))
+		LogDecisionContext(context.Background(), logger,
+			Decision("SECRET-cursor-value"), "SECRET-etag-value")
+		if strings.Contains(buf.String(), "SECRET") {
+			t.Fatalf("log line echoes caller input: %s", buf.String())
+		}
+		var record map[string]any
+		if err := json.Unmarshal(buf.Bytes(), &record); err != nil {
+			t.Fatalf("decode slog record: %v", err)
+		}
+		if record["cursor_decision"] != "other" || record["reason"] != "other" {
+			t.Fatalf("record = %v, want cursor_decision and reason other", record)
+		}
+		for _, forbidden := range []string{"cursor_value", "etag", "serial", "metadata"} {
+			if _, present := record[forbidden]; present {
+				t.Fatalf("log record carries forbidden key %q: %v", forbidden, record)
+			}
+		}
+	})
+
+	t.Run("nil context does not panic", func(t *testing.T) {
+		t.Parallel()
+		var buf bytes.Buffer
+		logger := slog.New(slog.NewJSONHandler(&buf, nil))
+		var nilCtx context.Context
+		LogDecisionContext(nilCtx, logger, DecisionMiss, "")
+		if !strings.Contains(buf.String(), `"cursor_decision":"miss"`) {
+			t.Fatalf("nil-ctx log line = %q, want a miss record", buf.String())
+		}
+	})
+}
+
+// TestLogDecisionContextNilLoggerStaysSilent is not parallel because it
+// replaces slog.Default to prove the nil-logger path never falls back to it.
+func TestLogDecisionContextNilLoggerStaysSilent(t *testing.T) {
+	var buf bytes.Buffer
+	previous := slog.Default()
+	slog.SetDefault(slog.New(slog.NewJSONHandler(&buf, nil)))
+	defer slog.SetDefault(previous)
+
+	LogDecisionContext(context.Background(), nil, DecisionAdvanced, InvalidReasonNotObject)
+	if buf.Len() != 0 {
+		t.Fatalf("nil logger wrote through slog.Default: %q", buf.String())
+	}
+}
+
+func TestLogDecisionOutputByteIdentical(t *testing.T) {
+	t.Parallel()
+
+	var buf bytes.Buffer
+	LogDecision(&buf, DecisionIgnoredInvalid, InvalidReasonBoundsExceeded)
+	want := `{"event":"scope_cursor","cursor_decision":"ignored_invalid","reason":"bounds_exceeded"}` + "\n"
+	if buf.String() != want {
+		t.Fatalf("LogDecision = %q, want byte-identical %q", buf.String(), want)
+	}
+	buf.Reset()
+	LogDecision(&buf, DecisionHeld, "")
+	want = `{"event":"scope_cursor","cursor_decision":"held"}` + "\n"
+	if buf.String() != want {
+		t.Fatalf("LogDecision = %q, want byte-identical %q", buf.String(), want)
 	}
 }

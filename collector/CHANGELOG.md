@@ -23,6 +23,18 @@ this module version lines up with core Eshu releases and the wire protocol.
 Tags for the new module use the Go subdirectory-module format after separate release approval:
 `collector/vX.Y.Z`.
 
+## [0.6.0] - 2026-12-30
+
+### Added
+
+- New `collector/componentgrant` package hoisting the read-only producer-grant evaluation and manifest validation the document-import and media-import collectors each carried internally: `ProducerGrant`, `ReadGrants`, `NormalizeGrantVersion`, caller-supplied `GovernedKind` sets (`DocumentationGovernedKinds()`), `EvaluateEmission` / `EvaluateEmissionReason` with closed deny reasons, and `Manifest.ValidateWithGrants` / `ValidateWithGrantsAt` matching both collectors' `manifest.yaml` tags. Dependency-free semver checks; never imports `factschema`, `otel`, `golang.org/x/mod`, or Eshu core; `collector/go.mod` unchanged. Refs eshu-hq/eshu-sdk#190.
+- `scopecursor.LogDecisionContext`: Info-level `log/slog` cursor diagnostic with only the closed `event`, `cursor_decision`, and non-empty `reason` attributes; a nil logger is a silent no-op and a nil context becomes `context.Background()`. Refs eshu-hq/eshu-sdk#190.
+- `stdio.DecodeReason`: closed caller-safe classification of `DecodeRequest` failures that follows `%w`/`errors.Join` wrapping without echoing decoded input; the trailing-value error wraps an unexported sentinel with its message unchanged. Refs eshu-hq/eshu-sdk#190.
+
+### Deprecated
+
+- `scopecursor.LogDecision` in favor of `LogDecisionContext`; its stderr JSON output stays byte-identical. Refs eshu-hq/eshu-sdk#190.
+
 ## [0.5.0] - 2026-12-29
 
 ### Added
