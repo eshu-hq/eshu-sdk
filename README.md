@@ -2,11 +2,11 @@
 
 > **New to Eshu?** Start at [eshu-hq/eshu](https://github.com/eshu-hq/eshu) ([Start Here](https://github.com/eshu-hq/eshu/blob/main/docs/public/start-here.md) · [Glossary](https://github.com/eshu-hq/eshu/blob/main/docs/public/glossary.md) · [Repository Map](https://github.com/eshu-hq/eshu/blob/main/REPOSITORIES.md)).
 
-Status: nine independent Go modules — eight have published GA tags
-(`collector/v0.5.0`, `factschema/v0.3.0`, `parsercontract/v0.1.0`,
-`runtimecontract/v0.5.0`, `terraformschema/v0.1.0`, `wirecontract/v0.3.0`,
-`workflowv1/v0.1.0`, and deprecated `apicontract/v0.1.1`) and `otel` is
-source-prepared for `v0.1.0`. See the
+Status: nine independent Go modules — all nine have published GA tags
+(`collector/v0.5.0`, `factschema/v0.3.0`, `otel/v0.1.0`,
+`parsercontract/v0.1.0`, `runtimecontract/v0.5.0`, `terraformschema/v0.1.0`,
+`wirecontract/v0.3.0`, `workflowv1/v0.1.0`, and deprecated
+`apicontract/v0.1.1`). See the
 [compatibility policy](docs/compatibility.md) for exact versions, consumer
 qualification rules, and release-candidate history.
 
@@ -61,7 +61,7 @@ evidence.
 | `github.com/eshu-hq/eshu-sdk/apicontract` **(deprecated)** | `apicontract/v0.1.1` | Deprecated: frozen API envelope MIME type constant (`EnvelopeMIMEType`); use `wirecontract/httpwire.EnvelopeMIME` for new code |
 | `github.com/eshu-hq/eshu-sdk/collector` | `collector/v0.5.0` | Out-of-tree collector request/result protocol (`TraceContext`, `Telemetry` deltas), paging, streaming, scope cursors, validation, redaction, conformance |
 | `github.com/eshu-hq/eshu-sdk/factschema` | `factschema/v0.3.0` | Canonical typed fact payload structs, JSON Schemas, fixtures, and `StableID` helpers |
-| `github.com/eshu-hq/eshu-sdk/otel` | prepared (`v0.1.0`) | Canonical OpenTelemetry/Prometheus/logging bootstrap (`BootstrapService`, `BootstrapCollector`), W3C trace propagation, `otelhttp` helpers, and `ManualReader` to `collector.Result.Telemetry` relay |
+| `github.com/eshu-hq/eshu-sdk/otel` | `otel/v0.1.0` | Canonical OpenTelemetry/Prometheus/logging bootstrap (`BootstrapService`, `BootstrapCollector`), W3C trace propagation, `otelhttp` helpers, and `ManualReader` to `collector.Result.Telemetry` relay |
 | `github.com/eshu-hq/eshu-sdk/parsercontract` | `parsercontract/v0.1.0` | Pure-Go parser/core analysis engines, fingerprint codec/math, TOML bounds guard, manifest helpers, path/line-ending rules, Packer detection predicates, and Terraform resource classifier |
 | `github.com/eshu-hq/eshu-sdk/runtimecontract` | `runtimecontract/v0.5.0` | Zero-parser shared runtime, auth/session, truth, scope, query, telemetry, and exact dead-code contracts |
 | `github.com/eshu-hq/eshu-sdk/terraformschema` | `terraformschema/v0.1.0` | Embedded multi-major Terraform provider schema bundles, strict loader, exact/union resolver, sensitive and write-only attributes, identity keys (stdlib only) |
@@ -71,10 +71,12 @@ evidence.
 ```sh
 go get github.com/eshu-hq/eshu-sdk/collector@v0.5.0
 go get github.com/eshu-hq/eshu-sdk/factschema@v0.3.0
+go get github.com/eshu-hq/eshu-sdk/otel@v0.1.0
 go get github.com/eshu-hq/eshu-sdk/parsercontract@v0.1.0
 go get github.com/eshu-hq/eshu-sdk/runtimecontract@v0.5.0
 go get github.com/eshu-hq/eshu-sdk/terraformschema@v0.1.0
 go get github.com/eshu-hq/eshu-sdk/wirecontract@v0.3.0
+go get github.com/eshu-hq/eshu-sdk/workflowv1@v0.1.0
 # Deprecated (existing consumers only; new code should use wirecontract/httpwire.EnvelopeMIME):
 # go get github.com/eshu-hq/eshu-sdk/apicontract@v0.1.1
 ```

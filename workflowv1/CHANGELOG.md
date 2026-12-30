@@ -7,6 +7,8 @@ consumer support are separate states.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-30
+
 - Minor-additive read-plane operation `CoordinatorStatusSnapshot`
   (`OpCoordinatorStatusSnapshot`, `POST /workflow.v1/CoordinatorStatusSnapshot`,
   route table 21 → 22) so `eshu-workflow` serves every workflow-DB-owned

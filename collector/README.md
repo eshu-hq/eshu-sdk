@@ -8,7 +8,7 @@ internal durable fact envelope.
 ## Compatibility
 
 - Go module path: `github.com/eshu-hq/eshu-sdk/collector`
-- Release version: not yet selected for this relocated module
+- Latest published tag: `collector/v0.5.0` (see [CHANGELOG.md](CHANGELOG.md) and [docs/compatibility.md](../docs/compatibility.md))
 - Initial wire protocol: `collector-sdk/v1alpha1`
 - Paged wire protocol: `collector-sdk/v1alpha3` (optional `Result.Page`
   continuation and `Request.Continuation` resume cursor; v1alpha1 and v1alpha2
@@ -105,7 +105,7 @@ See [streaming protocol](stream/README.md).
 `transport/` is a separate, standard-library-only helper package for bounded
 HTTP requests, TLS trust, retry-status decisions, and safe provider failures.
 Its inherited `Version = "v0.1.0"` is an internal contract marker, not the
-version of this unreleased collector module. Core collector call sites have not
+version of this collector module. Core collector call sites have not
 migrated to this package.
 
 ## Validation

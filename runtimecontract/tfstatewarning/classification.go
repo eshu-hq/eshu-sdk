@@ -46,8 +46,7 @@ const (
 	// the satellite Terraform-state collector and this package decides the
 	// severity/actionability for the pair. Two private copies of the same
 	// literals drift silently: a typo on either side falls through to
-	// ok=false and the row loses its operator meaning with nothing failing
-	// (Copilot review).
+	// ok=false and the row loses its operator meaning with nothing failing.
 	WarningKindProviderSchemaNotCovered = "provider_schema_not_covered"
 	// ReasonProviderNotInSchemaBundle means no resource type from this
 	// provider appears in the bundle at all: the provider is missing, and the
@@ -56,8 +55,7 @@ const (
 	// ReasonResourceTypeNotInSchemaBundle means the provider IS in the bundle
 	// but this particular resource type is not -- a bundle older than the
 	// resource type. The operator action is to refresh the bundle, not to add a
-	// provider, which is why it is a separate reason rather than a shared one
-	// (codex review).
+	// provider, which is why it is a separate reason rather than a shared one.
 	ReasonResourceTypeNotInSchemaBundle = "resource_type_not_in_schema_bundle"
 )
 
