@@ -16,8 +16,9 @@ forbids Eshu core, sibling `eshu-sdk` modules, tree-sitter, `hashicorp/hcl`,
 
 - Go module path: `github.com/eshu-hq/eshu-sdk/terraformschema`
 - Tag prefix: `terraformschema/vX.Y.Z`
-- Prepared candidate: `v0.1.0` (see [CHANGELOG.md](CHANGELOG.md); no tag cut
-  yet)
+- Latest published tag: `terraformschema/v0.1.0` (see
+  [CHANGELOG.md](CHANGELOG.md) and
+  [docs/compatibility.md](../docs/compatibility.md))
 
 ## Bundles
 

@@ -79,7 +79,7 @@ directive, or build-time import of Eshu core or a sibling `eshu-sdk` module.
 ## Consequences
 
 - Eshu core, the Terraform-state collector and `eshu-parser` share one
-  versioned schema answer. Wave 1 swaps Eshu core
+  versioned schema answer. Follow-up core adoption swaps Eshu core
   `go/internal/terraformschema` for this module. The per-file
   `LoadProviderSchema` contract and `ProviderSchemaInfo` fields stay, so the
   swap is drop-in.

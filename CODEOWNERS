@@ -1,0 +1,18 @@
+# Default repository ownership
+* @linuxdynasty
+
+# Independent Go SDK modules
+/apicontract/ @linuxdynasty
+/collector/ @linuxdynasty
+/factschema/ @linuxdynasty
+/otel/ @linuxdynasty
+/parsercontract/ @linuxdynasty
+/runtimecontract/ @linuxdynasty
+/terraformschema/ @linuxdynasty
+/wirecontract/ @linuxdynasty
+/workflowv1/ @linuxdynasty
+
+# CI, release automation, tooling, and documentation
+/.github/ @linuxdynasty
+/scripts/ @linuxdynasty
+/docs/ @linuxdynasty

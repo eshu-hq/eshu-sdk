@@ -18,8 +18,9 @@ Ported from Eshu core at the commit recorded in
 
 - Go module path: `github.com/eshu-hq/eshu-sdk/parsercontract`
 - Tag prefix: `parsercontract/vX.Y.Z`
-- Prepared candidate: `v0.1.0-rc.1` / `v0.1.0` (see
-  [CHANGELOG.md](CHANGELOG.md); no tag cut yet)
+- Latest published tag: `parsercontract/v0.1.0` (see
+  [CHANGELOG.md](CHANGELOG.md) and
+  [docs/compatibility.md](../docs/compatibility.md))
 
 There is no root Go module. Each module is tested and versioned
 independently with `GOWORK=off`.
