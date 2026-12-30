@@ -5,6 +5,21 @@ module path. It starts an independent version line; there is no prior
 in-tree tag for this path. Candidate entries describe source changes; tag
 publication and production consumer support are separate states.
 
+## [0.6.0] - 2026-12-30
+
+### Added
+
+- `querycontract/fields`: add `"changed_symbols"` and `"hubs"` to the
+  recognized `collectionKeys` set for `IsCollectionKey` and `Set.Project`,
+  preserving row markers, `rank_walk` `entity_id` retention, mixed-collection
+  projection, and empty-collection retention (eshu-hq/eshu-sdk#193).
+
+### Fixed
+
+- `querycontract/fields`: restore extraction parity with `eshu-api`'s codegraph
+  `detect-changes` and `repo-map` collection keys so consumers no longer need a
+  local projection shim (eshu-hq/eshu-sdk#193).
+
 ## [0.5.0] - 2026-12-29
 
 ### Fixed
