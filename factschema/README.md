@@ -99,6 +99,15 @@ email addresses or URL query credentials. See the `gcp/v1`, `secretsiam/v1`,
   always `ClassificationInputInvalid`, `"input_invalid"`) and `Field` when the
   failure is attributable to a single key (missing/null required key when
   `Err == nil`, or invalid value/type when `Err != nil`).
+- `docfacts` — the emit-side documentation-fact helpers shared by the
+  document-import and media-import collectors: `DocumentPayload` /
+  `SectionPayload` (with `OwnerRef` and `ACLSummary` aliased to
+  `documentation/v1`), `DocumentStableID` / `SectionStableID` over
+  `identity.StableID`, `EncodeDocument` / `EncodeSection` in JSON-round-trip
+  shape, a typed `SourceConfidence`, and a collector-neutral `Ref` /
+  `Envelope`. It never imports the collector module, so each collector keeps
+  a small local `SDKFactFromEnvelope` adapter. See
+  [documentation fact helpers](docfacts/README.md).
 
 ## Required vs. optional fields
 

@@ -95,7 +95,22 @@ See [redaction helpers](redact/README.md).
 `scopecursor/` implements the additive host-owned scope cursor wire contract
 (`ExtractFromConfig`, `ValidateUpdate`, `GuardMatch`, `BackstopDue`,
 `NewMetadata`, `MarshalResult`, `MarshalPagedResult`, `Encode`, `Hold`, and
-`LogDecision`). See [scope cursor helpers](scopecursor/README.md).
+the `log/slog` diagnostic `LogDecisionContext`; the stderr JSON form
+`LogDecision` is deprecated in its favor). See
+[scope cursor helpers](scopecursor/README.md).
+
+`stdio/` holds the helpers every stdio collector command repeats around one
+request in and one result out (`DecodeRequest`, the closed decode-failure
+classification `DecodeReason`, `RequireProtocol`, nested config accessors,
+and bounded terminal-failure labels). See [stdio helpers](stdio/README.md).
+
+`componentgrant/` provides read-only producer-grant evaluation and component
+manifest validation for collectors emitting core-owned fact kinds
+(`ReadGrants`, `EvaluateEmission`/`EvaluateEmissionReason` over a
+caller-supplied governed-kind set, and `Manifest.ValidateWithGrants`), using
+only the standard library plus this module's root package — never
+`factschema`, `otel`, or `golang.org/x/mod`. See
+[producer grants](componentgrant/README.md).
 
 `stream/` implements the additive `collector-sdk/v1alpha4` NDJSON streaming
 wire protocol (`Frame`, `Terminal`, thread-safe `Emitter`, satellite `Run`,

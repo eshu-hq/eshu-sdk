@@ -47,6 +47,21 @@ func ExampleOptionalLimits() {
 	// Output: 250 <nil>
 }
 
+func ExampleDecodeReason() {
+	var req request
+	err := stdio.DecodeRequest(strings.NewReader(`{"protocol_version":"p","surprise":true}`), &req)
+	fmt.Println(stdio.DecodeReason(err))
+
+	err = stdio.DecodeRequest(strings.NewReader(`{"protocol_version":"p"} {}`), &req)
+	fmt.Println(stdio.DecodeReason(err))
+
+	fmt.Printf("%q\n", stdio.DecodeReason(nil))
+	// Output:
+	// unknown field
+	// trailing JSON value
+	// ""
+}
+
 func ExampleTerminalCause() {
 	result := collector.Result{Statuses: []collector.Status{{FailureClass: "terminal_auth\nprovider said no"}}}
 	fmt.Println(stdio.TerminalCause(result))

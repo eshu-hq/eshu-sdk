@@ -9,4 +9,8 @@
 // the key before strict config decoding, treat malformed injected state as a
 // safe miss (never terminal), and emit an optional top-level "cursor" JSON
 // object alongside collector.Result on complete, partial, or unchanged outcomes.
+//
+// LogDecisionContext reports cursor decisions through a caller-supplied
+// log/slog logger with closed-vocabulary attributes; the stderr JSON form,
+// LogDecision, remains available but is deprecated in its favor.
 package scopecursor

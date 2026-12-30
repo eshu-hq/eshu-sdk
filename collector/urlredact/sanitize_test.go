@@ -4,6 +4,7 @@
 package urlredact_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/eshu-hq/eshu-sdk/collector/urlredact"
@@ -60,4 +61,77 @@ func TestSanitizeURL(t *testing.T) {
 			}
 		})
 	}
+}
+
+// OCI registry and signed-URL flows move credentials in query parameters
+// under a handful of conventional names. SanitizeURL must drop every one of
+// them, one by one, while leaving unrelated parameters intact.
+func TestSanitizeURLDropsOCISensitiveQueryKeys(t *testing.T) {
+	t.Parallel()
+
+	keys := []string{
+		"access_token", "api_key", "apikey", "auth", "authorization", "jwt",
+		"key", "password", "passwd", "secret", "sig", "signature", "token",
+		"x-amz-credential", "x-amz-security-token", "x-amz-signature",
+	}
+	if len(keys) != 16 {
+		t.Fatalf("OCI sensitive key list has %d entries, want 16", len(keys))
+	}
+	for _, key := range keys {
+		t.Run(key, func(t *testing.T) {
+			t.Parallel()
+			in := "https://registry.example.com/v2/repo/manifests/latest?digest=sha256:abc&" + key + "=SECRET-VALUE"
+			want := "https://registry.example.com/v2/repo/manifests/latest?digest=sha256%3Aabc"
+			got := urlredact.SanitizeURL(in)
+			if got != want {
+				t.Fatalf("SanitizeURL(%q) = %q, want %q", in, got, want)
+			}
+			if strings.Contains(got, "SECRET-VALUE") || strings.Contains(got, key+"=") {
+				t.Fatalf("SanitizeURL kept credential parameter %q: %q", key, got)
+			}
+		})
+	}
+
+	t.Run("all keys together", func(t *testing.T) {
+		t.Parallel()
+		var in strings.Builder
+		in.WriteString("https://registry.example.com/v2/repo/tags/list?n=10")
+		for _, key := range keys {
+			in.WriteString("&" + key + "=SECRET-VALUE")
+		}
+		got := urlredact.SanitizeURL(in.String())
+		want := "https://registry.example.com/v2/repo/tags/list?n=10"
+		if got != want {
+			t.Fatalf("SanitizeURL(all keys) = %q, want %q", got, want)
+		}
+	})
+
+	t.Run("fragment only stripping", func(t *testing.T) {
+		t.Parallel()
+		for in, want := range map[string]string{
+			"https://registry.example.com/v2/repo#access_token=SECRET": "https://registry.example.com/v2/repo",
+			"https://registry.example.com/v2/repo#section":             "https://registry.example.com/v2/repo",
+			"#token=SECRET": "",
+		} {
+			if got := urlredact.SanitizeURL(in); got != want {
+				t.Fatalf("SanitizeURL(%q) = %q, want %q", in, got, want)
+			}
+		}
+	})
+
+	t.Run("userinfo redaction", func(t *testing.T) {
+		t.Parallel()
+		for in, want := range map[string]string{
+			"https://user:SECRET@registry.example.com/v2/repo":      "https://registry.example.com/v2/repo",
+			"https://SECRET@registry.example.com/v2/repo?token=abc": "https://registry.example.com/v2/repo",
+		} {
+			got := urlredact.SanitizeURL(in)
+			if got != want {
+				t.Fatalf("SanitizeURL(%q) = %q, want %q", in, got, want)
+			}
+			if strings.Contains(got, "SECRET") {
+				t.Fatalf("SanitizeURL kept userinfo credential: %q", got)
+			}
+		}
+	})
 }

@@ -6,6 +6,8 @@ package stdio
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
+	"io"
 	"strings"
 	"testing"
 
@@ -58,6 +60,178 @@ func TestDecodeRequestKeepsWrappedCause(t *testing.T) {
 	var typeErr *json.UnmarshalTypeError
 	if !errors.As(err, &typeErr) {
 		t.Fatalf("DecodeRequest() error = %v, want the json type error reachable through %%w", err)
+	}
+}
+
+func TestDecodeReasonThroughDecodeRequest(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name       string
+		input      string
+		wantReason string
+	}{
+		{name: "success maps nil to empty", input: `{"protocol_version":"p"}`, wantReason: ""},
+		{name: "empty input is EOF", input: ``, wantReason: "malformed JSON"},
+		{name: "syntax error", input: `{"protocol_version":`, wantReason: "malformed JSON"},
+		{name: "type error", input: `{"protocol_version":1}`, wantReason: "field has the wrong type"},
+		{name: "unknown field", input: `{"protocol_version":"p","mystery":1}`, wantReason: "unknown field"},
+		{name: "trailing value", input: `{"protocol_version":"p"} {}`, wantReason: "trailing JSON value"},
+		{name: "trailing garbage", input: `{"protocol_version":"p"} {`, wantReason: "malformed JSON"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			var got request
+			err := DecodeRequest(strings.NewReader(tt.input), &got)
+			if reason := DecodeReason(err); reason != tt.wantReason {
+				t.Fatalf("DecodeReason(%v) = %q, want %q", err, reason, tt.wantReason)
+			}
+		})
+	}
+}
+
+func TestDecodeReasonTrailingValueErrorContract(t *testing.T) {
+	t.Parallel()
+
+	var got request
+	err := DecodeRequest(strings.NewReader(`{"protocol_version":"p"} {}`), &got)
+	if err == nil || err.Error() != "decode SDK request: trailing JSON value" {
+		t.Fatalf("DecodeRequest trailing error = %v, want verbatim legacy message", err)
+	}
+	if !errors.Is(err, errTrailingJSONValue) {
+		t.Fatalf("trailing error %v does not match the sentinel via errors.Is", err)
+	}
+	wrapped := fmt.Errorf("caller stage: %w", err)
+	if !errors.Is(wrapped, errTrailingJSONValue) {
+		t.Fatalf("caller-wrapped trailing error lost the sentinel: %v", wrapped)
+	}
+	if reason := DecodeReason(wrapped); reason != "trailing JSON value" {
+		t.Fatalf("DecodeReason(caller-wrapped) = %q, want trailing JSON value", reason)
+	}
+}
+
+// The attacker string is planted as an unknown field name, a map key, and a
+// wrong-typed value so encoding/json embeds it in its own error text;
+// DecodeReason must classify without ever echoing it.
+func TestDecodeReasonNeverEchoesAttackerInput(t *testing.T) {
+	t.Parallel()
+
+	const attacker = "SECRET-ATTACKER"
+	approved := map[string]bool{
+		"": true, "malformed JSON": true, "field has the wrong type": true,
+		"unknown field": true, "trailing JSON value": true,
+	}
+
+	type mapBearing struct {
+		M map[string]struct {
+			N int `json:"n"`
+		} `json:"m"`
+	}
+
+	produce := map[string]func() error{
+		"unknown field name": func() error {
+			var got request
+			return DecodeRequest(strings.NewReader(`{"`+attacker+`":"x"}`), &got)
+		},
+		"map key with wrong-typed value": func() error {
+			var got mapBearing
+			return json.Unmarshal([]byte(`{"m":{"`+attacker+`":{"n":"x"}}}`), &got)
+		},
+		"wrong-typed secret value": func() error {
+			var got request
+			return DecodeRequest(strings.NewReader(`{"protocol_version":"`+attacker+`","config":1}`), &got)
+		},
+		"syntax error quoting secret": func() error {
+			var got request
+			return DecodeRequest(strings.NewReader(`{"protocol_version":`+attacker), &got)
+		},
+		"trailing value": func() error {
+			var got request
+			return DecodeRequest(strings.NewReader(`{"protocol_version":"p"} {"k":"`+attacker+`"}`), &got)
+		},
+		"unrelated error carrying secret": func() error {
+			return fmt.Errorf("upstream said %s", attacker)
+		},
+	}
+
+	want := map[string]string{
+		"unknown field name":              "unknown field",
+		"map key with wrong-typed value":  "field has the wrong type",
+		"wrong-typed secret value":        "field has the wrong type",
+		"syntax error quoting secret":     "malformed JSON",
+		"trailing value":                  "trailing JSON value",
+		"unrelated error carrying secret": "malformed JSON",
+	}
+
+	for name, makeErr := range produce {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			raw := makeErr()
+			if raw == nil {
+				t.Fatal("producer returned nil error")
+			}
+			variants := map[string]error{
+				"raw":     raw,
+				"wrapped": fmt.Errorf("collector stage: %w", raw),
+				"joined":  errors.Join(errors.New("context note"), fmt.Errorf("collector stage: %w", raw)),
+			}
+			for variant, err := range variants {
+				reason := DecodeReason(err)
+				if !approved[reason] {
+					t.Fatalf("%s: DecodeReason = %q, want one of the five approved strings", variant, reason)
+				}
+				if strings.Contains(reason, attacker) {
+					t.Fatalf("%s: DecodeReason echoes attacker input: %q", variant, reason)
+				}
+				if reason != want[name] {
+					t.Fatalf("%s: DecodeReason = %q, want %q (err %v)", variant, reason, want[name], err)
+				}
+			}
+		})
+	}
+}
+
+func TestDecodeReasonClassificationOrder(t *testing.T) {
+	t.Parallel()
+
+	if reason := DecodeReason(nil); reason != "" {
+		t.Fatalf("DecodeReason(nil) = %q, want empty", reason)
+	}
+	if reason := DecodeReason(io.EOF); reason != "malformed JSON" {
+		t.Fatalf("DecodeReason(EOF) = %q, want malformed JSON", reason)
+	}
+	if reason := DecodeReason(fmt.Errorf("read: %w", io.ErrUnexpectedEOF)); reason != "malformed JSON" {
+		t.Fatalf("DecodeReason(wrapped ErrUnexpectedEOF) = %q, want malformed JSON", reason)
+	}
+
+	// Syntax outranks unknown field, and type outranks unknown field, when a
+	// joined tree carries several classifications at once.
+	var syntaxTarget map[string]any
+	syntaxErr := json.Unmarshal([]byte(`{`), &syntaxTarget)
+	unknownErr := func() error {
+		var got request
+		return DecodeRequest(strings.NewReader(`{"mystery":1}`), &got)
+	}()
+	typeErr := func() error {
+		var got request
+		return DecodeRequest(strings.NewReader(`{"protocol_version":1}`), &got)
+	}()
+	if syntaxErr == nil || unknownErr == nil || typeErr == nil {
+		t.Fatal("classification fixtures must all error")
+	}
+	if reason := DecodeReason(errors.Join(unknownErr, syntaxErr)); reason != "malformed JSON" {
+		t.Fatalf("syntax+unknown = %q, want malformed JSON", reason)
+	}
+	if reason := DecodeReason(errors.Join(unknownErr, typeErr)); reason != "field has the wrong type" {
+		t.Fatalf("unknown+type = %q, want field has the wrong type", reason)
+	}
+	if reason := DecodeReason(errors.Join(errors.New("note"), unknownErr)); reason != "unknown field" {
+		t.Fatalf("joined unknown = %q, want unknown field", reason)
+	}
+	syntheticUnknown := fmt.Errorf("outer: %w", errors.New("json: unknown field \"planted\""))
+	if reason := DecodeReason(syntheticUnknown); reason != "unknown field" {
+		t.Fatalf("wrapped synthetic unknown = %q, want unknown field", reason)
 	}
 }
 

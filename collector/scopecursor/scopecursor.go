@@ -5,10 +5,12 @@ package scopecursor
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"maps"
 	"strings"
 	"time"
@@ -313,10 +315,36 @@ func Encode(w io.Writer, result sdk.Result, update *Update) error {
 	return nil
 }
 
+// LogDecisionContext emits one bounded Info-level structured diagnostic for a
+// cursor decision through logger. A nil logger is a no-op: it never falls
+// back to slog.Default. A nil ctx becomes context.Background. The record
+// carries only the closed event, cursor_decision, and (when non-empty after
+// normalization) reason attributes; decision and reason values outside the
+// closed vocabularies normalize to "other". It never logs cursor values,
+// ETags, serials, or metadata.
+func LogDecisionContext(ctx context.Context, logger *slog.Logger, decision Decision, reason string) {
+	if logger == nil {
+		return
+	}
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	attrs := []any{
+		slog.String("event", "scope_cursor"),
+		slog.String("cursor_decision", string(normalizeLogDecision(decision))),
+	}
+	if normalized := normalizeLogReason(reason); normalized != "" {
+		attrs = append(attrs, slog.String("reason", normalized))
+	}
+	logger.InfoContext(ctx, "scope_cursor", attrs...)
+}
+
 // LogDecision emits one bounded structured JSON diagnostic line on stderr with
 // a closed cursor_decision label and optional closed reason token. Any
 // decision outside the six closed Decision constants or reason outside the
 // closed invalid-reason token set is normalized to "other".
+//
+// Deprecated: Use LogDecisionContext instead.
 func LogDecision(stderr io.Writer, decision Decision, reason string) {
 	if stderr == nil {
 		return

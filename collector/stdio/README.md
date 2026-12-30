@@ -8,6 +8,7 @@ copied.
 | Symbol | Purpose |
 | --- | --- |
 | `DecodeRequest(r, &req)` | One JSON value, unknown fields rejected, trailing value rejected. |
+| `DecodeReason(err)` | Closed caller-safe classification of a decode failure (`""`, `malformed JSON`, `field has the wrong type`, `unknown field`, or `trailing JSON value`); follows `%w`/`errors.Join` wrapping and never echoes decoded input. |
 | `RequireProtocol(got, allowed...)` | `protocol_version` check. |
 | `OptionalString`, `OptionalBool`, `OptionalNumber`, `OptionalStringSlice` | Nested config accessors: absent key selects the default, wrong type fails closed. `OptionalNumber` accepts `float64` and `json.Number` and requires a positive integer. |
 | `OptionalLimits(config, LimitField{...}...)` | Apply the optional `limits` block to the collector's own limits struct. |
