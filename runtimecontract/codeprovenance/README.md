@@ -1,7 +1,7 @@
 # codeprovenance
 
 Closed resolution-provenance vocabulary for code relationship edges
-(ADR [`2222`](../../../docs/internal/design/2222-resolution-provenance-code-edges.md)).
+(ADR 2222, `eshu-hq/eshu` `docs/internal/design/2222-resolution-provenance-code-edges.md`).
 
 ## Why this package exists
 

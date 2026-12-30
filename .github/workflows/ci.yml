@@ -6,9 +6,9 @@
 # a local ci-complete aggregator so the required context on main is unchanged
 # (ruleset 26010900 still requires exactly ci-complete).
 #
-# Reusable pin: eshu-hq/.github @ 79dd01d7719645485e2e8e07e8075ccba8c518b5
-# (merged via upstream PR #6, which follows PR #2; no tag exists yet, tags
-# are maintainer-controlled — verify before advancing).
+# Reusable pin: see the `uses:` line on `jobs.gates` below (single source of
+# truth; no tag exists yet, tags are maintainer-controlled — verify before
+# advancing).
 # Satellite pin for consumer-compat (verify before advancing):
 # eshu-hq/eshu-collector-kubernetes-live @ 2ec5ade94f2ccee4401e6c7767b1b5bc4347469d
 #
@@ -56,7 +56,7 @@ jobs:
     permissions:
       contents: read
       actions: write
-    uses: eshu-hq/.github/.github/workflows/go-multi-module-ci.yml@fecda785da16a7f265ee1cde2752434ca263118e
+    uses: eshu-hq/.github/.github/workflows/go-multi-module-ci.yml@84ec542767d3c917279e78f09f7a8b15092ce055
     with:
       modules: '["apicontract", "collector", "factschema", "otel", "parsercontract", "runtimecontract", "terraformschema", "wirecontract", "workflowv1"]'
       coverage-floors: '{"apicontract": 0.0, "collector": 85.0, "factschema": 48.3, "otel": 90.0, "parsercontract": 92.0, "runtimecontract": 90.0, "terraformschema": 90.0, "wirecontract": 89.0, "workflowv1": 95.0}'

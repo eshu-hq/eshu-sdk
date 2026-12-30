@@ -47,8 +47,9 @@ hasDeploymentSources, hasConfigEnvironments)` is the single shared classifier:
 `trace_deployment_chain`, `supply_chain_impact`, and the service story all
 call through it, so the tier vocabulary reads the same way on every surface
 that emits it. Full tier semantics — including what qualifies and what does
-not per tier — live in
-[`docs/public/reference/deployment-truth-tiers.md`](../../../docs/public/reference/deployment-truth-tiers.md).
+not per tier — live in `eshu-hq/eshu` at
+`docs/public/reference/truth-label-protocol.md#deployment-truth-tiers`
+(formerly `docs/public/reference/deployment-truth-tiers.md`).
 
 ## Where this fits
 
@@ -127,7 +128,8 @@ None. This is a pure value-type package with no runtime I/O.
 - `docs/public/architecture.md` — ownership table and pipeline overview
 - `docs/public/reference/http-api.md` — `truth.layer` and `truth.backend`
   response fields
-- `docs/public/reference/deployment-truth-tiers.md` — full deployment truth
-  tier semantics, what qualifies per tier, and consumer surfaces
+- `eshu-hq/eshu` `docs/public/reference/truth-label-protocol.md#deployment-truth-tiers`
+  (formerly `docs/public/reference/deployment-truth-tiers.md`) — full deployment
+  truth tier semantics, what qualifies per tier, and consumer surfaces
 - `go/internal/reducer/README.md` — reducer domain registration and
   `Contract` usage

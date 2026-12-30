@@ -226,8 +226,8 @@ commit as its origin.
 ## [0.1.0-rc.10] - 2026-10-28
 
 This tag is published and proxy-verified; it does not qualify a core consumer
-or deployed pair. See the
-[RC10 public-consumer proof](../docs/evidence/factschema-v0.1.0-rc.10.md).
+or deployed pair. The RC10 public-consumer proof was formerly recorded at
+`docs/evidence/factschema-v0.1.0-rc.10.md` (removed in `6b25a455`).
 
 ### Added
 
@@ -339,8 +339,9 @@ typed decoder. Its Git tag exists; consumer and deployed acceptance are separate
 ## [0.1.0-rc.2] - 2026-10-24
 
 Published candidate from the reviewed source commit also used by collector
-`v0.2.0-rc.1`. Fresh public-proxy resolution and a typed-decoder smoke check are
-recorded in [candidate evidence](../docs/evidence/factschema-v0.1.0-rc.2.md). Publication does not qualify a consumer/core pair.
+`v0.2.0-rc.1`. Fresh public-proxy resolution and a typed-decoder smoke check were
+formerly recorded at `docs/evidence/factschema-v0.1.0-rc.2.md` (removed in
+`6b25a455`). Publication does not qualify a consumer/core pair.
 
 ### Fixed
 
