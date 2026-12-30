@@ -108,6 +108,31 @@ func TestProject(t *testing.T) {
 			in:    `"hello"`,
 			want:  `"hello"`,
 		},
+		"changed_symbols rows project and keep budget markers": {
+			paths: []string{"name"},
+			in:    `{"changed_symbols":[{"name":"Run","file":"a.go","page_position":2,"source_cache_clipped":true,"docstring_clipped":true}],"count":1,"repo_id":"r1"}`,
+			want:  `{"changed_symbols":[{"name":"Run","page_position":2,"source_cache_clipped":true,"docstring_clipped":true}],"count":1,"repo_id":"r1"}`,
+		},
+		"hubs rows project and preserve rank_walk entity_id": {
+			paths: []string{"name"},
+			in:    `{"hubs":[{"entity_id":"sym:1","name":"Handler","score":9}],"rank_walk":{"next_cursor":"c1"}}`,
+			want:  `{"hubs":[{"entity_id":"sym:1","name":"Handler"}],"rank_walk":{"next_cursor":"c1"}}`,
+		},
+		"changed_symbols and hubs unknown field yields empty row objects": {
+			paths: []string{"nonexistent"},
+			in:    `{"changed_symbols":[{"name":"Run"}],"hubs":[{"name":"Hub"}],"repo_id":"r1"}`,
+			want:  `{"changed_symbols":[{}],"hubs":[{}],"repo_id":"r1"}`,
+		},
+		"mixed standard findings and hubs both project": {
+			paths: []string{"id"},
+			in:    `{"findings":[{"id":"f1","detail":"x"}],"hubs":[{"id":"h1","score":5}],"count":2}`,
+			want:  `{"findings":[{"id":"f1"}],"hubs":[{"id":"h1"}],"count":2}`,
+		},
+		"empty changed_symbols and hubs survive top-level-only selection": {
+			paths: []string{"repo_id"},
+			in:    `{"changed_symbols":[],"hubs":[],"repo_id":"r1","note":"drop"}`,
+			want:  `{"changed_symbols":[],"hubs":[],"repo_id":"r1"}`,
+		},
 	} {
 		set, err := fields.Parse(test.paths)
 		if err != nil {
@@ -143,7 +168,7 @@ func TestParseRejectsMalformedPaths(t *testing.T) {
 	if err != nil || !set.Empty() {
 		t.Fatalf("Parse(nil) = %v, %v, want an empty set", set, err)
 	}
-	if !fields.IsCollectionKey("results") || fields.IsCollectionKey("not_a_collection") {
+	if !fields.IsCollectionKey("results") || !fields.IsCollectionKey("changed_symbols") || !fields.IsCollectionKey("hubs") || fields.IsCollectionKey("not_a_collection") {
 		t.Fatal("IsCollectionKey returned unexpected result")
 	}
 }

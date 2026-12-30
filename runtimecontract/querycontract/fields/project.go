@@ -11,18 +11,18 @@ import (
 // collectionKeys are the top-level data keys that hold a response's rows.
 var collectionKeys = map[string]bool{
 	"advisories": true, "alerts": true, "attachments": true, "buckets": true, "candidates": true,
-	"capabilities": true, "chains": true, "checks": true, "collectors": true, "components": true,
-	"consumers": true, "correlations": true, "dashboards": true, "decisions": true,
-	"dependencies": true, "deployments": true, "drift_findings": true, "edges": true,
-	"endpoints": true, "entries": true, "events": true, "extensions": true, "facts": true,
-	"findings": true, "groups": true, "hints": true, "identities": true, "images": true,
-	"incidents": true, "invitations": true, "items": true, "matches": true, "modules": true,
-	"observations": true, "owners": true, "packages": true, "packets": true, "paths": true,
-	"playbooks": true, "policies": true, "providers": true, "reconciliations": true,
-	"records": true, "repositories": true, "resources": true, "results": true, "roles": true,
-	"rules": true, "runs": true, "schedules": true, "scopes": true, "services": true,
-	"sessions": true, "signals": true, "tags": true, "tokens": true, "versions": true,
-	"work_items": true, "workflows": true,
+	"capabilities": true, "chains": true, "changed_symbols": true, "checks": true,
+	"collectors": true, "components": true, "consumers": true, "correlations": true,
+	"dashboards": true, "decisions": true, "dependencies": true, "deployments": true,
+	"drift_findings": true, "edges": true, "endpoints": true, "entries": true, "events": true,
+	"extensions": true, "facts": true, "findings": true, "groups": true, "hints": true,
+	"hubs": true, "identities": true, "images": true, "incidents": true, "invitations": true,
+	"items": true, "matches": true, "modules": true, "observations": true, "owners": true,
+	"packages": true, "packets": true, "paths": true, "playbooks": true, "policies": true,
+	"providers": true, "reconciliations": true, "records": true, "repositories": true,
+	"resources": true, "results": true, "roles": true, "rules": true, "runs": true,
+	"schedules": true, "scopes": true, "services": true, "sessions": true, "signals": true,
+	"tags": true, "tokens": true, "versions": true, "work_items": true, "workflows": true,
 }
 
 // controlKeys carry pagination, truncation, and continuation state. Projection
