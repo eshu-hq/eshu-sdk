@@ -11,7 +11,7 @@ nine modules have published GA Git tags:
 - `runtimecontract/v0.5.0`
 - `terraformschema/v0.1.0`
 - `wirecontract/v0.3.0`
-- `workflowv1/v0.1.0`
+- `workflowv1/v0.1.1`
 
 `otel/v0.1.0` (`github.com/eshu-hq/eshu-sdk/otel`) pins published
 `collector/v0.5.0` and `runtimecontract/v0.5.0` directly in `otel/go.mod` with
@@ -32,7 +32,7 @@ runtime gates before declaring a deployed pair accepted.
 | `github.com/eshu-hq/eshu/go/internal/terraformschema` (core-internal, never a module) | `github.com/eshu-hq/eshu-sdk/terraformschema` | `terraformschema/v0.1.0` (33 embedded bundles, 29 providers, strict loader, exact/union resolver, sensitive/write-only attributes, identity keys) | `1.26.12` | none |
 | n/a (new standalone zero-parser shared runtime, auth/session, truth, scope, query, and exact dead-code contracts module) | `github.com/eshu-hq/eshu-sdk/runtimecontract` | `runtimecontract/v0.5.0` (`TraceHandler` `WithAttrs`/`WithGroup` and `NewLoggerWithWriter` fixes, `exactdeadcode`, evaluator/certifier, status/truth/scope/query/auth/telemetry contracts) | `1.26.12` | `runtimecontract/v0.4.0`, `v0.3.1`, `v0.3.0`, `v0.2.0`, `v0.1.0`, `v0.1.0-rc.1` |
 | `github.com/eshu-hq/eshu/sdk/go/apicontract` (legacy in-core wire shapes) | `github.com/eshu-hq/eshu-sdk/wirecontract` | `wirecontract/v0.3.0` (`wirecontract/codegraph` DTOs, validators, dual local/hosted Draft 2020-12 JSON Schemas; `httpwire`, `resultshape`, `NewRegistry`) | `1.26.12` | `wirecontract/v0.2.0`, `v0.1.0`, `v0.1.0-rc.1` |
-| `github.com/eshu-hq/eshu-workflow/workflowv1` (promoted from `eshu-workflow` service repo; ADR-0005) | `github.com/eshu-hq/eshu-sdk/workflowv1` | `workflowv1/v0.1.0` (`workflow.v1` protocol types, 21-route table, closed enums, validators, pacing, fairness, commit-fence contract) | `1.26.12` | none |
+| `github.com/eshu-hq/eshu-workflow/workflowv1` (promoted from `eshu-workflow` service repo; ADR-0005) | `github.com/eshu-hq/eshu-sdk/workflowv1` | `workflowv1/v0.1.1` (`workflow.v1` protocol types, 22-route table including `CoordinatorStatusSnapshot`, closed enums, validators, pacing, fairness, commit-fence contract) | `1.26.12` | `workflowv1/v0.1.0` |
 
 All new collectors, clients, parsers, and standalone services should import
 `github.com/eshu-hq/eshu-sdk/*`. The old and new import paths name different Go
@@ -97,7 +97,7 @@ detail lives in each module's `CHANGELOG.md`):
 
 | State | Evidence required | Current status |
 | --- | --- | --- |
-| Release tag available | Merged compatibility mapping, reviewed source commit, green CI, immutable directory-prefixed tag, and fresh public Go proxy resolution | All nine modules have published GA tags: `apicontract/v0.1.1` (deprecated), `collector/v0.5.0`, `factschema/v0.3.0`, `otel/v0.1.0`, `parsercontract/v0.1.0`, `runtimecontract/v0.5.0`, `terraformschema/v0.1.0`, `wirecontract/v0.3.0`, and `workflowv1/v0.1.0` |
+| Release tag available | Merged compatibility mapping, reviewed source commit, green CI, immutable directory-prefixed tag, and fresh public Go proxy resolution | All nine modules have published GA tags: `apicontract/v0.1.1` (deprecated), `collector/v0.5.0`, `factschema/v0.3.0`, `otel/v0.1.0`, `parsercontract/v0.1.0`, `runtimecontract/v0.5.0`, `terraformschema/v0.1.0`, `wirecontract/v0.3.0`, and `workflowv1/v0.1.1` |
 | Qualified consumer/core pair | Exact module pin plus contract and runtime gates for that consumer and core version | Tracked per consumer repository (`eshu-cli`, `eshu-api`, `eshu-mcp`, `eshu-parser`, and extracted collectors pin exact GA versions in `go.mod` and prove compatibility through their own CI gates) |
 | Deployed accepted pair | Matching deployment, reducer, graph, API/MCP, retry, operator, and rollback evidence | `NOT_CHECKED` — deployed acceptance requires per-release deployment, reducer, graph, API/MCP, retry, operator, and rollback evidence outside this repository |
 

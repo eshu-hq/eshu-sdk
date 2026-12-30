@@ -8,7 +8,7 @@ access opens Actions, chooses the `release` workflow, and runs it on `main`
 
 | Input | Value |
 | --- | --- |
-| `module` | `apicontract`, `collector`, `factschema`, `parsercontract`, `runtimecontract`, `terraformschema`, `wirecontract`, or `workflowv1` |
+| `module` | `apicontract`, `collector`, `factschema`, `otel`, `parsercontract`, `runtimecontract`, `terraformschema`, `wirecontract`, or `workflowv1` |
 | `version` | the tag version, such as `v0.1.0-rc.11`; the tag is `<module>/<version>` |
 | `commit` | the full 40-hex SHA of a commit already on `main` |
 | `expect_file`, `expect_sha256` | optional pair: a file inside the module (repo-relative, starting with `<module>/`) and the SHA-256 it must have |
@@ -83,14 +83,14 @@ who can create tags. Recommended:
 
 ## Historical module release notes
 
-The initial GA tags for seven modules (`apicontract/v0.1.1` deprecated,
+All nine SDK modules were published through the `release` workflow described
+above, including the earlier GA tags (`apicontract/v0.1.1` deprecated,
 `collector/v0.4.1`, `factschema/v0.2.0`, `parsercontract/v0.1.0`,
 `runtimecontract/v0.3.1`, `terraformschema/v0.1.0`, and `wirecontract/v0.3.0`)
-are published through the `release` workflow described above, and `workflowv1`
-is source-prepared at `v0.1.0` (`workflowv1/CHANGELOG.md`) for publication once
-merged on `main` with green `ci-complete`. See
-[compatibility.md](compatibility.md) for current published tags and each
-module's `CHANGELOG.md` for release-by-release changes.
+as well as subsequent releases (`workflowv1/v0.1.0`, `otel/v0.1.0`, and
+`workflowv1/v0.1.1`, alongside later `collector`, `factschema`, and
+`runtimecontract` tags). See [compatibility.md](compatibility.md) for current
+published tags and each module's `CHANGELOG.md` for release-by-release changes.
 
 Key release workflow notes per module:
 

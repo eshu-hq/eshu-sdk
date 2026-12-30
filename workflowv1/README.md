@@ -23,7 +23,7 @@ clients, and every third-party package.
 
 - Go module path: `github.com/eshu-hq/eshu-sdk/workflowv1`
 - Tag prefix: `workflowv1/vX.Y.Z`
-- Latest published tag: `workflowv1/v0.1.0` (see
+- Latest published tag: `workflowv1/v0.1.1` (see
   [CHANGELOG.md](CHANGELOG.md) and
   [docs/compatibility.md](../docs/compatibility.md))
 - Wire protocol identity: `ProtocolName = "workflow.v1"`,

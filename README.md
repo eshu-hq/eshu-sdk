@@ -5,7 +5,7 @@
 Status: nine independent Go modules — all nine have published GA tags
 (`collector/v0.5.0`, `factschema/v0.3.0`, `otel/v0.1.0`,
 `parsercontract/v0.1.0`, `runtimecontract/v0.5.0`, `terraformschema/v0.1.0`,
-`wirecontract/v0.3.0`, `workflowv1/v0.1.0`, and deprecated
+`wirecontract/v0.3.0`, `workflowv1/v0.1.1`, and deprecated
 `apicontract/v0.1.1`). See the
 [compatibility policy](docs/compatibility.md) for exact versions, consumer
 qualification rules, and release-candidate history.
@@ -66,7 +66,7 @@ evidence.
 | `github.com/eshu-hq/eshu-sdk/runtimecontract` | `runtimecontract/v0.5.0` | Zero-parser shared runtime, auth/session, truth, scope, query, telemetry, and exact dead-code contracts |
 | `github.com/eshu-hq/eshu-sdk/terraformschema` | `terraformschema/v0.1.0` | Embedded multi-major Terraform provider schema bundles, strict loader, exact/union resolver, sensitive and write-only attributes, identity keys (stdlib only) |
 | `github.com/eshu-hq/eshu-sdk/wirecontract` | `wirecontract/v0.3.0` | HTTP API wire envelopes, `httpwire`, `resultshape`, `codegraph` DTOs/schemas, query profiles, MCP tool-definition shape, and client env registry |
-| `github.com/eshu-hq/eshu-sdk/workflowv1` | `workflowv1/v0.1.0` | Versioned `workflow.v1` HTTP/JSON protocol types, 21-route table, closed enums, validators, pacing, fairness, and commit-fence contract shared by Eshu core and `eshu-workflow` (stdlib only) |
+| `github.com/eshu-hq/eshu-sdk/workflowv1` | `workflowv1/v0.1.1` | Versioned `workflow.v1` HTTP/JSON protocol types, 22-route table (including `CoordinatorStatusSnapshot`), closed enums, validators, pacing, fairness, and commit-fence contract shared by Eshu core and `eshu-workflow` (stdlib only) |
 
 ```sh
 go get github.com/eshu-hq/eshu-sdk/collector@v0.5.0
@@ -76,7 +76,7 @@ go get github.com/eshu-hq/eshu-sdk/parsercontract@v0.1.0
 go get github.com/eshu-hq/eshu-sdk/runtimecontract@v0.5.0
 go get github.com/eshu-hq/eshu-sdk/terraformschema@v0.1.0
 go get github.com/eshu-hq/eshu-sdk/wirecontract@v0.3.0
-go get github.com/eshu-hq/eshu-sdk/workflowv1@v0.1.0
+go get github.com/eshu-hq/eshu-sdk/workflowv1@v0.1.1
 # Deprecated (existing consumers only; new code should use wirecontract/httpwire.EnvelopeMIME):
 # go get github.com/eshu-hq/eshu-sdk/apicontract@v0.1.1
 ```
