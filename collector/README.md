@@ -8,7 +8,7 @@ internal durable fact envelope.
 ## Compatibility
 
 - Go module path: `github.com/eshu-hq/eshu-sdk/collector`
-- Latest published tag: `collector/v0.5.0` (see [CHANGELOG.md](CHANGELOG.md) and [docs/compatibility.md](../docs/compatibility.md))
+- Latest published tag: `collector/v0.6.0` (see [CHANGELOG.md](CHANGELOG.md) and [docs/compatibility.md](../docs/compatibility.md))
 - Initial wire protocol: `collector-sdk/v1alpha1`
 - Paged wire protocol: `collector-sdk/v1alpha3` (optional `Result.Page`
   continuation and `Request.Continuation` resume cursor; v1alpha1 and v1alpha2
