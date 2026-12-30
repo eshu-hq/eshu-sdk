@@ -4,8 +4,8 @@ The repository contains nine independent Go module identities (ADR-0006). All
 nine modules have published GA Git tags:
 
 - `apicontract/v0.1.1` **(deprecated: use `wirecontract/httpwire.EnvelopeMIME`)**
-- `collector/v0.5.0`
-- `factschema/v0.3.0`
+- `collector/v0.6.0`
+- `factschema/v0.4.0`
 - `otel/v0.1.0`
 - `parsercontract/v0.1.0`
 - `runtimecontract/v0.5.0`
@@ -25,8 +25,8 @@ runtime gates before declaring a deployed pair accepted.
 | Legacy in-core module (if any) | Standalone SDK module identity | Latest published Git tag | Minimum Go version | Earlier tags |
 | --- | --- | --- | --- | --- |
 | n/a (new standalone module for `EnvelopeMIMEType`, separate from legacy in-tree `github.com/eshu-hq/eshu/sdk/go/apicontract`) | `github.com/eshu-hq/eshu-sdk/apicontract` **(deprecated: use `wirecontract/httpwire.EnvelopeMIME`)** | `apicontract/v0.1.1` (deprecation notice + CI parity guard) | `1.26.12` | `apicontract/v0.1.0`, `apicontract/v0.1.0-rc.1` |
-| `github.com/eshu-hq/eshu/sdk/go/collector@v0.2.0` | `github.com/eshu-hq/eshu-sdk/collector` | `collector/v0.5.0` (`TraceContext` on `v1alpha3`/`v1alpha4`, bounded `Result.Telemetry` deltas, `stream.Terminal.Telemetry`, `v1alpha4` streaming) | `1.26.12` | `collector/v0.4.1`, `v0.4.0`, `v0.3.0`, `v0.2.0`, `v0.2.0-rc.1`..`rc.5`, `v0.1.0-rc.1`..`rc.5` |
-| `github.com/eshu-hq/eshu/sdk/go/factschema@v0.2.0` | `github.com/eshu-hq/eshu-sdk/factschema` | `factschema/v0.3.0` (`factschema/packageidentity`, `refoverlay/v1` rename, AWS SSM doc fix) | `1.26.12` | `factschema/v0.2.0`, `v0.1.0`, `factschema/v0.1.0-rc.1`..`rc.30` |
+| `github.com/eshu-hq/eshu/sdk/go/collector@v0.2.0` | `github.com/eshu-hq/eshu-sdk/collector` | `collector/v0.6.0` (`scopecursor.LogDecisionContext`, fail-closed `stdio.DecodeReason`, `collector/componentgrant`, plus `TraceContext`/bounded `Telemetry` from `v0.5.0`) | `1.26.12` | `collector/v0.5.0`, `v0.4.1`, `v0.4.0`, `v0.3.0`, `v0.2.0`, `v0.2.0-rc.1`..`rc.5`, `v0.1.0-rc.1`..`rc.5` |
+| `github.com/eshu-hq/eshu/sdk/go/factschema@v0.2.0` | `github.com/eshu-hq/eshu-sdk/factschema` | `factschema/v0.4.0` (`factschema/docfacts` documentation payloads, stable IDs, encoders, and collector-neutral envelope; plus `factschema/packageidentity` from `v0.3.0`) | `1.26.12` | `factschema/v0.3.0`, `v0.2.0`, `v0.1.0`, `factschema/v0.1.0-rc.1`..`rc.30` |
 | n/a (new standalone OpenTelemetry/Prometheus/logging bootstrap module; ADR-0006) | `github.com/eshu-hq/eshu-sdk/otel` | `otel/v0.1.0` (`BootstrapService`, `BootstrapCollector`, W3C trace propagation, `otelhttp`, `ManualReader` to `collector.Result.Telemetry`; pins `collector/v0.5.0` + `runtimecontract/v0.5.0` with zero `replace` directives) | `1.26.12` | none |
 | n/a (new standalone pure-Go parser/core shared contract module; ADR-0003) | `github.com/eshu-hq/eshu-sdk/parsercontract` | `parsercontract/v0.1.0` (analysis engines, fingerprint codec/math, TOML bounds, path/line-ending rules, manifest helpers, Packer predicates, Terraform resource classifier) | `1.26.12` | none |
 | `github.com/eshu-hq/eshu/go/internal/terraformschema` (core-internal, never a module) | `github.com/eshu-hq/eshu-sdk/terraformschema` | `terraformschema/v0.1.0` (33 embedded bundles, 29 providers, strict loader, exact/union resolver, sensitive/write-only attributes, identity keys) | `1.26.12` | none |
@@ -97,7 +97,7 @@ detail lives in each module's `CHANGELOG.md`):
 
 | State | Evidence required | Current status |
 | --- | --- | --- |
-| Release tag available | Merged compatibility mapping, reviewed source commit, green CI, immutable directory-prefixed tag, and fresh public Go proxy resolution | All nine modules have published GA tags: `apicontract/v0.1.1` (deprecated), `collector/v0.5.0`, `factschema/v0.3.0`, `otel/v0.1.0`, `parsercontract/v0.1.0`, `runtimecontract/v0.5.0`, `terraformschema/v0.1.0`, `wirecontract/v0.3.0`, and `workflowv1/v0.1.1` |
+| Release tag available | Merged compatibility mapping, reviewed source commit, green CI, immutable directory-prefixed tag, and fresh public Go proxy resolution | All nine modules have published GA tags: `apicontract/v0.1.1` (deprecated), `collector/v0.6.0`, `factschema/v0.4.0`, `otel/v0.1.0`, `parsercontract/v0.1.0`, `runtimecontract/v0.5.0`, `terraformschema/v0.1.0`, `wirecontract/v0.3.0`, and `workflowv1/v0.1.1` |
 | Qualified consumer/core pair | Exact module pin plus contract and runtime gates for that consumer and core version | Tracked per consumer repository (`eshu-cli`, `eshu-api`, `eshu-mcp`, `eshu-parser`, and extracted collectors pin exact GA versions in `go.mod` and prove compatibility through their own CI gates) |
 | Deployed accepted pair | Matching deployment, reducer, graph, API/MCP, retry, operator, and rollback evidence | `NOT_CHECKED` — deployed acceptance requires per-release deployment, reducer, graph, API/MCP, retry, operator, and rollback evidence outside this repository |
 
