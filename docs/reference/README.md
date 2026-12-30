@@ -12,7 +12,7 @@
 | `github.com/eshu-hq/eshu-sdk/runtimecontract` | You're building a standalone Eshu API/query server and need the shared runtime contracts (truth, scope, status, telemetry names, graph read-side leaf) without any parser, collector, or reducer code | `runtimecontract/truth`, `runtimecontract/scope` |
 | `github.com/eshu-hq/eshu-sdk/terraformschema` | You need Terraform provider schemas without Eshu core: which resource and data-source types a provider major defines, their attributes, which are sensitive or write-only, and inferred identity keys, from embedded multi-major bundles | `terraformschema` |
 | `github.com/eshu-hq/eshu-sdk/wirecontract` | You're building a thin client that decodes Eshu API answers and needs the envelopes, query profiles, freshness values, the MCP tool-definition shape, or the client env registry | `wirecontract` |
-| `github.com/eshu-hq/eshu-sdk/workflowv1` | You're building `eshu-workflow` (`claim-plane`, `workflow-coordinator`), Eshu core, or a `workflow.v1` client and need the 21-route table, claim/control/report/read DTOs, closed status enums, validators, coded error envelopes, pacing decisions, or family fairness scheduler | `workflowv1` |
+| `github.com/eshu-hq/eshu-sdk/workflowv1` | You're building `eshu-workflow` (`claim-plane`, `workflow-coordinator`), Eshu core, or a `workflow.v1` client and need the 22-route table, claim/control/report/read DTOs, closed status enums, validators, coded error envelopes, pacing decisions, or family fairness scheduler | `workflowv1` |
 
 Each module has its own README with the full surface:
 [apicontract](../../apicontract/README.md),

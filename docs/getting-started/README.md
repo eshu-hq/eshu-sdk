@@ -34,7 +34,7 @@ You rarely need all nine:
 - **Terraform provider schema lookups (core relationships, Terraform-state
   collector):** `terraformschema`.
 - **Workflow claim/control/report/read protocol (`eshu-workflow` and core):**
-  `workflowv1` (once tagged; see [compatibility policy](../compatibility.md)).
+  `workflowv1` (`workflowv1/v0.1.1`; see [compatibility policy](../compatibility.md)).
 - **Thin API clients / CLIs:** `wirecontract` (including
   `wirecontract/httpwire.EnvelopeMIME`; `apicontract` is deprecated).
 - **Standalone API/runtime services:** `runtimecontract` + `wirecontract`.
