@@ -19,6 +19,8 @@ type ReportJSON struct {
 	WarningSummary []WarningSummaryJSON                `json:"warning_summary"`
 }
 
+// SerialJSON is the wire JSON shape for one Terraform-state locator serial
+// observation.
 type SerialJSON struct {
 	SafeLocatorHash string `json:"safe_locator_hash"`
 	BackendKind     string `json:"backend_kind,omitempty"`
@@ -28,6 +30,8 @@ type SerialJSON struct {
 	ObservedAt      string `json:"observed_at,omitempty"`
 }
 
+// WarningJSON is the wire JSON shape for one Terraform-state warning
+// observation.
 type WarningJSON struct {
 	SafeLocatorHash string `json:"safe_locator_hash"`
 	BackendKind     string `json:"backend_kind,omitempty"`
@@ -41,6 +45,8 @@ type WarningJSON struct {
 	ObservedAt      string `json:"observed_at,omitempty"`
 }
 
+// WarningSummaryJSON is the wire JSON shape for one aggregated Terraform-state
+// warning total row.
 type WarningSummaryJSON struct {
 	WarningKind   string `json:"warning_kind"`
 	Reason        string `json:"reason"`

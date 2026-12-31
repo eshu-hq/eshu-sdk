@@ -65,8 +65,16 @@ func TestParseGraphBackendVectors(t *testing.T) {
 		t.Fatalf("ParseGraphBackend(neo4j) = %q, %v; want neo4j, nil", got, err)
 	}
 
-	if got, err := ParseGraphBackend(""); err != nil || got != GraphBackendNornicDB {
-		t.Fatalf("ParseGraphBackend(empty) = %q, %v; want nornicdb, nil", got, err)
+	if got, err := ParseGraphBackend(""); err != nil || got != GraphBackendNeo4j {
+		t.Fatalf("ParseGraphBackend(empty) = %q, %v; want neo4j, nil", got, err)
+	}
+
+	if got, err := ParseGraphBackend("   "); err != nil || got != GraphBackendNeo4j {
+		t.Fatalf("ParseGraphBackend(whitespace) = %q, %v; want neo4j, nil", got, err)
+	}
+
+	if got, err := ParseGraphBackend("nornicdb"); err != nil || got != GraphBackendNornicDB {
+		t.Fatalf("ParseGraphBackend(nornicdb) = %q, %v; want nornicdb, nil", got, err)
 	}
 
 	if _, err := ParseGraphBackend("nonsense"); err == nil {

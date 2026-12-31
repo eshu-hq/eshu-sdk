@@ -7,6 +7,8 @@ import (
 	"github.com/eshu-hq/eshu-sdk/runtimecontract/status/shared"
 )
 
+// BackpressureJSON is the operator-facing wire JSON shape for one collector
+// claim backpressure tuple.
 type BackpressureJSON struct {
 	CollectorKind           string                  `json:"collector_kind"`
 	CollectorInstanceID     string                  `json:"collector_instance_id"`
@@ -30,6 +32,8 @@ type BackpressureJSON struct {
 	FailureClassCounts      []shared.NamedCountJSON `json:"failure_class_counts,omitempty"`
 }
 
+// BackpressureJSONRows normalizes and projects backpressure snapshots into
+// their wire JSON representation.
 func BackpressureJSONRows(rows []BackpressureSnapshot) []BackpressureJSON {
 	rows = CloneBackpressure(rows)
 	projected := make([]BackpressureJSON, 0, len(rows))

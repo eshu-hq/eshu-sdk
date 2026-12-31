@@ -65,7 +65,7 @@
 // blank).
 //
 // WorkItemWorkflowMetadata carries two nested typed lists (Statuses,
-// Transitions), the Wave-3 nested-struct support pattern also used by other
+// Transitions), following the nested-struct support pattern also used by other
 // migrated families' array fields.
 //
 // The reducer decodes only the latest struct for each kind. Version shims for

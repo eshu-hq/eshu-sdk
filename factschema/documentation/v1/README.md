@@ -107,8 +107,8 @@ kinds have NO reducer or storage-loader field-level read at all:
   pattern.
 
 Only `documentation_document` (`buildDocumentationDeltaScope`) and
-`documentation_entity_mention` (`ExtractDocumentationEdgeRows`) are converted
-to the typed decode seam this wave.
+`documentation_entity_mention` (`ExtractDocumentationEdgeRows`) currently decode
+through the typed decode seam.
 
 ## No polymorphic Attributes pass-through
 

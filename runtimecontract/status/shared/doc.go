@@ -2,14 +2,14 @@
 // Copyright (c) 2025-2026 eshu-hq
 
 // Package shared holds the value primitives every status section is built
-// from, so the family leaves under internal/status can use them without
+// from, so the family leaves under runtimecontract/status can use them without
 // importing the parent status package.
 //
-// The package exists for one structural reason: internal/status aggregates
+// The package exists for one structural reason: runtimecontract/status aggregates
 // every family leaf into RawSnapshot and Report, so the root imports the
 // leaves. A leaf that needed NamedCount or a JSON scalar helper from the root
 // would close that loop into an import cycle. Everything here is therefore
-// leaf-safe by construction: it depends on nothing else in internal/status and
+// leaf-safe by construction: it depends on nothing else in runtimecontract/status and
 // must stay that way.
 //
 // NamedCount is the name/count pair that scope, generation, coordinator,

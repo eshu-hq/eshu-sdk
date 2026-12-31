@@ -7,6 +7,8 @@ import (
 	"github.com/eshu-hq/eshu-sdk/runtimecontract/status/shared"
 )
 
+// RuntimeStatusJSON is the operator-facing wire JSON shape for one collector
+// runtime inventory row.
 type RuntimeStatusJSON struct {
 	InstanceID            string   `json:"instance_id"`
 	CollectorKind         string   `json:"collector_kind"`
@@ -42,6 +44,8 @@ type RuntimeStatusJSON struct {
 	WarningsTruncated   bool                     `json:"warnings_truncated,omitempty"`
 }
 
+// RuntimeStatusesJSON projects collector runtime status rows into their wire
+// JSON representation.
 func RuntimeStatusesJSON(rows []RuntimeStatus) []RuntimeStatusJSON {
 	projected := make([]RuntimeStatusJSON, 0, len(rows))
 	for _, row := range rows {

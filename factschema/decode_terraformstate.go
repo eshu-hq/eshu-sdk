@@ -90,7 +90,7 @@ func EncodeTerraformStateTagObservation(observation tfstatev1.TagObservation) (m
 // DecodeTerraformStateCandidate decodes env.Payload into the latest
 // tfstatev1.Candidate struct for the "terraform_state_candidate" fact kind.
 // This kind is typed-but-not-yet-consumed (terraformstate/v1/doc.go): the seam
-// exists so the contract is ready, but no read path calls it in this wave. A
+// exists so the contract is ready, though no read path calls it today. A
 // payload missing a required discovery field (candidate_source, backend_kind,
 // repo_id, relative_path, path_hash) dead-letters as input_invalid.
 func DecodeTerraformStateCandidate(env Envelope) (tfstatev1.Candidate, error) {

@@ -22,6 +22,8 @@ type AWSFreshnessSnapshot struct {
 	DeferredCount   int
 }
 
+// AWSFreshnessJSON is the operator-facing wire JSON shape for AWS freshness
+// trigger backlog state.
 type AWSFreshnessJSON struct {
 	StatusCounts           []shared.NamedCountJSON `json:"status_counts"`
 	OldestQueuedAge        string                  `json:"oldest_queued_age"`
@@ -29,6 +31,8 @@ type AWSFreshnessJSON struct {
 	DeferredCount          int                     `json:"deferred_count"`
 }
 
+// CloneAWSFreshnessSnapshot returns a defensive copy of snapshot with
+// non-negative duration and deferred count values.
 func CloneAWSFreshnessSnapshot(snapshot AWSFreshnessSnapshot) AWSFreshnessSnapshot {
 	return AWSFreshnessSnapshot{
 		StatusCounts:    slices.Clone(snapshot.StatusCounts),
@@ -37,6 +41,8 @@ func CloneAWSFreshnessSnapshot(snapshot AWSFreshnessSnapshot) AWSFreshnessSnapsh
 	}
 }
 
+// RenderAWSFreshnessLines formats snapshot as a single operator-facing
+// plain-text status line, returning nil when empty.
 func RenderAWSFreshnessLines(snapshot AWSFreshnessSnapshot) []string {
 	if len(snapshot.StatusCounts) == 0 && snapshot.OldestQueuedAge == 0 {
 		return nil
@@ -52,6 +58,8 @@ func RenderAWSFreshnessLines(snapshot AWSFreshnessSnapshot) []string {
 	)}
 }
 
+// AWSFreshnessJSONFrom projects snapshot into its wire JSON representation,
+// returning nil when snapshot has no status counts or queued age.
 func AWSFreshnessJSONFrom(snapshot AWSFreshnessSnapshot) *AWSFreshnessJSON {
 	if len(snapshot.StatusCounts) == 0 && snapshot.OldestQueuedAge == 0 {
 		return nil

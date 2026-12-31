@@ -41,6 +41,8 @@ type AWSScanStatus struct {
 	UpdatedAt           time.Time
 }
 
+// CloneAWSScanStatuses returns a deep defensive copy of rows, including
+// cloned DeniedServices and SkippedServices slices.
 func CloneAWSScanStatuses(rows []AWSScanStatus) []AWSScanStatus {
 	cloned := slices.Clone(rows)
 	for i := range cloned {
@@ -50,6 +52,8 @@ func CloneAWSScanStatuses(rows []AWSScanStatus) []AWSScanStatus {
 	return cloned
 }
 
+// RenderAWSScanLines formats AWS cloud scan statuses as operator-facing
+// plain-text lines, returning nil when rows is empty.
 func RenderAWSScanLines(rows []AWSScanStatus) []string {
 	if len(rows) == 0 {
 		return nil

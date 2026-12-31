@@ -7,6 +7,8 @@ import (
 	"github.com/eshu-hq/eshu-sdk/runtimecontract/status/shared"
 )
 
+// AWSScanJSON is the operator-facing wire JSON shape for one AWS cloud scan
+// status tuple.
 type AWSScanJSON struct {
 	CollectorInstanceID string   `json:"collector_instance_id"`
 	AccountID           string   `json:"account_id"`

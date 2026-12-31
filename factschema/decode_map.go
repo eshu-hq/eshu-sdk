@@ -245,7 +245,7 @@ func assignField(field reflect.Value, raw any) error {
 			// coercion, mirroring the Int32/Int64/Float64 pointer cases below,
 			// instead of falling through to the default branch's
 			// jsonRoundTripValue marshal/unmarshal fallback -- the same gap
-			// class the map[string]string (Wave 4b) and float64 (Wave 4c)
+			// class the map[string]string and float64
 			// fast paths closed for their own first-occurrence field shapes.
 			n, err := jsonNumberToInt(raw)
 			if err != nil {
@@ -342,7 +342,7 @@ func assignField(field reflect.Value, raw any) error {
 			// type-assert/coerce path per element rather than the
 			// marshal/unmarshal fallback the default branch would use. This
 			// mirrors the map[string]string map fast path below and is the same
-			// gap class the map[string]string (Wave 4b) and float64 (Wave 4c)
+			// gap class the map[string]string and float64
 			// fast paths closed for their own first-occurrence field shapes: the
 			// first []map[string]string field decoded through this seam otherwise
 			// round-tripped every element through encoding/json.
@@ -369,7 +369,7 @@ func assignField(field reflect.Value, raw any) error {
 		// descriptor's annotations, or a manifest's config_labels) takes a fast
 		// type-assert/coerce path rather than the marshal/unmarshal fallback:
 		// measured 15x faster on the same shape (Benchmark No-Regression Evidence,
-		// kubernetes_live wave), with identical output for every value the JSONB
+		// kubernetes_live), with identical output for every value the JSONB
 		// decode path can produce (a string-valued map[string]any, or an
 		// already-typed map[string]string).
 		if field.Type() == reflect.TypeOf(map[string]string{}) {

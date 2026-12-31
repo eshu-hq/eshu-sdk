@@ -35,6 +35,8 @@ type BackpressureSnapshot struct {
 	FailureClassCounts  []shared.NamedCount
 }
 
+// CloneBackpressure returns a normalized, deterministically sorted defensive
+// copy of rows with non-negative duration fields.
 func CloneBackpressure(rows []BackpressureSnapshot) []BackpressureSnapshot {
 	if len(rows) == 0 {
 		return nil
@@ -71,6 +73,8 @@ func cloneNamedCounts(rows []shared.NamedCount) []shared.NamedCount {
 	return cloned
 }
 
+// RenderBackpressureLines formats collector claim backpressure snapshots as
+// operator-facing plain-text lines, returning nil when rows is empty.
 func RenderBackpressureLines(rows []BackpressureSnapshot) []string {
 	if len(rows) == 0 {
 		return nil

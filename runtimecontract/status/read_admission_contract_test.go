@@ -21,8 +21,7 @@ import (
 // enforcement) so dest consumers can pin the shape, keeping the
 // eshu-api extraction boundary from drifting silently.
 //
-// D-wave consumer: D6 (Status + SupplyChain reads, per the arbiter
-// D-wave ruling on #9669).
+// Consumer scope: Status and SupplyChain reads.
 var frozenStatusReadAdmission = []string{
 	"ReadStatusSnapshot func(context.Context, time.Time) (status.RawSnapshot, error)",
 	"ReadStatusSnapshotFiltered func(context.Context, time.Time, status.SnapshotSelection) (status.RawSnapshot, error)",

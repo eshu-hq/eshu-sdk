@@ -174,10 +174,15 @@ func TestParseProfilesAndBackends(t *testing.T) {
 	if NormalizeQueryProfile("bogus") != "" || NormalizeQueryProfile("production") != ProfileProduction {
 		t.Error("NormalizeQueryProfile mismatch")
 	}
-	for raw, want := range map[string]GraphBackend{"": GraphBackendNornicDB, "neo4j": GraphBackendNeo4j, "nornicdb": GraphBackendNornicDB} {
+	for raw, want := range map[string]GraphBackend{
+		"":         GraphBackendNeo4j,
+		"   ":      GraphBackendNeo4j,
+		"neo4j":    GraphBackendNeo4j,
+		"nornicdb": GraphBackendNornicDB,
+	} {
 		got, err := ParseGraphBackend(raw)
 		if err != nil || got != want {
-			t.Errorf("ParseGraphBackend(%q) = %q, %v", raw, got, err)
+			t.Errorf("ParseGraphBackend(%q) = %q, %v; want %q, nil", raw, got, err, want)
 		}
 	}
 	if _, err := ParseGraphBackend("bogus"); err == nil {

@@ -38,8 +38,8 @@ const StatusReadAdmissionContractVersion = "v0"
 // different handle (the Status path builds its Summary reader over the
 // reader-derived handle and additionally holds the writer *sql.DB handle).
 // Neither the Summary shape nor its handle provenance is frozen here or by
-// the D1 pin; a future wave must version the Summary port deliberately if
-// D-waves need it. Recorded, not silently widened.
+// the GovernanceAuditReadAdmission pin; a future contract version must version
+// the Summary port deliberately if callers need it. Recorded, not silently widened.
 //
 // Compare (POST /api/v0/compare/environments) is NOT covered by this pin:
 // the compare handler admits only through the shared graph/content ports
