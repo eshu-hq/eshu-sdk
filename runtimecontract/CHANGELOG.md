@@ -5,6 +5,25 @@ module path. It starts an independent version line; there is no prior
 in-tree tag for this path. Candidate entries describe source changes; tag
 publication and production consumer support are separate states.
 
+## [0.6.1] - 2026-12-31
+
+### Fixed
+
+- `querycontract`: default `ParseGraphBackend("")` (empty or whitespace-only
+  input) to canonical `GraphBackendNeo4j` instead of unsupported
+  `GraphBackendNornicDB`, retaining `GraphBackendNornicDB` and explicit
+  `"nornicdb"` parsing for source compatibility and aligning
+  `querycontract/profile.go` with `wirecontract/profile.go`
+  (eshu-hq/eshu-sdk#197).
+
+### Changed
+
+- `status/...`: add godoc comments for all 41 exported symbols across
+  `status/{generation,tfstate,queue,semantic,cloud,collector}`, replace stale
+  `internal/status` references in `status/shared/doc.go` with
+  `runtimecontract/status`, and remove internal phase references in
+  `status/read_admission.go` (eshu-hq/eshu-sdk#197).
+
 ## [0.6.0] - 2026-12-30
 
 ### Added

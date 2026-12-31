@@ -19,6 +19,30 @@ release approval: `wirecontract/vX.Y.Z`.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-31
+
+### Fixed
+
+- `wirecontract`: default `ParseGraphBackend("")` (empty or whitespace-only
+  input) to canonical `GraphBackendNeo4j` instead of unsupported
+  `GraphBackendNornicDB`, retaining `GraphBackendNornicDB` and explicit
+  `"nornicdb"` parsing for source compatibility, and align `profile.go` with
+  `runtimecontract/querycontract/profile.go` (locked by
+  `scripts/ci/test-httpwire-parity.sh`) (eshu-hq/eshu-sdk#197).
+
+### Added
+
+- `wirecontract/codegraph`: export `RepoMapSchemaJSON()` as a non-breaking
+  alias for `GetRepoMapSchemaJSON()`, add package doc in
+  `wirecontract/resultshape/doc.go`, and scrub internal tracker references
+  from `env.go` and its golden (eshu-hq/eshu-sdk#176).
+
+### Deprecated
+
+- `wirecontract/codegraph`: mark `GetRepoMapSchemaJSON()` deprecated in favor
+  of `RepoMapSchemaJSON()` while keeping it exported as a forwarder
+  (eshu-hq/eshu-sdk#176).
+
 ## [0.3.0] - Prepared (unpublished)
 
 ### Added
