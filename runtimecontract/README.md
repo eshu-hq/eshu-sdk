@@ -19,7 +19,7 @@ names, JSON tags, and string values.
 
 - Go module path: `github.com/eshu-hq/eshu-sdk/runtimecontract`
 - Tag prefix: `runtimecontract/vX.Y.Z`
-- Latest published tag: `runtimecontract/v0.6.0` (see [CHANGELOG.md](CHANGELOG.md) and [docs/compatibility.md](../docs/compatibility.md))
+- Latest published tag: `runtimecontract/v0.6.1` (see [CHANGELOG.md](CHANGELOG.md) and [docs/compatibility.md](../docs/compatibility.md))
 
 There is no root Go module. Each module is tested and versioned
 independently.

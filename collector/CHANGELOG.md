@@ -1,8 +1,10 @@
 # Changelog
 
 This file preserves the release history of the original in-tree
-`github.com/eshu-hq/eshu/sdk/go/collector` module in Eshu. The `[0.1.0]` and `[0.2.0]` entries and
-tags below belong to that original path and repository. The new
+`github.com/eshu-hq/eshu/sdk/go/collector` module in Eshu. The `[0.1.0 in-tree]` and
+`[0.2.0 in-tree]` entries and tags (archived in
+[CHANGELOG-archive.md](CHANGELOG-archive.md)) belong to that original path and
+repository. The new
 `github.com/eshu-hq/eshu-sdk/collector` path starts an independent version
 line. Candidate entries describe source changes; tag publication and
 production consumer support are separate states. Check Git tags and
@@ -22,6 +24,30 @@ this module version lines up with core Eshu releases and the wire protocol.
 
 Tags for the new module use the Go subdirectory-module format after separate release approval:
 `collector/vX.Y.Z`.
+
+## [0.6.1] - 2026-12-31
+
+### Added
+
+- `collector/conformance`: add dependency-free, zero-I/O producer-fixture
+  recorder and verifier (`RecordProducerFixture`, `VerifyProducerFixture`,
+  `ProducerFixtureOptions`, `ProducerFixtureArtifact`, `ProducerFixturePin`,
+  `VerifyProducerFixtureOptions`, `CanonicalObservedAt`, and
+  `ProducerFixturePinSchemaVersion`) with deterministic canonicalization,
+  fail-closed `Contract`/`Manifest`/`PayloadSchemas` validation, share-safety
+  guards (loopback/unspecified URLs, credential-bearing URLs, raw secret
+  indicators, optional placeholder-host enforcement), repeated `Collect`
+  determinism verification, and committed JSON/SHA-256 pin comparison
+  (eshu-hq/eshu-sdk#196).
+- `collector`: export `ValidateFactPayload` so already-decoded result callers
+  such as producer-fixture conformance reuse the exact fact-aware redaction
+  and payload-key rules (including reviewed kind-specific carve-outs)
+  enforced by `Validator.ValidateResult` (eshu-hq/eshu-sdk#196).
+
+### Changed
+
+- `collector/redact`: replace internal test fixture key wording in
+  `redact_test.go` with plain English (eshu-hq/eshu-sdk#197).
 
 ## [0.6.0] - 2026-12-30
 
@@ -135,7 +161,7 @@ shared bootstrap helpers collectors hand-copied (eshu-hq/eshu-sdk#144):
   `ErrInvalidBaseURL` instead of the `*url.Error`, which quoted the whole input (a base URL may carry a credential).
 - `transport.ParseRetryAfter` never returns more than 24 hours.
 
-The `0.2.0 in-tree` and `0.1.0 in-tree` entries further down belong to the original in-tree module; their
+The `0.2.0 in-tree` and `0.1.0 in-tree` entries in [CHANGELOG-archive.md](CHANGELOG-archive.md) belong to the original in-tree module; their
 headings carry that label so the release verifier's `## [0.2.0]` match can only mean this module.
 
 ## [0.2.0-rc.5] - 2026-12-20
@@ -309,169 +335,10 @@ workflow's `expect_file` pair is
   `GO-2026-6607`, `GO-2026-6605`, `GO-2026-6604`, `GO-2026-6603` —
   with no language or library break for consumers).
 
-## [0.1.0-rc.4] - 2026-10-27
+## Older entries
 
-This tag is published and proxy-verified; it does not qualify a core consumer
-or deployed pair. It carries the RC3 source below plus the `env_from_secret`
-allowlist fix.
-
-### Fixed
-
-- Payload validation admits the redaction-safe `env_from_secret` boolean on
-  `kubernetes_live.pod_template` containers (issue #26, PR #28): the flag
-  records only whether a container references secret-backed env and never
-  carries a value. Non-boolean values under that key are still rejected, and
-  the pod template valid fixture now carries the key.
-
-## [0.1.0-rc.3] - 2026-10-25
-
-This tag is published and proxy-verified; it does not qualify a core consumer
-or deployed pair. This candidate source includes the strict native JSON
-duplicate-member guard and the Azure tag and Kubernetes posture validation
-corrections below. The guard does not freeze the caller's payload; custom
-serialization must remain stable through subsequent use.
-
-### Fixed
-
-- Native fact payloads with custom JSON serialization reject duplicate decoded
-  member names at every object depth before later values can overwrite earlier
-  raw values. Validation does not mutate or freeze the caller's result; callers
-  must keep serialization stable through subsequent use.
-- Fact validation admits Kubernetes posture fields only at schema `1.0.0`
-  roots: `k8s_service_account` and `k8s_service_account_token_posture` allow
-  `secret_ref_count` and `image_pull_secret_ref_count` as JSON numbers or null,
-  and `automount_token` as `"true"`, `"false"`, `"unknown"`, or null.
-  `k8s_workload_identity_use` allows `projected_service_account_token` only as
-  a boolean. Generic sensitive-key checks remain strict; payload schemas
-  separately own integer validity.
-- Fact validation admits original tag names only in the root fingerprint map
-  of `azure_tag_observation` schema `1.0.0`, and requires every value to be a
-  complete HMAC-SHA256 redaction marker. Native and JSON-decoded payloads
-  reject credential-shaped keys everywhere else.
-
-## [0.1.0-rc.2] - 2026-10-24
-
-Preferred collector candidate on the initial `v0.1.0` line. This source includes
-the neutral `marker` API already present in the published
-`collector/v0.2.0-rc.1` candidate.
-
-The tag is published. Verify its public-proxy origin before use; publication
-alone does not qualify a consumer/core pair.
-
-## [0.2.0-rc.1] - 2026-10-24
-
-Published historical candidate. The owner subsequently chose the `v0.1.0`
-prerelease line for the preferred next candidate; this immutable tag remains
-published but is not the preferred pin or a qualified consumer/core pair.
-
-### Added
-
-- `marker` provides deployment-keyed legacy-compatible HMAC-SHA256 markers
-  for sensitive string and byte values, with normalized classification labels.
-
-## [0.1.0-rc.1] - 2026-10-23
-
-Candidate source prepared for separate review, merge, CI, and tag approval.
-This entry belongs to the new module path, not the historical `v0.2.0` line.
-
-### Added
-
-- Public `Request`, structural validation, and its JSON Schema promote the
-  existing host request shape without adding wire fields.
-- Optional `TrustedDeletion` is an explicit collector attestation; core still
-  decides whether deletion is admitted. It is part of this candidate source.
-- `command.Run` provides explicit protocol and byte budgets, exact JSON-number
-  configuration, deadline propagation, staged output and safe failure stages.
-- The neutral `entrypoints` generator and `collector-entrypoints-gen` CLI create
-  stdio commands around provider-owned handlers, with strict manifests and
-  contained write/check behavior. Legacy hosted core templates remain separate.
-- Current transport and conformance tooling are included. Optional trusted
-  `conformance.Request.CoreFacts` binds a caller-evaluated authorization
-  snapshot to manifest identity, reserved kinds, exact collector/schema tuples,
-  reducer phases, and payload schemas. Nil context keeps source-only behavior
-  and report bytes; JSON/YAML request decoding and the wire protocol are
-  unchanged. Adding this exported struct field can break external unkeyed
-  `Request` literals; keyed literals remain source compatible. The caller
-  supplies authoritative grants, expiry/revocation, scope, version, phase,
-  and schema evidence. This API does not itself qualify a collector.
-- `ProtocolVersionV1Alpha2` (`collector-sdk/v1alpha2`): second collector
-  extension wire contract, admitted only when explicitly configured;
-  v1alpha1 default unchanged.
-
-## [0.2.0 in-tree] - 2026-09-16
-
-Historical additive post-`v0.1.0` changes in the original module only. Verified against upstream tag
-`sdk/go/collector/v0.1.0`: no `collector-sdk/v1alpha1` wire-protocol change
-and no removed or renamed exported Go identifier, so this stays a minor bump
-per the rule above. See
-[SDK Compatibility](https://github.com/eshu-hq/eshu/blob/eb62fa3056/docs/public/extend/sdk-compatibility.md) for the
-version row for this release.
-
-### Added
-
-- `payloadSchemaRef` on conformance manifest fact families, letting a
-  namespaced component fact declare the fixture-pack payload schema shape the
-  host and CI should validate before publication or activation.
-- `IsSensitiveKeyName` and `ValidateShareSafeKeys` — thin, behavior-preserving
-  exports over the fail-closed sensitive-key-name predicate and recursive walk
-  `validatePayloadKeys` already applies to `Fact.Payload`
-  (`collector/validation.go`). They let a caller outside a collector
-  (for example `go/internal/reportbundle`'s wrong-answer report bundle) reuse
-  the exact same redaction/validation rule instead of duplicating or drifting
-  from it.
-- Payload-enum conformance coverage (`conformance/payload_enum_test.go`) plus
-  conformance benches and a credential canary test, locking the
-  fail-closed redaction and validation behavior external collectors rely on.
-- Regression test locking the unsupported-protocol rejection:
-  `ValidateResult` fails a result carrying an unknown, blank, or
-  whitespace-only `protocol_version` with the error
-  `protocol_version %q is unsupported`, naming the offending value (#6708).
-
-### Changed
-
-- Core Eshu now generates the host-side adapter from `collector.Fact` into the
-  durable fact envelope. This does not change the `collector-sdk/v1alpha1` wire
-  protocol or the public Go API.
-- `ValidateResult` now refuses a `source_ref.uri` whose credential hides in an
-  opaque URL body. `url.Parse` only surfaces userinfo after `//`, so
-  `svc:SECRET@host/x` — the shape an operator produces by omitting `https://`
-  — parsed with `User == nil` and passed "must not contain credentials".
-  The validator re-parses the authority spelling when the opaque body has an
-  `@` ahead of its first `/` and lets net/url decide; purls and other
-  slash-first opaque bodies stay accepted. Validation errors for unparseable
-  URIs no longer repeat the URI value, which can carry the credential into
-  collector logs — and that promise now covers the error net/url NESTS inside
-  its envelope too, where `invalid port ":secret" after host` quoted the exact
-  bytes an operator leaves in port position (`svc:user@host:SECRET/x`). The
-  nested reason is classified into fixed text instead of wrapped verbatim,
-  failing closed to a generic reason for message shapes the classifier does
-  not know. No wire-protocol or Go API change.
-- Go directive `1.26.0` → `1.26.5` (toolchain floor only; no language or
-  library break for consumers).
-
-## [0.1.0 in-tree] - 2026-07-06
-
-First tagged release of the original in-tree module (`sdk/go/collector/v0.1.0` at `92061fe39`, fetchable via
-the Go module proxy). Content below is the module tree at that tag.
-
-### Added
-
-- `Claim`, `Scope`, and `Generation` types describing a core-owned work item
-  handed to an out-of-tree collector.
-- `Fact`, `SourceRef`, and `Redaction` types for source evidence records.
-- `Status` and `Result` types for `complete`, `unchanged`, `partial`,
-  `retryable`, and `terminal` collector outcomes.
-- `Contract`, `FactDeclaration`, `Validator`, and `ValidationReport` for
-  fail-closed host-side validation via `NewValidator(contract).ValidateResult`.
-- `collector-sdk/v1alpha1` wire protocol, published as
-  `schema/collector-sdk-v1alpha1.schema.json`.
-- `conformance` subpackage (`collector/conformance`) — the public,
-  importable conformance harness (`conformance.Run`) an out-of-tree collector
-  runs in its own CI, including payload-shape validation against
-  `factschema` schemas via `conformance.Request.PayloadSchemas`.
-- `schema/cassette-format.v1.schema.json` — a generated mirror of the host's
-  replay cassette envelope contract, so credential-free replay fixtures can be
-  validated offline against the same schema the host enforces.
+Entries from `0.1.0-rc.4` back to `0.1.0 in-tree` are in
+[CHANGELOG-archive.md](CHANGELOG-archive.md).
 
 ## Convention for future entries
 
