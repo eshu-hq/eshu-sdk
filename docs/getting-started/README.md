@@ -19,10 +19,10 @@ evidence.
 ## 2. Add the modules you need
 
 ```sh
-go get github.com/eshu-hq/eshu-sdk/collector@v0.5.0
-go get github.com/eshu-hq/eshu-sdk/factschema@v0.3.0
+go get github.com/eshu-hq/eshu-sdk/collector@v0.6.0
+go get github.com/eshu-hq/eshu-sdk/factschema@v0.4.0
 go get github.com/eshu-hq/eshu-sdk/parsercontract@v0.1.0
-go get github.com/eshu-hq/eshu-sdk/runtimecontract@v0.5.0
+go get github.com/eshu-hq/eshu-sdk/runtimecontract@v0.6.0
 go get github.com/eshu-hq/eshu-sdk/terraformschema@v0.1.0
 go get github.com/eshu-hq/eshu-sdk/wirecontract@v0.3.0
 ```
