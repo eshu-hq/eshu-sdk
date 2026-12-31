@@ -252,3 +252,45 @@ func TestRecordProducerFixtureEnforcePlaceholderHosts(t *testing.T) {
 		}
 	})
 }
+
+func TestRecordProducerFixtureSecretScanningDetectorFields(t *testing.T) {
+	t.Parallel()
+
+	observed := time.Date(2026, time.June, 9, 15, 0, 0, 0, time.UTC)
+
+	t.Run("admits version 1 secret_type and secret_type_display_name metadata", func(t *testing.T) {
+		t.Parallel()
+		res := producerFixtureResult(observed, "gen-1", "https://api.example.test/repos/org/repo/secret-scanning/alerts/1")
+		res.Facts[0].Kind = "security_alert.secret_scanning_alert"
+		res.Facts[0].SchemaVersion = "1.0.0"
+		res.Facts[0].Payload = map[string]any{
+			"provider":                 "github",
+			"provider_alert_id":        "1",
+			"provider_state":           "open",
+			"repository_id":            "repo-1",
+			"repository_name":          "org/repo",
+			"secret_type":              "github_personal_access_token",
+			"secret_type_display_name": "GitHub Personal Access Token",
+		}
+		if _, err := conformance.RecordProducerFixture(res, conformance.ProducerFixtureOptions{
+			EnforcePlaceholderHosts: true,
+		}); err != nil {
+			t.Fatalf("RecordProducerFixture(secret_scanning_alert) error = %v, want nil", err)
+		}
+	})
+
+	t.Run("rejects raw secret value key on secret_scanning_alert", func(t *testing.T) {
+		t.Parallel()
+		res := producerFixtureResult(observed, "gen-1", "https://api.example.test/repos/org/repo/secret-scanning/alerts/1")
+		res.Facts[0].Kind = "security_alert.secret_scanning_alert"
+		res.Facts[0].SchemaVersion = "1.0.0"
+		res.Facts[0].Payload = map[string]any{
+			"provider":    "github",
+			"secret_type": "github_personal_access_token",
+			"snippet":     "leaked-value",
+		}
+		if _, err := conformance.RecordProducerFixture(res, conformance.ProducerFixtureOptions{}); err == nil {
+			t.Fatal("RecordProducerFixture(secret_scanning_alert with snippet) error = nil, want rejection")
+		}
+	})
+}

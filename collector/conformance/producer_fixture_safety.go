@@ -4,7 +4,6 @@
 package conformance
 
 import (
-	"errors"
 	"fmt"
 	"net/netip"
 	"net/url"
@@ -14,8 +13,6 @@ import (
 
 	collector "github.com/eshu-hq/eshu-sdk/collector"
 )
-
-const azureTagMarkerPrefix = "redacted:hmac-sha256:"
 
 var (
 	urlTokenPattern      = regexp.MustCompile(`(?i)\b[a-z][a-z0-9+.-]*://[^\s"'<>` + "`" + `\\]+`)
@@ -35,10 +32,10 @@ var placeholderRootDomains = []string{
 }
 
 func validateProducerFixtureShareSafety(decoded any, opts ProducerFixtureOptions) error {
-	scrubbed, err := scrubSafeShareKeyExceptions(decoded)
-	if err != nil {
+	if err := validateCanonicalFactsShareSafety(decoded); err != nil {
 		return err
 	}
+	scrubbed := scrubFactPayloadsAndFencingToken(decoded)
 	if err := collector.ValidateShareSafeKeys(scrubbed); err != nil {
 		return fmt.Errorf("producer fixture share-safety check failed: %w", err)
 	}
@@ -49,16 +46,53 @@ func validateProducerFixtureShareSafety(decoded any, opts ProducerFixtureOptions
 	return scanStringsForLeaks(decoded, "", allowedHosts, enforceHosts)
 }
 
-// scrubSafeShareKeyExceptions builds a shallow view of a canonicalized Result
-// suitable for collector.ValidateShareSafeKeys by excluding the SDK's own
-// claim.fencing_token envelope field and verified azure_tag_observation v1.0.0
-// tag_value_fingerprints maps whose entries are all valid HMAC redaction
-// markers. String values in those fields are still scanned for raw secrets and
-// disallowed URLs by scanStringsForLeaks.
-func scrubSafeShareKeyExceptions(decoded any) (any, error) {
+// validateCanonicalFactsShareSafety runs the SDK's single-sourced fact-aware
+// payload validator on every canonicalized fact payload. Delegating to
+// collector.ValidateFactPayload guarantees reviewed fact-specific carve-outs
+// (such as azure_tag_observation HMAC markers, security_alert secret scanning
+// detector names, repository fields, and Kubernetes live/posture fields) stay
+// in lockstep with Validator.ValidateResult while rejecting sensitive keys.
+func validateCanonicalFactsShareSafety(decoded any) error {
 	root, ok := decoded.(map[string]any)
 	if !ok {
-		return decoded, nil
+		return nil
+	}
+	facts, ok := root["facts"].([]any)
+	if !ok {
+		return nil
+	}
+	for i, rawFact := range facts {
+		factMap, ok := rawFact.(map[string]any)
+		if !ok {
+			continue
+		}
+		payload, ok := factMap["payload"].(map[string]any)
+		if !ok {
+			continue
+		}
+		kind, _ := factMap["kind"].(string)
+		schemaVersion, _ := factMap["schema_version"].(string)
+		if err := collector.ValidateFactPayload(collector.Fact{
+			Kind:          kind,
+			SchemaVersion: schemaVersion,
+			Payload:       payload,
+		}); err != nil {
+			return fmt.Errorf("producer fixture facts[%d] share-safety check failed: %w", i, err)
+		}
+	}
+	return nil
+}
+
+// scrubFactPayloadsAndFencingToken builds a shallow copy of the canonicalized
+// Result with claim.fencing_token and each fact's payload map omitted so
+// collector.ValidateShareSafeKeys can validate all remaining envelope fields
+// without disagreeing with fact-aware collector.ValidateFactPayload. Every
+// string value (including claim.fencing_token and all fact payloads) is still
+// scanned for raw secrets and disallowed URLs by scanStringsForLeaks.
+func scrubFactPayloadsAndFencingToken(decoded any) any {
+	root, ok := decoded.(map[string]any)
+	if !ok {
+		return decoded
 	}
 	rootCopy := shallowCopyMap(root)
 
@@ -76,61 +110,17 @@ func scrubSafeShareKeyExceptions(decoded any) (any, error) {
 				factsCopy[i] = rawFact
 				continue
 			}
-			kind, _ := fact["kind"].(string)
-			schemaVersion, _ := fact["schema_version"].(string)
-			if kind != "azure_tag_observation" || schemaVersion != "1.0.0" {
+			if _, hasPayload := fact["payload"]; !hasPayload {
 				factsCopy[i] = rawFact
 				continue
 			}
-			payload, ok := fact["payload"].(map[string]any)
-			if !ok {
-				factsCopy[i] = rawFact
-				continue
-			}
-			rawFingerprints, exists := payload["tag_value_fingerprints"]
-			if !exists {
-				factsCopy[i] = rawFact
-				continue
-			}
-			if err := validateAzureTagFingerprintsMap(rawFingerprints); err != nil {
-				return nil, fmt.Errorf("producer fixture facts[%d].payload.tag_value_fingerprints: %w", i, err)
-			}
-			payloadCopy := shallowCopyMap(payload)
-			delete(payloadCopy, "tag_value_fingerprints")
 			factCopy := shallowCopyMap(fact)
-			factCopy["payload"] = payloadCopy
+			delete(factCopy, "payload")
 			factsCopy[i] = factCopy
 		}
 		rootCopy["facts"] = factsCopy
 	}
-	return rootCopy, nil
-}
-
-func validateAzureTagFingerprintsMap(raw any) error {
-	fingerprints, ok := raw.(map[string]any)
-	if !ok || fingerprints == nil {
-		return errors.New("must be an object of HMAC redaction markers")
-	}
-	for tagKey, val := range fingerprints {
-		marker, ok := val.(string)
-		if !ok || !isValidAzureTagMarker(marker) {
-			return fmt.Errorf("tag %q does not carry a valid HMAC redaction marker", tagKey)
-		}
-	}
-	return nil
-}
-
-func isValidAzureTagMarker(value string) bool {
-	if len(value) != len(azureTagMarkerPrefix)+64 || !strings.HasPrefix(value, azureTagMarkerPrefix) {
-		return false
-	}
-	for i := len(azureTagMarkerPrefix); i < len(value); i++ {
-		c := value[i]
-		if (c < '0' || c > '9') && (c < 'a' || c > 'f') {
-			return false
-		}
-	}
-	return true
+	return rootCopy
 }
 
 func shallowCopyMap(in map[string]any) map[string]any {

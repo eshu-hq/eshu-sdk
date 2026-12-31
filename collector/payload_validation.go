@@ -15,6 +15,17 @@ import (
 // MarshalJSON may produce object keys that are invisible in the Go value.
 var errCanonicalPayloadRequired = errors.New("canonical JSON payload required")
 
+// ValidateFactPayload checks one fact's payload against the SDK's fact-aware
+// redaction and payload-key rules (including reviewed kind-specific carve-outs
+// such as azure_tag_observation HMAC tag markers, security_alert secret
+// scanning detector metadata, repository fields, and Kubernetes live/posture
+// fields). Callers validating already-decoded results (such as producer fixture
+// conformance) use this seam so fact-aware key rules stay single-sourced with
+// Validator.ValidateResult.
+func ValidateFactPayload(fact Fact) error {
+	return validateFactPayload(fact)
+}
+
 func validateFactPayload(fact Fact) error {
 	raw, err := json.Marshal(fact.Payload)
 	if err != nil {
