@@ -175,8 +175,9 @@ func TestDecodeRuntimeDeclarationVersion_DuplicateJSONMemberIsDeterministic(t *t
 	}
 }
 
-// TestRuntimeDeclarationVersionRequiredSet pins the nine required fields the
-// arbiter ruling fixed; a tenth required field would break every producer.
+// TestRuntimeDeclarationVersionRequiredSet pins the nine required fields of
+// the published schema contract; adding a tenth required field would break
+// every producer.
 func TestRuntimeDeclarationVersionRequiredSet(t *testing.T) {
 	t.Parallel()
 

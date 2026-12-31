@@ -48,10 +48,10 @@ func runtimeRow(t *testing.T, evidence collector.Evidence) collector.RuntimeStat
 	return rows[0]
 }
 
-// TestRuntimeStatusesAcknowledgedFailureReadsPartial pins the AC3 reading
-// (#8830, arbiter ruling): an acknowledged failure is a distinct sub-record, not
-// LastFailure*; health is partial (never healthy or registered, never degraded),
-// and the unresolved-failure fields stay empty.
+// TestRuntimeStatusesAcknowledgedFailureReadsPartial pins the acknowledged-
+// failure contract (#8830): an acknowledged failure is a distinct sub-record,
+// not LastFailure*; health is partial (never healthy or registered, never
+// degraded), and the unresolved-failure fields stay empty.
 func TestRuntimeStatusesAcknowledgedFailureReadsPartial(t *testing.T) {
 	t.Parallel()
 	now := time.Date(2026, 10, 24, 12, 0, 0, 0, time.UTC)

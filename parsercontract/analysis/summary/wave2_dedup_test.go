@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// TestUpsertReturnsRecomputedIDsInSortedOrder pins the Wave 2 migration of
+// TestUpsertReturnsRecomputedIDsInSortedOrder pins the migration of
 // Store.Upsert from the hand-rolled sortedKeys helper to
 // slices.Sorted(maps.Keys(...)): the recomputed IDs come out sorted
 // regardless of map iteration order, identically on every fresh store.

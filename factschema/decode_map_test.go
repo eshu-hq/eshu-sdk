@@ -16,9 +16,9 @@ import (
 // caller falls back to the marshal/unmarshal path rather than silently
 // dropping or coercing a value.
 //
-// This is the accuracy/equivalence proof for the kubernetes_live wave's
-// No-Regression Evidence: the fast path must produce byte-identical output to
-// the jsonRoundTripValue fallback for every value the fast path accepts.
+// This proves behavioral equivalence for the kubernetes_live fast path: it must
+// produce byte-identical output to the jsonRoundTripValue fallback for every
+// value the fast path accepts.
 func TestAnyToStringMap_CoercesJSONBNativeShape(t *testing.T) {
 	t.Parallel()
 
