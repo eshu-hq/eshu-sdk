@@ -38,8 +38,8 @@
 // SourceHint's payload IS read today, but only by the reducer's
 // package_source_correlation domain (go/internal/reducer/packages/correlation/source.go
 // extractPackageSourceHints, via payloadcore.PayloadStr calls) — a separate reducer
-// family this wave does not touch (Contract System v1 Wave 4c is scoped to the
-// package_registry PROJECTOR family). The projector's own
+// family not migrated here (this migration is scoped to the
+// package_registry projector family). The projector's own
 // go/internal/projector/package/source/reducer_intent.go reads only envelope.FactKind to route a
 // reducer intent, never a payload field, so SourceHint has no projector
 // decode-site consumer today either. It is typed here so the contract is ready

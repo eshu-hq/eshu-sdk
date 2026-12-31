@@ -46,8 +46,8 @@ func run() error {
 		{name: "aws_iam_permission.v1.schema.json", generate: schemagen.AWSIAMPermissionSchema},
 		{name: "aws_resource_policy_permission.v1.schema.json", generate: schemagen.AWSResourcePolicyPermissionSchema},
 		{name: "aws_iam_principal.v1.schema.json", generate: schemagen.AWSIAMPrincipalSchema},
-		// The incident family fact kinds are DOTTED (Wave 4a, first dotted
-		// family). The schema filename is the dotted kind plus the version
+		// The incident family fact kinds are dotted (first dotted family).
+		// The schema filename is the dotted kind plus the version
 		// suffix; a dot in a filename is valid and needs no transform.
 		{name: "incident.record.v1.schema.json", generate: schemagen.IncidentRecordSchema},
 		{name: "incident.lifecycle_event.v1.schema.json", generate: schemagen.IncidentLifecycleEventSchema},

@@ -170,13 +170,13 @@ func TestDecodeMapInto_Float64FastPath(t *testing.T) {
 }
 
 // TestDecodeMapInto_IntFastPath locks the *int fast path's accept/reject
-// contract (Wave 4d, secrets_iam VAULT/K8S lanes: VaultACLPolicyRule.PathDepth
+// contract (secrets_iam Vault/Kubernetes lanes: VaultACLPolicyRule.PathDepth
 // and VaultKVMetadata.PathDepth were the first *int-shaped payload fields any
 // migrated family decoded through this seam): a present *int field and an
 // absent *int field (stays nil) both decode correctly, while a non-numeric
 // value fails closed with an error rather than silently zeroing the field —
 // mirroring TestDecodeMapInto_Float64FastPath's contract for the *float64 fast
-// path Wave 4c added.
+// path.
 func TestDecodeMapInto_IntFastPath(t *testing.T) {
 	t.Parallel()
 

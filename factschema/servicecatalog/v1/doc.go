@@ -9,8 +9,8 @@
 // The service_catalog registry family has nine fact kinds and is already
 // registered and schema-version-admitted in
 // specs/fact-kind-registry.v1.yaml (SchemaVersion "1.0.0",
-// AdmissionHook facts.ValidateSchemaVersion) — unlike the codegraph family
-// (Wave 4f S1), so this package's migration is additive-only: it fills the
+// AdmissionHook facts.ValidateSchemaVersion) — unlike the codegraph family,
+// so this package's migration is additive-only: it fills the
 // registry's payload_schema_overrides for the kinds a real consumer decodes,
 // with NO admission-behavior change.
 //

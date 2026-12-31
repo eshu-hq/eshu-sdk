@@ -13,8 +13,7 @@ contracts on its side of the boundary. The flow is illustrated in
 
 Requires Go `1.26.12` or newer. Pin exact GA module tags (see
 [Getting started](../getting-started/README.md) and the
-[compatibility policy](../compatibility.md) for the latest published tags;
-`collector@v0.5.0` and `otel@v0.1.0` are the target Wave 0A release tags):
+[compatibility policy](../compatibility.md) for the latest published tags):
 
 ```sh
 mkdir my-collector && cd my-collector
