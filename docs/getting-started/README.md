@@ -22,9 +22,9 @@ evidence.
 go get github.com/eshu-hq/eshu-sdk/collector@v0.6.0
 go get github.com/eshu-hq/eshu-sdk/factschema@v0.4.0
 go get github.com/eshu-hq/eshu-sdk/parsercontract@v0.1.0
-go get github.com/eshu-hq/eshu-sdk/runtimecontract@v0.6.0
+go get github.com/eshu-hq/eshu-sdk/runtimecontract@v0.6.1
 go get github.com/eshu-hq/eshu-sdk/terraformschema@v0.1.0
-go get github.com/eshu-hq/eshu-sdk/wirecontract@v0.3.0
+go get github.com/eshu-hq/eshu-sdk/wirecontract@v0.3.1
 ```
 
 You rarely need all nine:
