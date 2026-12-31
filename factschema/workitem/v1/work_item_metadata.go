@@ -295,8 +295,7 @@ type WorkItemWorkflowTransition struct {
 // The required set matches the collector emitter
 // (jira.NewWorkItemWorkflowMetadataEnvelope), which rejects a blank workflow id
 // and always stamps the provider token. Statuses and Transitions are nested
-// typed lists (Wave-3 nested support) mirroring workflowStatusPayloads /
-// workflowTransitionPayloads.
+// typed lists mirroring workflowStatusPayloads / workflowTransitionPayloads.
 type WorkItemWorkflowMetadata struct {
 	// Provider is the work-item provider token. Required.
 	Provider string `json:"provider"`

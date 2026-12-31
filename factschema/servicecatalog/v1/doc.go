@@ -14,7 +14,7 @@
 // registry's payload_schema_overrides for the kinds a real consumer decodes,
 // with NO admission-behavior change.
 //
-// This package types the four kinds this wave's consumers actually decode:
+// This package types the four kinds consumers currently decode:
 // Entity (service_catalog.entity) and Ownership (service_catalog.ownership)
 // and RepositoryLink (service_catalog.repository_link), read by the reducer's
 // correlation index (go/internal/reducer/service_catalog_correlation_index.go),

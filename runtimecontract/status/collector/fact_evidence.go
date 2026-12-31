@@ -33,6 +33,8 @@ type FactEvidence struct {
 	UpdatedAt        time.Time
 }
 
+// CloneFactEvidence returns a defensive copy of rows, including each entry's
+// SourceSystems slice.
 func CloneFactEvidence(rows []FactEvidence) []FactEvidence {
 	cloned := slices.Clone(rows)
 	for i := range cloned {

@@ -19,6 +19,8 @@ type GenerationDeadLetterSnapshot struct {
 	OldestDeadLetterAge time.Duration
 }
 
+// CloneGenerationDeadLetterSnapshot returns a copy of snapshot with
+// non-negative counts and duration values.
 func CloneGenerationDeadLetterSnapshot(
 	snapshot GenerationDeadLetterSnapshot,
 ) GenerationDeadLetterSnapshot {
@@ -30,6 +32,8 @@ func CloneGenerationDeadLetterSnapshot(
 	}
 }
 
+// RenderGenerationDeadLetterLine formats snapshot as a single operator-facing
+// plain-text status line.
 func RenderGenerationDeadLetterLine(snapshot GenerationDeadLetterSnapshot) string {
 	snapshot = CloneGenerationDeadLetterSnapshot(snapshot)
 	return fmt.Sprintf(

@@ -169,7 +169,7 @@ func EncodeEKSPodIdentityAssociation(association secretsiamv1.EKSPodIdentityAsso
 // DecodeKubernetesGCPWorkloadIdentityBinding decodes env.Payload into the
 // latest secretsiamv1.KubernetesGCPWorkloadIdentityBinding struct for the
 // "k8s_gcp_workload_identity_binding" fact kind. See DecodeVaultAuthRole for
-// the dispatch and error contract. This kind covers the Kubernetes-side
+// the dispatch and error contract. It represents the Kubernetes-side
 // annotation joined to the GCP IAM trust policy.
 func DecodeKubernetesGCPWorkloadIdentityBinding(env Envelope) (secretsiamv1.KubernetesGCPWorkloadIdentityBinding, error) {
 	return decodeLatestMajor[secretsiamv1.KubernetesGCPWorkloadIdentityBinding](FactKindKubernetesGCPWorkloadIdentityBinding, env)

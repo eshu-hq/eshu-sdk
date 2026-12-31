@@ -24,23 +24,26 @@ const (
 )
 
 // GraphBackend names one supported graph adapter.
+//
+// Declared locally rather than imported from wirecontract so runtimecontract
+// and wirecontract stay zero-cross-dependency leaf modules; parity across both
+// packages is enforced by scripts/ci/test-httpwire-parity.sh.
 type GraphBackend string
 
-// Graph backends define the supported canonical and compatibility adapters.
+// Graph backends define the canonical and legacy adapter identifiers.
 const (
-	// GraphBackendNeo4j selects the Neo4j compatibility adapter.
+	// GraphBackendNeo4j selects the canonical Neo4j graph backend.
 	GraphBackendNeo4j GraphBackend = "neo4j"
-	// GraphBackendNornicDB selects the NornicDB adapter.
+	// GraphBackendNornicDB selects the legacy NornicDB adapter identifier
+	// (not supported for deployment).
 	GraphBackendNornicDB GraphBackend = "nornicdb"
 )
 
-// ParseGraphBackend validates raw against the supported adapters. An empty
-// value selects the NornicDB default.
+// ParseGraphBackend validates raw against the known graph backend identifiers.
+// An empty or whitespace-only value selects the canonical Neo4j default.
 func ParseGraphBackend(raw string) (GraphBackend, error) {
 	switch GraphBackend(strings.TrimSpace(raw)) {
-	case "":
-		return GraphBackendNornicDB, nil
-	case GraphBackendNeo4j:
+	case "", GraphBackendNeo4j:
 		return GraphBackendNeo4j, nil
 	case GraphBackendNornicDB:
 		return GraphBackendNornicDB, nil

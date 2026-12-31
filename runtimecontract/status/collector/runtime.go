@@ -404,6 +404,8 @@ func uniqueNonEmptyStrings(values []string) []string {
 	return output
 }
 
+// RenderRuntimeStatusLines formats collector runtime inventory rows as
+// operator-facing plain-text lines, returning nil when rows is empty.
 func RenderRuntimeStatusLines(rows []RuntimeStatus) []string {
 	if len(rows) == 0 {
 		return nil

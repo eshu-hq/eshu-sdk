@@ -10,7 +10,7 @@ package v1
 // this file and deferred_events.go — SourceHint, VulnerabilityHint,
 // RepositoryHosting, and Warning — which are still TYPED-BUT-NOT-YET-CONSUMED
 // (see doc.go). No decode-seam read consumer exists for their fact kinds
-// today, so this wave ships their struct, schema, and fixture pack without
+// today, so this package ships their struct, schema, and fixture pack without
 // converting a decode site, adding a regression test, or benchmarking a read
 // path (there is none to benchmark). The decode-site conversion, the
 // input_invalid regression test, and the No-Regression benchmark land in the
@@ -18,9 +18,9 @@ package v1
 // family typed Candidate/ProviderBinding/Warning ahead of their consumer.
 //
 // SourceHint, VulnerabilityHint, and Warning ARE read today, but only through
-// raw payload map access outside this wave's scope: SourceHint by the
-// reducer's package_source_correlation domain (a separate reducer family, not
-// this projector wave); VulnerabilityHint's package_id and Warning's ecosystem
+// raw payload map access outside the projector read path: SourceHint by the
+// reducer's package_source_correlation domain (a separate reducer family);
+// VulnerabilityHint's package_id and Warning's ecosystem
 // and warning_code by raw-SQL-JSONB loaders in go/internal/storage/postgres
 // (see doc.go and package_registry_sql_schema_lockstep_test.go). Typing them
 // here makes the contract correct and ready the moment a decode-seam consumer

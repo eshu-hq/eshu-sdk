@@ -8,7 +8,7 @@ package v1
 // docs/internal/design/contract-system-v1.md).
 //
 // The required set is the single identity field the projector's repository
-// node UID is derived from: RepositoryID. Every prior wave's rule applies —
+// node UID is derived from: RepositoryID. The same contract rule applies —
 // absent RepositoryID today yields a repository row with an empty-string UID
 // (the projector drops it, but no operator signal is emitted), so requiring
 // RepositoryID makes an absent key a classified input_invalid dead-letter,

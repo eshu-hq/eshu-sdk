@@ -9,6 +9,8 @@
 #   - AcceptsEnvelope across wirecontract/httpwire and runtimecontract/querycontract
 #   - WriteJSON (Content-Type, status, unescaped <>&, trailing newline, body bytes)
 #     across wirecontract/httpwire and runtimecontract/querycontract
+#   - QueryProfile, GraphBackend, ParseQueryProfile, NormalizeQueryProfile, and
+#     ParseGraphBackend across wirecontract and runtimecontract/querycontract
 #
 # Also runs seeded RED checks against mutated scratch copies so a gutted
 # parity assertion cannot pass silently.
@@ -54,6 +56,7 @@ import (
 
 	"github.com/eshu-hq/eshu-sdk/apicontract"
 	"github.com/eshu-hq/eshu-sdk/runtimecontract/querycontract"
+	"github.com/eshu-hq/eshu-sdk/wirecontract"
 	"github.com/eshu-hq/eshu-sdk/wirecontract/httpwire"
 )
 
@@ -170,11 +173,49 @@ func main() {
 		}
 	}
 
+	// 4. QueryProfile and GraphBackend constants + parser parity across
+	// wirecontract and runtimecontract/querycontract.
+	profileConsts := [][2]string{
+		{string(wirecontract.ProfileLocalLightweight), string(querycontract.ProfileLocalLightweight)},
+		{string(wirecontract.ProfileLocalAuthoritative), string(querycontract.ProfileLocalAuthoritative)},
+		{string(wirecontract.ProfileLocalFullStack), string(querycontract.ProfileLocalFullStack)},
+		{string(wirecontract.ProfileProduction), string(querycontract.ProfileProduction)},
+		{string(wirecontract.GraphBackendNeo4j), string(querycontract.GraphBackendNeo4j)},
+		{string(wirecontract.GraphBackendNornicDB), string(querycontract.GraphBackendNornicDB)},
+	}
+	for i, pair := range profileConsts {
+		if pair[0] != pair[1] {
+			fail("profile/backend constant[%d]: wirecontract=%q != querycontract=%q", i, pair[0], pair[1])
+		}
+	}
+	for _, raw := range []string{"", "   ", "local_lightweight", " local_authoritative ", "local_full_stack", "production", "bogus"} {
+		pw, ew := wirecontract.ParseQueryProfile(raw)
+		pq, eq := querycontract.ParseQueryProfile(raw)
+		if string(pw) != string(pq) || (ew == nil) != (eq == nil) {
+			fail("ParseQueryProfile(%q): wire=(%q,%v) != query=(%q,%v)", raw, pw, ew, pq, eq)
+		}
+		nw := wirecontract.NormalizeQueryProfile(raw)
+		nq := querycontract.NormalizeQueryProfile(raw)
+		if string(nw) != string(nq) {
+			fail("NormalizeQueryProfile(%q): wire=%q != query=%q", raw, nw, nq)
+		}
+	}
+	for _, raw := range []string{"", "   ", "neo4j", " neo4j ", "nornicdb", "bogus"} {
+		bw, ew := wirecontract.ParseGraphBackend(raw)
+		bq, eq := querycontract.ParseGraphBackend(raw)
+		if string(bw) != string(bq) || (ew == nil) != (eq == nil) {
+			fail("ParseGraphBackend(%q): wire=(%q,%v) != query=(%q,%v)", raw, bw, ew, bq, eq)
+		}
+		if (raw == "" || raw == "   ") && bw != wirecontract.GraphBackendNeo4j {
+			fail("ParseGraphBackend(%q) = %q, want canonical default %q", raw, bw, wirecontract.GraphBackendNeo4j)
+		}
+	}
+
 	if failures != 0 {
 		fmt.Fprintf(os.Stderr, "httpwire-parity: %d mismatches\n", failures)
 		os.Exit(1)
 	}
-	fmt.Println("httpwire-parity: EnvelopeMIME, AcceptsEnvelope, and WriteJSON match across apicontract, wirecontract/httpwire, and runtimecontract/querycontract")
+	fmt.Println("httpwire-parity: EnvelopeMIME, AcceptsEnvelope, WriteJSON, QueryProfile, and GraphBackend match across apicontract, wirecontract, and runtimecontract/querycontract")
 }
 EOF
 }
@@ -202,6 +243,17 @@ mv "$WORK/red-wire/httpwire/httpwire.go.tmp" "$WORK/red-wire/httpwire/httpwire.g
 write_checker "$WORK/red-json" "$ROOT/apicontract" "$WORK/red-wire" "$ROOT/runtimecontract"
 if (cd "$WORK/red-json" && GOWORK=off go run .) >/dev/null 2>&1; then
   echo "FAIL: seeded WriteJSON HTML-escape drift in httpwire was not caught" >&2
+  exit 1
+fi
+
+# --- RED 3: seeded ParseGraphBackend empty-default drift must fail closed. ---
+cp -R "$ROOT/wirecontract" "$WORK/red-profile"
+sed 's|case "", GraphBackendNeo4j:|case GraphBackendNeo4j:|' \
+  "$WORK/red-profile/profile.go" > "$WORK/red-profile/profile.go.tmp"
+mv "$WORK/red-profile/profile.go.tmp" "$WORK/red-profile/profile.go"
+write_checker "$WORK/red-backend" "$ROOT/apicontract" "$WORK/red-profile" "$ROOT/runtimecontract"
+if (cd "$WORK/red-backend" && GOWORK=off go run .) >/dev/null 2>&1; then
+  echo "FAIL: seeded ParseGraphBackend drift in wirecontract was not caught" >&2
   exit 1
 fi
 

@@ -57,6 +57,8 @@ func ProviderProfileSupportedStates() []string {
 	return slices.Clone(providerProfileStates)
 }
 
+// CloneProviderProfiles normalizes, drops blank-ID entries from, and
+// deterministically sorts a copy of rows by ProfileID.
 func CloneProviderProfiles(rows []ProviderProfileStatus) []ProviderProfileStatus {
 	if len(rows) == 0 {
 		return nil

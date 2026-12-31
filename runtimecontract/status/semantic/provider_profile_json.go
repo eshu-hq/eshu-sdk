@@ -5,6 +5,8 @@ package semantic
 
 import "time"
 
+// ProviderProfileJSON is the redacted wire JSON shape for one semantic
+// extraction provider profile.
 type ProviderProfileJSON struct {
 	ProfileID              string   `json:"profile_id"`
 	DisplayName            string   `json:"display_name,omitempty"`
@@ -22,6 +24,8 @@ type ProviderProfileJSON struct {
 	UpdatedAt              string   `json:"updated_at,omitempty"`
 }
 
+// ProviderProfilesJSON normalizes and projects provider profile status rows
+// into their wire JSON representation, returning nil when profiles is empty.
 func ProviderProfilesJSON(
 	profiles []ProviderProfileStatus,
 ) []ProviderProfileJSON {

@@ -24,7 +24,7 @@
 //     timeline, completing the four deferred package_registry kinds.
 //
 // Four are TYPED-BUT-NOT-YET-CONSUMED by any decode-seam read path today, so
-// this wave ships their struct, schema, and fixture pack without converting a
+// this package ships their struct, schema, and fixture pack without converting a
 // decode site, adding an input_invalid regression test, or benchmarking a read
 // path (there is none to benchmark), matching how the terraform_state family
 // typed Candidate/ProviderBinding/Warning ahead of their consumer
@@ -38,13 +38,12 @@
 // SourceHint's payload IS read today, but only by the reducer's
 // package_source_correlation domain (go/internal/reducer/packages/correlation/source.go
 // extractPackageSourceHints, via payloadcore.PayloadStr calls) — a separate reducer
-// family not migrated here (this migration is scoped to the
-// package_registry projector family). The projector's own
+// family outside the package_registry projector scope. The projector's own
 // go/internal/projector/package/source/reducer_intent.go reads only envelope.FactKind to route a
 // reducer intent, never a payload field, so SourceHint has no projector
 // decode-site consumer today either. It is typed here so the contract is ready
 // the moment a projector or reducer conversion lands; wiring the reducer's own
-// decode site is out of scope for this wave.
+// decode site is tracked separately.
 //
 // Three of the typed-but-not-yet-consumed kinds' payload fields ARE read by a
 // raw-SQL-JSONB loader that the payload-usage manifest gate cannot see
@@ -52,7 +51,7 @@
 // go/internal/storage/postgres/facts_active_supply_chain_impact.go reads
 // VulnerabilityHint's package_id, and
 // go/internal/storage/postgres/status_registry.go reads Warning's ecosystem
-// and warning_code. Those fields MUST still be declared in this wave's
+// and warning_code. Those fields MUST still be declared in these
 // schemas; go/internal/storage/postgres/package_registry_sql_schema_lockstep_test.go
 // locks that coverage so a dropped field fails the build instead of silently
 // breaking the SQL read, mirroring

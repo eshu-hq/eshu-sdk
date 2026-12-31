@@ -65,7 +65,7 @@ and fixture pack are ready the moment a consumer is added, matching how the GCP
 family typed `gcp_image_reference` / `gcp_tag_observation` ahead of their shared
 consumer. Their decode-site conversion, `input_invalid` regression test, and
 No-Regression benchmark land in the change that first reads each kind — there is
-no read path to convert or benchmark in this wave.
+no read path to convert or benchmark today.
 
 ## Contract shape
 

@@ -369,7 +369,7 @@ func assignField(field reflect.Value, raw any) error {
 		// descriptor's annotations, or a manifest's config_labels) takes a fast
 		// type-assert/coerce path rather than the marshal/unmarshal fallback:
 		// measured 15x faster on the same shape (Benchmark No-Regression Evidence,
-		// kubernetes_live wave), with identical output for every value the JSONB
+		// kubernetes_live), with identical output for every value the JSONB
 		// decode path can produce (a string-valued map[string]any, or an
 		// already-typed map[string]string).
 		if field.Type() == reflect.TypeOf(map[string]string{}) {

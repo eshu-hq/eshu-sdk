@@ -16,9 +16,9 @@ import (
 // caller falls back to the marshal/unmarshal path rather than silently
 // dropping or coercing a value.
 //
-// This proves behavioral equivalence for the kubernetes_live fast path: it must
-// produce byte-identical output to the jsonRoundTripValue fallback for every
-// value the fast path accepts.
+// This is the accuracy/equivalence proof for the kubernetes_live
+// No-Regression Evidence: the fast path must produce byte-identical output to
+// the jsonRoundTripValue fallback for every value the fast path accepts.
 func TestAnyToStringMap_CoercesJSONBNativeShape(t *testing.T) {
 	t.Parallel()
 
@@ -103,12 +103,11 @@ func TestDecodeMapInto_MapStringStringFastPath(t *testing.T) {
 }
 
 // TestDecodeMapInto_Float64FastPath proves decodeMapInto's float64/*float64
-// fast path (added for the vulnerability_intelligence wave's
-// vulnerability.cve CVSSScore field) decodes a JSONB-native float64 value
-// directly via type assertion, both for a plain float64 field and a *float64
-// field, rather than falling through to the marshal-free reflection decoder's
-// jsonRoundTripValue path — the same gap the kubernetes_live wave found and
-// fixed for map[string]string. A non-numeric value must still fall back to
+// fast path (added for vulnerability.cve's CVSSScore field) decodes a
+// JSONB-native float64 value directly via type assertion, both for a plain
+// float64 field and a *float64 field, rather than falling through to the
+// marshal-free reflection decoder's jsonRoundTripValue path — the same gap
+// closed for map[string]string. A non-numeric value must still fall back to
 // jsonRoundTripValue (which itself fails closed) rather than silently
 // coercing or zeroing the field.
 func TestDecodeMapInto_Float64FastPath(t *testing.T) {
@@ -170,13 +169,12 @@ func TestDecodeMapInto_Float64FastPath(t *testing.T) {
 }
 
 // TestDecodeMapInto_IntFastPath locks the *int fast path's accept/reject
-// contract (secrets_iam Vault/Kubernetes lanes: VaultACLPolicyRule.PathDepth
-// and VaultKVMetadata.PathDepth were the first *int-shaped payload fields any
-// migrated family decoded through this seam): a present *int field and an
-// absent *int field (stays nil) both decode correctly, while a non-numeric
-// value fails closed with an error rather than silently zeroing the field —
-// mirroring TestDecodeMapInto_Float64FastPath's contract for the *float64 fast
-// path.
+// contract (VaultACLPolicyRule.PathDepth and VaultKVMetadata.PathDepth in
+// secretsiam/v1 were the first *int-shaped payload fields decoded through this
+// seam): a present *int field and an absent *int field (stays nil) both decode
+// correctly, while a non-numeric value fails closed with an error rather than
+// silently zeroing the field — mirroring TestDecodeMapInto_Float64FastPath's
+// contract for the *float64 fast path.
 func TestDecodeMapInto_IntFastPath(t *testing.T) {
 	t.Parallel()
 
@@ -266,12 +264,11 @@ func TestDecodeMapInto_IntFastPath(t *testing.T) {
 }
 
 // TestDecodeMapInto_StringMapSliceFastPath proves decodeMapInto's
-// []map[string]string fast path (added for the security_alert wave's
-// security_alert.repository_alert CWEs field, and shared with gcp's
-// IAMPolicyObservation.Members) decodes a JSONB-native []any of string-valued
-// object maps directly via type assertion, rather than falling through to the
-// jsonRoundTripValue marshal/unmarshal path — the same gap class the
-// kubernetes_live (map[string]string) and vulnerability (float64) waves closed.
+// []map[string]string fast path (added for security_alert.repository_alert's
+// CWEs field, and shared with gcp's IAMPolicyObservation.Members) decodes a
+// JSONB-native []any of string-valued object maps directly via type assertion,
+// rather than falling through to the jsonRoundTripValue marshal/unmarshal path
+// — the same gap class closed for map[string]string and float64.
 // A slice whose elements are not string-valued object maps must still fall back
 // to jsonRoundTripValue (which fails closed) rather than silently coercing.
 func TestDecodeMapInto_StringMapSliceFastPath(t *testing.T) {

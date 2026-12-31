@@ -8,9 +8,8 @@ import (
 	"testing"
 )
 
-// TestUpsertReturnsRecomputedIDsInSortedOrder pins the migration of
-// Store.Upsert from the hand-rolled sortedKeys helper to
-// slices.Sorted(maps.Keys(...)): the recomputed IDs come out sorted
+// TestUpsertReturnsRecomputedIDsInSortedOrder pins Store.Upsert's deterministic
+// sorting via slices.Sorted(maps.Keys(...)): the recomputed IDs come out sorted
 // regardless of map iteration order, identically on every fresh store.
 func TestUpsertReturnsRecomputedIDsInSortedOrder(t *testing.T) {
 	t.Parallel()

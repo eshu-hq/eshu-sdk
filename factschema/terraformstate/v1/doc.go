@@ -24,8 +24,7 @@
 // schema, and fixture pack are ready the moment a consumer is added, matching
 // how the gcp family typed gcp_image_reference / gcp_tag_observation ahead of
 // their shared consumer (gcp/v1/doc.go). They gain a decode-site conversion, a
-// regression test, and a benchmark in the change that first reads them, not in
-// this wave:
+// regression test, and a benchmark in the change that first reads them:
 //
 //   - Candidate (terraform_state_candidate)
 //   - Warning (terraform_state_warning)

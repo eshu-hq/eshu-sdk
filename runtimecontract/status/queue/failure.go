@@ -28,6 +28,7 @@ type FailureSnapshot struct {
 
 const failureTextLimit = 240
 
+// CloneFailure returns a defensive copy of snapshot, or nil when snapshot is nil.
 func CloneFailure(snapshot *FailureSnapshot) *FailureSnapshot {
 	if snapshot == nil {
 		return nil
@@ -36,6 +37,8 @@ func CloneFailure(snapshot *FailureSnapshot) *FailureSnapshot {
 	return &cloned
 }
 
+// FailureText formats snapshot as a bounded single-line operator diagnostic
+// summary, returning the empty string when snapshot is nil.
 func FailureText(snapshot *FailureSnapshot) string {
 	if snapshot == nil {
 		return ""

@@ -20,7 +20,7 @@ import (
 
 func testKey(t *testing.T) redact.Key {
 	t.Helper()
-	key, err := redact.NewKey([]byte("wave0-redaction-key"))
+	key, err := redact.NewKey([]byte("test-redaction-key"))
 	if err != nil {
 		t.Fatalf("NewKey() error = %v", err)
 	}
