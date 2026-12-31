@@ -1,6 +1,6 @@
 name: Refresh Terraform provider schemas
 
-# Quarterly refresh of the terraformschema bundles (eshu-sdk#168). Each
+# Quarterly refresh of the terraformschema bundles. Each
 # directory under terraformschema/terraform_providers/<namespace>.<type>.v<major>/
 # pins one provider major. The run regenerates every bundle (or one, by
 # dispatch), packages it through scripts/package_terraform_schemas.sh, which

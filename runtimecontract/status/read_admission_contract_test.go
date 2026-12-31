@@ -83,8 +83,7 @@ func TestStatusReadAdmissionContractIsVersioned(t *testing.T) {
 // TestStatusReadAdmissionWireShapesAreSealed proves the seal on the pin:
 // exactly the two aliased snapshot reads, with no List, Append, Exec,
 // or snapshot-write surface riding along. The frozen method-set
-// contract test pins the exact names; this test pins the exclusion the
-// arbiter ruling demands.
+// contract test pins the exact names; this test pins that exclusion directly.
 func TestStatusReadAdmissionWireShapesAreSealed(t *testing.T) {
 	t.Parallel()
 

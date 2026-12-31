@@ -36,6 +36,12 @@
 // caller-supplied payload schemas. Core still owns grant evaluation, expiry,
 // revocation, registry compatibility, and the canonical phase mapping.
 //
+// RecordProducerFixture and VerifyProducerFixture extend this dependency-free,
+// zero-I/O harness with deterministic producer-fixture canonicalization,
+// share-safety guards (sensitive keys, loopback/unspecified URLs, credentials,
+// raw secret indicators, and optional placeholder-host enforcement), repeated
+// Collect determinism verification, and committed JSON/SHA-256 pin comparison.
+//
 // The in-tree extension host re-exports this report contract so the same
 // verdict is produced inside and outside the Eshu monorepo.
 package conformance
