@@ -83,6 +83,9 @@ func DefaultExtractionStatus() ExtractionStatus {
 	}
 }
 
+// NormalizeExtractionStatus sanitizes snapshot fields, derives defaults from
+// configured provider profiles when State is empty, redacts unsafe detail
+// text, and enforces state/capability invariants.
 func NormalizeExtractionStatus(snapshot ExtractionStatus) ExtractionStatus {
 	profiles := CloneProviderProfiles(snapshot.ProviderProfiles)
 	state := strings.TrimSpace(snapshot.State)
@@ -283,6 +286,8 @@ func safeExtractionDetail(detail string) string {
 	return detail
 }
 
+// RenderExtractionLine formats snapshot as a single operator-facing plain-text
+// status line including redacted provider profiles and observability totals.
 func RenderExtractionLine(snapshot ExtractionStatus) string {
 	status := NormalizeExtractionStatus(snapshot)
 	line := fmt.Sprintf(
@@ -364,6 +369,8 @@ func affectedText(affected bool) string {
 	return "unaffected"
 }
 
+// ExtractionJSON is the operator-facing wire JSON shape for optional
+// LLM-assisted semantic extraction status.
 type ExtractionJSON struct {
 	State                            string                `json:"state"`
 	Reason                           string                `json:"reason"`
@@ -381,6 +388,8 @@ type ExtractionJSON struct {
 	SupportedProviderProfileStates   []string              `json:"supported_provider_profile_states"`
 }
 
+// ExtractionStatusJSON normalizes snapshot and projects it into its wire JSON
+// representation.
 func ExtractionStatusJSON(snapshot ExtractionStatus) ExtractionJSON {
 	status := NormalizeExtractionStatus(snapshot)
 	out := ExtractionJSON{

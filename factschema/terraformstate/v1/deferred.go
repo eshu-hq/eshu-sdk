@@ -5,7 +5,7 @@ package v1
 
 // Candidate and Warning in this file are TYPED-BUT-NOT-YET-CONSUMED (see
 // doc.go). No read-side decode consumer exists for their fact kinds today, so
-// this wave ships their struct, schema, and fixture pack without converting a
+// this package ships their struct, schema, and fixture pack without converting a
 // decode site, adding a regression test, or benchmarking a read path (there is
 // none to benchmark). The decode-site conversion, the input_invalid
 // regression test, and the No-Regression benchmark land in the change that

@@ -11,7 +11,7 @@ production consumer support are separate states.
 
 Initial pure-Go, stdlib-only Terraform provider schema module
 (eshu-hq/eshu-sdk#168, ADR-0004). Replaces Eshu core
-`go/internal/terraformschema` once Eshu adopts it (Wave 1).
+`go/internal/terraformschema` once Eshu adopts it.
 
 - Multi-major bundles: one slimmed `<namespace>.<type>.v<major>.json.gz` per
   provider major under `schemas/`, with an `index.json` manifest recording

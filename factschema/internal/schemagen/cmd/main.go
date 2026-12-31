@@ -46,9 +46,9 @@ func run() error {
 		{name: "aws_iam_permission.v1.schema.json", generate: schemagen.AWSIAMPermissionSchema},
 		{name: "aws_resource_policy_permission.v1.schema.json", generate: schemagen.AWSResourcePolicyPermissionSchema},
 		{name: "aws_iam_principal.v1.schema.json", generate: schemagen.AWSIAMPrincipalSchema},
-		// The incident family fact kinds are DOTTED (Wave 4a, first dotted
-		// family). The schema filename is the dotted kind plus the version
-		// suffix; a dot in a filename is valid and needs no transform.
+		// The incident family fact kinds are DOTTED. The schema filename is
+		// the dotted kind plus the version suffix; a dot in a filename is
+		// valid and needs no transform.
 		{name: "incident.record.v1.schema.json", generate: schemagen.IncidentRecordSchema},
 		{name: "incident.lifecycle_event.v1.schema.json", generate: schemagen.IncidentLifecycleEventSchema},
 		{name: "change.record.v1.schema.json", generate: schemagen.ChangeRecordSchema},
@@ -318,7 +318,7 @@ func run() error {
 		{name: "semantic.documentation_observation.v1.schema.json", generate: schemagen.SemanticDocumentationObservationSchema},
 		{name: "semantic.code_hint.v1.schema.json", generate: schemagen.SemanticCodeHintSchema},
 		// The service_catalog family is ALREADY registered and
-		// schema-version-admitted; this wave only fills payload_schema_overrides
+		// schema-version-admitted; this package only fills payload_schema_overrides
 		// for the four kinds a real consumer decodes (three via the reducer
 		// correlation index, one via a raw-SQL JSONB loader in
 		// go/internal/query — servicecatalog/v1/README.md). The other five

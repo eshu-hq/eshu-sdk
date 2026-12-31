@@ -3,6 +3,8 @@
 
 package collector
 
+// GenerationDeadLetterJSON is the operator-facing wire JSON shape for
+// collector generation dead-letter counts and age.
 type GenerationDeadLetterJSON struct {
 	DeadLetter              int     `json:"dead_letter"`
 	ReplayRequested         int     `json:"replay_requested"`
@@ -11,6 +13,8 @@ type GenerationDeadLetterJSON struct {
 	OldestDeadLetterSeconds float64 `json:"oldest_dead_letter_age_seconds"`
 }
 
+// GenerationDeadLetterJSONFrom normalizes snapshot and projects it into its
+// wire JSON representation.
 func GenerationDeadLetterJSONFrom(
 	snapshot GenerationDeadLetterSnapshot,
 ) GenerationDeadLetterJSON {

@@ -23,6 +23,8 @@ type TransitionSnapshot struct {
 	CurrentActiveGenerationID string
 }
 
+// TransitionJSON is the operator-facing wire JSON shape for one
+// scope-generation lifecycle transition.
 type TransitionJSON struct {
 	ScopeID                   string `json:"scope_id"`
 	GenerationID              string `json:"generation_id"`
@@ -35,6 +37,7 @@ type TransitionJSON struct {
 	CurrentActiveGenerationID string `json:"current_active_generation_id,omitempty"`
 }
 
+// CloneTransitions returns a defensive copy of rows, or nil when empty.
 func CloneTransitions(rows []TransitionSnapshot) []TransitionSnapshot {
 	if len(rows) == 0 {
 		return nil
@@ -45,6 +48,8 @@ func CloneTransitions(rows []TransitionSnapshot) []TransitionSnapshot {
 	return cloned
 }
 
+// TransitionsText formats generation lifecycle transitions as a single
+// semicolon-delimited operator text summary, or "none" when empty.
 func TransitionsText(rows []TransitionSnapshot) string {
 	if len(rows) == 0 {
 		return "none"
@@ -69,6 +74,8 @@ func TransitionsText(rows []TransitionSnapshot) string {
 	return strings.Join(parts, "; ")
 }
 
+// TransitionsJSON projects generation lifecycle transition snapshots into
+// their wire JSON representation, returning nil when rows is empty.
 func TransitionsJSON(rows []TransitionSnapshot) []TransitionJSON {
 	if len(rows) == 0 {
 		return nil
@@ -82,6 +89,8 @@ func TransitionsJSON(rows []TransitionSnapshot) []TransitionJSON {
 	return projected
 }
 
+// TransitionJSONFrom projects one TransitionSnapshot into its trimmed,
+// RFC3339-formatted wire JSON representation.
 func TransitionJSONFrom(row TransitionSnapshot) TransitionJSON {
 	return TransitionJSON{
 		ScopeID:                   strings.TrimSpace(row.ScopeID),

@@ -93,7 +93,7 @@ decode-seam read consumer in the current codebase:
 - `SourceHint`'s payload IS read today, but only by the reducer's
   `package_source_correlation` domain
   (`go/internal/reducer/packages/correlation/source.go`, `payloadcore.PayloadStr`
-  calls) — a separate reducer family this wave does not convert. The
+  calls) — a separate reducer family not yet converted. The
   projector's own `go/internal/projector/package/source/reducer_intent.go` reads only
   `envelope.FactKind` to route a reducer intent, never a payload field.
 - `VulnerabilityHint.PackageID` and `Warning.Ecosystem`/`.WarningCode` are read
@@ -110,7 +110,7 @@ moment a consumer is added, matching how the terraform_state family typed
 `Candidate`/`ProviderBinding`/`Warning` ahead of their consumer. Their
 decode-site conversion, `input_invalid` regression test, and No-Regression
 benchmark land in the change that first reads each kind through the typed seam
-— there is no read path to convert or benchmark in this wave.
+— there is no read path to convert or benchmark today.
 
 ## Additive metadata fields
 

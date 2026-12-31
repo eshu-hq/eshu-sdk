@@ -386,8 +386,7 @@ claimed for it.
 
 ### Added
 
-- `kuberneteslive/v1` gains thirteen typed fact kinds (eshu-hq/eshu-sdk#108,
-  Wave 0 of eshu-hq/eshu#12233): `kubernetes_live.service`, `.ingress`,
+- `kuberneteslive/v1` gains thirteen typed fact kinds (eshu-hq/eshu-sdk#108): `kubernetes_live.service`, `.ingress`,
   `.node`, `.persistent_volume_claim`, `.persistent_volume`,
   `.config_map_metadata`, `.secret_metadata`, `.network_policy`, `.hpa`,
   `.pdb`, `.external_secret`, `.gateway_route`, and `.gitops_application`,

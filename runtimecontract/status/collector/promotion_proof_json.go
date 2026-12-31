@@ -16,6 +16,8 @@ import (
 // a collector family stale so operators notice silently aging lanes.
 const DefaultPromotionStaleAfter = 24 * time.Hour
 
+// PromotionProofJSON is the credential-safe wire JSON shape for one collector
+// family or instance promotion proof verdict.
 type PromotionProofJSON struct {
 	CollectorKind    string   `json:"collector_kind"`
 	InstanceID       string   `json:"instance_id,omitempty"`
@@ -63,6 +65,8 @@ type RetiredInstanceJSON struct {
 	UpdatedAt      string `json:"updated_at,omitempty"`
 }
 
+// PromotionProofsJSON projects collector promotion proof rows into their wire
+// JSON representation.
 func PromotionProofsJSON(rows []PromotionProof) []PromotionProofJSON {
 	projected := make([]PromotionProofJSON, 0, len(rows))
 	for _, row := range rows {
