@@ -86,6 +86,33 @@ dependency-free; `Manifest` carries both `yaml` and `json` struct tags. A
 working out-of-tree example lives in
 the upstream Eshu `examples/collector-extensions/scorecard/conformance_harness_test.go`.
 
+## Producer-fixture recording and verification
+
+Out-of-tree collectors can also record and verify deterministic, share-safe
+producer fixtures in pure memory (zero file or network I/O) using
+`RecordProducerFixture` and `VerifyProducerFixture`:
+
+- **Validation** — fails closed on empty results (unless `AllowEmptyFacts` is
+  set), optional `Contract` or `Manifest` conformance checks, and caller-supplied
+  `PayloadSchemas` (requiring every emitted fact kind to have a schema entry
+  unless listed in `AllowUnschematizedKinds`).
+- **Canonicalization** — outputs deterministic two-space indented JSON with
+  sorted object keys, HTML escaping off, preserved numeric literals, envelope
+  `observed_at` normalized to `CanonicalObservedAt`, envelope generation IDs
+  derived deterministically from `scope_id`, sorted `facts`, `tombstones`, and
+  `statuses`, and a single trailing newline while keeping fact `payload`
+  subtrees verbatim (aside from key order and optional `HostRewrites`).
+- **Share-safety** — rejects sensitive keys (`collector.ValidateShareSafeKeys`,
+  preserving verified `azure_tag_observation` HMAC markers), loopback or
+  unspecified URLs (`127.0.0.0/8`, `localhost`, `::1`, `0.0.0.0`),
+  credential-bearing URLs, raw secret indicators (PEM private keys, AWS access
+  keys, GitHub/GitLab tokens, non-redacted Bearer tokens), and optionally any
+  HTTP(S) URL host outside reserved placeholder domains and `AllowedURLHosts`.
+- **Determinism and pins** — `VerifyProducerFixture` invokes `Collect` twice to
+  catch wall-clock, ephemeral-port, or map-order leaks, compares against optional
+  `CommittedJSON` (reporting the first differing line) and `CommittedSHA256`,
+  and `ProducerFixtureArtifact.Pin` emits a `ProducerFixturePin` metadata record.
+
 ## Scope
 
 Fixture conformance proves package shape and SDK result validity. It does not
