@@ -107,6 +107,24 @@ type Entry struct {
 	// Shared identity nodes such as CidrBlock set this false so one scope
 	// cannot delete a node another scope still references.
 	RetractNodes *bool `yaml:"retract_nodes,omitempty" json:"retract_nodes,omitempty"`
+	// DeltaRetraction optionally enables repository-scoped delta-aware
+	// retraction driven by repository facts in the same snapshot.
+	DeltaRetraction *DeltaRetraction `yaml:"delta_retraction,omitempty" json:"delta_retraction,omitempty"`
+	// AdoptLegacyOwner optionally opts an embedded first-party pack into
+	// adopting pre-migration nodes and edges that carry the exact same
+	// evidence_source and no rule_pack owner. Hosts reject it for external
+	// packs.
+	AdoptLegacyOwner bool `yaml:"adopt_legacy_owner,omitempty" json:"adopt_legacy_owner,omitempty"`
+	// AdoptUnownedStubLabels optionally lists node labels whose pre-migration
+	// stubs carry neither evidence_source nor rule_pack and may be adopted on
+	// match. Requires adopt_legacy_owner: true. Hosts additionally require an
+	// embedded pack, a node_labels grant, and a host-owned allow-list.
+	AdoptUnownedStubLabels []string `yaml:"adopt_unowned_stub_labels,omitempty" json:"adopt_unowned_stub_labels,omitempty"`
+	// RequireEdgeEndpoints asks the host to fail closed with a retryable
+	// not-ready error when fewer edge rows matched their endpoints than were
+	// submitted, instead of silently dropping edges whose endpoint node has
+	// not committed yet. Hosts require the pack to have an edge output.
+	RequireEdgeEndpoints bool `yaml:"require_edge_endpoints,omitempty" json:"require_edge_endpoints,omitempty"`
 }
 
 // Grants is the closed set of graph vocabulary a pack may write.
@@ -121,12 +139,42 @@ type Grants struct {
 }
 
 // EdgeBinding names the endpoint node labels and identity keys of one edge
-// type, which the pack document does not carry.
+// type, which the pack document does not carry. Each endpoint sets either its
+// single key (source_key/target_key) or composite key list
+// (source_keys/target_keys). PreserveForeignTargetOwner optionally fences edge
+// MERGE execution on target node ownership (requires target_label in
+// grants.node_labels) so edges are never created or modified on foreign-owned
+// or unowned target nodes.
 type EdgeBinding struct {
-	SourceLabel string `yaml:"source_label" json:"source_label"`
-	SourceKey   string `yaml:"source_key" json:"source_key"`
-	TargetLabel string `yaml:"target_label" json:"target_label"`
-	TargetKey   string `yaml:"target_key" json:"target_key"`
+	SourceLabel                string   `yaml:"source_label" json:"source_label"`
+	SourceKey                  string   `yaml:"source_key,omitempty" json:"source_key,omitempty"`
+	SourceKeys                 []string `yaml:"source_keys,omitempty" json:"source_keys,omitempty"`
+	TargetLabel                string   `yaml:"target_label" json:"target_label"`
+	TargetKey                  string   `yaml:"target_key,omitempty" json:"target_key,omitempty"`
+	TargetKeys                 []string `yaml:"target_keys,omitempty" json:"target_keys,omitempty"`
+	PreserveForeignTargetOwner bool     `yaml:"preserve_foreign_target_owner,omitempty" json:"preserve_foreign_target_owner,omitempty"`
+}
+
+// SourceIdentityKeys returns the source endpoint's identity keys: SourceKeys
+// when set, else SourceKey as a one-element list, else nil.
+func (b EdgeBinding) SourceIdentityKeys() []string {
+	return identityKeys(b.SourceKey, b.SourceKeys)
+}
+
+// TargetIdentityKeys returns the target endpoint's identity keys: TargetKeys
+// when set, else TargetKey as a one-element list, else nil.
+func (b EdgeBinding) TargetIdentityKeys() []string {
+	return identityKeys(b.TargetKey, b.TargetKeys)
+}
+
+func identityKeys(single string, composite []string) []string {
+	if len(composite) > 0 {
+		return composite
+	}
+	if single != "" {
+		return []string{single}
+	}
+	return nil
 }
 
 // DecodeManifest strictly parses a manifest document. Unknown fields, a second
@@ -158,8 +206,10 @@ func DecodeManifest(data []byte) (Manifest, error) {
 // phase or lane registries: api_version, pack count bound, required entry
 // fields (valid relative file path, unique domain, worker_lane), optional
 // canonical sha256 digest shape, paired readiness and publish phase fields
-// with non-blank values and prefixes, complete edge bindings, and known
-// property types.
+// with non-blank values and prefixes, complete edge bindings (exactly one of
+// the single or composite key per endpoint, a granted node label behind
+// preserve_foreign_target_owner), legacy-owner adoption prerequisites, the
+// delta_retraction mode shape, and known property types.
 func (m Manifest) Validate() error {
 	if m.APIVersion != ManifestAPIVersion {
 		return fmt.Errorf("%w: api_version %q, want %q", ErrManifest, m.APIVersion, ManifestAPIVersion)
@@ -220,10 +270,15 @@ func (m Manifest) Validate() error {
 				return fmt.Errorf("%w: packs[%d].readiness_entity_key_prefixes[%d] must not be blank", ErrManifest, i, j)
 			}
 		}
-		for edgeType, binding := range e.Edges {
-			if strings.TrimSpace(binding.SourceLabel) == "" || strings.TrimSpace(binding.SourceKey) == "" ||
-				strings.TrimSpace(binding.TargetLabel) == "" || strings.TrimSpace(binding.TargetKey) == "" {
-				return fmt.Errorf("%w: packs[%d].edges[%q] requires source_label, source_key, target_label, and target_key", ErrManifest, i, edgeType)
+		if err := validateEdges(i, e); err != nil {
+			return err
+		}
+		if err := validateAdoption(i, e); err != nil {
+			return err
+		}
+		if e.DeltaRetraction != nil {
+			if err := validateDeltaRetraction(i, *e.DeltaRetraction); err != nil {
+				return err
 			}
 		}
 		for prop, pt := range e.PropertyTypes {

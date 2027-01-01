@@ -110,7 +110,9 @@ type Intent struct {
 	ID             string
 	Label          string
 	From           string
+	FromKeys       map[string]string
 	To             string
+	ToKeys         map[string]string
 	Properties     map[string]string
 	ListProperties map[string][]string
 	SourceOrderKey string

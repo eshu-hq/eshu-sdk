@@ -240,6 +240,21 @@ func TestExtensionsValidationRejectsInvalidForms(t *testing.T) {
 		"unknown duplicate_policy": clone(func(p *rulepack.Pack) {
 			p.DuplicatePolicy = "newest"
 		}),
+		"rollup collect unknown mode": clone(func(p *rulepack.Pack) {
+			p.Rules[5].Collect["ids"] = rulepack.RollupCollect{Mode: "sum_int", Expr: &rulepack.Expr{Ref: "key"}}
+		}),
+		"group_by_key on non-rollup": clone(func(p *rulepack.Pack) {
+			p.Rules[4].GroupByKey = true
+		}),
+		"edge_identity_keys on non-edge": clone(func(p *rulepack.Pack) {
+			p.Outputs[0].EdgeIdentityKeys = []string{"total"}
+		}),
+		"from_keys on non-edge": clone(func(p *rulepack.Pack) {
+			p.Outputs[0].FromKeys = map[string]rulepack.Expr{"id": {Ref: "left.id"}}
+		}),
+		"to_keys on non-edge": clone(func(p *rulepack.Pack) {
+			p.Outputs[0].ToKeys = map[string]rulepack.Expr{"id": {Ref: "left.id"}}
+		}),
 	}
 	for name, p := range cases {
 		if err := p.Validate(); !errors.Is(err, rulepack.ErrInvalid) {

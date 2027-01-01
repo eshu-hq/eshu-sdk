@@ -1,0 +1,32 @@
+schema_version: 1
+positive:
+  - id: pos-composite-edge
+    facts:
+      - {id: r-1, kind: owner_rule, scope_id: repo, attributes: {repo_id: repo-1, source_path: CODEOWNERS, pattern: "*.go", team: "@a"}}
+      - {id: t-1, kind: team, scope_id: repo, attributes: {ref: "@a", org: acme}}
+    expect_intent_kinds: [edge, admission_decision]
+negative:
+  - id: neg-missing-team
+    facts:
+      - {id: r-1, kind: owner_rule, scope_id: repo, attributes: {repo_id: repo-1, source_path: CODEOWNERS, pattern: "*.go", team: "@missing"}}
+    expect_state: missing_evidence
+ambiguous:
+  - id: ambig-duplicate-team
+    facts:
+      - {id: r-1, kind: owner_rule, scope_id: repo, attributes: {repo_id: repo-1, source_path: CODEOWNERS, pattern: "*.go", team: "@a"}}
+      - {id: t-1, kind: team, scope_id: repo, attributes: {ref: "@a", org: acme}}
+      - {id: t-2, kind: team, scope_id: repo, attributes: {ref: "@a", org: other}}
+    expect_reason: index_ambiguous
+retraction:
+  - id: retract-one-parallel-edge
+    initial_facts:
+      - {id: r-1, kind: owner_rule, scope_id: repo, attributes: {repo_id: repo-1, source_path: CODEOWNERS, pattern: "*.go", team: "@a"}}
+      - {id: r-2, kind: owner_rule, scope_id: repo, attributes: {repo_id: repo-1, source_path: CODEOWNERS, pattern: "*.md", team: "@a"}}
+      - {id: t-1, kind: team, scope_id: repo, attributes: {ref: "@a", org: acme}}
+    remaining_facts:
+      - {id: r-1, kind: owner_rule, scope_id: repo, tombstone: true, attributes: {repo_id: repo-1, source_path: CODEOWNERS, pattern: "*.go", team: "@a"}}
+      - {id: r-2, kind: owner_rule, scope_id: repo, attributes: {repo_id: repo-1, source_path: CODEOWNERS, pattern: "*.md", team: "@a"}}
+      - {id: t-1, kind: team, scope_id: repo, attributes: {ref: "@a", org: acme}}
+    retract_left_id: r-1
+    sibling_left_id: r-2
+    expected_retraction_key: r-1

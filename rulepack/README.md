@@ -9,10 +9,10 @@ suite.
 
 | Package | Responsibility |
 | --- | --- |
-| `github.com/eshu-hq/eshu-sdk/rulepack` | Typed `correlation-pack/v1` document (`DuplicatePolicy`, `join_list`, `map_kv`, `cidr_canonical`, `port_token`), strict YAML/JSON `Decode`, `Pack.Normalized`, `Pack.Validate`, `CheckAnchoredRE2`, canonical SHA-256 `Pack.Digest`, hard bounds, and truth-level scale (`CoreTruthCeiling`). |
+| `github.com/eshu-hq/eshu-sdk/rulepack` | Typed `correlation-pack/v1` document (`DuplicatePolicy`, `join_list`, `map_kv`, `cidr_canonical`, `port_token`, rollup `group_by_key` and `RollupCollectMode`, edge `from_keys`/`to_keys` and `edge_identity_keys`), strict YAML/JSON `Decode`, `Pack.Normalized`, `Pack.Validate`, `CheckAnchoredRE2`, canonical SHA-256 `Pack.Digest`, hard bounds, and truth-level scale (`CoreTruthCeiling`). |
 | `github.com/eshu-hq/eshu-sdk/rulepack/model` | Shared `CandidateState`, `RejectionReason`, `EvidenceAtom`, `Candidate`, and finite `ConfidenceInRange` vocabulary (stdlib only). |
-| `github.com/eshu-hq/eshu-sdk/rulepack/evaluator` | Pure, order-independent `Evaluate` and `EvaluateForScope` execution with three-valued fail-closed predicates, bounded joins/rollups, duplicate-policy collapse, list properties, tie abstention, and truth-ceiling clamping. |
-| `github.com/eshu-hq/eshu-sdk/rulepack/manifest` | Strict `rule-pack-manifest/v1` decoder (`DecodeManifest`, `Manifest`, `Entry`, `Grants`, `EdgeBinding`, `PropertyType`, paired readiness/publish phases, and `retract_nodes`). |
+| `github.com/eshu-hq/eshu-sdk/rulepack/evaluator` | Pure, order-independent `Evaluate` and `EvaluateForScope` execution with three-valued fail-closed predicates, bounded joins/rollups (including `group_by_key` and `max_int` collect), duplicate-policy collapse, list properties, composite edge endpoints (`Intent.FromKeys`/`ToKeys`) and parallel-edge identity, tie abstention, and truth-ceiling clamping. |
+| `github.com/eshu-hq/eshu-sdk/rulepack/manifest` | Strict `rule-pack-manifest/v1` decoder (`DecodeManifest`, `Manifest`, `Entry`, `Grants`, `EdgeBinding`, `PropertyType`, `DeltaRetraction`, paired readiness/publish phases, `retract_nodes`, composite edge keys, `preserve_foreign_target_owner`, legacy-owner adoption, and `require_edge_endpoints`). |
 | `github.com/eshu-hq/eshu-sdk/rulepack/conformance` | Docker-free six-cell conformance suite (`schema-validation`, `positive-admission`, `negative-suppression`, `ambiguous-abstention`, `determinism`, `retraction-lifecycle`) for offline CLI and CI verification. |
 
 ## Ownership boundary

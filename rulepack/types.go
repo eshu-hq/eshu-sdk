@@ -70,11 +70,14 @@ type RollupClass struct {
 	When   *Predicate `json:"when" yaml:"when"`
 }
 
-// RollupCollect gathers sorted unique resolved string values across rollup
-// items, optionally filtered to one classified bucket name.
+// RollupCollect gathers resolved string values across rollup items, optionally
+// filtered to one classified bucket name. Mode defaults to unique_values
+// (sorted unique comma-joined values); max_int keeps the maximum signed 64-bit
+// integer across matching items.
 type RollupCollect struct {
-	Class string `json:"class,omitempty" yaml:"class,omitempty"`
-	Expr  *Expr  `json:"expr" yaml:"expr"`
+	Class string            `json:"class,omitempty" yaml:"class,omitempty"`
+	Mode  RollupCollectMode `json:"mode,omitempty" yaml:"mode,omitempty"`
+	Expr  *Expr             `json:"expr" yaml:"expr"`
 }
 
 // Rule is one pipeline step. Only the fields of its Kind may be set; the
@@ -99,6 +102,7 @@ type Rule struct {
 
 	// rollup
 	Items         string                   `json:"items,omitempty" yaml:"items,omitempty"`
+	GroupByKey    bool                     `json:"group_by_key,omitempty" yaml:"group_by_key,omitempty"`
 	DedupKey      *Expr                    `json:"dedup_key,omitempty" yaml:"dedup_key,omitempty"`
 	Classes       []RollupClass            `json:"classes,omitempty" yaml:"classes,omitempty"`
 	DefaultClass  string                   `json:"default_class,omitempty" yaml:"default_class,omitempty"`
@@ -177,14 +181,21 @@ type Predicate struct {
 // IdentityKeys is optional on node and node_properties outputs; when omitted on
 // a labelled node/node_properties output it defaults to ["uid"] for static
 // graph identity-key validation.
+// Edge outputs set either From or FromKeys (for composite source identity),
+// either To or ToKeys (for composite target identity), and optional
+// EdgeIdentityKeys naming properties that participate in the relationship MERGE
+// key so parallel edges between the same endpoints stay distinct.
 type Output struct {
 	Name               string          `json:"name" yaml:"name"`
 	Kind               OutputKind      `json:"kind" yaml:"kind"`
 	Label              string          `json:"label,omitempty" yaml:"label,omitempty"`
 	IdentityKeys       []string        `json:"identity_keys,omitempty" yaml:"identity_keys,omitempty"`
+	EdgeIdentityKeys   []string        `json:"edge_identity_keys,omitempty" yaml:"edge_identity_keys,omitempty"`
 	ID                 *Expr           `json:"id,omitempty" yaml:"id,omitempty"`
 	From               *Expr           `json:"from,omitempty" yaml:"from,omitempty"`
+	FromKeys           map[string]Expr `json:"from_keys,omitempty" yaml:"from_keys,omitempty"`
 	To                 *Expr           `json:"to,omitempty" yaml:"to,omitempty"`
+	ToKeys             map[string]Expr `json:"to_keys,omitempty" yaml:"to_keys,omitempty"`
 	Properties         map[string]Expr `json:"properties,omitempty" yaml:"properties,omitempty"`
 	OptionalProperties map[string]Expr `json:"optional_properties,omitempty" yaml:"optional_properties,omitempty"`
 	TruthLevel         TruthLevel      `json:"truth_level,omitempty" yaml:"truth_level,omitempty"`

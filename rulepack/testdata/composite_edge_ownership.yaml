@@ -1,0 +1,64 @@
+api_version: correlation-pack/v1
+metadata:
+  name: composite_edge_ownership
+  version: 1.0.0
+  domain: composite_edge_ownership
+  description: Conformance fixture pack for composite edge endpoints (from_keys, to_keys) and parallel-edge identity (edge_identity_keys).
+  owner: eshu-sdk
+tie_policy: abstain_ambiguous
+truth_ceiling: derived
+limits:
+  max_rules: 8
+  max_matches: 4
+  max_for_each: 16
+  max_intents: 100
+  max_expression_depth: 6
+  max_input_facts: 100
+inputs:
+  - name: rules_in
+    fact_kind: owner_rule
+  - name: teams
+    fact_kind: team
+indexes:
+  - name: teams_by_ref
+    rule: extract-team
+    conflict_policy: mark_ambiguous
+rules:
+  - name: extract-rule
+    kind: extract_key
+    input: rules_in
+    key: {ref: fact.attributes.team}
+  - name: extract-team
+    kind: extract_key
+    input: teams
+    key: {ref: fact.attributes.ref}
+  - name: match-team
+    kind: match
+    left: extract-rule
+    index: teams_by_ref
+    max_matches: 2
+  - name: admit-owner
+    kind: admit
+    match: match-team
+    when: {op: exists, left: {ref: right.attributes.org}}
+    confidence: 0.95
+    min_confidence: 0.9
+  - name: derive-owner
+    kind: derive
+    from: admit-owner
+    emit: [owned-by-edge]
+outputs:
+  - name: owned-by-edge
+    kind: edge
+    label: OWNED_BY
+    from_keys:
+      repo_id: {ref: left.attributes.repo_id}
+      relative_path: {ref: left.attributes.source_path}
+    to_keys:
+      org: {ref: right.attributes.org}
+      ref: {ref: right.attributes.ref}
+    edge_identity_keys: [pattern]
+    properties:
+      pattern: {ref: left.attributes.pattern}
+retraction:
+  key: {ref: left.id}

@@ -8,7 +8,8 @@ write intents. It owns no storage and performs no I/O.
 
 - `Evaluate(rulepack.Pack, []Fact) (Result, error)`
 - `EvaluateForScope(rulepack.Pack, targetScopeID string, []Fact) (Result, error)`
-- Types: `Fact`, `Decision`, `Intent`, `IntentKind`, `Stats`, `Result`
+- Types: `Fact`, `Decision`, `Intent` (composite edge endpoints in
+  `FromKeys`/`ToKeys`), `IntentKind`, `Stats`, `Result`
 - Reason codes: `ReasonNoMatch`, `ReasonKeyUnresolved`, `ReasonForEachOverflow`,
   `ReasonIndexAmbiguous`, `ReasonMaxMatches`, `ReasonStaleEvidence`,
   `ReasonPredicateFalse`, `ReasonPredicateUnknown`, `ReasonLowConfidence`,
