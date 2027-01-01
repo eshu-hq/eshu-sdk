@@ -319,15 +319,15 @@ func evalPresence(x rulepack.Expr, e env, rc regexCache) (string, tri) {
 		}
 		value = b.String()
 	case x.JoinList != "":
-		v, found := evalJoinList(e, x.JoinList)
-		if !found {
-			return "", triFalse
+		v, state := evalJoinListPresence(e, x.JoinList)
+		if state != triTrue {
+			return "", state
 		}
 		value = v
 	case x.MapKV != "":
-		v, found := evalMapKV(e, x.MapKV)
-		if !found {
-			return "", triFalse
+		v, state := evalMapKVPresence(e, x.MapKV)
+		if state != triTrue {
+			return "", state
 		}
 		value = v
 	case x.StableID != nil:

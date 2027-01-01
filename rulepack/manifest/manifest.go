@@ -157,8 +157,9 @@ func DecodeManifest(data []byte) (Manifest, error) {
 // Validate checks manifest structural invariants that do not depend on host
 // phase or lane registries: api_version, pack count bound, required entry
 // fields (valid relative file path, unique domain, worker_lane), optional
-// canonical sha256 digest shape, paired readiness fields with non-blank
-// prefixes, complete edge bindings, and known property types.
+// canonical sha256 digest shape, paired readiness and publish phase fields
+// with non-blank values and prefixes, complete edge bindings, and known
+// property types.
 func (m Manifest) Validate() error {
 	if m.APIVersion != ManifestAPIVersion {
 		return fmt.Errorf("%w: api_version %q, want %q", ErrManifest, m.APIVersion, ManifestAPIVersion)
@@ -189,13 +190,25 @@ func (m Manifest) Validate() error {
 		if strings.TrimSpace(e.WorkerLane) == "" {
 			return fmt.Errorf("%w: packs[%d].worker_lane is required", ErrManifest, i)
 		}
-		hasKS := strings.TrimSpace(e.ReadinessKeyspace) != ""
-		hasPhase := strings.TrimSpace(e.ReadinessPhase) != ""
+		if e.ReadinessKeyspace != "" && strings.TrimSpace(e.ReadinessKeyspace) == "" {
+			return fmt.Errorf("%w: packs[%d].readiness_keyspace must not be blank", ErrManifest, i)
+		}
+		if e.ReadinessPhase != "" && strings.TrimSpace(e.ReadinessPhase) == "" {
+			return fmt.Errorf("%w: packs[%d].readiness_phase must not be blank", ErrManifest, i)
+		}
+		hasKS := e.ReadinessKeyspace != ""
+		hasPhase := e.ReadinessPhase != ""
 		if hasKS != hasPhase {
 			return fmt.Errorf("%w: packs[%d] readiness_keyspace and readiness_phase must be set together", ErrManifest, i)
 		}
-		hasPubKS := strings.TrimSpace(e.PublishKeyspace) != ""
-		hasPubPhase := strings.TrimSpace(e.PublishPhase) != ""
+		if e.PublishKeyspace != "" && strings.TrimSpace(e.PublishKeyspace) == "" {
+			return fmt.Errorf("%w: packs[%d].publish_keyspace must not be blank", ErrManifest, i)
+		}
+		if e.PublishPhase != "" && strings.TrimSpace(e.PublishPhase) == "" {
+			return fmt.Errorf("%w: packs[%d].publish_phase must not be blank", ErrManifest, i)
+		}
+		hasPubKS := e.PublishKeyspace != ""
+		hasPubPhase := e.PublishPhase != ""
 		if hasPubKS != hasPubPhase {
 			return fmt.Errorf("%w: packs[%d] publish_keyspace and publish_phase must be set together", ErrManifest, i)
 		}

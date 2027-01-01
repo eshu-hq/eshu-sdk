@@ -23,9 +23,6 @@ func (r *run) emitAll(cands []*candidate) ([]Intent, error) {
 	add := func(in Intent) error {
 		id := string(in.Kind) + "\x00" + in.ID
 		if prev, dup := byIdentity[id]; dup {
-			if sameContent(prev, in) {
-				return nil
-			}
 			if winner, ok := r.collapseDuplicate(prev, in); ok {
 				byIdentity[id] = winner
 				for i := range intents {
@@ -36,7 +33,10 @@ func (r *run) emitAll(cands []*candidate) ([]Intent, error) {
 				}
 				return nil
 			}
-			return fmt.Errorf("%w: %s %q is produced twice with different content", ErrIntentCollision, in.Kind, in.ID)
+			if !sameContent(prev, in) {
+				return fmt.Errorf("%w: %s %q is produced twice with different content", ErrIntentCollision, in.Kind, in.ID)
+			}
+			return nil
 		}
 		if len(intents) >= r.p.Limits.MaxIntents {
 			return fmt.Errorf("%w: pack allows %d intents", ErrIntentLimit, r.p.Limits.MaxIntents)

@@ -46,32 +46,26 @@ func evalExprAllowEmpty(x rulepack.Expr, e env, rc regexCache) (string, bool) {
 	if value, ok := evalExpr(x, e, rc); ok {
 		return value, true
 	}
-	if x.Ref != "" {
+	var (
+		value string
+		ok    bool
+	)
+	switch {
+	case x.Ref != "":
 		raw, found := resolve(e, x.Ref)
 		if !found {
 			return "", false
 		}
-		value, isScalar := scalar(raw)
-		if !isScalar {
-			return "", false
-		}
-		for _, n := range x.Normalize {
-			var ok bool
-			if value, ok = applyNormalizer(n, value, rc); !ok {
-				return "", false
-			}
-		}
-		return value, true
-	}
-	if len(x.Coalesce) > 0 {
+		value, ok = scalar(raw)
+	case len(x.Coalesce) > 0:
 		for _, branch := range x.Coalesce {
-			if value, ok := evalExprAllowEmpty(branch, e, rc); ok {
-				return value, true
+			if value, ok = evalExprAllowEmpty(branch, e, rc); ok {
+				break
 			}
 		}
-	}
-	if len(x.Concat) > 0 {
+	case len(x.Concat) > 0:
 		var b strings.Builder
+		ok = true
 		for _, part := range x.Concat {
 			s, found := evalExprAllowEmpty(part, e, rc)
 			if !found {
@@ -79,9 +73,17 @@ func evalExprAllowEmpty(x rulepack.Expr, e env, rc regexCache) (string, bool) {
 			}
 			b.WriteString(s)
 		}
-		return b.String(), true
+		value = b.String()
 	}
-	return "", false
+	if !ok {
+		return "", false
+	}
+	for _, n := range x.Normalize {
+		if value, ok = applyNormalizer(n, value, rc); !ok {
+			return "", false
+		}
+	}
+	return value, true
 }
 
 // normalizePortToken folds an integral port representation to the decimal
@@ -115,6 +117,24 @@ func evalJoinList(e env, ref string) (string, bool) {
 		return "", false
 	}
 	return strings.Join(values, ","), true
+}
+
+func evalJoinListPresence(e env, ref string) (string, tri) {
+	raw, status := resolveListRef(e, ref)
+	switch status {
+	case refUnreadable:
+		return "", triUnknown
+	case refAbsent:
+		return "", triFalse
+	}
+	if _, ok := asList(raw); !ok {
+		return "", triUnknown
+	}
+	values, ok := evalJoinListItems(e, ref)
+	if !ok {
+		return "", triFalse
+	}
+	return strings.Join(values, ","), triTrue
 }
 
 func evalJoinListItems(e env, ref string) ([]string, bool) {
@@ -156,6 +176,26 @@ func evalMapKV(e env, ref string) (string, bool) {
 		return "", false
 	}
 	return strings.Join(pairs, ","), true
+}
+
+func evalMapKVPresence(e env, ref string) (string, tri) {
+	raw, status := resolveListRef(e, ref)
+	switch status {
+	case refUnreadable:
+		return "", triUnknown
+	case refAbsent:
+		return "", triFalse
+	}
+	switch raw.(type) {
+	case map[string]any, map[string]string:
+	default:
+		return "", triUnknown
+	}
+	pairs, ok := evalMapKVItems(e, ref)
+	if !ok {
+		return "", triFalse
+	}
+	return strings.Join(pairs, ","), triTrue
 }
 
 func evalMapKVItems(e env, ref string) ([]string, bool) {

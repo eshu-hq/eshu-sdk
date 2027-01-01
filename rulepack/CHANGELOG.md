@@ -18,9 +18,10 @@ importing Eshu core internals or requiring Docker.
 - `rulepack` root package: typed `correlation-pack/v1` document (`Pack`,
   `Metadata`, `Input`, `Index`, `Rule`, `JoinSpec`, `RollupClass`,
   `RollupCollect`, `ForEach`, `Expr`, `StableID`, `Normalizer`, `Predicate`,
-  `Output`, `Retraction`, `Limits`), closed enums and truth-level scale
-  (`CoreTruthCeiling`, `TruthLevel`, `WeakerOf`), hard bounds (`HardMaxRules`,
-  `HardMaxMatches`, `HardMaxForEach`, `HardMaxIntents`,
+  `Output`, `Retraction`, `Limits`), closed enums (`DuplicatePolicy`,
+  `NormCIDRCanonical`, `NormPortToken`, `join_list`, `map_kv`) and
+  truth-level scale (`CoreTruthCeiling`, `TruthLevel`, `WeakerOf`), hard bounds
+  (`HardMaxRules`, `HardMaxMatches`, `HardMaxForEach`, `HardMaxIntents`,
   `HardMaxExpressionDepth`, `HardMaxInputFacts`, `HardMaxRecords`, etc.),
   strict YAML/JSON `Decode`, `Pack.Normalized`, `Pack.Validate`,
   `CheckAnchoredRE2`, and canonical SHA-256 `Pack.Digest`.
@@ -29,10 +30,14 @@ importing Eshu core internals or requiring Docker.
   finite-range `ConfidenceInRange`).
 - `rulepack/evaluator`: pure, deterministic, order-independent evaluator
   (`Evaluate`, `EvaluateForScope`) with three-valued fail-closed predicates,
-  bounded joins/rollups/aggregates, tie-policy abstention, truth-ceiling
-  clamping, and `factschema/identity.StableID` field hashing.
+  bounded joins/rollups/aggregates, duplicate-policy collapse
+  (`first_writer_wins`, `last_writer_wins`, `max_source_order_key`), list
+  properties (`join_list`, `map_kv`), `cidr_canonical` and `port_token`
+  normalizers, tie-policy abstention, truth-ceiling clamping, and
+  `factschema/identity.StableID` field hashing.
 - `rulepack/manifest`: strict `rule-pack-manifest/v1` decoder
-  (`DecodeManifest`, `Manifest`, `Entry`, `Grants`, `EdgeBinding`,
+  (`DecodeManifest`, `Manifest`, `Entry` with `publish_keyspace`,
+  `publish_phase`, and `retract_nodes`, `Grants`, `EdgeBinding`,
   `PropertyType`, `Manifest.Validate`).
 - `rulepack/conformance`: offline, Docker-free six-cell conformance suite
   (`schema-validation`, `positive-admission`, `negative-suppression`,

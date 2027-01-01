@@ -166,13 +166,14 @@ type RetractCase struct {
 
 // FactFixture is the YAML/JSON representation of one evaluator.Fact in a corpus.
 type FactFixture struct {
-	ID         string         `yaml:"id" json:"id"`
-	Kind       string         `yaml:"kind" json:"kind"`
-	ScopeID    string         `yaml:"scope_id" json:"scope_id"`
-	Attributes map[string]any `yaml:"attributes" json:"attributes,omitempty"`
-	Stale      bool           `yaml:"stale" json:"stale,omitempty"`
-	TruthLevel string         `yaml:"truth_level" json:"truth_level,omitempty"`
-	Tombstone  bool           `yaml:"tombstone" json:"tombstone,omitempty"`
+	ID             string         `yaml:"id" json:"id"`
+	Kind           string         `yaml:"kind" json:"kind"`
+	ScopeID        string         `yaml:"scope_id" json:"scope_id"`
+	Attributes     map[string]any `yaml:"attributes" json:"attributes,omitempty"`
+	Stale          bool           `yaml:"stale" json:"stale,omitempty"`
+	TruthLevel     string         `yaml:"truth_level" json:"truth_level,omitempty"`
+	SourceOrderKey string         `yaml:"source_order_key" json:"source_order_key,omitempty"`
+	Tombstone      bool           `yaml:"tombstone" json:"tombstone,omitempty"`
 }
 
 // RetractionEvent carries the evaluated retraction lifecycle snapshots for one
