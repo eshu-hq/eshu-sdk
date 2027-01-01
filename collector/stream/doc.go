@@ -5,10 +5,12 @@
 // streaming wire protocol for out-of-tree Eshu collectors.
 //
 // Admission boundary: collector-sdk/v1alpha4 is admitted on this streaming
-// collector/stream surface (together with collector.Request.Validate and
-// collector.Validator.NewStreamValidator). Single-shot and paged surfaces —
-// collector/command, collector/entrypoints, collector/conformance, and the
-// published v1alpha1–v1alpha3 JSON schemas — remain scoped to v1alpha1–v1alpha3.
+// collector/stream surface (together with collector.Request.Validate,
+// collector.Validator.NewStreamValidator, the collector/conformance manifest and
+// fixture validator, and the committed v1alpha4 JSON Schemas described by
+// collector.JSONSchemaV1Alpha4 and collector.RequestJSONSchemaV1Alpha4).
+// Single-shot and paged surfaces — collector/command, collector/entrypoints, and
+// the published v1alpha1–v1alpha3 JSON schemas — remain scoped to v1alpha1–v1alpha3.
 //
 // Streaming collectors (such as git repository collectors whose fact and
 // content streams exceed a single JSON stdout response and cannot safely repeat

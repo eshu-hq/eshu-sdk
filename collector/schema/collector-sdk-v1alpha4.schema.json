@@ -1,0 +1,415 @@
+{
+  "$defs": {
+    "claim": {
+      "additionalProperties": false,
+      "properties": {
+        "attempt": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "collector_kind": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "component_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "config_handle": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "deadline": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "fencing_token": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "generation_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "instance_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "scope_cve_ids": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "scope_queries": {
+          "items": {
+            "$ref": "#/$defs/scope_query"
+          },
+          "type": "array"
+        },
+        "source_run_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "source_system": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "work_item_id": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": ["component_id", "instance_id", "collector_kind", "source_system", "scope", "source_run_id", "generation_id", "work_item_id", "fencing_token", "attempt", "deadline", "config_handle"],
+      "type": "object"
+    },
+    "counter_delta": {
+      "additionalProperties": false,
+      "properties": {
+        "labels": {
+          "additionalProperties": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "maxProperties": 12,
+          "type": "object"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "unit": {
+          "maxLength": 32,
+          "type": "string"
+        },
+        "value": {
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": ["name", "value"],
+      "type": "object"
+    },
+    "fact": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "payload": {
+          "type": "object"
+        },
+        "redactions": {
+          "items": {
+            "$ref": "#/$defs/redaction"
+          },
+          "type": "array"
+        },
+        "schema_version": {
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "type": "string"
+        },
+        "source_confidence": {
+          "enum": ["observed", "reported", "inferred", "derived"]
+        },
+        "source_ref": {
+          "$ref": "#/$defs/source_ref"
+        },
+        "stable_key": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "tombstone": {
+          "type": "boolean"
+        }
+      },
+      "required": ["kind", "schema_version", "stable_key", "source_confidence", "observed_at", "source_ref", "payload"],
+      "type": "object"
+    },
+    "generation": {
+      "additionalProperties": false,
+      "properties": {
+        "freshness_hint": {
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": ["id", "observed_at"],
+      "type": "object"
+    },
+    "histogram_delta": {
+      "additionalProperties": false,
+      "properties": {
+        "bounds": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "bucket_counts": {
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "labels": {
+          "additionalProperties": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "maxProperties": 12,
+          "type": "object"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sum": {
+          "type": "number"
+        },
+        "unit": {
+          "maxLength": 32,
+          "type": "string"
+        }
+      },
+      "required": ["name", "bounds", "bucket_counts", "count", "sum"],
+      "type": "object"
+    },
+    "redaction": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": ["field", "reason"],
+      "type": "object"
+    },
+    "scope": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "kind": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": ["id", "kind"],
+      "type": "object"
+    },
+    "scope_query": {
+      "additionalProperties": false,
+      "properties": {
+        "ecosystem": {
+          "type": "string"
+        },
+        "package_name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "version": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": ["package_name", "version"],
+      "type": "object"
+    },
+    "source_ref": {
+      "additionalProperties": false,
+      "properties": {
+        "fact_key": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "generation_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "record_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "scope_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "source_system": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "uri": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": ["source_system", "scope_id", "generation_id", "fact_key", "uri", "record_id"],
+      "type": "object"
+    },
+    "status": {
+      "additionalProperties": false,
+      "properties": {
+        "class": {
+          "enum": ["progress", "warning", "failure", "complete"]
+        },
+        "fact_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "failure_class": {
+          "type": "string"
+        },
+        "partial": {
+          "type": "boolean"
+        },
+        "retry_after_seconds": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "source_latency_ms": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "warning_count": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": ["class"],
+      "type": "object"
+    },
+    "telemetry": {
+      "additionalProperties": false,
+      "properties": {
+        "counters": {
+          "items": {
+            "$ref": "#/$defs/counter_delta"
+          },
+          "type": "array"
+        },
+        "histograms": {
+          "items": {
+            "$ref": "#/$defs/histogram_delta"
+          },
+          "type": "array"
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "terminal": {
+      "additionalProperties": false,
+      "properties": {
+        "claim": {
+          "$ref": "#/$defs/claim"
+        },
+        "fact_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "generation": {
+          "$ref": "#/$defs/generation"
+        },
+        "metadata": {
+          "type": "object"
+        },
+        "protocol_version": {
+          "const": "collector-sdk/v1alpha4"
+        },
+        "state": {
+          "enum": ["complete", "unchanged", "partial", "retryable", "terminal"]
+        },
+        "status_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "telemetry": {
+          "$ref": "#/$defs/telemetry"
+        }
+      },
+      "required": ["protocol_version", "state", "claim", "generation", "fact_count", "status_count"],
+      "type": "object"
+    }
+  },
+  "$id": "https://eshu.dev/schemas/collector-sdk/v1alpha4/frame.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "maxProperties": 3,
+  "oneOf": [
+    {
+      "properties": {
+        "type": {
+          "const": "fact"
+        }
+      },
+      "required": ["fact"]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "status"
+        }
+      },
+      "required": ["status"]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "terminal"
+        }
+      },
+      "required": ["terminal"]
+    }
+  ],
+  "properties": {
+    "fact": {
+      "$ref": "#/$defs/fact"
+    },
+    "seq": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "status": {
+      "$ref": "#/$defs/status"
+    },
+    "terminal": {
+      "$ref": "#/$defs/terminal"
+    },
+    "type": {
+      "enum": ["fact", "status", "terminal"]
+    }
+  },
+  "required": ["type", "seq"],
+  "title": "Eshu Collector SDK Stream Frame",
+  "type": "object"
+}

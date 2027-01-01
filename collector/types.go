@@ -24,12 +24,14 @@ const (
 	// frames, status frames, and a single closing terminal frame; see
 	// package collector/stream) for collectors whose output stream does not
 	// fit one JSON blob and cannot repeat collection via v1alpha3 paging.
-	// It is admitted on the streaming collector/stream surface only;
-	// collector/command, collector/entrypoints, collector/conformance, and
-	// the published v1alpha1–v1alpha3 JSON schemas remain scoped to
-	// single-shot/paged v1alpha1–v1alpha3. Continuation cursors remain
-	// v1alpha3-only. Hosts admit it only when explicitly configured; the
-	// v1alpha1 default is unchanged.
+	// It is admitted on the streaming collector/stream surface, in the
+	// collector/conformance manifest and fixture validator, and through the
+	// v1alpha4 JSON Schemas (JSONSchemaV1Alpha4, RequestJSONSchemaV1Alpha4).
+	// collector/command and collector/entrypoints, and the published
+	// v1alpha1–v1alpha3 JSON schemas, remain scoped to single-shot/paged
+	// v1alpha1–v1alpha3. Continuation cursors remain v1alpha3-only. Hosts
+	// admit it only when explicitly configured; the v1alpha1 default is
+	// unchanged.
 	ProtocolVersionV1Alpha4 = "collector-sdk/v1alpha4"
 )
 
