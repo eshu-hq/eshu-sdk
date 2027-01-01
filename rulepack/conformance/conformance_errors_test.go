@@ -160,5 +160,18 @@ func TestConformanceErrorAndBoundaryPaths(t *testing.T) {
 		if _, err := Run(context.Background(), Options{PackPath: soloPack}); err == nil {
 			t.Fatal("PackPath without companion fixtures should fail")
 		}
+		// Symlinks escaping the containing directory fail closed under os.OpenRoot.
+		outsideDir := t.TempDir()
+		outsideCorpus := filepath.Join(outsideDir, "outside.yaml")
+		if err := os.WriteFile(outsideCorpus, []byte("schema_version: 1\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		escapingLink := filepath.Join(dir, "escaping.yaml")
+		if err := os.Symlink(outsideCorpus, escapingLink); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := ReadCorpus(escapingLink); err == nil {
+			t.Fatal("ReadCorpus(escaping symlink) error = nil, want error")
+		}
 	})
 }

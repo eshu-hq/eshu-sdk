@@ -144,10 +144,22 @@ seed_module "github.com/hashicorp/hcl/v2" "." "hcl" \
   "github.com/hashicorp/hcl/v2" "hcl-v2" \
   "github.com/hashicorp/hcl/v2 (HCL parser)" "v2.0.0"
 
-# --- RED 4: unrelated sibling eshu-sdk module via a local stub. ---
+# --- RED 4: unrelated sibling eshu-sdk modules via local stubs (including rulepack, registry, and default-deny future siblings). ---
 seed_module "github.com/eshu-hq/eshu-sdk/workflowv1" "." "workflowv1" \
   "github.com/eshu-hq/eshu-sdk/workflowv1" "sibling-sdk" \
   "github.com/eshu-hq/eshu-sdk/workflowv1 (unrelated sibling eshu-sdk module)"
+
+seed_module "github.com/eshu-hq/eshu-sdk/rulepack" "." "rulepack" \
+  "github.com/eshu-hq/eshu-sdk/rulepack" "sibling-rulepack" \
+  "github.com/eshu-hq/eshu-sdk/rulepack (unrelated sibling eshu-sdk module)"
+
+seed_module "github.com/eshu-hq/eshu-sdk/registry" "." "registry" \
+  "github.com/eshu-hq/eshu-sdk/registry" "sibling-registry" \
+  "github.com/eshu-hq/eshu-sdk/registry (unrelated sibling eshu-sdk module)"
+
+seed_module "github.com/eshu-hq/eshu-sdk/futuremod" "." "futuremod" \
+  "github.com/eshu-hq/eshu-sdk/futuremod" "sibling-future" \
+  "github.com/eshu-hq/eshu-sdk/futuremod (unrelated sibling eshu-sdk module)"
 
 # --- RED 5: jackc/pgx/v5 storage client library via a local stub. ---
 seed_module "github.com/jackc/pgx/v5" "." "pgx" \

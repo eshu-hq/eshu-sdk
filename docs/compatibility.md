@@ -1,6 +1,7 @@
 # SDK module compatibility and release status
 
-The repository contains eleven independent Go module identities. Nine modules
+The repository contains eleven independent Go module identities
+([ADR-0007](decisions/ADR-0007-eleven-independent-modules.md)). Nine modules
 have published GA Git tags:
 
 - `apicontract/v0.1.1` **(deprecated: use `wirecontract/httpwire.EnvelopeMIME`)**

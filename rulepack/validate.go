@@ -6,7 +6,9 @@ package rulepack
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"regexp"
+	"slices"
 )
 
 // ErrInvalid wraps every structural or bound violation Validate reports.
@@ -248,7 +250,7 @@ func (v *validator) contexts() error {
 			return fmt.Errorf("rule %q: %w", r.Name, err)
 		}
 	}
-	for name := range v.outputs {
+	for _, name := range slices.Sorted(maps.Keys(v.outputs)) {
 		if _, ok := emitted[name]; !ok {
 			return fmt.Errorf("output %q is not emitted by any derive rule", name)
 		}

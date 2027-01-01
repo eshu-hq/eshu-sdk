@@ -190,7 +190,9 @@ func (r *loadedRun) caseTargetsTargetPack(rel string) (bool, error) {
 	return p.Metadata.Name == r.targetName, nil
 }
 
-// ReadCorpus reads and validates a correlation-dsl corpus YAML file.
+// ReadCorpus reads and validates a correlation-dsl corpus YAML file. File reads
+// are confined to the containing directory via os.OpenRoot, so symlinks
+// escaping that directory fail closed.
 func ReadCorpus(path string) (Corpus, error) {
 	data, err := readLocalFile(path)
 	if err != nil {
