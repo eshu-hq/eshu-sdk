@@ -6,6 +6,7 @@ package schema
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"testing"
 
 	"github.com/eshu-hq/eshu-sdk/reducer"
@@ -210,17 +211,52 @@ func TestInvalidTerminalAndOtherFramesFailSchemaAndGo(t *testing.T) {
 	}
 }
 
-// TestTerminalCountsAreRequiredOnTheWire notes a deliberate asymmetry: the
-// schema requires both counts, while Go decodes an absent count as zero, which
-// is the true count of an empty stream. Read still rejects any mismatch.
+// TestTerminalCountsAreRequiredOnTheWire pins that the schema and Go agree: a
+// terminal frame that omits intent_count or status_count is rejected by the
+// schema, by json.Unmarshal plus Frame.Validate and Terminal.Validate, and by
+// stream.Read, while an explicit 0 is accepted by all of them.
 func TestTerminalCountsAreRequiredOnTheWire(t *testing.T) {
 	t.Parallel()
 	for _, field := range []string{"intent_count", "status_count"} {
 		doc := asMap(t, fixtureFrames()["terminal"])
+		doc["seq"] = 1 // a lone terminal frame, so stream.Read reaches its validation
 		delete(nested(doc, "terminal"), field)
 		if len(schemaErrors(t, SDK(), doc)) == 0 {
 			t.Errorf("schema must require %s", field)
 		}
+		raw := toJSON(t, doc)
+		var frame stream.Frame
+		if err := json.Unmarshal(raw, &frame); err != nil {
+			t.Fatalf("%s: decode: %v", field, err)
+		}
+		if frame.Validate() == nil || frame.Terminal.Validate() == nil {
+			t.Errorf("Go Validate accepted a terminal without %s", field)
+		}
+		if !goRejectsFrame(t, doc) {
+			t.Errorf("goRejectsFrame accepted a terminal without %s", field)
+		}
+		_, err := stream.Read(t.Context(), bytes.NewReader(append(raw, '\n')),
+			stream.ReadOptions{MaxFrameBytes: stream.DefaultMaxFrameBytes}, nil, nil)
+		if !errors.Is(err, stream.ErrInvalidTerminal) {
+			t.Errorf("stream.Read without %s: err = %v, want ErrInvalidTerminal", field, err)
+		}
+	}
+
+	claim := fixtureClaim()
+	zero := stream.Frame{Type: stream.FrameTerminal, Sequence: 1, Terminal: &stream.Terminal{
+		ProtocolVersion: reducer.ProtocolVersionV1Alpha1, State: reducer.StateComplete, Claim: claim,
+		Generation: reducer.Generation{ID: claim.GenerationID},
+	}}
+	if errs := schemaErrors(t, SDK(), zero); len(errs) != 0 {
+		t.Errorf("schema rejected explicit zero counts: %v", errs)
+	}
+	if goRejectsFrame(t, zero) {
+		t.Error("Go rejected explicit zero counts")
+	}
+	raw := append(toJSON(t, zero), '\n')
+	if _, err := stream.Read(t.Context(), bytes.NewReader(raw),
+		stream.ReadOptions{MaxFrameBytes: stream.DefaultMaxFrameBytes}, nil, nil); err != nil {
+		t.Errorf("stream.Read rejected explicit zero counts: %v", err)
 	}
 }
 

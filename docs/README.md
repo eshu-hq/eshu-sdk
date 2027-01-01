@@ -1,9 +1,9 @@
 # eshu-sdk docs
 
-Welcome. These docs cover the eleven shared Go modules in this repo —
+Welcome. These docs cover the twelve shared Go modules in this repo —
 `apicontract`, `collector`, `factschema`, `otel`, `parsercontract`,
-`registry`, `rulepack`, `runtimecontract`, `terraformschema`,
-`wirecontract`, and `workflowv1`. Start with
+`reducer` (alpha), `registry`, `rulepack`, `runtimecontract`,
+`terraformschema`, `wirecontract`, and `workflowv1`. Start with
 [Getting started](getting-started/README.md) if you just want to add a
 module and make a first import work.
 
@@ -13,7 +13,7 @@ module and make a first import work.
 | --- | --- |
 | [Getting started](getting-started/README.md) | Pick an exact version, `go get` it, and import it |
 | [Guides](guides/README.md) | Task walkthroughs: wiring a collector, decoding facts, decoding API answers |
-| [Concepts](concepts/README.md) | The eleven modules and where each one stops |
+| [Concepts](concepts/README.md) | The twelve modules and where each one stops |
 | [Reference](reference/README.md) | Module table, imports, dependencies, and versioning rules |
 | [Architecture](architecture/README.md) | Who imports what, and why nothing here imports Eshu core |
 | [Diagrams](diagrams/README.md) | Every diagram in one place, each with a plain-text version |
@@ -48,6 +48,7 @@ They are the deep detail behind the summaries above.
 - [runtimecontract README](../runtimecontract/README.md)
 - [terraformschema README](../terraformschema/README.md)
 - [wirecontract README](../wirecontract/README.md)
+- [reducer README](../reducer/README.md) (alpha `v0.x`)
 - [workflowv1 README](../workflowv1/README.md)
 - [Entrypoint generator README](../collector/cmd/collector-entrypoints-gen/README.md)
 

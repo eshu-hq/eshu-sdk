@@ -4,8 +4,9 @@
 contract: what an out-of-tree Eshu reducer plugin receives from a core-owned
 extension host and which graph intents it may return.
 
-This module is an unpublished alpha. It has no release tag, and
-`reducer-sdk/v1alpha1` is a proposed contract, not an accepted one. See
+This module is an alpha `v0.x` module. Its first tag, `reducer/v0.1.0`, is cut
+through the release workflow after merge, and `reducer-sdk/v1alpha1` is a
+proposed contract, not an accepted one. See
 [docs/compatibility.md](../docs/compatibility.md).
 
 ## Compatibility

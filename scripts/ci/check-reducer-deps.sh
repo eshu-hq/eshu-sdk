@@ -3,10 +3,11 @@
 #
 # Fails when the module's dependency closure contains Eshu core, a
 # tree-sitter or HCL parser, a storage or runtime client library, a
-# sibling eshu-sdk module other than runtimecontract/truth, or any
-# non-stdlib package outside the positive allowlist: the module itself
-# and github.com/eshu-hq/eshu-sdk/runtimecontract/truth. The reducer
-# module deliberately does not import collector; its Telemetry is a
+# sibling eshu-sdk module other than runtimecontract/truth (default-deny, so
+# rulepack, registry, and any future module are rejected without being
+# named here), or any non-stdlib package outside the positive allowlist: the
+# module itself and github.com/eshu-hq/eshu-sdk/runtimecontract/truth. The
+# reducer module deliberately does not import collector; its Telemetry is a
 # copy kept in step by test-reducer-telemetry-parity.sh. Tests use the
 # standard library only, so --test-deps adds no third-party packages.
 #
@@ -74,8 +75,10 @@ while IFS= read -r path; do
       printf 'FAIL: %s (HCL parser)\n' "$path" >&2; failures=$((failures + 1)); continue ;;
     github.com/jackc/pgx*|github.com/neo4j/*|github.com/prometheus/*)
       printf 'FAIL: %s (storage/runtime client library)\n' "$path" >&2; failures=$((failures + 1)); continue ;;
-    github.com/eshu-hq/eshu-sdk/collector*|github.com/eshu-hq/eshu-sdk/factschema*|github.com/eshu-hq/eshu-sdk/workflowv1*|github.com/eshu-hq/eshu-sdk/otel*|github.com/eshu-hq/eshu-sdk/parsercontract*|github.com/eshu-hq/eshu-sdk/terraformschema*|github.com/eshu-hq/eshu-sdk/apicontract*|github.com/eshu-hq/eshu-sdk/wirecontract*)
-      printf 'FAIL: %s (sibling eshu-sdk module; reducer may import runtimecontract/truth only)\n' "$path" >&2; failures=$((failures + 1)); continue ;;
+    "$MODULE_PATH"|"$MODULE_PATH"/*|"$MODULE_PATH"_test|"$MODULE_PATH".test|github.com/eshu-hq/eshu-sdk/runtimecontract/truth)
+      continue ;;
+    github.com/eshu-hq/eshu-sdk/*)
+      printf 'FAIL: %s (unrelated sibling eshu-sdk module; reducer may import runtimecontract/truth only)\n' "$path" >&2; failures=$((failures + 1)); continue ;;
   esac
 
   # Standard library: first path element carries no dot (also covers

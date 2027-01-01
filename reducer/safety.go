@@ -17,9 +17,13 @@ const maxSafetyDepth = 32
 
 var (
 	// rawQueryPattern matches text that reads as a SQL or Cypher statement
-	// rather than data: a statement opener at the start of the value, a stacked
-	// second statement, or a UNION SELECT tail. It is a fail-closed heuristic
-	// that backs up, and never replaces, core admission.
+	// rather than data: a statement opener at the start of the value (including a bare
+	// SELECT, WITH ... MATCH, CALL { <clause> }, and LOAD CSV ... FROM <source>), a
+	// stacked second statement (including "; DETACH DELETE"), a MATCH ( ... )
+	// pattern followed by DETACH DELETE, or a UNION SELECT tail. Bare English such
+	// as "Load CSV files from the bucket", "Call {support} if it fails", or "please
+	// DETACH DELETE later" is data, not a query. It is a fail-closed heuristic that
+	// backs up, and never replaces, core admission.
 	rawQueryPattern = regexp.MustCompile(`(?is)` +
 		`^\s*(?:explain\s+)?(?:` +
 		`select\b.+?\bfrom\b` +
@@ -33,8 +37,14 @@ var (
 		`|(?:optional\s+)?match\s*\(` +
 		`|call\s+[\w.]+\s*\(` +
 		`|unwind\b.+\b(?:return|merge|create|set)\b` +
+		`|with\s+[\w.$*,\s]+?\b(?:optional\s+)?match\s*\(\s*\w*\s*` +
+		`(?::\w+|\)\s*(?:[-<]|where\b|return\b|set\b|delete\b|with\b))` +
+		`|call\s*\{\s*(?:(?:optional\s+)?match|return|create|merge|unwind|with|call|use)\b` +
+		`|load\s+csv\s+(?:with\s+headers\s+)?from\s+(?:['"$]|\w+://)` +
+		`|select\s+(?:\*|\d+\b|[\w.]+\s*\()` +
 		`)` +
-		`|;\s*(?:drop|truncate|alter|delete\s+from|insert\s+into|update\s+\S+\s+set)\b` +
+		`|\bmatch\s*\([^;]*?\bdetach\s+delete\b` +
+		`|;\s*(?:drop|truncate|alter|detach\s+delete|delete\s+from|insert\s+into|update\s+\S+\s+set)\b` +
 		`|\bunion\s+(?:all\s+)?select\b`)
 
 	// sensitiveValuePattern matches credential-shaped values: bearer or basic

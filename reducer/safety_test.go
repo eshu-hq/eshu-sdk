@@ -12,15 +12,19 @@ import (
 
 func TestSecretAndQueryKeyNames(t *testing.T) {
 	t.Parallel()
-	secret := []string{"password", "db_password", "apiKey", "API-KEY", "accessKeyId", "private_key",
-		"clientSecret", "authToken", "Authorization", "connection_string", "dsn", "cookies"}
+	secret := []string{
+		"password", "db_password", "apiKey", "API-KEY", "accessKeyId", "private_key",
+		"clientSecret", "authToken", "Authorization", "connection_string", "dsn", "cookies",
+	}
 	for _, key := range secret {
 		if !isSecretKeyName(key) {
 			t.Errorf("isSecretKeyName(%q) = false, want true", key)
 		}
 	}
-	safe := []string{"idempotency_key", "retraction_key", "stable_key", "arn", "name", "region",
-		"content_hash", "commit_sha", "tokenizer_note"}
+	safe := []string{
+		"idempotency_key", "retraction_key", "stable_key", "arn", "name", "region",
+		"content_hash", "commit_sha", "tokenizer_note",
+	}
 	for _, key := range safe {
 		if isSecretKeyName(key) {
 			t.Errorf("isSecretKeyName(%q) = true, want false", key)
@@ -57,6 +61,20 @@ func TestRawQueryValues(t *testing.T) {
 		"1 UNION SELECT password FROM users",
 		"EXPLAIN SELECT 1 FROM dual",
 		"DETACH DELETE n",
+		"WITH n MATCH (n)-[:R]->(m) RETURN m",
+		"with $ids as ids, 1 as x optional match (a)-[:R]->(b) return b",
+		"CALL { MATCH (n) RETURN n } RETURN n",
+		"call{match (n) return n}",
+		"LOAD CSV FROM 'file:///x.csv' AS row",
+		"MATCH (n) DETACH DELETE n",
+		"MATCH (n) WHERE n.x = 1 DETACH DELETE n",
+		"n; DETACH DELETE n",
+		"LOAD CSV WITH HEADERS FROM 'https://example.com/x.csv' AS row",
+		"LOAD CSV FROM $url AS row",
+		"SELECT 1",
+		"select * ",
+		"SELECT pg_sleep(10)",
+		"select count(*) where x",
 	}
 	for _, q := range queries {
 		err := scanValue(map[string]any{"note": q}, "p", scanOptions{rawQueryValues: true})
@@ -64,8 +82,14 @@ func TestRawQueryValues(t *testing.T) {
 			t.Errorf("value %q: err = %v, want ErrUnsafeContent", q, err)
 		}
 	}
-	prose := []string{"selected services deploy from main", "arn:aws:iam::123:role/x",
-		"deploys to production", "matching (roughly) works", "created (yesterday)"}
+	prose := []string{
+		"selected services deploy from main", "arn:aws:iam::123:role/x",
+		"deploys to production", "matching (roughly) works", "created (yesterday)",
+		"with the best match (roughly)", "select the primary region", "call back later",
+		"load balancer csv export", "detach the volume, then delete it", "select one of two",
+		"Load CSV files from the bucket", "Call {support} if the deploy fails",
+		"please DETACH DELETE later",
+	}
 	for _, text := range prose {
 		if err := scanValue(map[string]any{"note": text}, "p", scanOptions{rawQueryValues: true}); err != nil {
 			t.Errorf("prose %q rejected: %v", text, err)

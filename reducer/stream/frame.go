@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/eshu-hq/eshu-sdk/reducer"
 )
@@ -110,6 +111,51 @@ type Terminal struct {
 	// Telemetry carries optional bounded metric deltas captured in-process
 	// during the invocation, for host-side cumulative replay.
 	Telemetry *reducer.Telemetry `json:"telemetry,omitempty"`
+
+	// missingCounts names the required count keys that were absent or null in
+	// the decoded JSON. It stays empty for a Go-constructed Terminal, whose zero
+	// counts are real, and is never encoded.
+	missingCounts []string
+}
+
+// terminalFields has Terminal's JSON fields and none of its methods, so
+// decoding it does not recurse into Terminal.UnmarshalJSON.
+type terminalFields Terminal
+
+// UnmarshalJSON decodes a terminal payload strictly and records whether
+// intent_count or status_count was absent or null. The JSON Schema requires
+// both keys, and a plain int cannot tell an omitted key from an explicit 0, so
+// Validate (and therefore Frame.Validate and Read) rejects a payload that
+// omitted either one while still accepting an explicit 0. Unknown keys are
+// rejected and numbers decode as json.Number, matching how Read decodes a
+// whole frame.
+func (t *Terminal) UnmarshalJSON(data []byte) error {
+	var wire struct {
+		terminalFields
+		// These shadow the embedded fields so presence can be observed.
+		IntentCount *int `json:"intent_count"`
+		StatusCount *int `json:"status_count"`
+	}
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	decoder.UseNumber()
+	if err := decoder.Decode(&wire); err != nil {
+		return err
+	}
+	decoded := Terminal(wire.terminalFields)
+	decoded.missingCounts = nil
+	if wire.IntentCount == nil {
+		decoded.missingCounts = append(decoded.missingCounts, "intent_count")
+	} else {
+		decoded.IntentCount = *wire.IntentCount
+	}
+	if wire.StatusCount == nil {
+		decoded.missingCounts = append(decoded.missingCounts, "status_count")
+	} else {
+		decoded.StatusCount = *wire.StatusCount
+	}
+	*t = decoded
+	return nil
 }
 
 // payloadCount returns how many payload fields the frame populates.
@@ -183,7 +229,8 @@ func (f Frame) Validate() error {
 }
 
 // Validate checks terminal envelope invariants: protocol version, result state,
-// a valid claim with a matching generation, non-negative counts, zero intents
+// a valid claim with a matching generation, present non-negative counts (a
+// decoded payload must carry both intent_count and status_count), zero intents
 // on a retryable or terminal state, and bounded share-safe metadata and
 // telemetry.
 func (t Terminal) Validate() error {
@@ -199,6 +246,9 @@ func (t Terminal) Validate() error {
 	if t.Generation.ID == "" || t.Generation.ID != t.Claim.GenerationID {
 		return fmt.Errorf("%w: %w: generation.id must equal claim generation_id",
 			ErrInvalidTerminal, reducer.ErrInvalidClaim)
+	}
+	if len(t.missingCounts) > 0 {
+		return fmt.Errorf("%w: terminal omitted required %s", ErrInvalidTerminal, strings.Join(t.missingCounts, " and "))
 	}
 	if t.IntentCount < 0 || t.StatusCount < 0 {
 		return fmt.Errorf("%w: intent_count and status_count must be >= 0", ErrInvalidTerminal)

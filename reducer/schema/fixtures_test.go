@@ -21,11 +21,15 @@ func fixtureManifest() conformance.Manifest {
 		Spec: conformance.Spec{
 			CompatibleCore: ">=0.1.0 <1.0.0", ComponentType: "reducer",
 			Runtime: conformance.RuntimeContract{SDKProtocol: "reducer-sdk/v1alpha1", Adapter: "oci"},
-			Artifacts: []conformance.Artifact{{Platform: "linux/amd64",
-				Image: "registry.example.com/acme/reducer@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}},
+			Artifacts: []conformance.Artifact{{
+				Platform: "linux/amd64",
+				Image:    "registry.example.com/acme/reducer@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+			}},
 			InputFacts: []conformance.InputFact{{Kind: "example.service", SchemaVersions: []string{"1.0.0"}}},
-			Graph: conformance.GraphSurface{Labels: []string{"Service", "Workload"}, EdgeTypes: []string{"DEPLOYS_TO"},
-				FindingKinds: []string{"orphaned_workload"}},
+			Graph: conformance.GraphSurface{
+				Labels: []string{"Service", "Workload"}, EdgeTypes: []string{"DEPLOYS_TO"},
+				FindingKinds: []string{"orphaned_workload"},
+			},
 			Quotas:    conformance.ManifestQuotas{MaxFactsPerGeneration: 1000, MaxIntentsPerClaim: 1000, MaxBytesPerIntent: 8192},
 			Telemetry: conformance.Telemetry{MetricsPrefix: "example_reducer"},
 		},
@@ -44,8 +48,10 @@ func fixtureClaim() reducer.Claim {
 func fixtureRequest() reducer.Request {
 	return reducer.Request{
 		ProtocolVersion: reducer.ProtocolVersionV1Alpha1, GrantID: "grant-1", Claim: fixtureClaim(),
-		Facts: []reducer.Fact{{Kind: "example.service", SchemaVersion: "1.0.0", StableKey: "svc-a",
-			ObservedAt: time.Date(2029, 12, 31, 0, 0, 0, 0, time.UTC), Payload: map[string]any{"name": "svc-a"}}},
+		Facts: []reducer.Fact{{
+			Kind: "example.service", SchemaVersion: "1.0.0", StableKey: "svc-a",
+			ObservedAt: time.Date(2029, 12, 31, 0, 0, 0, 0, time.UTC), Payload: map[string]any{"name": "svc-a"},
+		}},
 		Quotas:   reducer.Quotas{MaxFactsPerGeneration: 100, MaxIntentsPerClaim: 100, MaxBytesPerIntent: 8192},
 		Contract: fixtureManifest().Contract(),
 	}
@@ -56,28 +62,36 @@ func fixtureAssertion(key string) reducer.Assertion {
 		Op: reducer.OpUpsert, IdempotencyKey: key, RetractionKey: "r/" + key,
 		TruthLayer: truth.LayerObservedResource, Confidence: 0.5,
 		Provenance: truth.Provenance{Basis: truth.ProvenanceBasisSourceContent, Rationale: "read from deploy manifest"},
-		Evidence: []truth.Evidence{{Kind: "name_match", Confidence: 0.5,
+		Evidence: []truth.Evidence{{
+			Kind: "name_match", Confidence: 0.5,
 			Citation:   truth.Citation{RepoID: "repo", RelativePath: "a.yaml", StartLine: 1, EndLine: 2},
-			Provenance: truth.Provenance{Basis: truth.ProvenanceBasisDerived}}},
+			Provenance: truth.Provenance{Basis: truth.ProvenanceBasisDerived},
+		}},
 		Citations: []truth.Citation{{EntityID: "e-1"}},
 	}
 }
 
 func fixtureNode() reducer.NodeIntent {
-	return reducer.NodeIntent{Assertion: fixtureAssertion("n1"), Label: "Service",
-		Identity: map[string]string{"name": "svc-a"}, Properties: map[string]any{"tier": "gold"}}
+	return reducer.NodeIntent{
+		Assertion: fixtureAssertion("n1"), Label: "Service",
+		Identity: map[string]string{"name": "svc-a"}, Properties: map[string]any{"tier": "gold"},
+	}
 }
 
 func fixtureEdge() reducer.EdgeIntent {
-	return reducer.EdgeIntent{Assertion: fixtureAssertion("e1"), RelType: "DEPLOYS_TO",
+	return reducer.EdgeIntent{
+		Assertion: fixtureAssertion("e1"), RelType: "DEPLOYS_TO",
 		From: reducer.NodeRef{Label: "Service", Identity: map[string]string{"name": "svc-a"}},
-		To:   reducer.NodeRef{Label: "Workload", Identity: map[string]string{"name": "wl-a"}}}
+		To:   reducer.NodeRef{Label: "Workload", Identity: map[string]string{"name": "wl-a"}},
+	}
 }
 
 func fixtureFinding() reducer.FindingIntent {
-	return reducer.FindingIntent{Assertion: fixtureAssertion("f1"), Kind: "orphaned_workload",
+	return reducer.FindingIntent{
+		Assertion: fixtureAssertion("f1"), Kind: "orphaned_workload",
 		Subject:  reducer.NodeRef{Label: "Workload", Identity: map[string]string{"name": "wl-a"}},
-		Severity: reducer.SeverityHigh, Summary: "no owning service"}
+		Severity: reducer.SeverityHigh, Summary: "no owning service",
+	}
 }
 
 func fixtureTerminal() stream.Terminal {
@@ -88,8 +102,10 @@ func fixtureTerminal() stream.Terminal {
 		Metadata: map[string]any{"rows": 3},
 		Telemetry: &reducer.Telemetry{
 			Counters: []reducer.CounterDelta{{Name: "reducer.intents", Unit: "{intent}", Labels: map[string]string{"domain": "w"}, Value: 3}},
-			Histograms: []reducer.HistogramDelta{{Name: "reducer.duration", Unit: "s", Bounds: []float64{1},
-				BucketCounts: []uint64{2, 1}, Count: 3, Sum: 1.5}},
+			Histograms: []reducer.HistogramDelta{{
+				Name: "reducer.duration", Unit: "s", Bounds: []float64{1},
+				BucketCounts: []uint64{2, 1}, Count: 3, Sum: 1.5,
+			}},
 		},
 	}
 }

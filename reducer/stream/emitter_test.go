@@ -70,8 +70,10 @@ func TestEmitterWritesSequencedFrames(t *testing.T) {
 	if len(lines) != 5 {
 		t.Fatalf("lines = %d, want 5", len(lines))
 	}
-	for i, want := range []string{`"type":"node_intent","seq":1`, `"type":"edge_intent","seq":2`,
-		`"type":"finding_intent","seq":3`, `"type":"status","seq":4`, `"type":"terminal","seq":5`} {
+	for i, want := range []string{
+		`"type":"node_intent","seq":1`, `"type":"edge_intent","seq":2`,
+		`"type":"finding_intent","seq":3`, `"type":"status","seq":4`, `"type":"terminal","seq":5`,
+	} {
 		if !strings.Contains(lines[i], want) {
 			t.Errorf("line %d = %s, want %s", i, lines[i], want)
 		}

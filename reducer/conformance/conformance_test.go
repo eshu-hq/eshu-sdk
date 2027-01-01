@@ -167,15 +167,19 @@ func TestRunRejectsBadIntents(t *testing.T) {
 			return append(intents, intents[0]), nil
 		}, FindingDuplicateIdempotencyKey},
 		{"undeclared edge", func(ctx context.Context, req reducer.Request) ([]reducer.Intent, error) {
-			edge := reducer.EdgeIntent{Assertion: assertion("e1"), RelType: "OWNS",
+			edge := reducer.EdgeIntent{
+				Assertion: assertion("e1"), RelType: "OWNS",
 				From: reducer.NodeRef{Label: "Service", Identity: map[string]string{"n": "a"}},
-				To:   reducer.NodeRef{Label: "Workload", Identity: map[string]string{"n": "b"}}}
+				To:   reducer.NodeRef{Label: "Workload", Identity: map[string]string{"n": "b"}},
+			}
 			return []reducer.Intent{edge}, nil
 		}, FindingUndeclaredSurface},
 		{"undeclared finding kind", func(ctx context.Context, req reducer.Request) ([]reducer.Intent, error) {
-			finding := reducer.FindingIntent{Assertion: assertion("f1"), Kind: "other_kind",
+			finding := reducer.FindingIntent{
+				Assertion: assertion("f1"), Kind: "other_kind",
 				Subject:  reducer.NodeRef{Label: "Workload", Identity: map[string]string{"n": "b"}},
-				Severity: reducer.SeverityLow}
+				Severity: reducer.SeverityLow,
+			}
 			return []reducer.Intent{finding}, nil
 		}, FindingUndeclaredSurface},
 		{"too many intents", func(ctx context.Context, req reducer.Request) ([]reducer.Intent, error) {

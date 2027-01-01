@@ -32,8 +32,10 @@ func echoHandler(_ context.Context, req reducer.Request, e *Emitter) (Terminal, 
 	if err := e.EmitNode(testNode("n-" + req.Facts[0].StableKey)); err != nil {
 		return Terminal{}, err
 	}
-	return Terminal{ProtocolVersion: reducer.ProtocolVersionV1Alpha1, State: reducer.StateComplete,
-		Claim: req.Claim, Generation: reducer.Generation{ID: req.Claim.GenerationID}}, nil
+	return Terminal{
+		ProtocolVersion: reducer.ProtocolVersionV1Alpha1, State: reducer.StateComplete,
+		Claim: req.Claim, Generation: reducer.Generation{ID: req.Claim.GenerationID},
+	}, nil
 }
 
 func TestRunRoundTripsThroughRead(t *testing.T) {
@@ -92,8 +94,9 @@ func TestRunRejectsBadInputs(t *testing.T) {
 		}
 	}
 	var out bytes.Buffer
+	var nilCtx context.Context
 	for name, err := range map[string]error{
-		"nil ctx":    Run(nil, good(), &out, echoHandler, runOpts()), //nolint:staticcheck // nil ctx is the case under test
+		"nil ctx":    Run(nilCtx, good(), &out, echoHandler, runOpts()),
 		"nil reader": Run(t.Context(), nil, &out, echoHandler, runOpts()),
 		"nil writer": Run(t.Context(), good(), nil, echoHandler, runOpts()),
 		"nil func":   Run(t.Context(), good(), &out, nil, runOpts()),
@@ -170,8 +173,10 @@ func TestRunEnforcesRequestContractOnHandlerIntents(t *testing.T) {
 		if err := e.EmitNode(undeclared); !errors.Is(err, reducer.ErrUndeclaredSurface) {
 			return Terminal{}, errors.New("expected the request contract to reject the label")
 		}
-		return Terminal{ProtocolVersion: reducer.ProtocolVersionV1Alpha1, State: reducer.StateComplete,
-			Claim: req.Claim, Generation: reducer.Generation{ID: req.Claim.GenerationID}}, nil
+		return Terminal{
+			ProtocolVersion: reducer.ProtocolVersionV1Alpha1, State: reducer.StateComplete,
+			Claim: req.Claim, Generation: reducer.Generation{ID: req.Claim.GenerationID},
+		}, nil
 	}
 	var out bytes.Buffer
 	if err := Run(t.Context(), marshalRequest(t, testRequest()), &out, handler, runOpts()); err != nil {

@@ -20,8 +20,10 @@ per line to stdout:
   omitted.
 
 The stream ends with exactly one `terminal` frame. Its `intent_count` and
-`status_count` must equal the frames before it. A `retryable` or `terminal`
-result must carry zero intents.
+`status_count` must equal the frames before it, and both keys are required on
+the wire: a terminal payload that omits either one fails `Frame.Validate`,
+`Terminal.Validate`, and `Read`, while an explicit `0` is valid. `Emitter` always
+writes both. A `retryable` or `terminal` result must carry zero intents.
 
 ## Plugin side
 

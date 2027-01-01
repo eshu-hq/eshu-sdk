@@ -27,6 +27,8 @@ Tags for the new module use the Go subdirectory-module format after separate rel
 
 ## [Unreleased]
 
+## [0.6.2] - 2027-01-01
+
 ### Added
 
 - `collector`: add `JSONSchemaV1Alpha4` and `RequestJSONSchemaV1Alpha4` with the
@@ -43,6 +45,14 @@ Tags for the new module use the Go subdirectory-module format after separate rel
   fixtures are validated against the v1alpha4 contract. A paged fixture on
   v1alpha4 is rejected. The v1alpha1 default and v1alpha2-v1alpha3 behavior are
   unchanged.
+
+### Fixed
+
+- `collector/stream`: a v1alpha4 terminal payload decoded from JSON that omits
+  `fact_count` or `status_count`, or sets either to `null`, now fails
+  `Terminal.Validate`, `Frame.Validate`, and `Read` with `ErrInvalidTerminal`,
+  matching the committed frame schema. An explicit `0` and a Go-constructed
+  `Terminal` are unaffected. Terminal decoding is also strict about unknown keys.
 
 ## [0.6.1] - 2026-12-31
 

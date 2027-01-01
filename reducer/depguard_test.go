@@ -11,25 +11,31 @@ import (
 
 // Dependency guard, mirrored by scripts/ci/check-reducer-deps.sh and seeded
 // RED/GREEN by scripts/ci/test-reducer-depguard.sh. The reducer module may
-// import only the standard library, itself, and runtimecontract/truth.
+// import only the standard library, itself, and runtimecontract/truth. Every
+// other eshu-sdk module (including rulepack and registry) is rejected by
+// default.
 
 const (
 	modulePath = "github.com/eshu-hq/eshu-sdk/reducer"
 	truthPath  = "github.com/eshu-hq/eshu-sdk/runtimecontract/truth"
+
+	// siblingPrefix is default-deny for every other eshu-sdk module, so
+	// rulepack, registry, and any future module fail with a specific message.
+	siblingPrefix = "github.com/eshu-hq/eshu-sdk/"
 )
 
 func listDeps(t *testing.T, testDeps bool) []string {
 	t.Helper()
-	args := []string{"list", "-deps"}
+	var cmd *exec.Cmd
 	if testDeps {
-		args = append(args, "-test")
+		cmd = exec.Command("go", "list", "-deps", "-test", "-f", "{{.ImportPath}}", "./...")
+	} else {
+		cmd = exec.Command("go", "list", "-deps", "-f", "{{.ImportPath}}", "./...")
 	}
-	args = append(args, "-f", "{{.ImportPath}}", "./...")
-	cmd := exec.Command("go", args...) //nolint:gosec // fixed argv, no shell
 	cmd.Env = append(cmd.Environ(), "GOWORK=off")
 	out, err := cmd.Output()
 	if err != nil {
-		t.Fatalf("go %s: %v", strings.Join(args, " "), err)
+		t.Fatalf("go list deps (test=%v): %v", testDeps, err)
 	}
 	return strings.Split(strings.TrimSpace(string(out)), "\n")
 }
@@ -52,6 +58,8 @@ func checkDeps(t *testing.T, deps []string) {
 		case path == modulePath || strings.HasPrefix(path, modulePath+"/"):
 		case path == modulePath+"_test" || path == modulePath+".test":
 		case path == truthPath:
+		case strings.HasPrefix(path, siblingPrefix):
+			t.Errorf("dependency %s is an unrelated sibling eshu-sdk module (reducer may import runtimecontract/truth only)", path)
 		default:
 			t.Errorf("dependency %s is not on the reducer allowlist", path)
 		}

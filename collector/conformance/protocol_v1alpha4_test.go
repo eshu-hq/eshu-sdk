@@ -12,10 +12,10 @@ import (
 
 // TestRunAdmitsExplicitCollectorSDKAlpha4 proves a manifest that declares the
 // streaming collector-sdk/v1alpha4 runtime passes the out-of-tree conformance
-// mirror. A v1alpha4 fixture is the fully materialized stream: the same facts
-// and statuses the stream frames carry, validated by the same Validator rules
-// the stream reader applies. The padded variant must normalize rather than
-// bypass the allowlist.
+// mirror. A v1alpha4 fixture is the fully materialized stream: the facts and
+// statuses the stream frames carry, validated with collector.Validator against
+// the v1alpha4 contract. The padded variant must normalize rather than bypass
+// the allowlist.
 func TestRunAdmitsExplicitCollectorSDKAlpha4(t *testing.T) {
 	t.Parallel()
 

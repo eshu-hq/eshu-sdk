@@ -15,7 +15,8 @@ shape and SDK output without the `eshu` binary, the Eshu monorepo, or any
 collector-sdk result fixtures (v1alpha1 by default; v1alpha2, the paged
 v1alpha3, or the streaming v1alpha4 when the manifest declares that runtime
 protocol). A v1alpha4 fixture is the fully materialized stream: the facts and
-statuses its frames carry, validated by the same rules `stream.Read` applies:
+statuses its frames carry, validated with `collector.Validator` against the
+v1alpha4 contract (framing rules stay in `collector/stream`):
 
 - **Config / manifest proof metadata** — identity, compatible-core range
   (comparator syntax is validated, not just presence), digest-pinned artifact,

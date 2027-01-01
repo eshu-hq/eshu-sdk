@@ -8,6 +8,8 @@
 #          internal/ import would abort in go list before the guard)
 #   RED 2  a seeded import of a stub tree-sitter package fails, named
 #   RED 3  a seeded import of the sibling collector module fails, named
+#   RED 3b seeded imports of the sibling rulepack and registry modules and
+#          of an unnamed future sibling fail, named (default-deny)
 #   RED 4  a seeded import of a non-allowlisted package fails, named
 #   USAGE  a missing module dir exits 2
 #
@@ -148,6 +150,17 @@ seed_module "github.com/tree-sitter/go-tree-sitter" "." "treesitter" \
 # --- RED 3: a sibling eshu-sdk module (collector) via a local stub. ---
 seed_module "github.com/eshu-hq/eshu-sdk/collector" "." "collector" \
   "github.com/eshu-hq/eshu-sdk/collector" "sibling-collector"
+
+# --- RED 3b: rulepack, registry, and a future sibling via local stubs
+# (default-deny: none of them needs to be named in the guard). ---
+seed_module "github.com/eshu-hq/eshu-sdk/rulepack" "." "rulepack" \
+  "github.com/eshu-hq/eshu-sdk/rulepack" "sibling-rulepack"
+
+seed_module "github.com/eshu-hq/eshu-sdk/registry" "." "registry" \
+  "github.com/eshu-hq/eshu-sdk/registry" "sibling-registry"
+
+seed_module "github.com/eshu-hq/eshu-sdk/futuremod" "." "futuremod" \
+  "github.com/eshu-hq/eshu-sdk/futuremod" "sibling-future"
 
 # --- RED 4: a non-allowlisted third-party dependency via a local stub. ---
 seed_module "example.com/notallowed" "." "notallowed" \

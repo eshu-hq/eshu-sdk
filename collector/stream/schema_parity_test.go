@@ -18,6 +18,9 @@ func jsonFieldNames(t *testing.T, typ reflect.Type) []string {
 	t.Helper()
 	var names []string
 	for i := 0; i < typ.NumField(); i++ {
+		if !typ.Field(i).IsExported() {
+			continue // wire-invisible decode bookkeeping, never encoded
+		}
 		tag := typ.Field(i).Tag.Get("json")
 		name, _, _ := strings.Cut(tag, ",")
 		if name == "" || name == "-" {

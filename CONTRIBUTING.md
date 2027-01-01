@@ -1,14 +1,15 @@
 # Contributing to eshu-sdk
 
-Thank you for contributing to `eshu-sdk`. This repository publishes eleven
-independently versioned Go modules that define Eshu's shared collector,
-fact-schema, telemetry bootstrap, parser/core, registry index, declarative rule-pack, Terraform provider schema, API wire, workflow protocol, and shared runtime/query contracts without importing Eshu core internals:
+Thank you for contributing to `eshu-sdk`. This repository publishes twelve
+independently versioned Go modules (nine GA, two unreleased `v0.1.0` candidates, and the alpha `v0.x` `reducer/` module) that define Eshu's shared collector,
+fact-schema, telemetry bootstrap, parser/core, reducer plugin, registry index, declarative rule-pack, Terraform provider schema, API wire, workflow protocol, and shared runtime/query contracts without importing Eshu core internals:
 
 - `apicontract/` (`github.com/eshu-hq/eshu-sdk/apicontract`)
 - `collector/` (`github.com/eshu-hq/eshu-sdk/collector`)
 - `factschema/` (`github.com/eshu-hq/eshu-sdk/factschema`)
 - `otel/` (`github.com/eshu-hq/eshu-sdk/otel`)
 - `parsercontract/` (`github.com/eshu-hq/eshu-sdk/parsercontract`)
+- `reducer/` (`github.com/eshu-hq/eshu-sdk/reducer`, alpha `v0.x`)
 - `registry/` (`github.com/eshu-hq/eshu-sdk/registry`)
 - `rulepack/` (`github.com/eshu-hq/eshu-sdk/rulepack`)
 - `runtimecontract/` (`github.com/eshu-hq/eshu-sdk/runtimecontract`)
@@ -29,8 +30,8 @@ For a compact quick-reference version of these rules, see
 
 ## Repository layout and module rules
 
-- Keep `apicontract/`, `collector/`, `factschema/`, `otel/`, `parsercontract/`, `registry/`, `rulepack/`, `runtimecontract/`, `terraformschema/`, `wirecontract/`, and `workflowv1/` as eleven
-  independent Go modules. Do not add a root `go.mod`, a `go.work` workspace,
+- Keep `apicontract/`, `collector/`, `factschema/`, `otel/`, `parsercontract/`, `reducer/`, `registry/`, `rulepack/`, `runtimecontract/`, `terraformschema/`, `wirecontract/`, and `workflowv1/` as twelve
+  independent Go modules (`reducer/` is an alpha `v0.x` module). Do not add a root `go.mod`, a `go.work` workspace,
   or imports of `github.com/eshu-hq/eshu/go/internal/...`. Published release
   tags must contain no `replace` directives (when a module requires new sibling
   types in `collector`, `factschema`, or `runtimecontract`, tag those leaf
@@ -56,6 +57,7 @@ Run focused tests for a single module:
 (cd factschema     && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
 (cd otel           && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
 (cd parsercontract && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
+(cd reducer        && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
 (cd registry       && GOWORK=off CGO_ENABLED=0 go test -count=1 ./... && GOWORK=off go vet ./...)
 (cd rulepack       && GOWORK=off CGO_ENABLED=0 go test -count=1 ./... && GOWORK=off go vet ./...)
 (cd runtimecontract && GOWORK=off go test -count=1 ./... && GOWORK=off go vet ./...)
@@ -64,10 +66,10 @@ Run focused tests for a single module:
 (cd workflowv1     && GOWORK=off CGO_ENABLED=0 go test -count=1 ./... && GOWORK=off go vet ./...)
 ```
 
-Run runnable GoDoc examples across all eleven modules:
+Run runnable GoDoc examples across all twelve modules:
 
 ```sh
-for mod in apicontract collector factschema otel parsercontract registry rulepack runtimecontract terraformschema wirecontract workflowv1; do
+for mod in apicontract collector factschema otel parsercontract reducer registry rulepack runtimecontract terraformschema wirecontract workflowv1; do
   (cd "$mod" && GOWORK=off go test -v -run '^Example' ./...)
 done
 ```
@@ -95,7 +97,7 @@ make pre-push
 ```
 
 `make pre-push` runs `build`, `test`, `vet`, `lint`, `tidy-check`,
-`generate-check`, `file-cap`, and `git diff --check` across all eleven modules
+`generate-check`, `file-cap`, and `git diff --check` across all twelve modules
 with `GOWORK=off`.
 
 For full local parity with CI (including race detection, coverage floors,

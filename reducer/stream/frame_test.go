@@ -4,6 +4,8 @@
 package stream
 
 import (
+	"bytes"
+	"encoding/json"
 	"errors"
 	"math"
 	"strings"
@@ -146,6 +148,114 @@ func TestClaimsEqual(t *testing.T) {
 		mutate(&c)
 		if claimsEqual(a, c) {
 			t.Errorf("mutation %d must break claim equality", i)
+		}
+	}
+}
+
+// terminalJSON renders a valid complete terminal as a JSON object with the
+// named keys removed.
+func terminalJSON(t *testing.T, drop ...string) []byte {
+	t.Helper()
+	raw, err := json.Marshal(completeTerminal(0, 0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc map[string]any
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range drop {
+		delete(doc, key)
+	}
+	out, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+
+func TestTerminalDecodeRequiresBothCounts(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name string
+		drop []string
+	}{
+		{"intent_count", []string{"intent_count"}},
+		{"status_count", []string{"status_count"}},
+		{"both", []string{"intent_count", "status_count"}},
+	}
+	for _, tt := range tests {
+		var term Terminal
+		if err := json.Unmarshal(terminalJSON(t, tt.drop...), &term); err != nil {
+			t.Fatalf("%s: decode: %v", tt.name, err)
+		}
+		if err := term.Validate(); !errors.Is(err, ErrInvalidTerminal) {
+			t.Errorf("%s: Terminal.Validate err = %v, want ErrInvalidTerminal", tt.name, err)
+		}
+		frame := Frame{Type: FrameTerminal, Sequence: 1, Terminal: &term}
+		if err := frame.Validate(); !errors.Is(err, ErrInvalidTerminal) {
+			t.Errorf("%s: Frame.Validate err = %v, want ErrInvalidTerminal", tt.name, err)
+		}
+	}
+	for _, field := range []string{"intent_count", "status_count"} {
+		var raw map[string]any
+		if err := json.Unmarshal(terminalJSON(t), &raw); err != nil {
+			t.Fatalf("%s: unmarshal base: %v", field, err)
+		}
+		raw[field] = nil
+		data, err := json.Marshal(raw)
+		if err != nil {
+			t.Fatalf("%s: marshal null: %v", field, err)
+		}
+		var term Terminal
+		if err := json.Unmarshal(data, &term); err != nil {
+			t.Fatalf("null %s decode: %v", field, err)
+		}
+		if err := term.Validate(); !errors.Is(err, ErrInvalidTerminal) {
+			t.Errorf("null %s: Terminal.Validate err = %v, want ErrInvalidTerminal", field, err)
+		}
+		frame := Frame{Type: FrameTerminal, Sequence: 1, Terminal: &term}
+		if err := frame.Validate(); !errors.Is(err, ErrInvalidTerminal) {
+			t.Errorf("null %s: Frame.Validate err = %v, want ErrInvalidTerminal", field, err)
+		}
+	}
+}
+
+func TestTerminalDecodeAcceptsExplicitZeroCounts(t *testing.T) {
+	t.Parallel()
+	var term Terminal
+	if err := json.Unmarshal(terminalJSON(t), &term); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if err := term.Validate(); err != nil {
+		t.Errorf("explicit zero counts rejected: %v", err)
+	}
+	if err := testTerminal(reducer.StateComplete).Validate(); err != nil {
+		t.Errorf("Go-constructed terminal with zero counts rejected: %v", err)
+	}
+}
+
+func TestTerminalDecodeIsStrict(t *testing.T) {
+	t.Parallel()
+	var term Terminal
+	err := json.Unmarshal([]byte(`{"intent_count":0,"status_count":0,"extra":1}`), &term)
+	if err == nil {
+		t.Error("an unknown terminal key must be rejected")
+	}
+	if err := json.Unmarshal([]byte(`{"intent_count":"x","status_count":0}`), &term); err == nil {
+		t.Error("a non-integer count must be rejected")
+	}
+}
+
+func TestTerminalMarshalRoundTripKeepsCounts(t *testing.T) {
+	t.Parallel()
+	raw, err := json.Marshal(completeTerminal(0, 0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range []string{`"intent_count":0`, `"status_count":0`} {
+		if !bytes.Contains(raw, []byte(key)) {
+			t.Errorf("encoded terminal lacks explicit %s: %s", key, raw)
 		}
 	}
 }

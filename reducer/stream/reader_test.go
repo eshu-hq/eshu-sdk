@@ -6,6 +6,7 @@ package stream
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"strings"
@@ -69,6 +70,9 @@ func TestReadRejectsBrokenStreams(t *testing.T) {
 		{"trailing frame", stray, readOpts(), ErrTrailingFrame},
 		{"too large", encodeFrames(t, nodeFrame(1, n1)), ReadOptions{MaxFrameBytes: 50}, ErrFrameTooLarge},
 		{"read failure", errReader{}, readOpts(), ErrReadFailed},
+		{"terminal omits intent_count", terminalLine(t, "intent_count"), readOpts(), ErrInvalidTerminal},
+		{"terminal omits status_count", terminalLine(t, "status_count"), readOpts(), ErrInvalidTerminal},
+		{"terminal omits both counts", terminalLine(t, "intent_count", "status_count"), readOpts(), ErrInvalidTerminal},
 		{"retryable needs failure", encodeFrames(t, terminalFrame(1, Terminal{
 			ProtocolVersion: reducer.ProtocolVersionV1Alpha1, State: reducer.StateRetryable,
 			Claim: testClaim(), Generation: reducer.Generation{ID: "gen-1"},
@@ -126,8 +130,9 @@ func TestReadCallbackErrorsAndOptions(t *testing.T) {
 	if !errors.Is(err, ErrCanceled) {
 		t.Errorf("canceled mid-stream: %v", err)
 	}
+	var nilCtx context.Context
 	for name, err := range map[string]error{
-		"nil ctx":     func() error { _, e := Read(nil, in(), readOpts(), nil, nil); return e }(), //nolint:staticcheck // nil ctx is the case under test
+		"nil ctx":     func() error { _, e := Read(nilCtx, in(), readOpts(), nil, nil); return e }(),
 		"nil reader":  func() error { _, e := Read(t.Context(), nil, readOpts(), nil, nil); return e }(),
 		"zero budget": func() error { _, e := Read(t.Context(), in(), ReadOptions{}, nil, nil); return e }(),
 		"max int64": func() error {
@@ -159,5 +164,31 @@ func TestReadBufferSize(t *testing.T) {
 	t.Parallel()
 	if readBufferSize(100) != 101 || readBufferSize(1<<30) != maxReadBufferBytes {
 		t.Fatal("read buffer must be min(frame+1, cap)")
+	}
+}
+
+// terminalLine renders a one-frame stream whose terminal payload lacks the
+// named JSON keys.
+func terminalLine(t *testing.T, drop ...string) io.Reader {
+	t.Helper()
+	var doc map[string]any
+	if err := json.Unmarshal(terminalJSON(t, drop...), &doc); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := json.Marshal(map[string]any{"type": "terminal", "seq": 1, "terminal": doc})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return bytes.NewReader(append(raw, '\n'))
+}
+
+func TestReadAcceptsExplicitZeroCountsOnEmptyStream(t *testing.T) {
+	t.Parallel()
+	term, err := Read(t.Context(), terminalLine(t), readOpts(), nil, nil)
+	if err != nil {
+		t.Fatalf("empty complete stream with explicit zero counts: %v", err)
+	}
+	if term.IntentCount != 0 || term.StatusCount != 0 {
+		t.Errorf("counts = %d/%d, want 0/0", term.IntentCount, term.StatusCount)
 	}
 }

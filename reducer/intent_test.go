@@ -145,8 +145,10 @@ func TestIntentJSONIsFlatAndStrict(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, field := range []string{`"op"`, `"idempotency_key"`, `"retraction_key"`, `"truth_layer"`,
-		`"confidence"`, `"provenance"`, `"label"`, `"identity"`} {
+	for _, field := range []string{
+		`"op"`, `"idempotency_key"`, `"retraction_key"`, `"truth_layer"`,
+		`"confidence"`, `"provenance"`, `"label"`, `"identity"`,
+	} {
 		if !bytes.Contains(raw, []byte(field)) {
 			t.Errorf("node intent JSON lacks %s: %s", field, raw)
 		}

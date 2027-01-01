@@ -219,9 +219,11 @@ func TestSchemaConstantsMatchGo(t *testing.T) {
 			t.Errorf("sdk schema lacks truth layer %s", want)
 		}
 	}
-	for _, want := range []string{string(reducer.StateComplete), string(reducer.StateRetryable), string(reducer.StateTerminal),
+	for _, want := range []string{
+		string(reducer.StateComplete), string(reducer.StateRetryable), string(reducer.StateTerminal),
 		string(stream.FrameNodeIntent), string(stream.FrameEdgeIntent), string(stream.FrameFindingIntent),
-		string(stream.FrameStatus), string(stream.FrameTerminal)} {
+		string(stream.FrameStatus), string(stream.FrameTerminal),
+	} {
 		if !strings.Contains(string(SDK()), `"`+want+`"`) {
 			t.Errorf("sdk schema lacks %s", want)
 		}
