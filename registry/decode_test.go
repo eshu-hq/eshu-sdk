@@ -27,12 +27,20 @@ func TestDecodeIndexRoundTripAndStrictness(t *testing.T) {
 		t.Fatalf("Validate(decoded) valid = false, issues = %+v", report.Issues)
 	}
 
+	// Uniformly indented valid YAML must decode cleanly (leading spaces preserved).
+	indented := "  " + strings.ReplaceAll(strings.TrimSuffix(string(raw), "\n"), "\n", "\n  ") + "\n"
+	if _, err := DecodeIndex([]byte(indented)); err != nil {
+		t.Fatalf("DecodeIndex(uniformly indented) error = %v", err)
+	}
+
 	cases := []struct {
 		name string
 		data []byte
 		want string
 	}{
 		{"empty", []byte("   \n"), "empty"},
+		{"null document", []byte("null\n"), "YAML mapping"},
+		{"bare separator", []byte("---\n"), "YAML mapping"},
 		{"oversized", bytes.Repeat([]byte("a"), MaxIndexBytes+1), "exceeds"},
 		{"unknown field", append(append([]byte(nil), raw...), []byte("\nsurprise: true\n")...), "surprise"},
 		{"second yaml document", append(append(append([]byte(nil), raw...), []byte("\n---\n")...), raw...), "second yaml document"},

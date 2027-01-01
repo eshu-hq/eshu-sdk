@@ -119,7 +119,19 @@ func TestManifestValidateRejectsStructuralViolations(t *testing.T) {
 		"too many packs": clone(func(m *manifest.Manifest) {
 			m.Packs = make([]manifest.Entry, manifest.MaxManifestPacks+1)
 		}),
-		"blank file":   clone(func(m *manifest.Manifest) { m.Packs[0].File = " " }),
+		"blank file":         clone(func(m *manifest.Manifest) { m.Packs[0].File = " " }),
+		"parent escape file": clone(func(m *manifest.Manifest) { m.Packs[0].File = "../../etc/passwd" }),
+		"absolute file":      clone(func(m *manifest.Manifest) { m.Packs[0].File = "/etc/passwd" }),
+		"dot file":           clone(func(m *manifest.Manifest) { m.Packs[0].File = "." }),
+		"malformed digest":   clone(func(m *manifest.Manifest) { m.Packs[0].Digest = "nope" }),
+		"duplicate domain": clone(func(m *manifest.Manifest) {
+			second := m.Packs[0]
+			second.File = "aws/other.yaml"
+			m.Packs = append(m.Packs, second)
+		}),
+		"blank readiness prefix": clone(func(m *manifest.Manifest) {
+			m.Packs[0].ReadinessEntityKeyPrefixes = []string{"aws_resource_materialization:", "  "}
+		}),
 		"blank domain": clone(func(m *manifest.Manifest) { m.Packs[0].Domain = "" }),
 		"blank lane":   clone(func(m *manifest.Manifest) { m.Packs[0].WorkerLane = "" }),
 		"keyspace without phase": clone(func(m *manifest.Manifest) {

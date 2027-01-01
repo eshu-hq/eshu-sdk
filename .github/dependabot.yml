@@ -25,6 +25,16 @@ updates:
       interval: "weekly"
       day: "monday"
   - package-ecosystem: "gomod"
+    directory: "/registry"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+  - package-ecosystem: "gomod"
+    directory: "/rulepack"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+  - package-ecosystem: "gomod"
     directory: "/runtimecontract"
     schedule:
       interval: "weekly"

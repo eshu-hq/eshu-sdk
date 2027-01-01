@@ -96,7 +96,7 @@ modules and how legacy in-core module paths relate to these.
 | [Docs index](docs/README.md) | Every docs section and detailed contract page, grouped |
 | [Getting started](docs/getting-started/README.md) | Pick an exact version, `go get` it, and make a first import |
 | [Guides](docs/guides/README.md) | Wire up a collector; decode facts and API answers |
-| [Concepts](docs/concepts/README.md) | The nine SDK modules (eight leaf contracts plus shared `otel` bootstrap) and where each one stops |
+| [Concepts](docs/concepts/README.md) | The eleven SDK modules and where each one stops |
 | [Reference](docs/reference/README.md) | Module table, imports, dependencies, and versioning as it's practiced |
 | [Telemetry reference](docs/reference/telemetry.md) | `BootstrapService`, `BootstrapCollector`, W3C propagation, `collector.Telemetry` bounds, and canonical JSON logging |
 | [Diagrams](docs/diagrams/README.md) | Every diagram, each with a plain-text version |

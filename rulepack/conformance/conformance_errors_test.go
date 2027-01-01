@@ -99,34 +99,46 @@ func TestConformanceErrorAndBoundaryPaths(t *testing.T) {
 			corpus.Retraction[i].Pack = packPath
 		}
 
-		cases := map[string]func(*Corpus){
-			"zero positive":          func(c *Corpus) { c.Positive = nil },
-			"zero negative":          func(c *Corpus) { c.Negative = nil },
-			"zero ambiguous":         func(c *Corpus) { c.Ambiguous = nil },
-			"zero retraction":        func(c *Corpus) { c.Retraction = nil },
-			"wrong truth level":      func(c *Corpus) { c.Positive[0].ExpectTruthLevel = "fallback" },
-			"missing intent kind":    func(c *Corpus) { c.Positive[0].ExpectIntentKinds = []string{"finding"} },
-			"negative admits":        func(c *Corpus) { c.Negative[0].Facts = c.Positive[0].Facts },
-			"negative wrong state":   func(c *Corpus) { c.Negative[0].ExpectState = "conflict" },
-			"ambiguous wrong reason": func(c *Corpus) { c.Ambiguous[0].ExpectReason = "tied_confidence" },
-			"ambiguous emits write":  func(c *Corpus) { c.Ambiguous[0].Facts = c.Positive[0].Facts },
-			"retract missing expect": func(c *Corpus) { c.Retraction[0].ExpectedRetractionKey = "" },
-			"retract wrong expect":   func(c *Corpus) { c.Retraction[0].ExpectedRetractionKey = "wrong-key" },
-			"retract still admitted": func(c *Corpus) { c.Retraction[0].RemainingFacts = c.Retraction[0].InitialFacts },
+		invalidPackPath := filepath.Join(dir, "invalid_pack.yaml")
+		if err := os.WriteFile(invalidPackPath, []byte("api_version: correlation-pack/v1\nmetadata:\n  name: bad\n"), 0o600); err != nil {
+			t.Fatal(err)
 		}
-		for name, mut := range cases {
+		corpus.InvalidPacks = []string{invalidPackPath}
+
+		cases := map[string]struct {
+			mut      func(*Corpus)
+			wantCell string
+		}{
+			"zero invalid packs":     {func(c *Corpus) { c.InvalidPacks = nil }, CellSchemaValidation},
+			"zero positive":          {func(c *Corpus) { c.Positive = nil }, CellPositiveAdmission},
+			"zero negative":          {func(c *Corpus) { c.Negative = nil }, CellNegativeSuppression},
+			"zero ambiguous":         {func(c *Corpus) { c.Ambiguous = nil }, CellAmbiguousAbstention},
+			"zero retraction":        {func(c *Corpus) { c.Retraction = nil }, CellRetractionLifecycle},
+			"wrong truth level":      {func(c *Corpus) { c.Positive[0].ExpectTruthLevel = "fallback" }, CellPositiveAdmission},
+			"missing intent kind":    {func(c *Corpus) { c.Positive[0].ExpectIntentKinds = []string{"finding"} }, CellPositiveAdmission},
+			"negative admits":        {func(c *Corpus) { c.Negative[0].Facts = c.Positive[0].Facts }, CellNegativeSuppression},
+			"negative wrong state":   {func(c *Corpus) { c.Negative[0].ExpectState = "conflict" }, CellNegativeSuppression},
+			"ambiguous wrong reason": {func(c *Corpus) { c.Ambiguous[0].ExpectReason = "tied_confidence" }, CellAmbiguousAbstention},
+			"ambiguous emits write":  {func(c *Corpus) { c.Ambiguous[0].Facts = c.Positive[0].Facts }, CellAmbiguousAbstention},
+			"retract missing expect": {func(c *Corpus) { c.Retraction[0].ExpectedRetractionKey = "" }, CellRetractionLifecycle},
+			"retract wrong expect":   {func(c *Corpus) { c.Retraction[0].ExpectedRetractionKey = "wrong-key" }, CellRetractionLifecycle},
+			"retract still admitted": {func(c *Corpus) { c.Retraction[0].RemainingFacts = c.Retraction[0].InitialFacts }, CellRetractionLifecycle},
+		}
+		for name, tc := range cases {
 			t.Run(name, func(t *testing.T) {
 				t.Parallel()
 				c := corpus
+				c.InvalidPacks = append([]string(nil), corpus.InvalidPacks...)
 				c.Positive = append([]Case(nil), corpus.Positive...)
 				c.Negative = append([]Case(nil), corpus.Negative...)
 				c.Ambiguous = append([]Case(nil), corpus.Ambiguous...)
 				c.Retraction = append([]RetractCase(nil), corpus.Retraction...)
-				mut(&c)
+				tc.mut(&c)
 				report, err := Run(context.Background(), Options{Corpus: &c, CorpusRoot: dir})
 				if err == nil || report.Passed() {
 					t.Fatalf("%s: expected failure, got pass (%+v)", name, report)
 				}
+				assertFailedCell(t, report, tc.wantCell)
 			})
 		}
 	})

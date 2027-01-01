@@ -8,10 +8,14 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
+	"regexp"
 	"strings"
 
 	"gopkg.in/yaml.v3"
 )
+
+var sha256DigestPattern = regexp.MustCompile(`^sha256:[0-9a-f]{64}$`)
 
 // ManifestAPIVersion is the only manifest api_version this package accepts.
 const ManifestAPIVersion = "rule-pack-manifest/v1"
@@ -143,8 +147,9 @@ func DecodeManifest(data []byte) (Manifest, error) {
 
 // Validate checks manifest structural invariants that do not depend on host
 // phase or lane registries: api_version, pack count bound, required entry
-// fields (file, domain, worker_lane), paired readiness fields, complete edge
-// bindings, and known property types.
+// fields (valid relative file path, unique domain, worker_lane), optional
+// canonical sha256 digest shape, paired readiness fields with non-blank
+// prefixes, complete edge bindings, and known property types.
 func (m Manifest) Validate() error {
 	if m.APIVersion != ManifestAPIVersion {
 		return fmt.Errorf("%w: api_version %q, want %q", ErrManifest, m.APIVersion, ManifestAPIVersion)
@@ -152,13 +157,26 @@ func (m Manifest) Validate() error {
 	if len(m.Packs) > MaxManifestPacks {
 		return fmt.Errorf("%w: more than %d packs", ErrManifest, MaxManifestPacks)
 	}
+	seenDomains := make(map[string]int, len(m.Packs))
 	for i, e := range m.Packs {
-		if strings.TrimSpace(e.File) == "" {
+		file := strings.TrimSpace(e.File)
+		if file == "" {
 			return fmt.Errorf("%w: packs[%d].file is required", ErrManifest, i)
 		}
-		if strings.TrimSpace(e.Domain) == "" {
+		if file != e.File || !fs.ValidPath(file) || file == "." {
+			return fmt.Errorf("%w: packs[%d].file %q must be a clean relative path", ErrManifest, i, e.File)
+		}
+		if e.Digest != "" && !sha256DigestPattern.MatchString(e.Digest) {
+			return fmt.Errorf("%w: packs[%d].digest %q must match sha256:<64 lowercase hex>", ErrManifest, i, e.Digest)
+		}
+		domain := strings.TrimSpace(e.Domain)
+		if domain == "" {
 			return fmt.Errorf("%w: packs[%d].domain is required", ErrManifest, i)
 		}
+		if prev, dup := seenDomains[domain]; dup {
+			return fmt.Errorf("%w: packs[%d].domain %q duplicates packs[%d]", ErrManifest, i, domain, prev)
+		}
+		seenDomains[domain] = i
 		if strings.TrimSpace(e.WorkerLane) == "" {
 			return fmt.Errorf("%w: packs[%d].worker_lane is required", ErrManifest, i)
 		}
@@ -169,6 +187,11 @@ func (m Manifest) Validate() error {
 		}
 		if len(e.ReadinessEntityKeyPrefixes) > 0 && !hasKS {
 			return fmt.Errorf("%w: packs[%d] readiness_entity_key_prefixes requires readiness_keyspace and readiness_phase", ErrManifest, i)
+		}
+		for j, pfx := range e.ReadinessEntityKeyPrefixes {
+			if strings.TrimSpace(pfx) == "" {
+				return fmt.Errorf("%w: packs[%d].readiness_entity_key_prefixes[%d] must not be blank", ErrManifest, i, j)
+			}
 		}
 		for edgeType, binding := range e.Edges {
 			if strings.TrimSpace(binding.SourceLabel) == "" || strings.TrimSpace(binding.SourceKey) == "" ||

@@ -30,4 +30,5 @@ six-cell conformance suite for `correlation-pack/v1` rule packs:
 
 Depends only on `rulepack`, `rulepack/model`, `rulepack/evaluator`,
 `gopkg.in/yaml.v3`, and the Go standard library. Zero Docker or database
-dependencies.
+dependencies. Core graph label/edge allowlist and Cypher-writer fence checks
+are outside this offline runner and stay in Eshu core via `Options.RetractionHook`.

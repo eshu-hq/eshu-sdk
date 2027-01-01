@@ -48,17 +48,12 @@ func loadRun(opts Options) (*loadedRun, error) {
 			}
 			root = abs
 		}
-		invalidBytes := [][]byte(nil)
-		if len(corpus.InvalidPacks) == 0 {
-			invalidBytes = syntheticInvalidPacks()
-		}
 		return &loadedRun{
 			root:                  root,
 			corpus:                corpus,
 			packCache:             map[string]rulepack.Pack{},
 			requireAllIntentKinds: opts.RequireAllIntentKinds,
 			invalidPacks:          append([]string(nil), corpus.InvalidPacks...),
-			invalidPackBytes:      invalidBytes,
 		}, nil
 	}
 
@@ -78,17 +73,12 @@ func loadRun(opts Options) (*loadedRun, error) {
 	if len(corpus.ValidPacks) == 0 {
 		return nil, fmt.Errorf("correlation-dsl corpus %s lists zero valid packs", corpusPath)
 	}
-	invalidBytes := [][]byte(nil)
-	if len(corpus.InvalidPacks) == 0 {
-		invalidBytes = syntheticInvalidPacks()
-	}
 	return &loadedRun{
 		root:                  root,
 		corpus:                corpus,
 		packCache:             map[string]rulepack.Pack{},
 		requireAllIntentKinds: opts.RequireAllIntentKinds,
 		invalidPacks:          append([]string(nil), corpus.InvalidPacks...),
-		invalidPackBytes:      invalidBytes,
 	}, nil
 }
 

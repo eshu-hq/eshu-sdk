@@ -80,7 +80,7 @@ while IFS= read -r path; do
   esac
 
   case "$path" in
-    "$MODULE_PATH"|"$MODULE_PATH"/*|"$MODULE_PATH"_test|"$MODULE_PATH".test|*_test|*.test) continue ;;
+    "$MODULE_PATH"|"$MODULE_PATH"/*|"$MODULE_PATH"_test|"$MODULE_PATH".test) continue ;;
     github.com/eshu-hq/eshu-sdk/factschema|github.com/eshu-hq/eshu-sdk/factschema/*) continue ;;
     golang.org/x/mod|golang.org/x/mod/*) continue ;;
     gopkg.in/yaml.v3) continue ;;

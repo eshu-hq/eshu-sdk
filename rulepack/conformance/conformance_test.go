@@ -173,12 +173,16 @@ func TestRunCorpusDirAndInMemoryCorpusAndHookFailure(t *testing.T) {
 	packPath, fixturesPath := writeSamplePackAndFixtures(t)
 	dir := filepath.Dir(packPath)
 
-	// Rename fixtures to corpus.yaml with valid_packs to exercise CorpusDir mode.
+	// Rename fixtures to corpus.yaml with valid_packs and invalid_packs to exercise CorpusDir mode.
 	raw, err := os.ReadFile(fixturesPath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	corpusYAML := "valid_packs:\n  - ec2_uses_profile.yaml\n" +
+	invalidPackPath := filepath.Join(dir, "invalid_pack.yaml")
+	if err := os.WriteFile(invalidPackPath, []byte("api_version: correlation-pack/v1\nmetadata:\n  name: bad\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	corpusYAML := "valid_packs:\n  - ec2_uses_profile.yaml\ninvalid_packs:\n  - invalid_pack.yaml\n" +
 		strings.ReplaceAll(string(raw), "  - id:", "  - pack: ec2_uses_profile.yaml\n    id:")
 	corpusPath := filepath.Join(dir, "corpus.yaml")
 	if err := os.WriteFile(corpusPath, []byte(corpusYAML), 0o600); err != nil {
@@ -190,7 +194,7 @@ func TestRunCorpusDirAndInMemoryCorpusAndHookFailure(t *testing.T) {
 		t.Fatalf("CorpusDir Run() = (%+v, %v), want pass", report, err)
 	}
 
-	// In-memory Corpus mode + failing RetractionHook propagates failure.
+	// In-memory Corpus mode + failing RetractionHook propagates failure in CellRetractionLifecycle.
 	corpus, err := ReadCorpus(corpusPath)
 	if err != nil {
 		t.Fatal(err)
@@ -206,8 +210,9 @@ func TestRunCorpusDirAndInMemoryCorpusAndHookFailure(t *testing.T) {
 	if err == nil || report.Passed() {
 		t.Fatalf("expected hook failure, got report=%+v err=%v", report, err)
 	}
+	assertFailedCell(t, report, CellRetractionLifecycle)
 
-	// RequireAllIntentKinds fails when corpus only emits edge + admission_decision.
+	// RequireAllIntentKinds fails CellPositiveAdmission when corpus only emits edge + admission_decision.
 	report, err = Run(context.Background(), Options{
 		Corpus:                &corpus,
 		CorpusRoot:            dir,
@@ -216,6 +221,20 @@ func TestRunCorpusDirAndInMemoryCorpusAndHookFailure(t *testing.T) {
 	if err == nil || report.Passed() {
 		t.Fatalf("expected RequireAllIntentKinds failure, got report=%+v err=%v", report, err)
 	}
+	assertFailedCell(t, report, CellPositiveAdmission)
+}
+
+func assertFailedCell(t *testing.T, report Report, wantCell string) {
+	t.Helper()
+	for _, c := range report.Checks {
+		if c.Name == wantCell {
+			if c.Status != StatusFailed {
+				t.Fatalf("cell %q status = %q, want %q", wantCell, c.Status, StatusFailed)
+			}
+			return
+		}
+	}
+	t.Fatalf("cell %q not found in report checks: %+v", wantCell, report.Checks)
 }
 
 func TestRunDetectsMutantAndInvalidInputs(t *testing.T) {
@@ -231,6 +250,7 @@ func TestRunDetectsMutantAndInvalidInputs(t *testing.T) {
 	if err == nil || report.Passed() {
 		t.Fatalf("mutant should fail determinism, got report=%+v err=%v", report, err)
 	}
+	assertFailedCell(t, report, CellDeterminism)
 
 	// FixturesPath without PackPath fails closed.
 	if _, err := Run(context.Background(), Options{FixturesPath: fixturesPath}); err == nil {

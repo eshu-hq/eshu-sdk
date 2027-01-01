@@ -51,7 +51,7 @@ imports Eshu core at build time.
 
 ## Configuration
 
-The eight leaf contract modules read no environment variables and take no flags.
+The ten leaf contract modules read no environment variables and take no flags.
 `github.com/eshu-hq/eshu-sdk/otel` reads standard OpenTelemetry/W3C environment
 variables (`OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_PROTOCOL`,
 `OTEL_EXPORTER_OTLP_INSECURE`, `TRACEPARENT`, `TRACESTATE`); see

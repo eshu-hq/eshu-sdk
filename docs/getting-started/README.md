@@ -43,7 +43,7 @@ You rarely need all eleven:
   `wirecontract/httpwire.EnvelopeMIME`; `apicontract` is deprecated).
 - **Standalone API/runtime services:** `runtimecontract` + `wirecontract`.
 
-See [Reference](../reference/README.md) for the full eight-module table.
+See [Reference](../reference/README.md) for the full eleven-module table.
 
 ## 3. Make a first import
 
