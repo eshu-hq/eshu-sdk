@@ -1,8 +1,9 @@
 # eshu-sdk docs
 
-Welcome. These docs cover the eight shared Go modules in this repo —
-`apicontract`, `collector`, `factschema`, `parsercontract`,
-`runtimecontract`, `terraformschema`, `wirecontract`, and `workflowv1`. Start with
+Welcome. These docs cover the eleven shared Go modules in this repo —
+`apicontract`, `collector`, `factschema`, `otel`, `parsercontract`,
+`registry`, `rulepack`, `runtimecontract`, `terraformschema`,
+`wirecontract`, and `workflowv1`. Start with
 [Getting started](getting-started/README.md) if you just want to add a
 module and make a first import work.
 
@@ -42,6 +43,8 @@ They are the deep detail behind the summaries above.
 - [collector README](../collector/README.md)
 - [factschema README](../factschema/README.md)
 - [parsercontract README](../parsercontract/README.md)
+- [registry README](../registry/README.md)
+- [rulepack README](../rulepack/README.md)
 - [runtimecontract README](../runtimecontract/README.md)
 - [terraformschema README](../terraformschema/README.md)
 - [wirecontract README](../wirecontract/README.md)

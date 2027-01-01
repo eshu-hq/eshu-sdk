@@ -158,3 +158,23 @@ unit test is ported verbatim. Dependency closure: standard library only,
 | `workflowv1/*_test.go` (19 test files, including `boundary_test.go`) | `workflowv1/` (same filenames) | Byte-identical verbatim port, plus `FailureOperation` validation cases in `claim_validate_test.go` |
 | `workflowv1/doc.go` | `workflowv1/doc.go` | Expanded package comment naming all four route planes (`claim`, `control`, `report`, `read`) and the SDK stdlib-only dependency guard |
 | new | `workflowv1/{go.mod,.golangci.yml,README.md,CHANGELOG.md,depguard_test.go,example_test.go}`, `scripts/ci/{check-workflowv1-deps.sh,test-workflowv1-depguard.sh}` | Standalone module metadata, lint configuration, runnable GoDoc example, and seeded RED/GREEN dependency guard |
+
+## Rulepack and registry extractions (`eshu-hq/eshu#13810`)
+
+Extracted from Eshu core (`go/internal/correlation/{model,pack,pack/evaluator}`,
+`go/internal/reducer/rulepack/manifest.go`,
+`go/tools/internal/conformance/runner/correlation_dsl*.go`,
+`go/internal/collector/discovery/component/`, and
+`go/internal/workflow/component/rule_pack.go`) so Eshu core, `eshu-cli`,
+`eshu-api`, and `eshu-registry` CI share one `correlation-pack/v1` and
+community extension registry contract with zero Eshu core or Docker
+dependencies.
+
+| Source (core) | Destination | Permitted source transformation |
+| --- | --- | --- |
+| `go/internal/correlation/model/` | `rulepack/model/` | Import prefix rewrite only; added field-level validation tests |
+| `go/internal/correlation/pack/` (excluding `bundled/` core YAML packs) | `rulepack/` | Package renamed `pack` to `rulepack`; `validate.go` split into `validate.go` and `validate_rules.go` for the 500-line file cap; representative `testdata/` YAML fixtures kept test-only (not embedded) |
+| `go/internal/correlation/pack/evaluator/` | `rulepack/evaluator/` | Switched `facts/encode.StableID` to `factschema/identity.StableID`; split `evaluate_test.go` into `evaluate_test.go`, `evaluate_ties_test.go`, and `evaluate_bounds_test.go` for the 500-line file cap |
+| `go/internal/reducer/rulepack/manifest.go` | `rulepack/manifest/` | Package renamed `rulepack` to `manifest`; added `PropertyType.Valid()` and `Manifest.Validate()` structural helpers and JSON tags alongside YAML tags |
+| `go/tools/internal/conformance/runner/correlation_dsl*.go` (excluding `correlation_dsl_writers.go`, `correlation_dsl_first_party.go`, `correlation_dsl_bundled_aws.go`) | `rulepack/conformance/` | Extracted pure six-cell Docker-free suite with exported `Options`, `Shard`, `Corpus`, `Report`, `CellResult`, `Cells`, `Run`, `ReadCorpus`, and optional `RetractionHook` so core keeps Cypher-writer verification layered on top |
+| `go/internal/collector/discovery/component/{verify,rule_pack,publication}.go` + `go/internal/workflow/component/rule_pack.go` (`PublisherNamespaceGranted`) | `registry/` | Package renamed `component` to `registry`; parameterized core-owned fact-kind reservation via `Options.ReservedFactKinds`; switched `facts.ValidateSourceConfidence` to `factschema/docfacts.ValidSourceConfidence`; exported strict `DecodeIndex` and `ValidatePublisherNamespace` |

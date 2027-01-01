@@ -1,13 +1,13 @@
 # Concepts
 
-This repo is a set of agreements, not a program. Nine Go modules (eight leaf
-contract modules plus the shared `otel` telemetry bootstrap module) pin
-down the shapes, telemetry setup, and pure-Go contracts that collectors, `eshu-parser`,
-`eshu-workflow`, the Eshu core reducer, standalone API servers, and thin API
-clients swap with each other. Each side imports the contracts it needs and
-nobody has to import Eshu core to get them.
+This repo is a set of agreements, not a program. Eleven Go modules pin
+down the shapes, telemetry setup, and pure-Go contracts that collectors,
+`eshu-parser`, `eshu-workflow`, `eshu-cli`, `eshu-registry`, the Eshu core
+reducer, standalone API servers, and thin API clients swap with each other.
+Each side imports the contracts it needs and nobody has to import Eshu core
+to get them.
 
-## The nine modules (eight leaf contracts + `otel` bootstrap)
+## The eleven modules
 
 **`apicontract` freezes the HTTP API envelope media type (`EnvelopeMIMEType`).**
 It is deprecated for new callers in favor of `wirecontract/httpwire.EnvelopeMIME`
@@ -40,6 +40,22 @@ the TOML bounds guard (`toml/bounds`), shared path and line-ending rules
 and static Terraform resource classifiers (`terraform/resource`). Its
 dependency guard keeps tree-sitter, CGO, and `hashicorp/hcl/v2` out of Eshu
 core closures; only stdlib and `github.com/pelletier/go-toml/v2` are allowed.
+
+**`registry` is the community extension registry index contract.**
+It owns the `eshu.dev/community-extension-index/v1alpha1` schema, strict YAML
+decoding (`DecodeIndex`), publisher namespace checking
+(`PublisherNamespaceGranted`), and offline metadata verification
+(`Validate`/`ValidateWithOptions`) shared by Eshu core, `eshu-cli`,
+`eshu-api`, and `eshu-registry` CI. Index membership is discovery-only and
+never grants runtime trust.
+
+**`rulepack` is the declarative `correlation-pack/v1` rule-pack contract.**
+It provides the typed pack schema, strict YAML/JSON decoder, validator,
+canonical SHA-256 digest, candidate state model (`rulepack/model`), pure
+deterministic evaluator (`rulepack/evaluator`), host wiring manifest decoder
+(`rulepack/manifest`), and Docker-free six-cell conformance suite
+(`rulepack/conformance`). Bundled core YAML packs and Cypher graph writers
+stay in Eshu core.
 
 **`runtimecontract` is the zero-parser shared runtime/query contract:**
 truth and scope lifecycles, the graph edge-type registry and read-side
