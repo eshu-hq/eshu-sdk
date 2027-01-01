@@ -155,10 +155,7 @@ func (v *validator) output(o Output, allowed roots) error {
 	if err := need(o.ID, "id", wantID); err != nil {
 		return err
 	}
-	if err := need(o.From, "from", wantEnds); err != nil {
-		return err
-	}
-	if err := need(o.To, "to", wantEnds); err != nil {
+	if err := v.edgeEnds(o, wantEnds, allowed); err != nil {
 		return err
 	}
 	if wantLabel && o.Label == "" {
@@ -264,7 +261,7 @@ func onlyFields(r Rule, allowed ...string) error {
 	present := map[string]bool{
 		"input": r.Input != "", "key": r.Key != nil, "for_each": r.ForEach != nil,
 		"left": r.Left != "", "index": r.Index != "", "max_matches": r.MaxMatches != nil, "joins": len(r.Joins) > 0,
-		"items": r.Items != "", "dedup_key": r.DedupKey != nil, "classes": len(r.Classes) > 0,
+		"items": r.Items != "", "group_by_key": r.GroupByKey, "dedup_key": r.DedupKey != nil, "classes": len(r.Classes) > 0,
 		"default_class": r.DefaultClass != "", "default_reason": r.DefaultReason != "", "collect": len(r.Collect) > 0,
 		"match": r.Match != "", "when": r.When != nil, "confidence": r.Confidence != nil,
 		"min_confidence": r.MinConfidence != nil, "provisional_min_confidence": r.ProvisionalMinConfidence != nil,

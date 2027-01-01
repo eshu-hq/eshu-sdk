@@ -163,3 +163,13 @@ const (
 	AggregateAny  AggregateMode = "any"
 	AggregateNone AggregateMode = "none"
 )
+
+// RollupCollectMode selects how a rollup collect entry reduces resolved item
+// values. Empty defaults to RollupCollectUniqueValues.
+type RollupCollectMode string
+
+// Rollup collect modes.
+const (
+	RollupCollectUniqueValues RollupCollectMode = "unique_values"
+	RollupCollectMaxInt       RollupCollectMode = "max_int"
+)

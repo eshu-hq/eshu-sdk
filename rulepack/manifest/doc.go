@@ -9,4 +9,9 @@
 // (domain, worker lane, readiness gate), which graph labels and edge types it
 // is granted to emit, how edge endpoints bind to labels and identity keys, and
 // which digest the operator pinned.
+//
+// Manifest.Validate checks only host-independent structure. Host policy, such
+// as which packs may adopt legacy owners, which labels are eligible stub
+// labels, identity-key registries, and graph property-name grammar, stays with
+// the host that compiles the manifest.
 package manifest

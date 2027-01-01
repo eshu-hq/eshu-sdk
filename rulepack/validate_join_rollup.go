@@ -69,7 +69,7 @@ func (v *validator) matchRule(r Rule) error {
 
 func (v *validator) rollup(r Rule) error {
 	lim := v.p.Limits
-	if err := onlyFields(r, "left", "items", "dedup_key", "classes", "default_class", "default_reason", "collect"); err != nil {
+	if err := onlyFields(r, "left", "items", "group_by_key", "dedup_key", "classes", "default_class", "default_reason", "collect"); err != nil {
 		return err
 	}
 	if l, ok := v.rules[r.Left]; !ok || l.Kind != RuleKindExtractKey {
@@ -128,6 +128,11 @@ func (v *validator) rollup(r Rule) error {
 			if _, ok := classNames[col.Class]; !ok {
 				return fmt.Errorf("collect %q references unknown class %q", name, col.Class)
 			}
+		}
+		switch col.Mode {
+		case "", RollupCollectUniqueValues, RollupCollectMaxInt:
+		default:
+			return fmt.Errorf("collect %q has unknown mode %q", name, col.Mode)
 		}
 		if col.Expr == nil {
 			return fmt.Errorf("collect %q requires expr", name)

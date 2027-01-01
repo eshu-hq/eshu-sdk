@@ -14,13 +14,22 @@ import (
 	"github.com/eshu-hq/eshu-sdk/rulepack/model"
 )
 
-// rollup folds 0..N item match records per subject fact into one deterministic
+// rollup folds 0..N item match records per subject into one deterministic
 // matchRecord carrying a "rollup" summary map (total, count.<class>,
-// first_reason, values.<collect>, value_count.<collect>).
+// first_reason, values.<collect>, value_count.<collect>). By default subjects
+// are keyed by (ScopeID, FactID); when rule.GroupByKey is set, subjects and
+// items are grouped by (ScopeID, Key) across facts so repeated observations of
+// one logical key fold into one deterministic decision.
 func (r *run) rollup(rule rulepack.Rule) []matchRecord {
+	subjectKey := func(rec record) string {
+		if rule.GroupByKey {
+			return rec.fact.ScopeID + "\x00" + rec.key
+		}
+		return rec.fact.ScopeID + "\x00" + rec.fact.ID
+	}
 	bySubject := map[string][]matchRecord{}
 	for _, item := range r.matches[rule.Items] {
-		sk := item.left.fact.ScopeID + "\x00" + item.left.fact.ID
+		sk := subjectKey(item.left)
 		bySubject[sk] = append(bySubject[sk], item)
 	}
 	defaultClass := rule.DefaultClass
@@ -32,6 +41,7 @@ func (r *run) rollup(rule rulepack.Rule) []matchRecord {
 		defaultReason = "unclassified"
 	}
 
+	seenSubjects := map[string]struct{}{}
 	out := make([]matchRecord, 0, len(r.records[rule.Left]))
 	for _, left := range r.records[rule.Left] {
 		m := matchRecord{rule: rule.Name, left: left, state: model.CandidateStateAdmitted}
@@ -45,8 +55,15 @@ func (r *run) rollup(rule rulepack.Rule) []matchRecord {
 			out = append(out, m)
 			continue
 		}
+		sk := subjectKey(left)
+		if rule.GroupByKey {
+			if _, dup := seenSubjects[sk]; dup {
+				continue
+			}
+			seenSubjects[sk] = struct{}{}
+		}
 
-		items := bySubject[left.fact.ScopeID+"\x00"+left.fact.ID]
+		items := bySubject[sk]
 		if overflow := hasForEachOverflow(items); overflow {
 			m.state, m.reason = model.CandidateStateConflict, ReasonForEachOverflow
 			out = append(out, m)
@@ -62,13 +79,17 @@ func (r *run) rollup(rule rulepack.Rule) []matchRecord {
 		}
 		counts[defaultClass] = 0
 		collected := make(map[string]map[string]struct{}, len(rule.Collect))
-		for name := range rule.Collect {
-			collected[name] = map[string]struct{}{}
+		maxInts := make(map[string]int64, len(rule.Collect))
+		hasMaxInt := make(map[string]bool, len(rule.Collect))
+		for name, col := range rule.Collect {
+			if col.Mode != rulepack.RollupCollectMaxInt {
+				collected[name] = map[string]struct{}{}
+			}
 		}
 		firstReason := ""
 
 		for _, item := range items {
-			m.extras = appendMatchFacts(m.extras, item)
+			m.extras = appendMatchFacts(m.extras, item, rule.GroupByKey)
 			itemEnv := decisionEnv(item)
 			className, reason := defaultClass, defaultReason
 			for _, c := range rule.Classes {
@@ -85,9 +106,22 @@ func (r *run) rollup(rule rulepack.Rule) []matchRecord {
 				if col.Class != "" && col.Class != className {
 					continue
 				}
-				if val, ok := evalExpr(*col.Expr, itemEnv, r.rc); ok {
-					collected[colName][val] = struct{}{}
+				val, ok := evalExpr(*col.Expr, itemEnv, r.rc)
+				if !ok {
+					continue
 				}
+				if col.Mode == rulepack.RollupCollectMaxInt {
+					parsed, err := strconv.ParseInt(strings.TrimSpace(val), 10, 64)
+					if err != nil {
+						continue
+					}
+					if !hasMaxInt[colName] || parsed > maxInts[colName] {
+						maxInts[colName] = parsed
+						hasMaxInt[colName] = true
+					}
+					continue
+				}
+				collected[colName][val] = struct{}{}
 			}
 		}
 
@@ -95,10 +129,19 @@ func (r *run) rollup(rule rulepack.Rule) []matchRecord {
 		for name, n := range counts {
 			countMap[name] = strconv.Itoa(n)
 		}
-		valuesMap := make(map[string]any, len(collected))
-		valueCountMap := make(map[string]any, len(collected))
-		for name, set := range collected {
-			sorted := slices.Sorted(maps.Keys(set))
+		valuesMap := make(map[string]any, len(rule.Collect))
+		valueCountMap := make(map[string]any, len(rule.Collect))
+		for name, col := range rule.Collect {
+			if col.Mode == rulepack.RollupCollectMaxInt {
+				if hasMaxInt[name] {
+					valuesMap[name] = strconv.FormatInt(maxInts[name], 10)
+					valueCountMap[name] = "1"
+				} else {
+					valueCountMap[name] = "0"
+				}
+				continue
+			}
+			sorted := slices.Sorted(maps.Keys(collected[name]))
 			valueCountMap[name] = strconv.Itoa(len(sorted))
 			if len(sorted) > 0 {
 				valuesMap[name] = strings.Join(sorted, ",")
@@ -152,7 +195,10 @@ func (r *run) dedupRollupItems(items []matchRecord, keyExpr rulepack.Expr) []mat
 	return out
 }
 
-func appendMatchFacts(dst []*Fact, m matchRecord) []*Fact {
+func appendMatchFacts(dst []*Fact, m matchRecord, includeLeft bool) []*Fact {
+	if includeLeft && m.left.fact != nil {
+		dst = append(dst, m.left.fact)
+	}
 	if m.right != nil {
 		dst = append(dst, m.right)
 	}

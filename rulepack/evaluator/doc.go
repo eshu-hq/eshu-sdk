@@ -26,6 +26,16 @@
 // carries the pack name, version, digest, the matched rules, the truth level,
 // and a retraction key. An admitted decision whose outputs cannot all be
 // resolved is downgraded to missing_evidence and emits no partial write set.
+// An edge output with from_keys or to_keys fills Intent.FromKeys or
+// Intent.ToKeys and sets From or To to the sorted "key=value" parts joined by
+// NUL; an edge with edge_identity_keys folds those property values into its
+// ID so parallel edges between the same endpoints stay distinct.
+//
+// A rollup with group_by_key groups subjects and items by (scope, key) across
+// facts instead of by (scope, fact), so repeated observations of one logical
+// key fold into one decision. A collect entry in max_int mode keeps the
+// largest signed 64-bit integer across matching items and skips values that
+// do not parse.
 //
 // Failures that are not evidence problems return an error and no partial
 // result: ErrInvalidFact, ErrInputLimit, ErrIntentLimit, ErrIntentCollision,

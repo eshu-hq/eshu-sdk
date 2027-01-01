@@ -71,8 +71,10 @@ func sameContent(a, b Intent) bool {
 	if a.Kind != IntentNode && a.Kind != IntentEdge && a.RetractionKey != b.RetractionKey {
 		return false
 	}
-	return a.Label == b.Label && a.From == b.From && a.To == b.To && a.TruthLevel == b.TruthLevel &&
-		maps.Equal(a.Properties, b.Properties) && maps.EqualFunc(a.ListProperties, b.ListProperties, slices.Equal)
+	return a.Label == b.Label && a.From == b.From && a.To == b.To &&
+		maps.Equal(a.FromKeys, b.FromKeys) && maps.Equal(a.ToKeys, b.ToKeys) &&
+		a.TruthLevel == b.TruthLevel && maps.Equal(a.Properties, b.Properties) &&
+		maps.EqualFunc(a.ListProperties, b.ListProperties, slices.Equal)
 }
 
 // collapseDuplicate resolves two intents for the same node or node_properties
@@ -202,28 +204,6 @@ func (r *run) render(c *candidate, o rulepack.Output) (Intent, bool) {
 		c.d.TruthClamped = true
 	}
 	eval := func(e *rulepack.Expr) (string, bool) { return evalExpr(*e, c.scope, r.rc) }
-	var ok bool
-	switch o.Kind {
-	case rulepack.OutputNode:
-		in.Kind = IntentNode
-		in.ID, ok = eval(o.ID)
-	case rulepack.OutputNodeProperties:
-		in.Kind = IntentNodeProperties
-		in.ID, ok = eval(o.ID)
-	case rulepack.OutputFinding:
-		in.Kind = IntentFinding
-		in.ID, ok = eval(o.ID)
-	case rulepack.OutputEdge:
-		in.Kind = IntentEdge
-		var fok, tok bool
-		in.From, fok = eval(o.From)
-		in.To, tok = eval(o.To)
-		ok = fok && tok
-		in.ID = stableID(o.Label, []string{in.From, in.To})
-	}
-	if !ok {
-		return Intent{}, false
-	}
 	if len(o.Properties) > 0 || len(o.OptionalProperties) > 0 {
 		in.Properties = make(map[string]string, len(o.Properties)+len(o.OptionalProperties))
 		in.ListProperties = map[string][]string{}
@@ -252,7 +232,73 @@ func (r *run) render(c *candidate, o rulepack.Output) (Intent, bool) {
 			in.Properties = nil
 		}
 	}
+	// Endpoints and IDs resolve after properties: an edge's ID folds in its
+	// edge_identity_keys property values so parallel edges between the same
+	// endpoints stay distinct.
+	var ok bool
+	switch o.Kind {
+	case rulepack.OutputNode:
+		in.Kind = IntentNode
+		in.ID, ok = eval(o.ID)
+	case rulepack.OutputNodeProperties:
+		in.Kind = IntentNodeProperties
+		in.ID, ok = eval(o.ID)
+	case rulepack.OutputFinding:
+		in.Kind = IntentFinding
+		in.ID, ok = eval(o.ID)
+	case rulepack.OutputEdge:
+		in.Kind = IntentEdge
+		ok = r.renderEdgeEnds(&in, c, o)
+	}
+	if !ok {
+		return Intent{}, false
+	}
 	return in, true
+}
+
+// renderEdgeEnds resolves an edge intent's endpoints and ID. A single from/to
+// expression fills From/To; a composite from_keys/to_keys map fills
+// FromKeys/ToKeys and sets From/To to the sorted "key=value" parts joined by
+// NUL, so the ID and content comparison still see one endpoint string. The ID
+// hashes [From, To] plus "key=value" for each edge_identity_key in declared
+// order; an edge without edge_identity_keys hashes [From, To] only, matching
+// v0.1.0.
+func (r *run) renderEdgeEnds(in *Intent, c *candidate, o rulepack.Output) bool {
+	evalKeyMap := func(exprs map[string]rulepack.Expr) (map[string]string, string, bool) {
+		resolved := make(map[string]string, len(exprs))
+		keys := slices.Sorted(maps.Keys(exprs))
+		parts := make([]string, 0, len(keys))
+		for _, k := range keys {
+			v, found := evalExpr(exprs[k], c.scope, r.rc)
+			if !found {
+				return nil, "", false
+			}
+			resolved[k] = v
+			parts = append(parts, k+"="+v)
+		}
+		return resolved, strings.Join(parts, "\x00"), true
+	}
+	var fok, tok bool
+	if o.From != nil {
+		in.From, fok = evalExpr(*o.From, c.scope, r.rc)
+	} else {
+		in.FromKeys, in.From, fok = evalKeyMap(o.FromKeys)
+	}
+	if o.To != nil {
+		in.To, tok = evalExpr(*o.To, c.scope, r.rc)
+	} else {
+		in.ToKeys, in.To, tok = evalKeyMap(o.ToKeys)
+	}
+	if !fok || !tok {
+		return false
+	}
+	idParts := make([]string, 0, 2+len(o.EdgeIdentityKeys))
+	idParts = append(idParts, in.From, in.To)
+	for _, k := range o.EdgeIdentityKeys {
+		idParts = append(idParts, k+"="+in.Properties[k])
+	}
+	in.ID = stableID(o.Label, idParts)
+	return true
 }
 
 func listItems(e rulepack.Expr, scope env, _ regexCache) ([]string, bool) {
