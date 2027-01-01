@@ -98,6 +98,15 @@ type Entry struct {
 	// PropertyTypes optionally declares native graph property types
 	// ("string", "bool", "int", "string_list") keyed by graph property name.
 	PropertyTypes map[string]PropertyType `yaml:"property_types,omitempty" json:"property_types,omitempty"`
+	// PublishKeyspace and PublishPhase, when set together, publish that
+	// canonical-nodes phase after a successful write (including an empty
+	// generation). Node-creating packs that gate a later edge slice need this.
+	PublishKeyspace string `yaml:"publish_keyspace,omitempty" json:"publish_keyspace,omitempty"`
+	PublishPhase    string `yaml:"publish_phase,omitempty" json:"publish_phase,omitempty"`
+	// RetractNodes controls scope-fenced node deletion. Nil defaults to true.
+	// Shared identity nodes such as CidrBlock set this false so one scope
+	// cannot delete a node another scope still references.
+	RetractNodes *bool `yaml:"retract_nodes,omitempty" json:"retract_nodes,omitempty"`
 }
 
 // Grants is the closed set of graph vocabulary a pack may write.
@@ -184,6 +193,11 @@ func (m Manifest) Validate() error {
 		hasPhase := strings.TrimSpace(e.ReadinessPhase) != ""
 		if hasKS != hasPhase {
 			return fmt.Errorf("%w: packs[%d] readiness_keyspace and readiness_phase must be set together", ErrManifest, i)
+		}
+		hasPubKS := strings.TrimSpace(e.PublishKeyspace) != ""
+		hasPubPhase := strings.TrimSpace(e.PublishPhase) != ""
+		if hasPubKS != hasPubPhase {
+			return fmt.Errorf("%w: packs[%d] publish_keyspace and publish_phase must be set together", ErrManifest, i)
 		}
 		if len(e.ReadinessEntityKeyPrefixes) > 0 && !hasKS {
 			return fmt.Errorf("%w: packs[%d] readiness_entity_key_prefixes requires readiness_keyspace and readiness_phase", ErrManifest, i)

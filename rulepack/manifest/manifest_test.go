@@ -137,6 +137,14 @@ func TestManifestValidateRejectsStructuralViolations(t *testing.T) {
 		"keyspace without phase": clone(func(m *manifest.Manifest) {
 			m.Packs[0].ReadinessPhase = ""
 		}),
+		"publish keyspace without phase": clone(func(m *manifest.Manifest) {
+			m.Packs[0].PublishKeyspace = "aws"
+			m.Packs[0].PublishPhase = ""
+		}),
+		"publish phase without keyspace": clone(func(m *manifest.Manifest) {
+			m.Packs[0].PublishKeyspace = ""
+			m.Packs[0].PublishPhase = "canonical_nodes_committed"
+		}),
 		"prefixes without keyspace": clone(func(m *manifest.Manifest) {
 			m.Packs[0].ReadinessKeyspace = ""
 			m.Packs[0].ReadinessPhase = ""

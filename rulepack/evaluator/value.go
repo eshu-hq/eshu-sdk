@@ -194,8 +194,10 @@ func asList(v any) ([]any, bool) {
 	return nil, false
 }
 
-// evalExpr evaluates an expression to a non-empty string. An empty or missing
-// result is not ok: the evaluator never invents a value.
+// evalExpr evaluates an expression to a string. An empty ref or missing result
+// is not ok: the evaluator never invents a value. A proven empty literal, and
+// coalesce/concat built from those literals, stays ok so Option D port tokens
+// can render as "".
 func evalExpr(x rulepack.Expr, e env, rc regexCache) (string, bool) {
 	var (
 		value string
@@ -227,6 +229,10 @@ func evalExpr(x rulepack.Expr, e env, rc regexCache) (string, bool) {
 			b.WriteString(s)
 		}
 		value = b.String()
+	case x.JoinList != "":
+		value, ok = evalJoinList(e, x.JoinList)
+	case x.MapKV != "":
+		value, ok = evalMapKV(e, x.MapKV)
 	case x.StableID != nil:
 		if len(x.StableID.Fields) > 0 {
 			fields := make(map[string]any, len(x.StableID.Fields))
@@ -258,7 +264,10 @@ func evalExpr(x rulepack.Expr, e env, rc regexCache) (string, bool) {
 			return "", false
 		}
 	}
-	return value, value != ""
+	if value != "" {
+		return value, true
+	}
+	return "", provenEmptyExpr(x)
 }
 
 // evalPresence is evalExpr with three outcomes for exists. triTrue carries the
@@ -309,6 +318,18 @@ func evalPresence(x rulepack.Expr, e env, rc regexCache) (string, tri) {
 			return "", out
 		}
 		value = b.String()
+	case x.JoinList != "":
+		v, found := evalJoinList(e, x.JoinList)
+		if !found {
+			return "", triFalse
+		}
+		value = v
+	case x.MapKV != "":
+		v, found := evalMapKV(e, x.MapKV)
+		if !found {
+			return "", triFalse
+		}
+		value = v
 	case x.StableID != nil:
 		if len(x.StableID.Fields) > 0 {
 			fields := make(map[string]any, len(x.StableID.Fields))
@@ -375,6 +396,10 @@ func applyNormalizer(n rulepack.Normalizer, value string, rc regexCache) (string
 			return "", false
 		}
 		return m[n.Group], true
+	case rulepack.NormCIDRCanonical:
+		return canonicalizeCIDR(value)
+	case rulepack.NormPortToken:
+		return normalizePortToken(value)
 	}
 	return "", false
 }

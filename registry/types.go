@@ -52,6 +52,9 @@ const (
 	// PolicyResultInstallable records a badge whose reviewed policy result
 	// permits installation.
 	PolicyResultInstallable = "installable"
+	// PolicyResultRevoked records a badge for a revoked entry that cannot be
+	// installed.
+	PolicyResultRevoked = "revoked"
 )
 
 // IssueCode is a stable verifier failure class.

@@ -19,6 +19,7 @@ func (v *indexVerifier) validatePublication(prefix, componentID string, entry En
 	}
 
 	v.validateCompatibilityBadge(prefix, componentID, entry)
+	v.validatePolicyResult(prefix, componentID, status, entry)
 	if status == PublicationStatusPublished {
 		v.validatePublishedReadiness(prefix, componentID, entry)
 	}
@@ -98,8 +99,28 @@ func (v *indexVerifier) validatePublishedReadiness(prefix, componentID string, e
 		badge.ProvenanceStatus != ProvenanceStatusVerified {
 		v.add(IssueMissingProvenanceSignature, prefix+".provenance.signature", componentID, "published entries require signed and verified provenance")
 	}
-	if badge.PolicyResult != PolicyResultInstallable {
-		v.add(IssueMissingCompatibilityBadge, prefix+".compatibilityBadge.policyResult", componentID, "published badges must be installable")
+}
+
+func (v *indexVerifier) validatePolicyResult(prefix, componentID, status string, entry Entry) {
+	result := entry.CompatibilityBadge.PolicyResult
+	if strings.TrimSpace(result) == "" {
+		return
+	}
+	field := prefix + ".compatibilityBadge.policyResult"
+	if entry.Revocation.Revoked {
+		if result != PolicyResultRevoked {
+			v.add(IssueMissingCompatibilityBadge, field, componentID, "revoked entries must have policyResult revoked")
+		}
+		return
+	}
+	if status == PublicationStatusPublished {
+		if result != PolicyResultInstallable {
+			v.add(IssueMissingCompatibilityBadge, field, componentID, "published badges must be installable")
+		}
+		return
+	}
+	if result == PolicyResultRevoked {
+		v.add(IssueMissingCompatibilityBadge, field, componentID, "non-revoked entries must not have policyResult revoked")
 	}
 }
 
