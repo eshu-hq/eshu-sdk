@@ -8,7 +8,7 @@ access opens Actions, chooses the `release` workflow, and runs it on `main`
 
 | Input | Value |
 | --- | --- |
-| `module` | `apicontract`, `collector`, `factschema`, `otel`, `parsercontract`, `registry`, `rulepack`, `runtimecontract`, `terraformschema`, `wirecontract`, or `workflowv1` |
+| `module` | `apicontract`, `collector`, `factschema`, `otel`, `parsercontract`, `reducer`, `registry`, `rulepack`, `runtimecontract`, `terraformschema`, `wirecontract`, or `workflowv1` |
 | `version` | the tag version, such as `v0.1.0-rc.11`; the tag is `<module>/<version>` |
 | `commit` | the full 40-hex SHA of a commit already on `main` |
 | `expect_file`, `expect_sha256` | optional pair: a file inside the module (repo-relative, starting with `<module>/`) and the SHA-256 it must have |
@@ -83,7 +83,7 @@ who can create tags. Recommended:
 
 ## Historical module release notes
 
-All nine SDK modules were published through the `release` workflow described
+All nine GA SDK modules were published through the `release` workflow described
 above, including the earlier GA tags (`apicontract/v0.1.1` deprecated,
 `collector/v0.4.1`, `factschema/v0.2.0`, `parsercontract/v0.1.0`,
 `runtimecontract/v0.3.1`, `terraformschema/v0.1.0`, and `wirecontract/v0.3.0`)
@@ -101,6 +101,11 @@ Key release workflow notes per module:
 - **`collector`:** Historical in-tree `[0.1.0]` and `[0.2.0]` changelog
   headings are labeled `[0.1.0 in-tree]` and `[0.2.0 in-tree]` so the verifier
   only matches standalone SDK version headings.
+- **`reducer`:** An alpha `v0.x` module in the release allowlist
+  (`scripts/ci/release-lib.sh` and the `release.yml` module choice). The first
+  tag is `reducer/v0.1.0`; its `## [0.1.0]` changelog entry must already be on
+  `main` at the release commit. It carries `reducer-sdk/v1alpha1`, which no core
+  host has accepted, so a tag is a published candidate and not acceptance.
 - **`factschema`:** When a release changes multiple schemas, pass the newest
   schema file as `expect_file` and verify any additional schema digests and
   `fixturepack` copies match before dispatching the workflow.

@@ -9,6 +9,7 @@
 #   RED 4  a seeded import of jackc/pgx/v5 fails, named
 #   RED 5  a seeded import of neo4j driver fails, named
 #   RED 6  a seeded import of an unlisted third-party package fails, named
+#   RED 7  a seeded import of a stub reducer sibling module fails, named
 #   USAGE  a missing module dir exits 2
 #
 # Stubs are local replace targets, so the seeds need no network.
@@ -150,6 +151,11 @@ seed_module "github.com/neo4j/neo4j-go-driver/v5" "neo4j" "neo4j" \
 seed_module "example.com/unlisted" "pkg" "pkg" \
   "example.com/unlisted/pkg" "unlisted" \
   "example.com/unlisted/pkg (not on the dependency allowlist)"
+
+# RED 7: unrelated sibling reducer module.
+seed_module "github.com/eshu-hq/eshu-sdk/reducer" "." "reducer" \
+  "github.com/eshu-hq/eshu-sdk/reducer" "sibling-reducer" \
+  "github.com/eshu-hq/eshu-sdk/reducer (unrelated sibling eshu-sdk module)"
 
 set +e
 bash "$SCRIPT" "$WORK/does-not-exist" >/dev/null 2>&1

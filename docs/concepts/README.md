@@ -1,13 +1,13 @@
 # Concepts
 
-This repo is a set of agreements, not a program. Eleven Go modules pin
+This repo is a set of agreements, not a program. Twelve Go modules pin
 down the shapes, telemetry setup, and pure-Go contracts that collectors,
 `eshu-parser`, `eshu-workflow`, `eshu-cli`, `eshu-registry`, the Eshu core
 reducer, standalone API servers, and thin API clients swap with each other.
 Each side imports the contracts it needs and nobody has to import Eshu core
 to get them.
 
-## The eleven modules
+## The twelve modules
 
 **`apicontract` freezes the HTTP API envelope media type (`EnvelopeMIMEType`).**
 It is deprecated for new callers in favor of `wirecontract/httpwire.EnvelopeMIME`
@@ -30,6 +30,14 @@ System v1). It carries the shared `Envelope`, shared `identity` and
 `packageidentity` normalizers, and one typed struct per fact kind under
 `<family>/v1`. A missing required field is a classified decode error
 naming the field, never a silent zero.
+
+**`otel` is the OpenTelemetry, Prometheus, W3C trace propagation, and
+structured JSON logging bootstrap module** for Eshu services and short-lived
+`--sdk-stdio` collectors (ADR-0006). Keeping the OpenTelemetry SDK, OTLP
+exporters, `otelhttp`, and `prometheus/client_golang` in `otel` lets services
+and collectors opt into live telemetry without adding exporter dependencies
+to contract-only consumers. Its dependency guard allows only `otel`,
+`collector`, and `runtimecontract` within `eshu-sdk`.
 
 **`parsercontract` is the pure-Go parser/core shared contract** (ADR-0003).
 It holds the pure-Go analysis engines (`cfg`, `taint`, `summary`,
@@ -88,6 +96,15 @@ request/response validators, coded protocol error envelopes, commit payload
 size bounds, pure hysteresis claim-pacing decisions, and deterministic
 weighted round-robin family fairness scheduling. It is stdlib-only and
 CGO-free.
+
+**`reducer` is the alpha `v0.x` contract for out-of-tree reducer
+plugins** (`reducer-sdk/v1alpha1`, ADR-0008). A plugin receives a bounded
+request (claim, facts, quotas, and a declared graph surface) and answers with
+typed node, edge, and finding intents over a strict NDJSON stream. It never
+sends SQL or Cypher, every intent carries idempotency and retraction keys, and
+the host decides what to write. The module also ships committed JSON Schemas and
+an offline conformance harness. It depends only on the standard library and
+`runtimecontract/truth`.
 
 ## Where each contract stops
 

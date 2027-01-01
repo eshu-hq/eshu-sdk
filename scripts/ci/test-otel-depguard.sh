@@ -149,6 +149,11 @@ seed_module "github.com/eshu-hq/eshu-sdk/workflowv1" "." "workflowv1" \
   "github.com/eshu-hq/eshu-sdk/workflowv1" "sibling-sdk" \
   "github.com/eshu-hq/eshu-sdk/workflowv1 (unrelated sibling eshu-sdk module)"
 
+# --- RED 4b: sibling reducer eshu-sdk module via a local stub (explicit coverage; default-deny also covers it). ---
+seed_module "github.com/eshu-hq/eshu-sdk/reducer" "." "reducer" \
+  "github.com/eshu-hq/eshu-sdk/reducer" "sibling-sdk-reducer" \
+  "github.com/eshu-hq/eshu-sdk/reducer (unrelated sibling eshu-sdk module)"
+
 seed_module "github.com/eshu-hq/eshu-sdk/rulepack" "." "rulepack" \
   "github.com/eshu-hq/eshu-sdk/rulepack" "sibling-rulepack" \
   "github.com/eshu-hq/eshu-sdk/rulepack (unrelated sibling eshu-sdk module)"

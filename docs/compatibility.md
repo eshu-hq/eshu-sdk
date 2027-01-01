@@ -1,7 +1,7 @@
 # SDK module compatibility and release status
 
-The repository contains eleven independent Go module identities
-([ADR-0007](decisions/ADR-0007-eleven-independent-modules.md)). Nine modules
+The repository contains twelve independent Go module identities
+([ADR-0008](decisions/ADR-0008-twelve-independent-modules.md)). Nine modules
 have published GA Git tags:
 
 - `apicontract/v0.1.1` **(deprecated: use `wirecontract/httpwire.EnvelopeMIME`)**
@@ -24,6 +24,16 @@ tagged via `.github/workflows/release.yml` on `main`):
 `collector/v0.5.0` and `runtimecontract/v0.5.0` directly in `otel/go.mod` with
 zero `replace` directives.
 
+The twelfth module, `reducer` (`github.com/eshu-hq/eshu-sdk/reducer`), is an
+alpha `v0.x` module. It is not a GA module, and its first tag,
+`reducer/v0.1.0`, is cut through the release workflow right after the module
+merges; until that tag exists it has no Git tag. It carries the
+`reducer-sdk/v1alpha1` protocol, which is proposed and not accepted by any
+core host yet. It pins published `runtimecontract/v0.6.1` with no `replace`
+directives and must not be pinned by production consumers until
+`reducer/v0.1.0` is cut and proxy-proved; the compatibility table below lists it as unreleased
+([ADR-0008](decisions/ADR-0008-twelve-independent-modules.md)).
+
 Earlier release-candidate tags (`-rc`) remain immutable on the repository and
 Go proxy for historical consumers. None of these tags qualifies a deployed
 consumer/core pair on its own: pin exact versions and verify consumer and
@@ -36,6 +46,7 @@ runtime gates before declaring a deployed pair accepted.
 | `github.com/eshu-hq/eshu/sdk/go/factschema@v0.2.0` | `github.com/eshu-hq/eshu-sdk/factschema` | `factschema/v0.4.0` (`factschema/docfacts` documentation payloads, stable IDs, encoders, and collector-neutral envelope; plus `factschema/packageidentity` from `v0.3.0`) | `1.26.12` | `factschema/v0.3.0`, `v0.2.0`, `v0.1.0`, `factschema/v0.1.0-rc.1`..`rc.30` |
 | n/a (new standalone OpenTelemetry/Prometheus/logging bootstrap module; ADR-0006) | `github.com/eshu-hq/eshu-sdk/otel` | `otel/v0.1.0` (`BootstrapService`, `BootstrapCollector`, W3C trace propagation, `otelhttp`, `ManualReader` to `collector.Result.Telemetry`; pins `collector/v0.5.0` + `runtimecontract/v0.5.0` with zero `replace` directives) | `1.26.12` | none |
 | n/a (new standalone pure-Go parser/core shared contract module; ADR-0003) | `github.com/eshu-hq/eshu-sdk/parsercontract` | `parsercontract/v0.1.0` (analysis engines, fingerprint codec/math, TOML bounds, path/line-ending rules, manifest helpers, Packer predicates, Terraform resource classifier) | `1.26.12` | none |
+| n/a (new standalone out-of-tree reducer plugin contract module; ADR-0008) | `github.com/eshu-hq/eshu-sdk/reducer` | unreleased (alpha `v0.1.0` candidate: `reducer-sdk/v1alpha1` request, node/edge/finding intents, strict NDJSON stream, JSON Schemas, and offline conformance harness; pins `runtimecontract/v0.6.1` with zero `replace` directives) | `1.26.12` | none |
 | `github.com/eshu-hq/eshu/go/internal/collector/discovery/component` + `workflow/component` namespace check (core-internal, never a module) | `github.com/eshu-hq/eshu-sdk/registry` | unreleased (`v0.1.0` candidate: community extension index schema, strict YAML decoder, publisher namespace check, offline verifier; pins `factschema/v0.4.0` with zero `replace` directives) | `1.26.12` | none |
 | `github.com/eshu-hq/eshu/go/internal/correlation/{model,pack,pack/evaluator}`, `reducer/rulepack/manifest.go`, `tools/internal/conformance/runner/correlation_dsl*.go` (core-internal, never a module) | `github.com/eshu-hq/eshu-sdk/rulepack` | unreleased (`v0.1.0` candidate: `correlation-pack/v1` decoder/validator/digest, candidate model, pure evaluator, host manifest decoder, Docker-free six-cell conformance suite; pins `factschema/v0.4.0` with zero `replace` directives) | `1.26.12` | none |
 | `github.com/eshu-hq/eshu/go/internal/terraformschema` (core-internal, never a module) | `github.com/eshu-hq/eshu-sdk/terraformschema` | `terraformschema/v0.1.0` (33 embedded bundles, 29 providers, strict loader, exact/union resolver, sensitive/write-only attributes, identity keys) | `1.26.12` | none |
@@ -45,7 +56,7 @@ runtime gates before declaring a deployed pair accepted.
 
 All new collectors, clients, parsers, and standalone services should import
 `github.com/eshu-hq/eshu-sdk/*`. The old and new import paths name different Go
-types and are not drop-in replacements. All eleven modules require Go `1.26.12`
+types and are not drop-in replacements. All twelve modules require Go `1.26.12`
 or newer.
 
 ## Deferred pre-v1 breaking renames (`DEFER`)
@@ -106,7 +117,7 @@ detail lives in each module's `CHANGELOG.md`):
 
 | State | Evidence required | Current status |
 | --- | --- | --- |
-| Release tag available | Merged compatibility mapping, reviewed source commit, green CI, immutable directory-prefixed tag, and fresh public Go proxy resolution | Nine modules have published GA tags (`apicontract/v0.1.1` deprecated, `collector/v0.6.1`, `factschema/v0.4.0`, `otel/v0.1.0`, `parsercontract/v0.1.0`, `runtimecontract/v0.6.1`, `terraformschema/v0.1.0`, `wirecontract/v0.3.1`, and `workflowv1/v0.1.1`); `registry` and `rulepack` are prepared `v0.1.0` candidates (untagged) |
+| Release tag available | Merged compatibility mapping, reviewed source commit, green CI, immutable directory-prefixed tag, and fresh public Go proxy resolution | Nine modules have published GA tags (`apicontract/v0.1.1` deprecated, `collector/v0.6.1`, `factschema/v0.4.0`, `otel/v0.1.0`, `parsercontract/v0.1.0`, `runtimecontract/v0.6.1`, `terraformschema/v0.1.0`, `wirecontract/v0.3.1`, and `workflowv1/v0.1.1`); `registry` and `rulepack` are prepared `v0.1.0` candidates (untagged), and the alpha `reducer` has no tag until `reducer/v0.1.0` is cut |
 | Qualified consumer/core pair | Exact module pin plus contract and runtime gates for that consumer and core version | Tracked per consumer repository (`eshu-cli`, `eshu-api`, `eshu-mcp`, `eshu-parser`, and extracted collectors pin exact GA versions in `go.mod` and prove compatibility through their own CI gates) |
 | Deployed accepted pair | Matching deployment, reducer, graph, API/MCP, retry, operator, and rollback evidence | `NOT_CHECKED` — deployed acceptance requires per-release deployment, reducer, graph, API/MCP, retry, operator, and rollback evidence outside this repository |
 

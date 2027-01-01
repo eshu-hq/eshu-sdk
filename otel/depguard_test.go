@@ -15,7 +15,11 @@ import (
 // collector and runtimecontract, OpenTelemetry SDK/exporters/otelhttp, and
 // Prometheus client_golang, but must never import Eshu core, companion service
 // repositories, database/graph drivers (pgx, neo4j), tree-sitter/HCL parsers,
-// or other sibling SDK modules.
+// or other sibling SDK modules. Sibling modules are default-deny: anything under
+// github.com/eshu-hq/eshu-sdk/ other than otel, collector, and runtimecontract
+// fails, so a future module cannot slip in unnamed. The test
+// TestSiblingGuardNamesReducerRulepackRegistry pins the modules that exist
+// today, including reducer, rulepack, and registry.
 
 const modulePath = "github.com/eshu-hq/eshu-sdk/otel"
 
@@ -85,6 +89,39 @@ func isAllowedSDKModule(path string) bool {
 		}
 	}
 	return false
+}
+
+// TestSiblingGuardNamesReducerRulepackRegistry pins the default-deny rule for
+// the siblings that exist today. reducer, rulepack, and registry must be
+// rejected, a module nobody has written yet must be rejected, and only otel,
+// collector, and runtimecontract (with their subpackages) may pass.
+func TestSiblingGuardNamesReducerRulepackRegistry(t *testing.T) {
+	t.Parallel()
+	const sdk = "github.com/eshu-hq/eshu-sdk/"
+	cases := []struct {
+		path    string
+		allowed bool
+	}{
+		{sdk + "otel", true},
+		{sdk + "otel/internal/x", true},
+		{sdk + "collector", true},
+		{sdk + "collector/stream", true},
+		{sdk + "runtimecontract", true},
+		{sdk + "runtimecontract/truth", true},
+		{sdk + "reducer", false},
+		{sdk + "reducer/stream", false},
+		{sdk + "registry", false},
+		{sdk + "rulepack", false},
+		{sdk + "rulepack/evaluator", false},
+		{sdk + "factschema", false},
+		{sdk + "futuremod", false},
+		{sdk + "otelx", false},
+	}
+	for _, tc := range cases {
+		if got := isAllowedSDKModule(tc.path); got != tc.allowed {
+			t.Errorf("isAllowedSDKModule(%q) = %t, want %t", tc.path, got, tc.allowed)
+		}
+	}
 }
 
 func TestDependencyGuardProductionClosure(t *testing.T) {

@@ -58,8 +58,8 @@ jobs:
       actions: write
     uses: eshu-hq/.github/.github/workflows/go-multi-module-ci.yml@343f038577d14aee2ea588ee4b85827cc0467a9c
     with:
-      modules: '["apicontract", "collector", "factschema", "otel", "parsercontract", "registry", "rulepack", "runtimecontract", "terraformschema", "wirecontract", "workflowv1"]'
-      coverage-floors: '{"apicontract": 0.0, "collector": 85.0, "factschema": 48.3, "otel": 90.0, "parsercontract": 92.0, "registry": 95.0, "rulepack": 90.0, "runtimecontract": 90.0, "terraformschema": 90.0, "wirecontract": 89.0, "workflowv1": 95.0}'
+      modules: '["apicontract", "collector", "factschema", "otel", "parsercontract", "reducer", "registry", "rulepack", "runtimecontract", "terraformschema", "wirecontract", "workflowv1"]'
+      coverage-floors: '{"apicontract": 0.0, "collector": 85.0, "factschema": 48.3, "otel": 90.0, "parsercontract": 92.0, "reducer": 90.0, "registry": 95.0, "rulepack": 90.0, "runtimecontract": 90.0, "terraformschema": 90.0, "wirecontract": 89.0, "workflowv1": 95.0}'
       fixture-subpaths: 'testdata,schema,fixturepack'
       generate-check-modules: '["factschema"]'
       generate-check-command: 'make generate-check'
@@ -103,6 +103,10 @@ jobs:
           bash scripts/ci/test-release-tag-prove.sh
       - name: Runtimecontract dependency guard (seeded RED/GREEN)
         run: bash scripts/ci/test-runtimecontract-depguard.sh
+      - name: Reducer dependency guard and telemetry parity (seeded RED/GREEN)
+        run: |
+          bash scripts/ci/test-reducer-depguard.sh
+          bash scripts/ci/test-reducer-telemetry-parity.sh
       - name: Otel dependency guard (seeded RED/GREEN)
         run: bash scripts/ci/test-otel-depguard.sh
       - name: Parsercontract dependency guard (seeded RED/GREEN)

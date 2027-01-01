@@ -15,6 +15,7 @@ COVERAGE_FLOOR_REGISTRY ?= 95.0
 COVERAGE_FLOOR_RULEPACK ?= 90.0
 COVERAGE_FLOOR_WIRECONTRACT ?= 89.0
 COVERAGE_FLOOR_RUNTIMECONTRACT ?= 90.0
+COVERAGE_FLOOR_REDUCER ?= 90.0
 COVERAGE_FLOOR_TERRAFORMSCHEMA ?= 90.0
 COVERAGE_FLOOR_WORKFLOWV1 ?= 95.0
 
@@ -30,6 +31,7 @@ build:
 	cd rulepack && GOWORK=off CGO_ENABLED=0 $(GO) build ./...
 	cd wirecontract && GOWORK=off $(GO) build ./...
 	cd runtimecontract && GOWORK=off $(GO) build ./...
+	cd reducer && GOWORK=off $(GO) build ./...
 	cd terraformschema && GOWORK=off CGO_ENABLED=0 $(GO) build ./...
 	cd workflowv1 && GOWORK=off CGO_ENABLED=0 $(GO) build ./...
 
@@ -43,6 +45,7 @@ test:
 	cd rulepack && GOWORK=off CGO_ENABLED=0 $(GO) test ./... -count=1
 	cd wirecontract && GOWORK=off $(GO) test ./... -count=1
 	cd runtimecontract && GOWORK=off $(GO) test ./... -count=1
+	cd reducer && GOWORK=off $(GO) test ./... -count=1
 	cd terraformschema && GOWORK=off CGO_ENABLED=0 $(GO) test ./... -count=1
 	cd workflowv1 && GOWORK=off CGO_ENABLED=0 $(GO) test ./... -count=1
 
@@ -56,6 +59,7 @@ vet:
 	cd rulepack && GOWORK=off $(GO) vet ./...
 	cd wirecontract && GOWORK=off $(GO) vet ./...
 	cd runtimecontract && GOWORK=off $(GO) vet ./...
+	cd reducer && GOWORK=off $(GO) vet ./...
 	cd terraformschema && GOWORK=off $(GO) vet ./...
 	cd workflowv1 && GOWORK=off $(GO) vet ./...
 
@@ -69,6 +73,7 @@ lint:
 	cd rulepack && GOWORK=off golangci-lint run ./...
 	cd wirecontract && GOWORK=off golangci-lint run ./...
 	cd runtimecontract && GOWORK=off golangci-lint run ./...
+	cd reducer && GOWORK=off golangci-lint run ./...
 	cd terraformschema && GOWORK=off golangci-lint run ./...
 	cd workflowv1 && GOWORK=off golangci-lint run ./...
 
@@ -82,6 +87,7 @@ tidy-check:
 	bash scripts/ci/tidy-check.sh rulepack
 	bash scripts/ci/tidy-check.sh wirecontract
 	bash scripts/ci/tidy-check.sh runtimecontract
+	bash scripts/ci/tidy-check.sh reducer
 	bash scripts/ci/tidy-check.sh terraformschema
 	bash scripts/ci/tidy-check.sh workflowv1
 
@@ -114,6 +120,8 @@ race:
 	cd wirecontract && bash ../scripts/ci/check-coverage.sh coverage.out $(COVERAGE_FLOOR_WIRECONTRACT)
 	cd runtimecontract && GOWORK=off $(GO) test -race ./... -count=1 -coverprofile=coverage.out
 	cd runtimecontract && bash ../scripts/ci/check-coverage.sh coverage.out $(COVERAGE_FLOOR_RUNTIMECONTRACT)
+	cd reducer && GOWORK=off $(GO) test -race ./... -count=1 -coverprofile=coverage.out
+	cd reducer && bash ../scripts/ci/check-coverage.sh coverage.out $(COVERAGE_FLOOR_REDUCER)
 	cd terraformschema && GOWORK=off $(GO) test -race ./... -count=1 -coverprofile=coverage.out
 	cd terraformschema && bash ../scripts/ci/check-coverage.sh coverage.out $(COVERAGE_FLOOR_TERRAFORMSCHEMA)
 	cd workflowv1 && GOWORK=off $(GO) test -race ./... -count=1 -coverprofile=coverage.out
@@ -131,6 +139,7 @@ govulncheck:
 	cd rulepack && GOWORK=off govulncheck ./...
 	cd wirecontract && GOWORK=off govulncheck ./...
 	cd runtimecontract && GOWORK=off govulncheck ./...
+	cd reducer && GOWORK=off govulncheck ./...
 	cd terraformschema && GOWORK=off govulncheck ./...
 	cd workflowv1 && GOWORK=off govulncheck ./...
 
@@ -151,6 +160,8 @@ shape:
 	bash scripts/ci/test-release-verify.sh
 	bash scripts/ci/test-release-tag-prove.sh
 	bash scripts/ci/test-runtimecontract-depguard.sh
+	bash scripts/ci/test-reducer-depguard.sh
+	bash scripts/ci/test-reducer-telemetry-parity.sh
 	bash scripts/ci/test-otel-depguard.sh
 	bash scripts/ci/test-parsercontract-depguard.sh
 	bash scripts/ci/test-registry-depguard.sh
@@ -177,6 +188,7 @@ gosec:
 	cd rulepack && GOWORK=off gosec -fmt sarif -out ../gosec-rulepack.sarif ./... || true
 	cd wirecontract && GOWORK=off gosec -fmt sarif -out ../gosec-wirecontract.sarif ./... || true
 	cd runtimecontract && GOWORK=off gosec -fmt sarif -out ../gosec-runtimecontract.sarif ./... || true
+	cd reducer && GOWORK=off gosec -fmt sarif -out ../gosec-reducer.sarif ./... || true
 	cd terraformschema && GOWORK=off gosec -fmt sarif -out ../gosec-terraformschema.sarif ./... || true
 	cd workflowv1 && GOWORK=off gosec -fmt sarif -out ../gosec-workflowv1.sarif ./... || true
 	@printf '%s\n' 'gosec: advisory only, see gosec-*.sarif (untracked, do not commit)'

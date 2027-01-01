@@ -9,6 +9,7 @@
 | `github.com/eshu-hq/eshu-sdk/factschema` | You produce or decode fact payloads and want a typed struct per fact kind, the shared `Envelope`, checked-in JSON Schemas, stable fact IDs from `identity`, shared fixtures from `fixturepack`, or assertions from `contracttest` | `factschema`, `factschema/aws/v1` and the other `<family>/v1` packages |
 | `github.com/eshu-hq/eshu-sdk/otel` | You're building an Eshu service or short-lived `--sdk-stdio` collector and need canonical OpenTelemetry/Prometheus/OTLP bootstrap, global W3C propagation, `otelhttp` helpers, canonical JSON logging, or `ManualReader` to `collector.Result.Telemetry` relay (see [telemetry.md](telemetry.md)) | `otel` |
 | `github.com/eshu-hq/eshu-sdk/parsercontract` | You're building `eshu-parser` or Eshu core (reducer, relationships, storage, replay) and need the shared pure-Go analysis engines, fingerprint codec/math, TOML bounds guard, manifest helpers, path/line-ending rules, Packer detection predicates, or Terraform resource classifier without tree-sitter or HCL | `parsercontract/analysis/interproc`, `parsercontract/fingerprint`, `parsercontract/toml/bounds`, `parsercontract/terraform/resource` |
+| `github.com/eshu-hq/eshu-sdk/reducer` | You're building an out-of-tree reducer plugin (alpha `v0.x`, first tag `reducer/v0.1.0`) and need the `reducer-sdk/v1alpha1` request, node/edge/finding intents, strict NDJSON stream, JSON Schemas, and offline conformance harness; the host, not the plugin, turns intents into graph writes | `reducer`, `reducer/stream`, `reducer/conformance`, `reducer/schema` |
 | `github.com/eshu-hq/eshu-sdk/registry` | You're validating `eshu.dev/community-extension-index/v1alpha1` community collector or rule-pack index entries in Eshu core, `eshu-cli`, `eshu-api`, or `eshu-registry` CI | `registry` |
 | `github.com/eshu-hq/eshu-sdk/rulepack` | You're decoding, validating, hashing, evaluating, or running offline six-cell conformance on `correlation-pack/v1` rule packs and `rule-pack-manifest/v1` wiring manifests without Docker or Eshu core | `rulepack`, `rulepack/model`, `rulepack/evaluator`, `rulepack/manifest`, `rulepack/conformance` |
 | `github.com/eshu-hq/eshu-sdk/runtimecontract` | You're building a standalone Eshu API/query server and need the shared runtime contracts (truth, scope, status, telemetry names, graph read-side leaf) without any parser, collector, or reducer code | `runtimecontract/truth`, `runtimecontract/scope` |
@@ -22,6 +23,7 @@ Each module has its own README with the full surface:
 [factschema](../../factschema/README.md),
 [otel](../../otel/README.md),
 [parsercontract](../../parsercontract/README.md),
+[reducer](../../reducer/README.md) (alpha `v0.x`),
 [registry](../../registry/README.md),
 [rulepack](../../rulepack/README.md),
 [runtimecontract](../../runtimecontract/README.md),
@@ -39,6 +41,7 @@ See [telemetry.md](telemetry.md) for the full `eshu-sdk/otel` reference.
 | `factschema` | 1.26.12+ | `github.com/invopop/jsonschema` |
 | `otel` | 1.26.12+ | `github.com/eshu-hq/eshu-sdk/collector`, `github.com/eshu-hq/eshu-sdk/runtimecontract`, OpenTelemetry SDK/exporters/`otelhttp`, `github.com/prometheus/client_golang` (enforced by [`otel/depguard_test.go`](../../otel/depguard_test.go) and [`scripts/ci/check-otel-deps.sh`](../../scripts/ci/check-otel-deps.sh)) |
 | `parsercontract` | 1.26.12+ | `github.com/pelletier/go-toml/v2` (enforced by [`parsercontract/depguard_test.go`](../../parsercontract/depguard_test.go) and [`scripts/ci/check-parsercontract-deps.sh`](../../scripts/ci/check-parsercontract-deps.sh)) |
+| `reducer` | 1.26.12+ | none beyond `github.com/eshu-hq/eshu-sdk/runtimecontract` (only its `truth` package; default-deny for every other sibling, including `rulepack` and `registry`; enforced by [`reducer/depguard_test.go`](../../reducer/depguard_test.go) and [`scripts/ci/check-reducer-deps.sh`](../../scripts/ci/check-reducer-deps.sh)) |
 | `registry` | 1.26.12+ | `github.com/eshu-hq/eshu-sdk/factschema` (`docfacts`), `golang.org/x/mod` (`semver`), `gopkg.in/yaml.v3` (`CGO_ENABLED=0`; enforced by [`registry/depguard_test.go`](../../registry/depguard_test.go) and [`scripts/ci/check-registry-deps.sh`](../../scripts/ci/check-registry-deps.sh)) |
 | `rulepack` | 1.26.12+ | `github.com/eshu-hq/eshu-sdk/factschema` (`identity`), `gopkg.in/yaml.v3` (`CGO_ENABLED=0`; enforced by [`rulepack/depguard_test.go`](../../rulepack/depguard_test.go) and [`scripts/ci/check-rulepack-deps.sh`](../../scripts/ci/check-rulepack-deps.sh)) |
 | `runtimecontract` | 1.26.12+ | `go.opentelemetry.io/otel` and `go.opentelemetry.io/otel/trace` (API only); test-only: `github.com/stretchr/testify` (enforced test-only by [`runtimecontract/depguard_test.go`](../../runtimecontract/depguard_test.go) and [`scripts/ci/check-runtimecontract-deps.sh`](../../scripts/ci/check-runtimecontract-deps.sh)) |
@@ -51,7 +54,7 @@ imports Eshu core at build time.
 
 ## Configuration
 
-The ten leaf contract modules read no environment variables and take no flags.
+Every module except `otel` reads no environment variables and takes no flags.
 `github.com/eshu-hq/eshu-sdk/otel` reads standard OpenTelemetry/W3C environment
 variables (`OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_PROTOCOL`,
 `OTEL_EXPORTER_OTLP_INSECURE`, `TRACEPARENT`, `TRACESTATE`); see

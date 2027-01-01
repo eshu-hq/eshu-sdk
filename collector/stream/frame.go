@@ -103,6 +103,51 @@ type Terminal struct {
 	// Telemetry carries optional bounded metric deltas captured in-process
 	// during the collector invocation for host-side cumulative replay.
 	Telemetry *collector.Telemetry `json:"telemetry,omitempty"`
+
+	// missingCounts names the required count keys that were absent or null in
+	// the decoded JSON. It stays empty for a Go-constructed Terminal, whose zero
+	// counts are real, and is never encoded.
+	missingCounts []string
+}
+
+// terminalFields has Terminal's JSON fields and none of its methods, so
+// decoding it does not recurse into Terminal.UnmarshalJSON.
+type terminalFields Terminal
+
+// UnmarshalJSON decodes a terminal payload strictly and records whether
+// fact_count or status_count was absent or null. The JSON Schema requires both
+// keys, and a plain int cannot tell an omitted key from an explicit 0, so
+// Validate (and therefore Frame.Validate and Read) rejects a payload that
+// omitted either one while still accepting an explicit 0. Unknown keys are
+// rejected and numbers decode as json.Number, matching how Read decodes a
+// whole frame.
+func (t *Terminal) UnmarshalJSON(data []byte) error {
+	var wire struct {
+		terminalFields
+		// These shadow the embedded fields so presence can be observed.
+		FactCount   *int `json:"fact_count"`
+		StatusCount *int `json:"status_count"`
+	}
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	decoder.UseNumber()
+	if err := decoder.Decode(&wire); err != nil {
+		return err
+	}
+	decoded := Terminal(wire.terminalFields)
+	decoded.missingCounts = nil
+	if wire.FactCount == nil {
+		decoded.missingCounts = append(decoded.missingCounts, "fact_count")
+	} else {
+		decoded.FactCount = *wire.FactCount
+	}
+	if wire.StatusCount == nil {
+		decoded.missingCounts = append(decoded.missingCounts, "status_count")
+	} else {
+		decoded.StatusCount = *wire.StatusCount
+	}
+	*t = decoded
+	return nil
 }
 
 // Validate checks frame structural invariants: positive sequence, known frame
@@ -137,7 +182,8 @@ func (f Frame) Validate() error {
 }
 
 // Validate checks terminal envelope invariants: v1alpha4 protocol version,
-// valid result state, valid claim and matching generation, non-negative counts,
+// valid result state, valid claim and matching generation, present non-negative
+// counts (a decoded payload must carry both fact_count and status_count),
 // state fact allowance, and bounded share-safe metadata.
 func (t Terminal) Validate() error {
 	if t.ProtocolVersion != collector.ProtocolVersionV1Alpha4 {
@@ -162,6 +208,9 @@ func (t Terminal) Validate() error {
 	}
 	if t.Generation.ID != t.Claim.GenerationID {
 		return fmt.Errorf("%w: %w: generation.id does not match claim generation_id", ErrInvalidTerminal, collector.ErrInvalidClaim)
+	}
+	if len(t.missingCounts) > 0 {
+		return fmt.Errorf("%w: terminal omitted required %s", ErrInvalidTerminal, strings.Join(t.missingCounts, " and "))
 	}
 	if t.FactCount < 0 {
 		return fmt.Errorf("%w: fact_count must be >= 0", ErrInvalidTerminal)

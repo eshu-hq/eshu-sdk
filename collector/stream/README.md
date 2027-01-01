@@ -11,9 +11,12 @@ streaming out-of-tree Eshu collectors.
 - Dependencies: Go standard library and
   `github.com/eshu-hq/eshu-sdk/collector` only.
 - Admission boundary: `collector-sdk/v1alpha4` is admitted on the streaming
-  `collector/stream` surface (along with `collector.Request.Validate` and
-  `collector.Validator.NewStreamValidator`). `collector/command`,
-  `collector/entrypoints`, `collector/conformance`, and the published
+  `collector/stream` surface (along with `collector.Request.Validate`,
+  `collector.Validator.NewStreamValidator`, the `collector/conformance`
+  manifest and fixture validator, and the committed
+  `schema/collector-sdk-v1alpha4.schema.json` frame schema and
+  `schema/collector-request-v1alpha4.schema.json` request schema).
+  `collector/command`, `collector/entrypoints`, and the published
   `v1alpha1`–`v1alpha3` JSON schemas remain scoped to single-shot/paged
   `v1alpha1`–`v1alpha3`.
 - Backward compatibility: `collector-sdk/v1alpha1`, `collector-sdk/v1alpha2`,

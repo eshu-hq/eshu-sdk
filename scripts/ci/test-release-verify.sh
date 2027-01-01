@@ -34,8 +34,8 @@ git init -q --bare "$tmp/origin.git"
 git clone -q "$tmp/origin.git" "$tmp/work" 2>/dev/null
 cd "$tmp/work" || exit 1
 git checkout -q -b main
-mkdir factschema collector otel parsercontract registry rulepack runtimecontract terraformschema wirecontract workflowv1 badpath
-for m in factschema collector otel parsercontract registry rulepack runtimecontract terraformschema wirecontract workflowv1; do
+mkdir factschema collector otel parsercontract reducer registry rulepack runtimecontract terraformschema wirecontract workflowv1 badpath
+for m in factschema collector otel parsercontract reducer registry rulepack runtimecontract terraformschema wirecontract workflowv1; do
   printf 'module github.com/eshu-hq/eshu-sdk/%s\n\ngo 1.26.10\n' "$m" >"$m/go.mod"
 done
 printf 'module github.com/eshu-hq/eshu-sdk/other\n\ngo 1.26.10\n' >badpath/go.mod
@@ -50,6 +50,7 @@ printf '# Changelog\n\n## [0.1.0-rc.1] - 2026-10-01\n' >runtimecontract/CHANGELO
 printf '# Changelog\n\n## [0.1.0] - 2026-12-27\n' >terraformschema/CHANGELOG.md
 printf '# Changelog\n\n## [0.1.0] - 2026-12-28\n' >workflowv1/CHANGELOG.md
 printf '# Changelog\n\n## [0.1.0] - 2026-12-29\n' >otel/CHANGELOG.md
+printf '# Changelog\n\n## [Unreleased]\n\n## [0.1.0] - 2027-01-01\n' >reducer/CHANGELOG.md
 printf '# Changelog\n\n## [0.1.0] - 2027-01-01\n' >rulepack/CHANGELOG.md
 printf '# Changelog\n\n## [0.1.0] - 2027-01-01\n' >registry/CHANGELOG.md
 git add -A
@@ -113,6 +114,7 @@ run pass "parsercontract is a releaseable module" "" verify parsercontract v0.1.
 run pass "terraformschema is a releaseable module" "" verify terraformschema v0.1.0 "$main_sha"
 run pass "workflowv1 is a releaseable module" "" verify workflowv1 v0.1.0 "$main_sha"
 run pass "otel is a releaseable module" "" verify otel v0.1.0 "$main_sha"
+run pass "reducer is a releaseable alpha module" "" verify reducer v0.1.0 "$main_sha"
 run pass "rulepack is a releaseable module" "" verify rulepack v0.1.0 "$main_sha"
 run pass "registry is a releaseable module" "" verify registry v0.1.0 "$main_sha"
 
