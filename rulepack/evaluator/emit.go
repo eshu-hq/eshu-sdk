@@ -75,6 +75,11 @@ func sameContent(a, b Intent) bool {
 		maps.Equal(a.Properties, b.Properties) && maps.EqualFunc(a.ListProperties, b.ListProperties, slices.Equal)
 }
 
+// collapseDuplicate resolves two intents for the same node or node_properties
+// identity under Pack.DuplicatePolicy. When two decisions originate from the
+// same LeftFactID (for example via for_each) and tie on SourceOrderKey, prev
+// is kept, which deterministically selects the earliest candidate in sorted
+// decision-ID order.
 func (r *run) collapseDuplicate(prev, next Intent) (Intent, bool) {
 	if prev.Kind != IntentNode && prev.Kind != IntentNodeProperties {
 		return Intent{}, false

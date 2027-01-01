@@ -17,9 +17,9 @@ importing Eshu core internals or requiring Docker.
 
 - `rulepack` root package: typed `correlation-pack/v1` document (`Pack`,
   `Metadata`, `Input`, `Index`, `Rule`, `JoinSpec`, `RollupClass`,
-  `RollupCollect`, `ForEach`, `Expr`, `StableID`, `Normalizer`, `Predicate`,
-  `Output`, `Retraction`, `Limits`), closed enums (`DuplicatePolicy`,
-  `NormCIDRCanonical`, `NormPortToken`, `join_list`, `map_kv`) and
+  `RollupCollect`, `ForEach`, `Expr` including `join_list` and `map_kv`,
+  `StableID`, `Normalizer`, `Predicate`, `Output`, `Retraction`, `Limits`),
+  closed enums (`DuplicatePolicy`, `NormCIDRCanonical`, `NormPortToken`) and
   truth-level scale (`CoreTruthCeiling`, `TruthLevel`, `WeakerOf`), hard bounds
   (`HardMaxRules`, `HardMaxMatches`, `HardMaxForEach`, `HardMaxIntents`,
   `HardMaxExpressionDepth`, `HardMaxInputFacts`, `HardMaxRecords`, etc.),

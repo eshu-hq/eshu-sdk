@@ -127,14 +127,19 @@ func evalJoinListPresence(e env, ref string) (string, tri) {
 	case refAbsent:
 		return "", triFalse
 	}
-	if _, ok := asList(raw); !ok {
+	items, ok := asList(raw)
+	if !ok {
 		return "", triUnknown
 	}
-	values, ok := evalJoinListItems(e, ref)
-	if !ok {
-		return "", triFalse
+	if values, ok := evalJoinListItems(e, ref); ok {
+		return strings.Join(values, ","), triTrue
 	}
-	return strings.Join(values, ","), triTrue
+	for _, item := range items {
+		if _, isScalar := scalar(item); !isScalar {
+			return "", triUnknown
+		}
+	}
+	return "", triFalse
 }
 
 func evalJoinListItems(e env, ref string) ([]string, bool) {
@@ -186,16 +191,25 @@ func evalMapKVPresence(e env, ref string) (string, tri) {
 	case refAbsent:
 		return "", triFalse
 	}
-	switch raw.(type) {
-	case map[string]any, map[string]string:
+	switch m := raw.(type) {
+	case map[string]any:
+		if pairs, ok := evalMapKVItems(e, ref); ok {
+			return strings.Join(pairs, ","), triTrue
+		}
+		for _, value := range m {
+			if _, isScalar := scalar(value); !isScalar {
+				return "", triUnknown
+			}
+		}
+		return "", triFalse
+	case map[string]string:
+		if pairs, ok := evalMapKVItems(e, ref); ok {
+			return strings.Join(pairs, ","), triTrue
+		}
+		return "", triFalse
 	default:
 		return "", triUnknown
 	}
-	pairs, ok := evalMapKVItems(e, ref)
-	if !ok {
-		return "", triFalse
-	}
-	return strings.Join(pairs, ","), triTrue
 }
 
 func evalMapKVItems(e env, ref string) ([]string, bool) {
