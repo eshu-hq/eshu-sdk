@@ -2,11 +2,12 @@
 
 > **New to Eshu?** Start at [eshu-hq/eshu](https://github.com/eshu-hq/eshu) ([Start Here](https://github.com/eshu-hq/eshu/blob/main/docs/public/start-here.md) · [Glossary](https://github.com/eshu-hq/eshu/blob/main/docs/public/glossary.md) · [Repository Map](https://github.com/eshu-hq/eshu/blob/main/REPOSITORIES.md)).
 
-Status: nine independent Go modules — all nine have published GA tags
-(`collector/v0.6.0`, `factschema/v0.4.0`, `otel/v0.1.0`,
+Status: eleven independent Go modules — nine have published GA tags
+(`collector/v0.6.1`, `factschema/v0.4.0`, `otel/v0.1.0`,
 `parsercontract/v0.1.0`, `runtimecontract/v0.6.1`, `terraformschema/v0.1.0`,
 `wirecontract/v0.3.1`, `workflowv1/v0.1.1`, and deprecated
-`apicontract/v0.1.1`). See the
+`apicontract/v0.1.1`), and two (`registry`, `rulepack`) are prepared
+candidates awaiting initial `v0.1.0` tagging. See the
 [compatibility policy](docs/compatibility.md) for exact versions, consumer
 qualification rules, and release-candidate history.
 
@@ -17,15 +18,15 @@ software systems — from many collector programs. Collectors, `eshu-parser`,
 `eshu-workflow`, and the core reducer (the part that turns facts into a
 queryable graph) have to agree byte-for-byte on shared formats and pure
 analysis/codec/protocol contracts.
-This repo holds that agreement as **nine independent Go modules**. There's no
+This repo holds that agreement as **eleven independent Go modules**. There's no
 root module and nothing here runs as a service.
 
 ```mermaid
 flowchart LR
-    C["Collector programs<br/>(separate repos)"] -->|"facts, using<br/>collector + factschema + otel"| R["Eshu core reducer<br/>(parsercontract)"]
+    C["Collector programs<br/>(separate repos)"] -->|"facts, using<br/>collector + factschema + otel"| R["Eshu core reducer<br/>(parsercontract + rulepack)"]
     R --> G["Graph and API<br/>(runtimecontract + otel + apicontract)"]
-    G -->|"answers, decoded with<br/>wirecontract + apicontract"| CLI["Thin command-line clients"]
-    SDK["eshu-sdk (this repo):<br/>apicontract · collector · factschema · otel · parsercontract · runtimecontract · terraformschema · wirecontract · workflowv1"] -.->|"shared types & telemetry"| C
+    G -->|"answers, decoded with<br/>wirecontract + apicontract"| CLI["Thin command-line clients<br/>(rulepack + registry)"]
+    SDK["eshu-sdk (this repo):<br/>apicontract · collector · factschema · otel · parsercontract · registry · rulepack · runtimecontract · terraformschema · wirecontract · workflowv1"] -.->|"shared types & telemetry"| C
     SDK -.-> R
     SDK -.-> G
     SDK -.-> CLI
@@ -51,7 +52,7 @@ what's left out and why.
 
 ## Shortest path in
 
-All nine modules require Go `1.26.12` or newer (check the `go` line in each
+All eleven modules require Go `1.26.12` or newer (check the `go` line in each
 `go.mod`). Pin exact module versions from the
 [compatibility policy](docs/compatibility.md); never use `@latest` as release
 evidence.
@@ -63,6 +64,8 @@ evidence.
 | `github.com/eshu-hq/eshu-sdk/factschema` | `factschema/v0.4.0` | Canonical typed fact payload structs, JSON Schemas, fixtures, `docfacts`, and `StableID` helpers |
 | `github.com/eshu-hq/eshu-sdk/otel` | `otel/v0.1.0` | Canonical OpenTelemetry/Prometheus/logging bootstrap (`BootstrapService`, `BootstrapCollector`), W3C trace propagation, `otelhttp` helpers, and `ManualReader` to `collector.Result.Telemetry` relay |
 | `github.com/eshu-hq/eshu-sdk/parsercontract` | `parsercontract/v0.1.0` | Pure-Go parser/core analysis engines, fingerprint codec/math, TOML bounds guard, manifest helpers, path/line-ending rules, Packer detection predicates, and Terraform resource classifier |
+| `github.com/eshu-hq/eshu-sdk/registry` | unreleased (`v0.1.0` candidate) | Community extension registry index schema (`eshu.dev/community-extension-index/v1alpha1`), strict YAML decoder, publisher namespace check, and offline verifier |
+| `github.com/eshu-hq/eshu-sdk/rulepack` | unreleased (`v0.1.0` candidate) | Declarative `correlation-pack/v1` rule-pack contract, strict decoder, canonical digest, validator, pure evaluator, host manifest decoder, candidate model, and Docker-free six-cell conformance suite |
 | `github.com/eshu-hq/eshu-sdk/runtimecontract` | `runtimecontract/v0.6.1` | Zero-parser shared runtime, auth/session, truth, scope, query, telemetry, and exact dead-code contracts |
 | `github.com/eshu-hq/eshu-sdk/terraformschema` | `terraformschema/v0.1.0` | Embedded multi-major Terraform provider schema bundles, strict loader, exact/union resolver, sensitive and write-only attributes, identity keys (stdlib only) |
 | `github.com/eshu-hq/eshu-sdk/wirecontract` | `wirecontract/v0.3.1` | HTTP API wire envelopes, `httpwire`, `resultshape`, `codegraph` DTOs/schemas, query profiles, MCP tool-definition shape, and client env registry |
@@ -83,7 +86,7 @@ go get github.com/eshu-hq/eshu-sdk/workflowv1@v0.1.1
 
 Then import what you need. [Getting started](docs/getting-started/README.md)
 has the per-module imports and the version check worth doing before
-you rely on a tag. [Reference](docs/reference/README.md) covers all nine
+you rely on a tag. [Reference](docs/reference/README.md) covers all eleven
 modules and how legacy in-core module paths relate to these.
 
 ## Documentation
@@ -93,7 +96,7 @@ modules and how legacy in-core module paths relate to these.
 | [Docs index](docs/README.md) | Every docs section and detailed contract page, grouped |
 | [Getting started](docs/getting-started/README.md) | Pick an exact version, `go get` it, and make a first import |
 | [Guides](docs/guides/README.md) | Wire up a collector; decode facts and API answers |
-| [Concepts](docs/concepts/README.md) | The nine SDK modules (eight leaf contracts plus shared `otel` bootstrap) and where each one stops |
+| [Concepts](docs/concepts/README.md) | The eleven SDK modules and where each one stops |
 | [Reference](docs/reference/README.md) | Module table, imports, dependencies, and versioning as it's practiced |
 | [Telemetry reference](docs/reference/telemetry.md) | `BootstrapService`, `BootstrapCollector`, W3C propagation, `collector.Telemetry` bounds, and canonical JSON logging |
 | [Diagrams](docs/diagrams/README.md) | Every diagram, each with a plain-text version |
@@ -101,7 +104,7 @@ modules and how legacy in-core module paths relate to these.
 | [Command behavior](docs/command.md) | How a collector command swaps one JSON request and result with a core host |
 | [Entrypoint generation](docs/entrypoints.md) | How the SDK renders a stdio collector command from a provider handler |
 | [Conformance grants](docs/conformance-grants.md) | How trusted core fact context lets conformance checks cover reserved fact kinds |
-| [Apicontract README](apicontract/README.md), [Collector README](collector/README.md), [factschema README](factschema/README.md), [Otel README](otel/README.md), [Parsercontract README](parsercontract/README.md), [Runtimecontract README](runtimecontract/README.md), [Terraformschema README](terraformschema/README.md), [wirecontract README](wirecontract/README.md), [Workflowv1 README](workflowv1/README.md) | The full contract surface for each module |
+| [Apicontract README](apicontract/README.md), [Collector README](collector/README.md), [factschema README](factschema/README.md), [Otel README](otel/README.md), [Parsercontract README](parsercontract/README.md), [Registry README](registry/README.md), [Rulepack README](rulepack/README.md), [Runtimecontract README](runtimecontract/README.md), [Terraformschema README](terraformschema/README.md), [wirecontract README](wirecontract/README.md), [Workflowv1 README](workflowv1/README.md) | The full contract surface for each module |
 | [Entrypoint generator README](collector/cmd/collector-entrypoints-gen/README.md) | The one runnable tool in the tree |
 
 ## Canonical wire-shape contracts

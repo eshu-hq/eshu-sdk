@@ -1,10 +1,11 @@
 # SDK module compatibility and release status
 
-The repository contains nine independent Go module identities (ADR-0006). All
-nine modules have published GA Git tags:
+The repository contains eleven independent Go module identities
+([ADR-0007](decisions/ADR-0007-eleven-independent-modules.md)). Nine modules
+have published GA Git tags:
 
 - `apicontract/v0.1.1` **(deprecated: use `wirecontract/httpwire.EnvelopeMIME`)**
-- `collector/v0.6.0`
+- `collector/v0.6.1`
 - `factschema/v0.4.0`
 - `otel/v0.1.0`
 - `parsercontract/v0.1.0`
@@ -12,6 +13,12 @@ nine modules have published GA Git tags:
 - `terraformschema/v0.1.0`
 - `wirecontract/v0.3.1`
 - `workflowv1/v0.1.1`
+
+Two additional modules are prepared candidates in source (unreleased until
+tagged via `.github/workflows/release.yml` on `main`):
+
+- `registry` (`github.com/eshu-hq/eshu-sdk/registry` — `v0.1.0` candidate; pins `factschema/v0.4.0` with zero `replace` directives)
+- `rulepack` (`github.com/eshu-hq/eshu-sdk/rulepack` — `v0.1.0` candidate; pins `factschema/v0.4.0` with zero `replace` directives)
 
 `otel/v0.1.0` (`github.com/eshu-hq/eshu-sdk/otel`) pins published
 `collector/v0.5.0` and `runtimecontract/v0.5.0` directly in `otel/go.mod` with
@@ -29,6 +36,8 @@ runtime gates before declaring a deployed pair accepted.
 | `github.com/eshu-hq/eshu/sdk/go/factschema@v0.2.0` | `github.com/eshu-hq/eshu-sdk/factschema` | `factschema/v0.4.0` (`factschema/docfacts` documentation payloads, stable IDs, encoders, and collector-neutral envelope; plus `factschema/packageidentity` from `v0.3.0`) | `1.26.12` | `factschema/v0.3.0`, `v0.2.0`, `v0.1.0`, `factschema/v0.1.0-rc.1`..`rc.30` |
 | n/a (new standalone OpenTelemetry/Prometheus/logging bootstrap module; ADR-0006) | `github.com/eshu-hq/eshu-sdk/otel` | `otel/v0.1.0` (`BootstrapService`, `BootstrapCollector`, W3C trace propagation, `otelhttp`, `ManualReader` to `collector.Result.Telemetry`; pins `collector/v0.5.0` + `runtimecontract/v0.5.0` with zero `replace` directives) | `1.26.12` | none |
 | n/a (new standalone pure-Go parser/core shared contract module; ADR-0003) | `github.com/eshu-hq/eshu-sdk/parsercontract` | `parsercontract/v0.1.0` (analysis engines, fingerprint codec/math, TOML bounds, path/line-ending rules, manifest helpers, Packer predicates, Terraform resource classifier) | `1.26.12` | none |
+| `github.com/eshu-hq/eshu/go/internal/collector/discovery/component` + `workflow/component` namespace check (core-internal, never a module) | `github.com/eshu-hq/eshu-sdk/registry` | unreleased (`v0.1.0` candidate: community extension index schema, strict YAML decoder, publisher namespace check, offline verifier; pins `factschema/v0.4.0` with zero `replace` directives) | `1.26.12` | none |
+| `github.com/eshu-hq/eshu/go/internal/correlation/{model,pack,pack/evaluator}`, `reducer/rulepack/manifest.go`, `tools/internal/conformance/runner/correlation_dsl*.go` (core-internal, never a module) | `github.com/eshu-hq/eshu-sdk/rulepack` | unreleased (`v0.1.0` candidate: `correlation-pack/v1` decoder/validator/digest, candidate model, pure evaluator, host manifest decoder, Docker-free six-cell conformance suite; pins `factschema/v0.4.0` with zero `replace` directives) | `1.26.12` | none |
 | `github.com/eshu-hq/eshu/go/internal/terraformschema` (core-internal, never a module) | `github.com/eshu-hq/eshu-sdk/terraformschema` | `terraformschema/v0.1.0` (33 embedded bundles, 29 providers, strict loader, exact/union resolver, sensitive/write-only attributes, identity keys) | `1.26.12` | none |
 | n/a (new standalone zero-parser shared runtime, auth/session, truth, scope, query, and exact dead-code contracts module) | `github.com/eshu-hq/eshu-sdk/runtimecontract` | `runtimecontract/v0.6.1` (`ParseGraphBackend("")` canonical Neo4j default, status godoc/doc polish, plus `querycontract/fields` `changed_symbols`/`hubs`, `TraceHandler`, `exactdeadcode`, evaluator/certifier, status/truth/scope/query/auth/telemetry contracts) | `1.26.12` | `runtimecontract/v0.6.0`, `v0.5.0`, `v0.4.0`, `v0.3.1`, `v0.3.0`, `v0.2.0`, `v0.1.0`, `v0.1.0-rc.1` |
 | `github.com/eshu-hq/eshu/sdk/go/apicontract` (legacy in-core wire shapes) | `github.com/eshu-hq/eshu-sdk/wirecontract` | `wirecontract/v0.3.1` (`ParseGraphBackend("")` canonical Neo4j default, `codegraph.RepoMapSchemaJSON()` alias, `wirecontract/codegraph` DTOs/validators/schemas, `httpwire`, `resultshape`, `NewRegistry`) | `1.26.12` | `wirecontract/v0.3.0`, `v0.2.0`, `v0.1.0`, `v0.1.0-rc.1` |
@@ -36,7 +45,7 @@ runtime gates before declaring a deployed pair accepted.
 
 All new collectors, clients, parsers, and standalone services should import
 `github.com/eshu-hq/eshu-sdk/*`. The old and new import paths name different Go
-types and are not drop-in replacements. All nine modules require Go `1.26.12`
+types and are not drop-in replacements. All eleven modules require Go `1.26.12`
 or newer.
 
 ## Deferred pre-v1 breaking renames (`DEFER`)
@@ -97,7 +106,7 @@ detail lives in each module's `CHANGELOG.md`):
 
 | State | Evidence required | Current status |
 | --- | --- | --- |
-| Release tag available | Merged compatibility mapping, reviewed source commit, green CI, immutable directory-prefixed tag, and fresh public Go proxy resolution | All nine modules have published GA tags: `apicontract/v0.1.1` (deprecated), `collector/v0.6.0`, `factschema/v0.4.0`, `otel/v0.1.0`, `parsercontract/v0.1.0`, `runtimecontract/v0.6.1`, `terraformschema/v0.1.0`, `wirecontract/v0.3.1`, and `workflowv1/v0.1.1` |
+| Release tag available | Merged compatibility mapping, reviewed source commit, green CI, immutable directory-prefixed tag, and fresh public Go proxy resolution | Nine modules have published GA tags (`apicontract/v0.1.1` deprecated, `collector/v0.6.1`, `factschema/v0.4.0`, `otel/v0.1.0`, `parsercontract/v0.1.0`, `runtimecontract/v0.6.1`, `terraformschema/v0.1.0`, `wirecontract/v0.3.1`, and `workflowv1/v0.1.1`); `registry` and `rulepack` are prepared `v0.1.0` candidates (untagged) |
 | Qualified consumer/core pair | Exact module pin plus contract and runtime gates for that consumer and core version | Tracked per consumer repository (`eshu-cli`, `eshu-api`, `eshu-mcp`, `eshu-parser`, and extracted collectors pin exact GA versions in `go.mod` and prove compatibility through their own CI gates) |
 | Deployed accepted pair | Matching deployment, reducer, graph, API/MCP, retry, operator, and rollback evidence | `NOT_CHECKED` — deployed acceptance requires per-release deployment, reducer, graph, API/MCP, retry, operator, and rollback evidence outside this repository |
 

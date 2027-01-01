@@ -7,6 +7,8 @@
 /factschema/ @linuxdynasty
 /otel/ @linuxdynasty
 /parsercontract/ @linuxdynasty
+/registry/ @linuxdynasty
+/rulepack/ @linuxdynasty
 /runtimecontract/ @linuxdynasty
 /terraformschema/ @linuxdynasty
 /wirecontract/ @linuxdynasty

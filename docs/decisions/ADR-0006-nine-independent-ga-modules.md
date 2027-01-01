@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted. Supersedes
+Superseded by
+[ADR-0007](ADR-0007-eleven-independent-modules.md). Previously superseded
 [ADR-0005](ADR-0005-eight-independent-ga-modules.md). Recorded in
 [AGENTS.md](../../AGENTS.md), [compatibility policy](../compatibility.md), and
 [telemetry reference](../reference/telemetry.md).

@@ -1,8 +1,8 @@
 # Getting started with eshu-sdk
 
-There's no root Go module here. Each of the **nine** modules builds, tests,
+There's no root Go module here. Each of the **eleven** modules builds, tests,
 and versions on its own, with its own `go.mod`, changelog, and tags shaped like
-`<module>/vX.Y.Z`. All nine modules require Go `1.26.12` or newer (check the
+`<module>/vX.Y.Z`. All eleven modules require Go `1.26.12` or newer (check the
 `go` line in each `go.mod`).
 
 All new collectors, API clients, and standalone services should import
@@ -12,7 +12,7 @@ All new collectors, API clients, and standalone services should import
 ## 1. Pick exact GA versions
 
 Start with the [compatibility policy](../compatibility.md). It lists the
-published GA tags, prepared candidates, and acceptance states for all nine
+published GA tags, prepared candidates, and acceptance states for all eleven
 modules. Pin exact versions in `go.mod` and never use `@latest` as release
 evidence.
 
@@ -27,10 +27,14 @@ go get github.com/eshu-hq/eshu-sdk/terraformschema@v0.1.0
 go get github.com/eshu-hq/eshu-sdk/wirecontract@v0.3.1
 ```
 
-You rarely need all nine:
+You rarely need all eleven:
 
 - **Out-of-tree collectors:** `collector` + `factschema`.
 - **Parsers and core reducer/relationships/storage:** `parsercontract`.
+- **Declarative correlation rule packs and offline conformance (`eshu`,
+  `eshu-cli`, `eshu-registry`):** `rulepack` (prepared `v0.1.0` candidate).
+- **Community extension registry index validation (`eshu`, `eshu-cli`,
+  `eshu-api`, `eshu-registry`):** `registry` (prepared `v0.1.0` candidate).
 - **Terraform provider schema lookups (core relationships, Terraform-state
   collector):** `terraformschema`.
 - **Workflow claim/control/report/read protocol (`eshu-workflow` and core):**
@@ -39,7 +43,7 @@ You rarely need all nine:
   `wirecontract/httpwire.EnvelopeMIME`; `apicontract` is deprecated).
 - **Standalone API/runtime services:** `runtimecontract` + `wirecontract`.
 
-See [Reference](../reference/README.md) for the full eight-module table.
+See [Reference](../reference/README.md) for the full eleven-module table.
 
 ## 3. Make a first import
 

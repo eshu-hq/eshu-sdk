@@ -40,7 +40,7 @@ See [Diagrams: How a call moves](../diagrams/README.md#how-a-call-moves).
 - **No core import.** Nothing here imports Eshu core at build time.
   That separation is the whole point of the repo, and
   [AGENTS.md](../../AGENTS.md) states it as a rule.
-- **Nine independent modules.** No root module, no workspace, no
+- **Eleven independent modules.** No root module, no workspace, no
   `replace` directives. Each module proves it stands alone with
   `GOWORK=off` (see [Contributing](../contributing/README.md)).
 - **Core keeps the authority.** Admission, grants, graph writes,
