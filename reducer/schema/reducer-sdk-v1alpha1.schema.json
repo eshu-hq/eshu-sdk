@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eshu.dev/schemas/reducer-sdk/v1alpha1/frame.schema.json",
+  "title": "Eshu Reducer SDK Stream Frame",
+  "description": "One NDJSON line written to stdout by a reducer plugin: zero or more intent and status frames followed by exactly one terminal frame. Frames carry a strictly monotonic 1-based seq. Semantic rules JSON Schema cannot express (no raw SQL or Cypher text, no credential-like keys or values, declared graph surface, quotas, idempotency-key uniqueness, and counts) are enforced by the Go validators.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "seq"],
+  "maxProperties": 3,
+  "oneOf": [
+    {"required": ["node_intent"], "properties": {"type": {"const": "node_intent"}}},
+    {"required": ["edge_intent"], "properties": {"type": {"const": "edge_intent"}}},
+    {"required": ["finding_intent"], "properties": {"type": {"const": "finding_intent"}}},
+    {"required": ["status"], "properties": {"type": {"const": "status"}}},
+    {"required": ["terminal"], "properties": {"type": {"const": "terminal"}}}
+  ],
+  "properties": {
+    "type": {"enum": ["node_intent", "edge_intent", "finding_intent", "status", "terminal"]},
+    "seq": {"type": "integer", "minimum": 1},
+    "node_intent": {"$ref": "#/$defs/node_intent"},
+    "edge_intent": {"$ref": "#/$defs/edge_intent"},
+    "finding_intent": {"$ref": "#/$defs/finding_intent"},
+    "status": {"$ref": "#/$defs/status"},
+    "terminal": {"$ref": "#/$defs/terminal"}
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1, "maxLength": 256},
+    "kind": {"type": "string", "pattern": "^[a-z][a-z0-9_.-]{0,127}$"},
+    "label": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"},
+    "key": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@=+-]{0,255}$"},
+    "op": {"enum": ["upsert", "retract"]},
+    "truth_layer": {"enum": ["source_declaration", "applied_declaration", "observed_resource", "canonical_asset"]},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "severity": {"enum": ["info", "low", "medium", "high", "critical"]},
+    "properties": {"type": "object"},
+    "identity": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 16,
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]{0,63}$"},
+      "additionalProperties": {"type": "string", "minLength": 1, "maxLength": 512}
+    },
+    "node_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "identity"],
+      "properties": {
+        "label": {"$ref": "#/$defs/label"},
+        "identity": {"$ref": "#/$defs/identity"}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["basis"],
+      "properties": {
+        "basis": {"enum": ["source_content", "graph_projection", "assertion", "derived"]},
+        "rationale": {"type": "string"},
+        "actor": {"type": "string"},
+        "source": {"type": "string"}
+      }
+    },
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repo_id": {"type": "string"},
+        "relative_path": {"type": "string"},
+        "entity_id": {"type": "string"},
+        "start_line": {"type": "integer", "minimum": 0},
+        "end_line": {"type": "integer", "minimum": 0},
+        "byte_offset": {"type": "integer", "minimum": 0},
+        "byte_length": {"type": "integer", "minimum": 0},
+        "content_hash": {"type": "string"},
+        "commit_sha": {"type": "string"}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["confidence", "citation", "provenance"],
+      "properties": {
+        "kind": {"type": "string"},
+        "confidence": {"$ref": "#/$defs/confidence"},
+        "citation": {"$ref": "#/$defs/citation"},
+        "provenance": {"$ref": "#/$defs/provenance"}
+      }
+    },
+    "node_intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op", "idempotency_key", "retraction_key", "truth_layer", "confidence",
+        "provenance", "label", "identity"
+      ],
+      "properties": {
+        "op": {"$ref": "#/$defs/op"},
+        "idempotency_key": {"$ref": "#/$defs/key"},
+        "retraction_key": {"$ref": "#/$defs/key"},
+        "truth_layer": {"$ref": "#/$defs/truth_layer"},
+        "confidence": {"$ref": "#/$defs/confidence"},
+        "provenance": {"$ref": "#/$defs/provenance"},
+        "evidence": {"type": "array", "maxItems": 32, "items": {"$ref": "#/$defs/evidence"}},
+        "citations": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/citation"}},
+        "label": {"$ref": "#/$defs/label"},
+        "identity": {"$ref": "#/$defs/identity"},
+        "properties": {"$ref": "#/$defs/properties"}
+      }
+    },
+    "edge_intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op", "idempotency_key", "retraction_key", "truth_layer", "confidence",
+        "provenance", "rel_type", "from", "to"
+      ],
+      "properties": {
+        "op": {"$ref": "#/$defs/op"},
+        "idempotency_key": {"$ref": "#/$defs/key"},
+        "retraction_key": {"$ref": "#/$defs/key"},
+        "truth_layer": {"$ref": "#/$defs/truth_layer"},
+        "confidence": {"$ref": "#/$defs/confidence"},
+        "provenance": {"$ref": "#/$defs/provenance"},
+        "evidence": {"type": "array", "maxItems": 32, "items": {"$ref": "#/$defs/evidence"}},
+        "citations": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/citation"}},
+        "rel_type": {"$ref": "#/$defs/label"},
+        "from": {"$ref": "#/$defs/node_ref"},
+        "to": {"$ref": "#/$defs/node_ref"},
+        "properties": {"$ref": "#/$defs/properties"}
+      }
+    },
+    "finding_intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op", "idempotency_key", "retraction_key", "truth_layer", "confidence",
+        "provenance", "kind", "subject", "severity"
+      ],
+      "properties": {
+        "op": {"$ref": "#/$defs/op"},
+        "idempotency_key": {"$ref": "#/$defs/key"},
+        "retraction_key": {"$ref": "#/$defs/key"},
+        "truth_layer": {"$ref": "#/$defs/truth_layer"},
+        "confidence": {"$ref": "#/$defs/confidence"},
+        "provenance": {"$ref": "#/$defs/provenance"},
+        "evidence": {"type": "array", "maxItems": 32, "items": {"$ref": "#/$defs/evidence"}},
+        "citations": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/citation"}},
+        "kind": {"$ref": "#/$defs/kind"},
+        "subject": {"$ref": "#/$defs/node_ref"},
+        "severity": {"$ref": "#/$defs/severity"},
+        "summary": {"type": "string", "maxLength": 1024},
+        "properties": {"$ref": "#/$defs/properties"}
+      }
+    },
+    "status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["class"],
+      "properties": {
+        "class": {"enum": ["progress", "warning", "failure", "complete"]},
+        "failure_class": {"type": "string", "maxLength": 256},
+        "retry_after_seconds": {"type": "integer", "minimum": 0},
+        "partial": {"type": "boolean"},
+        "warning_count": {"type": "integer", "minimum": 0},
+        "intent_count": {"type": "integer", "minimum": 0},
+        "latency_ms": {"type": "integer", "minimum": 0}
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "component_id", "instance_id", "domain", "scope", "generation_id",
+        "work_item_id", "fencing_token", "attempt", "deadline"
+      ],
+      "properties": {
+        "component_id": {"$ref": "#/$defs/text"},
+        "instance_id": {"$ref": "#/$defs/text"},
+        "domain": {"type": "string", "pattern": "^[a-z][a-z0-9_.-]{0,63}$"},
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "kind"],
+          "properties": {"id": {"$ref": "#/$defs/text"}, "kind": {"$ref": "#/$defs/text"}}
+        },
+        "generation_id": {"$ref": "#/$defs/text"},
+        "work_item_id": {"$ref": "#/$defs/text"},
+        "fencing_token": {"$ref": "#/$defs/text"},
+        "attempt": {"type": "integer", "minimum": 1},
+        "deadline": {"type": "string", "format": "date-time"}
+      }
+    },
+    "series_labels": {
+      "type": "object",
+      "maxProperties": 12,
+      "propertyNames": {"pattern": "^[a-z]([a-z0-9_.]*[a-z0-9])?$", "maxLength": 64},
+      "additionalProperties": {"type": "string", "maxLength": 128}
+    },
+    "counter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[a-z][a-z0-9_.]*[a-z0-9]$", "maxLength": 128},
+        "unit": {"type": "string", "maxLength": 32},
+        "labels": {"$ref": "#/$defs/series_labels"},
+        "value": {"type": "number", "minimum": 0}
+      }
+    },
+    "histogram": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "bounds", "bucket_counts", "count", "sum"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[a-z][a-z0-9_.]*[a-z0-9]$", "maxLength": 128},
+        "unit": {"type": "string", "maxLength": 32},
+        "labels": {"$ref": "#/$defs/series_labels"},
+        "bounds": {"type": "array", "maxItems": 64, "items": {"type": "number"}},
+        "bucket_counts": {"type": "array", "maxItems": 65, "items": {"type": "integer", "minimum": 0}},
+        "count": {"type": "integer", "minimum": 0},
+        "sum": {"type": "number"}
+      }
+    },
+    "telemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "counters": {"type": "array", "items": {"$ref": "#/$defs/counter"}},
+        "histograms": {"type": "array", "items": {"$ref": "#/$defs/histogram"}}
+      }
+    },
+    "terminal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocol_version", "state", "claim", "generation", "intent_count", "status_count"],
+      "properties": {
+        "protocol_version": {"const": "reducer-sdk/v1alpha1"},
+        "state": {"enum": ["complete", "retryable", "terminal"]},
+        "claim": {"$ref": "#/$defs/claim"},
+        "generation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id"],
+          "properties": {"id": {"$ref": "#/$defs/text"}}
+        },
+        "intent_count": {"type": "integer", "minimum": 0},
+        "status_count": {"type": "integer", "minimum": 0},
+        "metadata": {"type": "object"},
+        "telemetry": {"$ref": "#/$defs/telemetry"}
+      }
+    }
+  }
+}

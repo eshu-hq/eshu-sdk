@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eshu.dev/schemas/reducer-sdk/v1alpha1/request.schema.json",
+  "title": "Eshu Reducer SDK Request",
+  "description": "One host-issued claim, its bounded fact batch, and the quotas and contract that govern a reducer plugin. The request carries no SQL, Cypher, connection string, datastore cursor, or credential.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol_version", "grant_id", "claim", "facts", "quotas", "contract"],
+  "properties": {
+    "protocol_version": {"const": "reducer-sdk/v1alpha1"},
+    "grant_id": {"$ref": "#/$defs/text"},
+    "claim": {"$ref": "#/$defs/claim"},
+    "facts": {"type": ["array", "null"], "maxItems": 1048576, "items": {"$ref": "#/$defs/fact"}},
+    "quotas": {"$ref": "#/$defs/quotas"},
+    "contract": {"$ref": "#/$defs/contract"}
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1, "maxLength": 256},
+    "kind": {"type": "string", "pattern": "^[a-z][a-z0-9_.-]{0,127}$"},
+    "label": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"},
+    "semver": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$"},
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"},
+        "kind": {"$ref": "#/$defs/text"}
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "component_id", "instance_id", "domain", "scope", "generation_id",
+        "work_item_id", "fencing_token", "attempt", "deadline"
+      ],
+      "properties": {
+        "component_id": {"$ref": "#/$defs/text"},
+        "instance_id": {"$ref": "#/$defs/text"},
+        "domain": {"type": "string", "pattern": "^[a-z][a-z0-9_.-]{0,63}$"},
+        "scope": {"$ref": "#/$defs/scope"},
+        "generation_id": {"$ref": "#/$defs/text"},
+        "work_item_id": {"$ref": "#/$defs/text"},
+        "fencing_token": {"$ref": "#/$defs/text"},
+        "attempt": {"type": "integer", "minimum": 1},
+        "deadline": {"type": "string", "format": "date-time"}
+      }
+    },
+    "quotas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_facts_per_generation", "max_intents_per_claim", "max_bytes_per_intent"],
+      "properties": {
+        "max_facts_per_generation": {"type": "integer", "minimum": 1, "maximum": 1048576},
+        "max_intents_per_claim": {"type": "integer", "minimum": 1, "maximum": 1048576},
+        "max_bytes_per_intent": {"type": "integer", "minimum": 1, "maximum": 1048576}
+      }
+    },
+    "fact_declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "schema_versions"],
+      "properties": {
+        "kind": {"$ref": "#/$defs/kind"},
+        "schema_versions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/semver"}}
+      }
+    },
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocol_version", "facts"],
+      "anyOf": [
+        {"required": ["labels"]},
+        {"required": ["edge_types"]},
+        {"required": ["finding_kinds"]}
+      ],
+      "properties": {
+        "protocol_version": {"const": "reducer-sdk/v1alpha1"},
+        "facts": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/fact_declaration"}},
+        "labels": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/label"}},
+        "edge_types": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/label"}},
+        "finding_kinds": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/kind"}}
+      }
+    },
+    "fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "schema_version", "stable_key", "observed_at", "payload"],
+      "properties": {
+        "kind": {"$ref": "#/$defs/kind"},
+        "schema_version": {"$ref": "#/$defs/semver"},
+        "stable_key": {"type": "string", "minLength": 1, "maxLength": 1024},
+        "observed_at": {"type": "string", "format": "date-time"},
+        "tombstone": {"type": "boolean"},
+        "payload": {"type": "object"}
+      }
+    }
+  }
+}

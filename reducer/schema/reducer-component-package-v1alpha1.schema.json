@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eshu.dev/schemas/reducer-sdk/v1alpha1/component-package.schema.json",
+  "title": "Eshu Reducer ComponentPackage",
+  "description": "The manifest of an out-of-tree reducer component: identity, a digest-pinned artifact, the reducer-sdk/v1alpha1 runtime, the declared input facts and graph surface, and the quotas the plugin is built to honor. The host grant, not this document, decides whether a reducer runs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind", "metadata", "spec"],
+  "properties": {
+    "apiVersion": {"const": "eshu.dev/v1alpha1"},
+    "kind": {"const": "ComponentPackage"},
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "publisher", "version"],
+      "properties": {
+        "id": {"$ref": "#/$defs/identifier"},
+        "name": {"type": "string", "minLength": 1},
+        "publisher": {"$ref": "#/$defs/identifier"},
+        "version": {"$ref": "#/$defs/semver"}
+      }
+    },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["compatibleCore", "componentType", "runtime", "artifacts", "inputFacts", "graph", "quotas"],
+      "properties": {
+        "compatibleCore": {"type": "string", "minLength": 1},
+        "componentType": {"const": "reducer"},
+        "runtime": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sdkProtocol", "adapter"],
+          "properties": {
+            "sdkProtocol": {"const": "reducer-sdk/v1alpha1"},
+            "adapter": {"enum": ["oci", "process"]}
+          }
+        },
+        "artifacts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["platform", "image"],
+            "properties": {
+              "platform": {"type": "string", "minLength": 1},
+              "image": {"type": "string", "pattern": "@sha256:[A-Fa-f0-9]{64}$"}
+            }
+          }
+        },
+        "inputFacts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "schemaVersions"],
+            "properties": {
+              "kind": {"$ref": "#/$defs/kind"},
+              "schemaVersions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/semver"}}
+            }
+          }
+        },
+        "graph": {
+          "type": "object",
+          "additionalProperties": false,
+          "anyOf": [
+            {"required": ["labels"]},
+            {"required": ["edgeTypes"]},
+            {"required": ["findingKinds"]}
+          ],
+          "properties": {
+            "labels": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/label"}},
+            "edgeTypes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/label"}},
+            "findingKinds": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/kind"}}
+          }
+        },
+        "quotas": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["maxFactsPerGeneration", "maxIntentsPerClaim", "maxBytesPerIntent"],
+          "properties": {
+            "maxFactsPerGeneration": {"type": "integer", "minimum": 1, "maximum": 1048576},
+            "maxIntentsPerClaim": {"type": "integer", "minimum": 1, "maximum": 1048576},
+            "maxBytesPerIntent": {"type": "integer", "minimum": 1, "maximum": 1048576}
+          }
+        },
+        "telemetry": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {"metricsPrefix": {"type": "string"}}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*[a-z0-9]$|^[a-z0-9]$"},
+    "kind": {"type": "string", "pattern": "^[a-z][a-z0-9_.-]{0,127}$"},
+    "label": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"},
+    "semver": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$"}
+  }
+}
