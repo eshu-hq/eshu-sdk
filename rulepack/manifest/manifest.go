@@ -98,6 +98,15 @@ type Entry struct {
 	// PropertyTypes optionally declares native graph property types
 	// ("string", "bool", "int", "string_list") keyed by graph property name.
 	PropertyTypes map[string]PropertyType `yaml:"property_types,omitempty" json:"property_types,omitempty"`
+	// PublishKeyspace and PublishPhase, when set together, publish that
+	// canonical-nodes phase after a successful write (including an empty
+	// generation). Node-creating packs that gate a later edge slice need this.
+	PublishKeyspace string `yaml:"publish_keyspace,omitempty" json:"publish_keyspace,omitempty"`
+	PublishPhase    string `yaml:"publish_phase,omitempty" json:"publish_phase,omitempty"`
+	// RetractNodes controls scope-fenced node deletion. Nil defaults to true.
+	// Shared identity nodes such as CidrBlock set this false so one scope
+	// cannot delete a node another scope still references.
+	RetractNodes *bool `yaml:"retract_nodes,omitempty" json:"retract_nodes,omitempty"`
 }
 
 // Grants is the closed set of graph vocabulary a pack may write.
@@ -148,8 +157,9 @@ func DecodeManifest(data []byte) (Manifest, error) {
 // Validate checks manifest structural invariants that do not depend on host
 // phase or lane registries: api_version, pack count bound, required entry
 // fields (valid relative file path, unique domain, worker_lane), optional
-// canonical sha256 digest shape, paired readiness fields with non-blank
-// prefixes, complete edge bindings, and known property types.
+// canonical sha256 digest shape, paired readiness and publish phase fields
+// with non-blank values and prefixes, complete edge bindings, and known
+// property types.
 func (m Manifest) Validate() error {
 	if m.APIVersion != ManifestAPIVersion {
 		return fmt.Errorf("%w: api_version %q, want %q", ErrManifest, m.APIVersion, ManifestAPIVersion)
@@ -180,10 +190,27 @@ func (m Manifest) Validate() error {
 		if strings.TrimSpace(e.WorkerLane) == "" {
 			return fmt.Errorf("%w: packs[%d].worker_lane is required", ErrManifest, i)
 		}
-		hasKS := strings.TrimSpace(e.ReadinessKeyspace) != ""
-		hasPhase := strings.TrimSpace(e.ReadinessPhase) != ""
+		if e.ReadinessKeyspace != "" && strings.TrimSpace(e.ReadinessKeyspace) == "" {
+			return fmt.Errorf("%w: packs[%d].readiness_keyspace must not be blank", ErrManifest, i)
+		}
+		if e.ReadinessPhase != "" && strings.TrimSpace(e.ReadinessPhase) == "" {
+			return fmt.Errorf("%w: packs[%d].readiness_phase must not be blank", ErrManifest, i)
+		}
+		hasKS := e.ReadinessKeyspace != ""
+		hasPhase := e.ReadinessPhase != ""
 		if hasKS != hasPhase {
 			return fmt.Errorf("%w: packs[%d] readiness_keyspace and readiness_phase must be set together", ErrManifest, i)
+		}
+		if e.PublishKeyspace != "" && strings.TrimSpace(e.PublishKeyspace) == "" {
+			return fmt.Errorf("%w: packs[%d].publish_keyspace must not be blank", ErrManifest, i)
+		}
+		if e.PublishPhase != "" && strings.TrimSpace(e.PublishPhase) == "" {
+			return fmt.Errorf("%w: packs[%d].publish_phase must not be blank", ErrManifest, i)
+		}
+		hasPubKS := e.PublishKeyspace != ""
+		hasPubPhase := e.PublishPhase != ""
+		if hasPubKS != hasPubPhase {
+			return fmt.Errorf("%w: packs[%d] publish_keyspace and publish_phase must be set together", ErrManifest, i)
 		}
 		if len(e.ReadinessEntityKeyPrefixes) > 0 && !hasKS {
 			return fmt.Errorf("%w: packs[%d] readiness_entity_key_prefixes requires readiness_keyspace and readiness_phase", ErrManifest, i)

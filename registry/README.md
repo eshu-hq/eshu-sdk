@@ -18,7 +18,8 @@ strict YAML decoder, publisher namespace check, and offline verifier.
   `CompatibilityBadge`, `Revocation`, `IssueCode`, `Issue`, `Report`
 - Constants: `IndexAPIVersion`, `IndexKind`, `Channel*`, `ComponentType*`,
   `CorrelationDSLConformanceSchema`, `PublicationStatus*`, `SignatureStatus*`,
-  `ProvenanceStatus*`, `PolicyResult*`, and all `Issue*` codes
+  `ProvenanceStatus*`, `PolicyResult*` (`installable`, `missing_proof`,
+  `revoked`), and all `Issue*` codes
 
 ## Ownership boundary
 

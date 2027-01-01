@@ -228,6 +228,18 @@ func TestExtensionsValidationRejectsInvalidForms(t *testing.T) {
 		"retraction key references rollup": clone(func(p *rulepack.Pack) {
 			p.Retraction.Key = &rulepack.Expr{Ref: "rollup.total"}
 		}),
+		"join_list with ref": clone(func(p *rulepack.Pack) {
+			p.Rules[0].Key = &rulepack.Expr{Ref: "fact.attributes.account", JoinList: "fact.attributes.items"}
+		}),
+		"map_kv with ref": clone(func(p *rulepack.Pack) {
+			p.Rules[0].Key = &rulepack.Expr{Ref: "fact.attributes.account", MapKV: "fact.attributes.tags"}
+		}),
+		"unknown cidr_canonical args": clone(func(p *rulepack.Pack) {
+			p.Rules[0].Key = &rulepack.Expr{Ref: "fact.attributes.account", Normalize: []rulepack.Normalizer{{Op: rulepack.NormCIDRCanonical, Arg: "nope"}}}
+		}),
+		"unknown duplicate_policy": clone(func(p *rulepack.Pack) {
+			p.DuplicatePolicy = "newest"
+		}),
 	}
 	for name, p := range cases {
 		if err := p.Validate(); !errors.Is(err, rulepack.ErrInvalid) {

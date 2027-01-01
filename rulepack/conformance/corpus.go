@@ -4,7 +4,10 @@
 package conformance
 
 import (
+	"bytes"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -192,15 +195,24 @@ func (r *loadedRun) caseTargetsTargetPack(rel string) (bool, error) {
 
 // ReadCorpus reads and validates a correlation-dsl corpus YAML file. File reads
 // are confined to the containing directory via os.OpenRoot, so symlinks
-// escaping that directory fail closed.
+// escaping that directory fail closed. Unknown fields and trailing YAML
+// documents are rejected.
 func ReadCorpus(path string) (Corpus, error) {
 	data, err := readLocalFile(path)
 	if err != nil {
 		return Corpus{}, fmt.Errorf("read correlation-dsl corpus %s: %w", path, err)
 	}
 	var corpus Corpus
-	if err := yaml.Unmarshal(data, &corpus); err != nil {
-		return Corpus{}, fmt.Errorf("decode correlation-dsl corpus %s: %w", path, err)
+	if len(bytes.TrimSpace(data)) > 0 {
+		dec := yaml.NewDecoder(bytes.NewReader(data))
+		dec.KnownFields(true)
+		if err := dec.Decode(&corpus); err != nil {
+			return Corpus{}, fmt.Errorf("decode correlation-dsl corpus %s: %w", path, err)
+		}
+		var extra yaml.Node
+		if err := dec.Decode(&extra); !errors.Is(err, io.EOF) {
+			return Corpus{}, fmt.Errorf("decode correlation-dsl corpus %s: unexpected second document", path)
+		}
 	}
 	if corpus.SchemaVersion != 0 && corpus.SchemaVersion != 1 {
 		return Corpus{}, fmt.Errorf("correlation-dsl corpus %s has unsupported schema_version %d", path, corpus.SchemaVersion)
@@ -335,12 +347,13 @@ func factsFromFixture(in []FactFixture) []evaluator.Fact {
 			continue
 		}
 		out = append(out, evaluator.Fact{
-			ID:         f.ID,
-			Kind:       f.Kind,
-			ScopeID:    f.ScopeID,
-			Attributes: f.Attributes,
-			Stale:      f.Stale,
-			TruthLevel: rulepack.TruthLevel(f.TruthLevel),
+			ID:             f.ID,
+			Kind:           f.Kind,
+			ScopeID:        f.ScopeID,
+			Attributes:     f.Attributes,
+			Stale:          f.Stale,
+			TruthLevel:     rulepack.TruthLevel(f.TruthLevel),
+			SourceOrderKey: f.SourceOrderKey,
 		})
 	}
 	return out

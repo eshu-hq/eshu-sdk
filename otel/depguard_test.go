@@ -48,12 +48,6 @@ func checkDeps(t *testing.T, deps []string) {
 		{"github.com/eshu-hq/eshu-webhook", "eshu-webhook service module"},
 		{"github.com/eshu-hq/eshu-extension-host", "eshu-extension-host service module"},
 		{"github.com/eshu-hq/eshu-scanner-worker", "eshu-scanner-worker module"},
-		{"github.com/eshu-hq/eshu-sdk/apicontract", "unrelated sibling eshu-sdk module"},
-		{"github.com/eshu-hq/eshu-sdk/factschema", "unrelated sibling eshu-sdk module"},
-		{"github.com/eshu-hq/eshu-sdk/parsercontract", "unrelated sibling eshu-sdk module"},
-		{"github.com/eshu-hq/eshu-sdk/terraformschema", "unrelated sibling eshu-sdk module"},
-		{"github.com/eshu-hq/eshu-sdk/wirecontract", "unrelated sibling eshu-sdk module"},
-		{"github.com/eshu-hq/eshu-sdk/workflowv1", "unrelated sibling eshu-sdk module"},
 		{"github.com/hashicorp/hcl", "HCL parser"},
 		{"github.com/zclconf/go-cty", "HCL parser"},
 		{"github.com/jackc/pgx", "storage client"},
@@ -65,6 +59,9 @@ func checkDeps(t *testing.T, deps []string) {
 				t.Errorf("forbidden dependency %s (%s)", path, rule.rule)
 			}
 		}
+		if strings.HasPrefix(path, "github.com/eshu-hq/eshu-sdk/") && !isAllowedSDKModule(path) {
+			t.Errorf("forbidden dependency %s (unrelated sibling eshu-sdk module)", path)
+		}
 		if strings.Contains(path, "tree-sitter") {
 			t.Errorf("forbidden dependency %s (tree-sitter parser)", path)
 		}
@@ -72,6 +69,22 @@ func checkDeps(t *testing.T, deps []string) {
 			t.Errorf("forbidden dependency %s (HCL parser)", path)
 		}
 	}
+}
+
+func isAllowedSDKModule(path string) bool {
+	if path == modulePath+"_test" || path == modulePath+".test" {
+		return true
+	}
+	for _, allowed := range []string{
+		"github.com/eshu-hq/eshu-sdk/otel",
+		"github.com/eshu-hq/eshu-sdk/collector",
+		"github.com/eshu-hq/eshu-sdk/runtimecontract",
+	} {
+		if path == allowed || strings.HasPrefix(path, allowed+"/") {
+			return true
+		}
+	}
+	return false
 }
 
 func TestDependencyGuardProductionClosure(t *testing.T) {

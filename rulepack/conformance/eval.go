@@ -123,15 +123,25 @@ func checkNegativeSuppression(run *loadedRun) (string, error) {
 		if decisions == 0 {
 			return "", fmt.Errorf("%s: negative case emitted zero admission_decision intents", tc.ID)
 		}
-		if tc.ExpectState != "" {
+		if tc.ExpectState != "" || tc.ExpectReason != "" {
 			matched := false
 			for _, d := range res.Decisions {
-				if string(d.State) == tc.ExpectState {
-					matched = true
-					break
+				if tc.ExpectState != "" && string(d.State) != tc.ExpectState {
+					continue
 				}
+				if tc.ExpectReason != "" && d.Reason != tc.ExpectReason {
+					continue
+				}
+				matched = true
+				break
 			}
 			if !matched {
+				if tc.ExpectState != "" && tc.ExpectReason != "" {
+					return "", fmt.Errorf("%s: no decision in state %s with reason %s", tc.ID, tc.ExpectState, tc.ExpectReason)
+				}
+				if tc.ExpectReason != "" {
+					return "", fmt.Errorf("%s: no decision with reason %s", tc.ID, tc.ExpectReason)
+				}
 				return "", fmt.Errorf("%s: no decision in state %s", tc.ID, tc.ExpectState)
 			}
 		}
