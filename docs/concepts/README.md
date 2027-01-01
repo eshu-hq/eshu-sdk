@@ -31,6 +31,14 @@ System v1). It carries the shared `Envelope`, shared `identity` and
 `<family>/v1`. A missing required field is a classified decode error
 naming the field, never a silent zero.
 
+**`otel` is the OpenTelemetry, Prometheus, W3C trace propagation, and
+structured JSON logging bootstrap module** for Eshu services and short-lived
+`--sdk-stdio` collectors (ADR-0006). Keeping the OpenTelemetry SDK, OTLP
+exporters, `otelhttp`, and `prometheus/client_golang` in `otel` lets services
+and collectors opt into live telemetry without adding exporter dependencies
+to contract-only consumers. Its dependency guard allows only `otel`,
+`collector`, and `runtimecontract` within `eshu-sdk`.
+
 **`parsercontract` is the pure-Go parser/core shared contract** (ADR-0003).
 It holds the pure-Go analysis engines (`cfg`, `taint`, `summary`,
 `interproc`, `valueflow`), body-fingerprint wire codec and token-level math,

@@ -44,7 +44,11 @@ flowchart TB
     subgraph sdk["eshu-sdk"]
         C["collector<br/>protocol, validators, paging, stream, scopecursor, command"]
         F["factschema<br/>Envelope, family/v1 payloads, identity, fixturepack"]
+        O["otel<br/>OTel, Prometheus, W3C trace, JSON logging bootstrap"]
         P["parsercontract<br/>analysis, fingerprint, toml/bounds, manifests, classifiers"]
+        RD["reducer (alpha)<br/>reducer-sdk/v1alpha1 intents, stream, schemas, conformance"]
+        RG["registry<br/>community extension index schema, DecodeIndex, verifier"]
+        RP["rulepack<br/>correlation-pack/v1 schema, evaluator, conformance"]
         R["runtimecontract<br/>truth, scope, status, telemetry, exactdeadcode"]
         T["terraformschema<br/>embedded provider schema bundles, multi-major resolver"]
         W["wirecontract (+ deprecated apicontract)<br/>API envelopes, httpwire, codegraph, env registry"]
@@ -59,27 +63,34 @@ flowchart TB
     CLI["Thin client or CLI"]
     CH --> C
     CH --> F
+    CH -.-> O
     HOST --> C
+    HOST --> RD
+    HOST --> RG
     HOST --> WF1
     WF --> WF1
     RED --> F
     RED --> P
+    RED --> RP
     RED --> T
     CH -.->|"Terraform-state collector"| T
     API --> R
+    API --> O
     API -.->|"shapes pinned by golden files"| W
     CLI --> W
+    CLI --> RG
 ```
 
 Text version: Collector handler code imports `collector` (including its
 `command`, `transport`, `entrypoints`, `marker`, `paging`, `scopecursor`,
-`stream`, and `conformance` subpackages) and `factschema`. In core, the
-extension host imports `collector` and `workflowv1` (shared with
-`eshu-workflow`), and the reducer imports `factschema`,
-`parsercontract`, and `terraformschema` (which the Terraform-state collector
-also imports for provider schemas). The API/MCP surface uses `runtimecontract`
-and pins its wire shapes to `wirecontract` (which replaces deprecated
-`apicontract`). Thin clients import `wirecontract`.
+`stream`, and `conformance` subpackages), `factschema`, and optionally `otel`
+for telemetry bootstrap. In core, the extension host imports `collector`,
+`reducer` (alpha), `registry`, and `workflowv1` (shared with `eshu-workflow`),
+and the reducer imports `factschema`, `parsercontract`, `rulepack`, and
+`terraformschema` (which the Terraform-state collector also imports for
+provider schemas). The API/MCP surface uses `runtimecontract` and `otel`, and
+pins its wire shapes to `wirecontract` (which replaces deprecated
+`apicontract`). Thin clients and CLIs import `wirecontract` and `registry`.
 
 ## How a call moves
 

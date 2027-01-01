@@ -29,7 +29,9 @@ go get github.com/eshu-hq/eshu-sdk/wirecontract@v0.3.1
 
 You rarely need all twelve:
 
-- **Out-of-tree collectors:** `collector` + `factschema`.
+- **Out-of-tree collectors:** `collector` + `factschema` (plus `otel` for
+  OpenTelemetry, Prometheus, and structured JSON logging bootstrap).
+- **Eshu services with live telemetry:** `otel`.
 - **Parsers and core reducer/relationships/storage:** `parsercontract`.
 - **Declarative correlation rule packs and offline conformance (`eshu`,
   `eshu-cli`, `eshu-registry`):** `rulepack` (prepared `v0.1.0` candidate).
