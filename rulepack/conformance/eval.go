@@ -8,7 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
-	"math/rand"
+	"math/rand/v2"
 	"slices"
 
 	"github.com/eshu-hq/eshu-sdk/rulepack"
@@ -202,8 +202,7 @@ func checkDeterminism(run *loadedRun, mutant string) (string, error) {
 			return "", err
 		}
 		perms++
-		// #nosec G404 -- deterministic fixed seed for reproducible conformance input permutation tests
-		rng := rand.New(rand.NewSource(int64(determinismSeed)))
+		rng := rand.New(rand.NewPCG(determinismSeed, 0))
 		for i := range determinismShuffleCount {
 			shuffled := slices.Clone(facts)
 			rng.Shuffle(len(shuffled), func(a, b int) { shuffled[a], shuffled[b] = shuffled[b], shuffled[a] })

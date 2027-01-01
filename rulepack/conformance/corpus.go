@@ -87,8 +87,7 @@ func loadExternalRun(packPath, fixturesPath string, requireAll bool) (*loadedRun
 	if err != nil {
 		return nil, fmt.Errorf("resolve pack path: %w", err)
 	}
-	// #nosec G304 -- offline conformance runner reads the operator-supplied pack YAML file
-	data, err := os.ReadFile(absPack)
+	data, err := readLocalFile(absPack)
 	if err != nil {
 		return nil, fmt.Errorf("read pack %s: %w", absPack, err)
 	}
@@ -193,8 +192,7 @@ func (r *loadedRun) caseTargetsTargetPack(rel string) (bool, error) {
 
 // ReadCorpus reads and validates a correlation-dsl corpus YAML file.
 func ReadCorpus(path string) (Corpus, error) {
-	// #nosec G304 -- offline conformance runner reads the local corpus YAML manifest
-	data, err := os.ReadFile(path)
+	data, err := readLocalFile(path)
 	if err != nil {
 		return Corpus{}, fmt.Errorf("read correlation-dsl corpus %s: %w", path, err)
 	}
@@ -310,15 +308,13 @@ func (r *loadedRun) loadPack(rel string) (rulepack.Pack, []byte, error) {
 		return p, r.targetBytes, nil
 	}
 	if cached, ok := r.packCache[path]; ok {
-		// #nosec G304 -- offline conformance runner reads local pack YAML files from the configured corpus
-		data, err := os.ReadFile(path)
+		data, err := readLocalFile(path)
 		if err != nil {
 			return rulepack.Pack{}, nil, fmt.Errorf("read pack %s: %w", path, err)
 		}
 		return cached, data, nil
 	}
-	// #nosec G304 -- offline conformance runner reads local pack YAML files from the configured corpus
-	data, err := os.ReadFile(path)
+	data, err := readLocalFile(path)
 	if err != nil {
 		return rulepack.Pack{}, nil, fmt.Errorf("read pack %s: %w", path, err)
 	}
@@ -365,4 +361,17 @@ func countGraphWrites(res evaluator.Result) int {
 		}
 	}
 	return n
+}
+
+func readLocalFile(path string) ([]byte, error) {
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return nil, err
+	}
+	root, err := os.OpenRoot(filepath.Dir(abs))
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = root.Close() }()
+	return root.ReadFile(filepath.Base(abs))
 }

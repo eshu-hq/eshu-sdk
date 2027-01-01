@@ -6,7 +6,6 @@ package conformance
 import (
 	"encoding/json"
 	"fmt"
-	"os"
 	"path/filepath"
 	"strings"
 
@@ -82,8 +81,7 @@ func checkSchemaValidation(run *loadedRun) (string, error) {
 		if !filepath.IsAbs(rel) {
 			path = run.resolvePath(rel)
 		}
-		// #nosec G304 -- offline conformance runner reads local invalid pack fixture files from the configured corpus
-		data, err := os.ReadFile(path)
+		data, err := readLocalFile(path)
 		if err != nil {
 			return "", fmt.Errorf("read invalid pack %s: %w", path, err)
 		}
