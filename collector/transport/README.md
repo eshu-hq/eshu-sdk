@@ -25,6 +25,8 @@ releasing the claim (they leave `MaxRetries` at zero):
 - `NewSafeHTTPClient` is the opt-in HTTPS client for operator-supplied hosts:
   exact DNS `AllowedHosts`, no redirects, no ambient proxy, and post-DNS
   blocking of private or reserved addresses. `ErrSSRFBlocked` is terminal.
+  Pair it with `StatusPolicy.TerminalRedirects` so a refused 3xx is a terminal
+  failure.
 - `ParseBaseURL` accepts only `http` and `https` and never quotes the input in an
   error, because a base URL may carry a credential.
 - `NoRedirectHTTPClient` refuses redirects; set `StatusPolicy.TerminalRedirects`

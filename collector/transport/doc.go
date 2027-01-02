@@ -12,6 +12,7 @@
 // destinations: AllowedHosts is an exact DNS allowlist, redirects are refused,
 // ambient proxies are ignored, and SafeDialControl blocks private or reserved
 // addresses after DNS resolution. ErrSSRFBlocked is a terminal, non-transient
-// failure. ParseRetryAfter remains clamped to MaxRetryAfter; JSONRequest
-// MaxRetryAfter can lower that clamp for one call.
+// failure. Pair it with StatusPolicy.TerminalRedirects so a refused 3xx is a
+// terminal failure. ParseRetryAfter remains clamped to MaxRetryAfter;
+// JSONRequest MaxRetryAfter can lower that clamp for one call.
 package transport

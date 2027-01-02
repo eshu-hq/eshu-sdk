@@ -42,8 +42,12 @@ Tags for the new module use the Go subdirectory-module format after separate rel
 - `collector/transport`: add `JSONRequest.MaxRetryAfter`,
   `ParseRetryAfterWithMax`, and `ParseRetryAfterHeaderWithMax` so a caller can
   lower the Retry-After clamp below the existing 24h `MaxRetryAfter` ceiling.
-  Values `<= 0` keep the 24h default; overflow-safe parsing clamps huge
-  delta-seconds values instead of wrapping.
+  Values `<= 0` keep the 24h default.
+
+### Fixed
+
+- `collector/transport`: `ParseRetryAfter` clamps huge delta-seconds values
+  that overflow integer parsing instead of wrapping to a short delay.
 
 ## [0.6.2] - 2027-01-01
 

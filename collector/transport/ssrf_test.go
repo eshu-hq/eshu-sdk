@@ -27,6 +27,9 @@ func TestIsBlockedIPCoversReservedAndPublicRanges(t *testing.T) {
 		"100::1", "64:ff9b::1", "64:ff9b:1::1",
 		"::ffff:127.0.0.1", "::ffff:169.254.169.254", "::ffff:10.0.0.1", "::ffff:100.64.0.1",
 		"fe80::1%en0",
+		"198.18.0.1", "198.19.255.255", "192.0.0.1", "192.0.0.255", "192.88.99.1",
+		"fec0::1", "fec0:ffff::1", "::2", "::192.0.2.1", "2002::1", "2002:c000:0201::1",
+		"2001::1", "2001:0:4136:e378:8000:63bf:3fff:fdd2",
 	}
 	for _, raw := range blocked {
 		addr := netip.MustParseAddr(raw)
@@ -103,6 +106,7 @@ func TestNewSSRFPolicyRejectsUnsafeHosts(t *testing.T) {
 		{"::1"},
 		{"2130706433"},
 		{"0x7f000001"},
+		{"0x7f.0.0.1"},
 		{"localhost"},
 		{"sub.localhost"},
 		{"LOCALHOST"},
@@ -133,6 +137,14 @@ func TestNewSSRFPolicyRejectsUnsafeHosts(t *testing.T) {
 	}
 	if !policy.AllowsHost("API.EXAMPLE.COM.") || policy.AllowsHost("evil.example.com") {
 		t.Fatal("AllowsHost() did not apply case-insensitive exact membership")
+	}
+
+	hexPolicy, err := NewSSRFPolicy([]string{"0xpolygon.technology", "0x.example.com"})
+	if err != nil {
+		t.Fatalf("NewSSRFPolicy(0x DNS names) error = %v", err)
+	}
+	if !hexPolicy.AllowsHost("0xpolygon.technology") || !hexPolicy.AllowsHost("0x.example.com") {
+		t.Fatal("NewSSRFPolicy rejected a DNS hostname that only starts with 0x")
 	}
 }
 
@@ -165,6 +177,9 @@ func TestParseSafeBaseURLRejectsUnsafeInputWithoutEcho(t *testing.T) {
 	}
 	if _, err := ParseSafeBaseURL("pack", "https://evil.example.com", hosts); !errors.Is(err, ErrHostNotAllowed) || !errors.Is(err, ErrSSRFBlocked) {
 		t.Errorf("disallowed host error = %v, want ErrSSRFBlocked and ErrHostNotAllowed", err)
+	}
+	if _, err := ParseSafeBaseURL("pack", "https://user:SECRET@api.example.com/v1", hosts); !errors.Is(err, ErrSSRFBlocked) {
+		t.Errorf("credential-bearing URL error = %v, want ErrSSRFBlocked", err)
 	}
 	if _, err := ParseSafeBaseURL("pack", "https://api.example.com", nil); !errors.Is(err, ErrInvalidAllowedHost) {
 		t.Errorf("empty allowlist error = %v, want ErrInvalidAllowedHost", err)
@@ -231,7 +246,7 @@ func TestNewSafeHTTPClientEnforcesPerRequestPolicy(t *testing.T) {
 	mustBlock(httpReq, ErrInsecureScheme)
 
 	userReq, _ := http.NewRequest(http.MethodGet, "https://user:SECRET@api.example.com/v1", nil)
-	mustBlock(userReq, nil)
+	mustBlock(userReq, ErrSSRFBlocked)
 
 	deniedReq, _ := http.NewRequest(http.MethodGet, "https://evil.example.com/SECRET", nil)
 	mustBlock(deniedReq, ErrHostNotAllowed)
@@ -283,8 +298,8 @@ func TestNewSafeHTTPClientBlocksLoopbackDialAndRejectsTLSConflict(t *testing.T) 
 	}
 
 	req, _ := http.NewRequest(http.MethodGet, server.URL, nil)
-	if _, err := client.Do(req); err == nil {
-		t.Fatal("Do(loopback TLS server) error = nil, want SSRF rejection")
+	if _, err := client.Do(req); !errors.Is(err, ErrSSRFBlocked) || !errors.Is(err, ErrHostNotAllowed) {
+		t.Fatalf("Do(loopback TLS server) error = %v, want ErrSSRFBlocked and ErrHostNotAllowed", err)
 	}
 
 	_, err = NewSafeHTTPClient(SafeClientOptions{

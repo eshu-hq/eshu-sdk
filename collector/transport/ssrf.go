@@ -17,9 +17,10 @@ import (
 	"time"
 )
 
-// Sentinel errors for the SSRF guard. Every runtime rejection wraps both
-// ErrSSRFBlocked and the specific sentinel. Errors never quote raw URLs,
-// credentials, or query strings.
+// Sentinel errors for the SSRF guard. Scheme, host, and destination-IP
+// rejections wrap both ErrSSRFBlocked and the specific sentinel. Credential
+// rejections wrap ErrSSRFBlocked. Errors never quote raw URLs, credentials,
+// or query strings.
 var (
 	ErrSSRFBlocked        = errors.New("request blocked by SSRF policy")
 	ErrInsecureScheme     = errors.New("base_url scheme must be https")
@@ -36,15 +37,22 @@ var blockedPrefixes = []netip.Prefix{
 	netip.MustParsePrefix("169.254.0.0/16"),
 	netip.MustParsePrefix("172.16.0.0/12"),
 	netip.MustParsePrefix("192.168.0.0/16"),
+	netip.MustParsePrefix("198.18.0.0/15"),
+	netip.MustParsePrefix("192.0.0.0/24"),
+	netip.MustParsePrefix("192.88.99.0/24"),
 	netip.MustParsePrefix("224.0.0.0/4"),
 	netip.MustParsePrefix("240.0.0.0/4"),
 	netip.MustParsePrefix("::/128"),
 	netip.MustParsePrefix("::1/128"),
+	netip.MustParsePrefix("::/96"),
 	netip.MustParsePrefix("100::/64"),
 	netip.MustParsePrefix("64:ff9b::/96"),
 	netip.MustParsePrefix("64:ff9b:1::/48"),
+	netip.MustParsePrefix("2001::/32"),
+	netip.MustParsePrefix("2002::/16"),
 	netip.MustParsePrefix("fc00::/7"),
 	netip.MustParsePrefix("fe80::/10"),
+	netip.MustParsePrefix("fec0::/10"),
 	netip.MustParsePrefix("ff00::/8"),
 }
 
@@ -123,7 +131,7 @@ func (p SSRFPolicy) ParseBaseURL(provider, raw string) (*url.URL, error) {
 		return nil, fmt.Errorf("%s %w: %w", provider, ErrSSRFBlocked, ErrInsecureScheme)
 	}
 	if base.User != nil {
-		return nil, fmt.Errorf("%s base_url must not include credentials", provider)
+		return nil, fmt.Errorf("%s %w: base_url must not include credentials", provider, ErrSSRFBlocked)
 	}
 	if !validOptionalPort(base) {
 		return nil, fmt.Errorf("%s base_url has an invalid port", provider)
@@ -184,7 +192,8 @@ func SafeDialControl(network, address string, _ syscall.RawConn) error {
 
 // NewSafeHTTPClient returns an HTTPS client that refuses redirects, ignores
 // ambient proxies, re-checks the allowlist on every request, and blocks
-// private or reserved destinations after DNS resolution.
+// private or reserved destinations after DNS resolution. Pair it with
+// StatusPolicy.TerminalRedirects so a refused 3xx is a terminal failure.
 func NewSafeHTTPClient(opts SafeClientOptions) (*http.Client, error) {
 	policy, err := NewSSRFPolicy(opts.AllowedHosts)
 	if err != nil {
@@ -194,29 +203,29 @@ func NewSafeHTTPClient(opts SafeClientOptions) (*http.Client, error) {
 	if timeout <= 0 {
 		timeout = defaultHTTPTimeout
 	}
-	base, ok := http.DefaultTransport.(*http.Transport)
-	if !ok {
-		return nil, fmt.Errorf("default HTTP transport is unavailable")
-	}
-	cloned := base.Clone()
-	cloned.Proxy = nil
 	dialer := &net.Dialer{Timeout: 30 * time.Second, KeepAlive: 30 * time.Second, Control: SafeDialControl}
-	cloned.DialContext = dialer.DialContext
+	base := &http.Transport{
+		Proxy:                 nil,
+		DialContext:           dialer.DialContext,
+		ForceAttemptHTTP2:     true,
+		MaxIdleConns:          100,
+		IdleConnTimeout:       90 * time.Second,
+		TLSHandshakeTimeout:   10 * time.Second,
+		ExpectContinueTimeout: 1 * time.Second,
+	}
 	if opts.TLS != nil {
 		tlsConfig, _, tlsErr := buildTLSConfig(*opts.TLS)
 		if tlsErr != nil {
 			return nil, tlsErr
 		}
-		if tlsConfig != nil {
-			cloned.TLSClientConfig = tlsConfig
-		}
+		base.TLSClientConfig = tlsConfig
 	}
 	return &http.Client{
 		Timeout: timeout,
 		CheckRedirect: func(*http.Request, []*http.Request) error {
 			return http.ErrUseLastResponse
 		},
-		Transport: ssrfRoundTripper{base: cloned, policy: policy},
+		Transport: ssrfRoundTripper{base: base, policy: policy},
 	}, nil
 }
 
@@ -243,6 +252,12 @@ func (t ssrfRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
 		}
 	}
 	return t.base.RoundTrip(req)
+}
+
+func (t ssrfRoundTripper) CloseIdleConnections() {
+	if closer, ok := t.base.(interface{ CloseIdleConnections() }); ok {
+		closer.CloseIdleConnections()
+	}
 }
 
 func normalizeAllowedHost(raw string) (string, error) {
@@ -299,8 +314,7 @@ func isIPLiteral(host string) bool {
 	if net.ParseIP(candidate) != nil {
 		return true
 	}
-	lower := strings.ToLower(candidate)
-	if strings.HasPrefix(lower, "0x") || isDecimalDigits(candidate) {
+	if isHexIntegerLiteral(candidate) || isDecimalDigits(candidate) {
 		return true
 	}
 	if strings.Contains(candidate, ".") {
@@ -312,6 +326,15 @@ func isIPLiteral(host string) bool {
 		return true
 	}
 	return false
+}
+
+func isHexIntegerLiteral(value string) bool {
+	lower := strings.ToLower(strings.TrimSpace(value))
+	if !strings.HasPrefix(lower, "0x") || len(lower) <= 2 {
+		return false
+	}
+	_, err := strconv.ParseUint(lower[2:], 16, 64)
+	return err == nil || errors.Is(err, strconv.ErrRange)
 }
 
 func isDecimalDigits(value string) bool {
