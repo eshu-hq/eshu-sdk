@@ -1,0 +1,16 @@
+{
+  "provider": "pagerduty",
+  "source_class": "observed",
+  "source_kind": "pagerduty_api",
+  "outcome": "observed",
+  "resource_class": "service_integration",
+  "provider_object_id": "PINT1",
+  "scope_id": "scope-1",
+  "declared_match_state": "not_compared",
+  "redaction_state": "none",
+  "integration_id": "PINT1",
+  "service_reference": "PSERVICE1",
+  "integration_type": "events_api_v2_inbound_integration",
+  "routing_key_redacted": true,
+  "vendor_name": "Grafana"
+}

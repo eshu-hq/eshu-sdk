@@ -1,0 +1,21 @@
+{
+  "provider": "aws",
+  "account_id": "123456789012",
+  "resource_id": "i-0123456789abcdef0",
+  "resource_type": "aws_instance",
+  "region": "us-east-1",
+  "normalized_resource_id": "arn:aws:ec2:us-east-1:123456789012:instance/i-0123456789abcdef0",
+  "arn": "arn:aws:ec2:us-east-1:123456789012:instance/i-0123456789abcdef0",
+  "name": "checkout-web-01",
+  "state": "running",
+  "service_kind": "ec2",
+  "tags": {
+    "env": "prod",
+    "service": "checkout"
+  },
+  "correlation_anchors": [
+    "checkout-web-01"
+  ],
+  "collector_instance_id": "collector-aws-1",
+  "provider_time": "2026-12-30T12:00:00Z"
+}

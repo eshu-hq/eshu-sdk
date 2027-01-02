@@ -148,7 +148,13 @@ func requiredPayloadForType(t *testing.T, typ reflect.Type, nonEmpty bool) map[s
 func fullPayloadForKind(t *testing.T, factKind string) map[string]any {
 	t.Helper()
 	typ := structTypeForKind(t, factKind)
-	return requiredPayloadForType(t, typ, true)
+	payload := requiredPayloadForType(t, typ, true)
+	if factKind == FactKindCloudDNSRecord {
+		// DecodeCloudDNSRecord enforces that at least one of record_name or
+		// record_name_fingerprint is present and non-empty.
+		payload["record_name_fingerprint"] = "fp:record:example"
+	}
+	return payload
 }
 
 // decodeByKind dispatches to the kind's public Decode function so the test

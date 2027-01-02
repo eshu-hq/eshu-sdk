@@ -226,3 +226,37 @@ func TestModuleRootContainsSupplyChainSchemas(t *testing.T) {
 		}
 	}
 }
+
+func TestModuleRootContainsCanonicalCloudAndIncidentRoutingSchemas(t *testing.T) {
+	t.Parallel()
+
+	root, err := moduleRootDir()
+	if err != nil {
+		t.Fatalf("moduleRootDir() error = %v", err)
+	}
+
+	want := []string{
+		"cloud.resource.v1.schema.json",
+		"cloud.relationship.v1.schema.json",
+		"cloud.dns_record.v1.schema.json",
+		"cloud.tag_observation.v1.schema.json",
+		"cloud.warning.v1.schema.json",
+		"incident_routing.observed_service.v1.schema.json",
+		"incident_routing.observed_integration.v1.schema.json",
+		"incident_routing.observed_escalation_policy.v1.schema.json",
+		"incident_routing.observed_schedule.v1.schema.json",
+		"incident_routing.observed_service_dependency.v1.schema.json",
+	}
+
+	for _, name := range want {
+		path := filepath.Join(root, "schema", name)
+		info, err := os.Stat(path)
+		if err != nil {
+			t.Errorf("expected generated schema %s: %v", path, err)
+			continue
+		}
+		if info.Size() == 0 {
+			t.Errorf("generated schema %s is empty", path)
+		}
+	}
+}

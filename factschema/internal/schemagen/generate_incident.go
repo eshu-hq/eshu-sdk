@@ -131,3 +131,55 @@ const IncidentAlertSchemaID = schemaBaseID + "incident/v1/alert.schema.json"
 func IncidentAlertSchema() ([]byte, error) {
 	return reflectSchema(IncidentAlertSchemaID, "Eshu incident.alert Payload (schema version 1)", &incidentv1.IncidentAlert{})
 }
+
+// IncidentRoutingObservedServiceSchemaID is the checked-in JSON Schema $id for
+// the schema-version-1 "incident_routing.observed_service" payload.
+const IncidentRoutingObservedServiceSchemaID = schemaBaseID + "incident/v1/observed_service.schema.json"
+
+// IncidentRoutingObservedServiceSchema returns the JSON Schema bytes for
+// incidentv1.ObservedService.
+func IncidentRoutingObservedServiceSchema() ([]byte, error) {
+	return reflectSchema(IncidentRoutingObservedServiceSchemaID, "Eshu incident_routing.observed_service Payload (schema version 1)", &incidentv1.ObservedService{})
+}
+
+// IncidentRoutingObservedIntegrationSchemaID is the checked-in JSON Schema $id
+// for the schema-version-1 "incident_routing.observed_integration" payload.
+const IncidentRoutingObservedIntegrationSchemaID = schemaBaseID + "incident/v1/observed_integration.schema.json"
+
+// IncidentRoutingObservedIntegrationSchema returns the JSON Schema bytes for
+// incidentv1.ObservedIntegration.
+func IncidentRoutingObservedIntegrationSchema() ([]byte, error) {
+	return reflectSchema(IncidentRoutingObservedIntegrationSchemaID, "Eshu incident_routing.observed_integration Payload (schema version 1)", &incidentv1.ObservedIntegration{})
+}
+
+// IncidentRoutingObservedEscalationPolicySchemaID is the checked-in JSON
+// Schema $id for the schema-version-1
+// "incident_routing.observed_escalation_policy" payload.
+const IncidentRoutingObservedEscalationPolicySchemaID = schemaBaseID + "incident/v1/observed_escalation_policy.schema.json"
+
+// IncidentRoutingObservedEscalationPolicySchema returns the JSON Schema bytes
+// for incidentv1.ObservedEscalationPolicy.
+func IncidentRoutingObservedEscalationPolicySchema() ([]byte, error) {
+	return reflectSchema(IncidentRoutingObservedEscalationPolicySchemaID, "Eshu incident_routing.observed_escalation_policy Payload (schema version 1)", &incidentv1.ObservedEscalationPolicy{})
+}
+
+// IncidentRoutingObservedScheduleSchemaID is the checked-in JSON Schema $id
+// for the schema-version-1 "incident_routing.observed_schedule" payload.
+const IncidentRoutingObservedScheduleSchemaID = schemaBaseID + "incident/v1/observed_schedule.schema.json"
+
+// IncidentRoutingObservedScheduleSchema returns the JSON Schema bytes for
+// incidentv1.ObservedSchedule.
+func IncidentRoutingObservedScheduleSchema() ([]byte, error) {
+	return reflectSchema(IncidentRoutingObservedScheduleSchemaID, "Eshu incident_routing.observed_schedule Payload (schema version 1)", &incidentv1.ObservedSchedule{})
+}
+
+// IncidentRoutingObservedServiceDependencySchemaID is the checked-in JSON
+// Schema $id for the schema-version-1
+// "incident_routing.observed_service_dependency" payload.
+const IncidentRoutingObservedServiceDependencySchemaID = schemaBaseID + "incident/v1/observed_service_dependency.schema.json"
+
+// IncidentRoutingObservedServiceDependencySchema returns the JSON Schema bytes
+// for incidentv1.ObservedServiceDependency.
+func IncidentRoutingObservedServiceDependencySchema() ([]byte, error) {
+	return reflectSchema(IncidentRoutingObservedServiceDependencySchemaID, "Eshu incident_routing.observed_service_dependency Payload (schema version 1)", &incidentv1.ObservedServiceDependency{})
+}

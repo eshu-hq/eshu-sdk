@@ -1,0 +1,15 @@
+{
+  "provider": "cloudflare",
+  "warning_kind": "rate_limited",
+  "outcome": "partial",
+  "account_id": "cf-acct-001",
+  "zone_id": "cf-zone-001",
+  "service_kind": "dns",
+  "error_class": "http_429",
+  "endpoint": "/zones/cf-zone-001/dns_records",
+  "http_status": 429,
+  "message": "rate limit reached during dns pagination",
+  "retryable": true,
+  "hidden_count": 12,
+  "collector_instance_id": "collector-cf-1"
+}

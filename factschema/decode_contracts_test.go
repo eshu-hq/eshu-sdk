@@ -9,6 +9,7 @@ import (
 	awsv1 "github.com/eshu-hq/eshu-sdk/factschema/aws/v1"
 	azurev1 "github.com/eshu-hq/eshu-sdk/factschema/azure/v1"
 	cicdrunv1 "github.com/eshu-hq/eshu-sdk/factschema/cicdrun/v1"
+	cloudv1 "github.com/eshu-hq/eshu-sdk/factschema/cloud/v1"
 	cloudflarev1 "github.com/eshu-hq/eshu-sdk/factschema/cloudflare/v1"
 	codedataflowv1 "github.com/eshu-hq/eshu-sdk/factschema/codedataflow/v1"
 	codegraphv1 "github.com/eshu-hq/eshu-sdk/factschema/codegraph/v1"
@@ -82,6 +83,11 @@ var payloadContracts = []struct {
 	{FactKindIncidentRoutingObservedPagerDutySchedule, "incident_routing.observed_pagerduty_schedule.v1.schema.json", reflect.TypeOf(incidentv1.ObservedPagerDutySchedule{})},
 	{FactKindIncidentRoutingObservedPagerDutyServiceDependency, "incident_routing.observed_pagerduty_service_dependency.v1.schema.json", reflect.TypeOf(incidentv1.ObservedPagerDutyServiceDependency{})},
 	{FactKindIncidentAlert, "incident.alert.v1.schema.json", reflect.TypeOf(incidentv1.IncidentAlert{})},
+	{FactKindIncidentRoutingObservedService, "incident_routing.observed_service.v1.schema.json", reflect.TypeOf(incidentv1.ObservedService{})},
+	{FactKindIncidentRoutingObservedIntegration, "incident_routing.observed_integration.v1.schema.json", reflect.TypeOf(incidentv1.ObservedIntegration{})},
+	{FactKindIncidentRoutingObservedEscalationPolicy, "incident_routing.observed_escalation_policy.v1.schema.json", reflect.TypeOf(incidentv1.ObservedEscalationPolicy{})},
+	{FactKindIncidentRoutingObservedSchedule, "incident_routing.observed_schedule.v1.schema.json", reflect.TypeOf(incidentv1.ObservedSchedule{})},
+	{FactKindIncidentRoutingObservedServiceDependency, "incident_routing.observed_service_dependency.v1.schema.json", reflect.TypeOf(incidentv1.ObservedServiceDependency{})},
 	{FactKindGCPCloudResource, "gcp_cloud_resource.v1.schema.json", reflect.TypeOf(gcpv1.Resource{})},
 	{FactKindGCPCloudRelationship, "gcp_cloud_relationship.v1.schema.json", reflect.TypeOf(gcpv1.Relationship{})},
 	{FactKindGCPCollectionWarning, "gcp_collection_warning.v1.schema.json", reflect.TypeOf(gcpv1.CollectionWarning{})},
@@ -269,6 +275,11 @@ var payloadContracts = []struct {
 	{FactKindCloudflareAccessApp, "cloudflare_access_app.v1.schema.json", reflect.TypeOf(cloudflarev1.AccessApp{})},
 	{FactKindCloudflareLogpushJob, "cloudflare_logpush_job.v1.schema.json", reflect.TypeOf(cloudflarev1.LogpushJob{})},
 	{FactKindCloudflareCollectionWarning, "cloudflare_collection_warning.v1.schema.json", reflect.TypeOf(cloudflarev1.CollectionWarning{})},
+	{FactKindCloudResource, "cloud.resource.v1.schema.json", reflect.TypeOf(cloudv1.Resource{})},
+	{FactKindCloudRelationship, "cloud.relationship.v1.schema.json", reflect.TypeOf(cloudv1.Relationship{})},
+	{FactKindCloudDNSRecord, "cloud.dns_record.v1.schema.json", reflect.TypeOf(cloudv1.DNSRecord{})},
+	{FactKindCloudTagObservation, "cloud.tag_observation.v1.schema.json", reflect.TypeOf(cloudv1.TagObservation{})},
+	{FactKindCloudWarning, "cloud.warning.v1.schema.json", reflect.TypeOf(cloudv1.Warning{})},
 }
 
 // TestPayloadContractsCoverAllSchemas fails if the payloadContracts registry

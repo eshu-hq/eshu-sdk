@@ -67,6 +67,36 @@ var observabilityIncidentNewSchemaCases = []struct {
 		generate:     schemagen.IncidentAlertSchema,
 		wantRequired: []string{"alert_id", "incident_id", "provider"},
 	},
+	{
+		kind:         FactKindIncidentRoutingObservedService,
+		file:         "incident_routing.observed_service.v1.schema.json",
+		generate:     schemagen.IncidentRoutingObservedServiceSchema,
+		wantRequired: []string{"declared_match_state", "outcome", "provider", "provider_object_id", "redaction_state", "resource_class", "scope_id", "service_id", "source_class", "source_kind"},
+	},
+	{
+		kind:         FactKindIncidentRoutingObservedIntegration,
+		file:         "incident_routing.observed_integration.v1.schema.json",
+		generate:     schemagen.IncidentRoutingObservedIntegrationSchema,
+		wantRequired: []string{"declared_match_state", "integration_id", "outcome", "provider", "provider_object_id", "redaction_state", "resource_class", "scope_id", "source_class", "source_kind"},
+	},
+	{
+		kind:         FactKindIncidentRoutingObservedEscalationPolicy,
+		file:         "incident_routing.observed_escalation_policy.v1.schema.json",
+		generate:     schemagen.IncidentRoutingObservedEscalationPolicySchema,
+		wantRequired: []string{"policy_id", "provider"},
+	},
+	{
+		kind:         FactKindIncidentRoutingObservedSchedule,
+		file:         "incident_routing.observed_schedule.v1.schema.json",
+		generate:     schemagen.IncidentRoutingObservedScheduleSchema,
+		wantRequired: []string{"provider", "schedule_id"},
+	},
+	{
+		kind:         FactKindIncidentRoutingObservedServiceDependency,
+		file:         "incident_routing.observed_service_dependency.v1.schema.json",
+		generate:     schemagen.IncidentRoutingObservedServiceDependencySchema,
+		wantRequired: []string{"dependency_id", "dependent_service_id", "provider", "supporting_service_id"},
+	},
 }
 
 func readSchemaJSONDoc(t *testing.T, file string) map[string]any {
@@ -338,6 +368,11 @@ func TestObservabilityAndIncidentSchemasCarryNoForbiddenFields(t *testing.T) {
 		"incident_routing.observed_pagerduty_escalation_policy.v1.schema.json",
 		"incident_routing.observed_pagerduty_schedule.v1.schema.json",
 		"incident_routing.observed_pagerduty_service_dependency.v1.schema.json",
+		"incident_routing.observed_service.v1.schema.json",
+		"incident_routing.observed_integration.v1.schema.json",
+		"incident_routing.observed_escalation_policy.v1.schema.json",
+		"incident_routing.observed_schedule.v1.schema.json",
+		"incident_routing.observed_service_dependency.v1.schema.json",
 	}
 	for _, file := range schemaFiles {
 		t.Run("schema/"+file, func(t *testing.T) {
@@ -365,6 +400,11 @@ func TestObservabilityAndIncidentSchemasCarryNoForbiddenFields(t *testing.T) {
 		reflect.TypeOf(incidentv1.ObservedPagerDutyEscalationPolicy{}),
 		reflect.TypeOf(incidentv1.ObservedPagerDutySchedule{}),
 		reflect.TypeOf(incidentv1.ObservedPagerDutyServiceDependency{}),
+		reflect.TypeOf(incidentv1.ObservedService{}),
+		reflect.TypeOf(incidentv1.ObservedIntegration{}),
+		reflect.TypeOf(incidentv1.ObservedEscalationPolicy{}),
+		reflect.TypeOf(incidentv1.ObservedSchedule{}),
+		reflect.TypeOf(incidentv1.ObservedServiceDependency{}),
 	}
 	for _, typ := range structTypes {
 		t.Run("struct/"+typ.Name(), func(t *testing.T) {

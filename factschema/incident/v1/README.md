@@ -21,7 +21,7 @@ the diff tooling parses the kind string for a separator.
 
 ## Purpose
 
-Twelve incident fact kinds decode through this package:
+Seventeen incident fact kinds decode through this package:
 
 | Fact kind | Struct | Decode function |
 | --- | --- | --- |
@@ -36,6 +36,11 @@ Twelve incident fact kinds decode through this package:
 | `incident_routing.observed_pagerduty_escalation_policy` | `ObservedPagerDutyEscalationPolicy` | `factschema.DecodeIncidentRoutingObservedPagerDutyEscalationPolicy` |
 | `incident_routing.observed_pagerduty_schedule` | `ObservedPagerDutySchedule` | `factschema.DecodeIncidentRoutingObservedPagerDutySchedule` |
 | `incident_routing.observed_pagerduty_service_dependency` | `ObservedPagerDutyServiceDependency` | `factschema.DecodeIncidentRoutingObservedPagerDutyServiceDependency` |
+| `incident_routing.observed_service` | `ObservedService` | `factschema.DecodeIncidentRoutingObservedService` |
+| `incident_routing.observed_integration` | `ObservedIntegration` | `factschema.DecodeIncidentRoutingObservedIntegration` |
+| `incident_routing.observed_escalation_policy` | `ObservedEscalationPolicy` | `factschema.DecodeIncidentRoutingObservedEscalationPolicy` |
+| `incident_routing.observed_schedule` | `ObservedSchedule` | `factschema.DecodeIncidentRoutingObservedSchedule` |
+| `incident_routing.observed_service_dependency` | `ObservedServiceDependency` | `factschema.DecodeIncidentRoutingObservedServiceDependency` |
 | `incident_routing.coverage_warning` | `CoverageWarning` | `factschema.DecodeIncidentRoutingCoverageWarning` |
 
 ## Required vs optional
@@ -75,7 +80,7 @@ dropped field fails the build rather than silently breaking the SQL read.
 
 ## Ownership boundary
 
-This package owns the Go type definitions and JSON tags for these twelve fact
+This package owns the Go type definitions and JSON tags for these seventeen fact
 kinds' payloads. It does not own decode dispatch, schema-version routing, or
 required-field validation — that lives in the parent `factschema` package
 (`decode.go`, `decode_incident.go`). It does not own graph projection; the
