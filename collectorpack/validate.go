@@ -152,6 +152,13 @@ func isReservedHeader(name string) bool {
 
 func (v *validator) isAuthHeader(name string) bool {
 	a := v.p.Auth
+	return v.collidesWithCredentialHeader(name) || a.TenantHeader != nil && strings.EqualFold(a.TenantHeader.HeaderName, name)
+}
+
+// collidesWithCredentialHeader reports whether name case-insensitively matches
+// auth.header_name or an auth.headers key, the headers that carry secrets.
+func (v *validator) collidesWithCredentialHeader(name string) bool {
+	a := v.p.Auth
 	if a.HeaderName != "" && strings.EqualFold(a.HeaderName, name) {
 		return true
 	}
@@ -160,7 +167,7 @@ func (v *validator) isAuthHeader(name string) bool {
 			return true
 		}
 	}
-	return a.TenantHeader != nil && strings.EqualFold(a.TenantHeader.HeaderName, name)
+	return false
 }
 
 // checkEnvName never echoes the value: a literal secret pasted into an env
@@ -258,6 +265,9 @@ func (v *validator) tenantHeader() error {
 	}
 	if isReservedHeader(th.HeaderName) || collector.IsSensitiveKeyName(th.HeaderName) {
 		return fmt.Errorf("auth.tenant_header %q is a credential or reserved header", th.HeaderName)
+	}
+	if v.collidesWithCredentialHeader(th.HeaderName) {
+		return fmt.Errorf("auth.tenant_header %q collides with an auth header", th.HeaderName)
 	}
 	if (th.ConfigKey == "") == (th.Env == "") {
 		return errors.New("auth.tenant_header needs exactly one of config_key or env")

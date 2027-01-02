@@ -21,6 +21,7 @@ const testSchema = `{
     "name": {"$ref": "#/$defs/name", "description": "sibling of $ref"},
     "tags": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"enum": ["a", "b"]}},
     "count": {"type": "integer", "minimum": 1, "maximum": 10},
+    "ratio": {"type": "number", "exclusiveMinimum": 0, "maximum": 0.95},
     "extra": {
       "type": "object",
       "propertyNames": {"pattern": "^x_"},
@@ -56,6 +57,10 @@ func TestSchemaValidatorKeywords(t *testing.T) {
 		"max items":        {`{"name":"ok","tags":["a","b","a"]}`, "more than 2 items"},
 		"minimum":          {`{"name":"ok","count":0}`, "below minimum"},
 		"maximum":          {`{"name":"ok","count":11}`, "above maximum"},
+		"exclusiveMinimum": {`{"name":"ok","count":1,"ratio":0}`, "not above exclusiveMinimum"},
+		"exclusive below":  {`{"name":"ok","count":1,"ratio":-0.5}`, "not above exclusiveMinimum"},
+		"above exclusive":  {`{"name":"ok","count":1,"ratio":0.001}`, ""},
+		"at maximum":       {`{"name":"ok","count":1,"ratio":0.95}`, ""},
 		"integer":          {`{"name":"ok","count":1.5}`, "does not match"},
 		"oneOf none":       {`{"name":"ok"}`, "matched 0 oneOf"},
 		"oneOf both":       {`{"name":"ok","count":1,"tags":["a"]}`, "matched 2 oneOf"},

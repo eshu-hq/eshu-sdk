@@ -88,6 +88,49 @@ func TestCellsFailOnBrokenExpectations(t *testing.T) {
 	}
 }
 
+// TestPositiveEmissionTracksKindsPerPack proves a valid pack cannot borrow
+// emission credit from another pack that declares the same fact kinds: every
+// valid pack must emit its own mapping kinds from its own positive cases.
+func TestPositiveEmissionTracksKindsPerPack(t *testing.T) {
+	root := t.TempDir()
+	if err := os.CopyFS(root, os.DirFS("testdata")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "packs", "loki-twin.yaml"), mustRead(t, "testdata/packs/loki.yaml"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	run := func(t *testing.T, mutate func(c *Corpus)) CellResult {
+		t.Helper()
+		c := loadTestCorpus(t)
+		c.ValidPacks = append(c.ValidPacks, "packs/loki-twin.yaml")
+		mutate(&c)
+		report, _ := Run(context.Background(), Options{Corpus: &c, CorpusRoot: root})
+		for _, check := range report.Checks {
+			if check.Name == CellPositiveEmission {
+				return check
+			}
+		}
+		t.Fatalf("no %s cell in %+v", CellPositiveEmission, report.Checks)
+		return CellResult{}
+	}
+	t.Run("twin without its own positive case fails", func(t *testing.T) {
+		got := run(t, func(*Corpus) {})
+		if got.Status != StatusFailed || !strings.Contains(got.Error, "loki-twin.yaml") {
+			t.Fatalf("positive-emission = %s %q, want failure naming loki-twin.yaml", got.Status, got.Error)
+		}
+	})
+	t.Run("twin with its own positive case passes", func(t *testing.T) {
+		got := run(t, func(c *Corpus) {
+			twin := c.Positive[1]
+			twin.ID, twin.Pack = "loki-twin-rules-and-volume", "packs/loki-twin.yaml"
+			c.Positive = append(c.Positive, twin)
+		})
+		if got.Status != StatusPassed {
+			t.Fatalf("positive-emission = %s %q, want passed", got.Status, got.Error)
+		}
+	})
+}
+
 func TestDeterminismCatchesUnstableOrder(t *testing.T) {
 	c := loadTestCorpus(t)
 	report, err := Run(context.Background(), Options{Corpus: &c, CorpusRoot: "testdata", mutant: mutantUnstableOrder})

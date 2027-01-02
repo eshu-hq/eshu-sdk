@@ -200,7 +200,7 @@
         "from_config": {"$ref": "#/$defs/ident"},
         "param": {"$ref": "#/$defs/ident"},
         "concurrency": {"type": "integer", "minimum": 0, "maximum": 16},
-        "deadline_ratio": {"type": "number", "minimum": 0, "maximum": 0.95}
+        "deadline_ratio": {"type": "number", "exclusiveMinimum": 0, "maximum": 0.95}
       }
     },
     "degrade_rule": {

@@ -28,7 +28,7 @@ var knownKeywords = map[string]bool{
 	"type": true, "const": true, "enum": true, "properties": true, "required": true,
 	"additionalProperties": true, "propertyNames": true, "minProperties": true, "maxProperties": true,
 	"items": true, "minItems": true, "maxItems": true, "minLength": true, "maxLength": true,
-	"pattern": true, "minimum": true, "maximum": true, "oneOf": true, "anyOf": true,
+	"pattern": true, "minimum": true, "exclusiveMinimum": true, "maximum": true, "oneOf": true, "anyOf": true,
 }
 
 // decodeJSONNumber decodes one JSON value with json.Number preserved.
@@ -211,6 +211,9 @@ func checkNumber(node map[string]any, n json.Number, path string) []string {
 	}
 	if limit, ok := bigKeyword(node, "minimum"); ok && value.Cmp(limit) < 0 {
 		errs = append(errs, fmt.Sprintf("%s: %s below minimum %v", path, n, node["minimum"]))
+	}
+	if limit, ok := bigKeyword(node, "exclusiveMinimum"); ok && value.Cmp(limit) <= 0 {
+		errs = append(errs, fmt.Sprintf("%s: %s not above exclusiveMinimum %v", path, n, node["exclusiveMinimum"]))
 	}
 	if limit, ok := bigKeyword(node, "maximum"); ok && value.Cmp(limit) > 0 {
 		errs = append(errs, fmt.Sprintf("%s: %s above maximum %v", path, n, node["maximum"]))

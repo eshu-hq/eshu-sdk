@@ -23,12 +23,15 @@ import (
 
 // checkPositiveEmission runs every positive case, asserts its exact per-kind
 // fact counts, warnings, cursor, and keys, re-validates every payload against
-// factschema, and requires every mapping kind of every valid pack to emit.
+// factschema, and requires every mapping kind of every valid pack to emit from
+// that pack's own positive cases. Counts are keyed by resolved pack path, so a
+// pack cannot borrow credit from another pack declaring the same kind.
 func checkPositiveEmission(ctx context.Context, run *loadedRun) (string, error) {
 	if len(run.corpus.Positive) == 0 {
 		return "", errors.New("positive-emission has zero cases")
 	}
-	emitted := map[string]int{}
+	emitted := map[string]map[string]int{}
+	kinds := map[string]int{}
 	for _, tc := range run.corpus.Positive {
 		pack, out, err := run.runCaseFile(ctx, tc, runVariant{})
 		if err != nil {
@@ -43,8 +46,13 @@ func checkPositiveEmission(ctx context.Context, run *loadedRun) (string, error) 
 		if err := revalidatePayloads(pack, out.result.Facts); err != nil {
 			return "", fmt.Errorf("case %s: %w", tc.ID, err)
 		}
+		path := run.resolvePath(tc.Pack)
+		if emitted[path] == nil {
+			emitted[path] = map[string]int{}
+		}
 		for _, f := range out.result.Facts {
-			emitted[f.FactKind]++
+			emitted[path][f.FactKind]++
+			kinds[f.FactKind]++
 		}
 	}
 	for _, rel := range run.corpus.ValidPacks {
@@ -53,13 +61,13 @@ func checkPositiveEmission(ctx context.Context, run *loadedRun) (string, error) 
 			return "", err
 		}
 		for _, m := range pack.Mappings {
-			if emitted[m.Kind] == 0 {
-				return "", fmt.Errorf("pack %s mapping %s (%s) never emitted in any positive case", rel, m.ID, m.Kind)
+			if emitted[run.resolvePath(rel)][m.Kind] == 0 {
+				return "", fmt.Errorf("pack %s mapping %s (%s) never emitted in a positive case for that pack", rel, m.ID, m.Kind)
 			}
 		}
 	}
 	return fmt.Sprintf("%d positive case(s) emitted %d fact kind(s): %s",
-		len(run.corpus.Positive), len(emitted), strings.Join(sortedKeys(emitted), ", ")), nil
+		len(run.corpus.Positive), len(kinds), strings.Join(sortedKeys(kinds), ", ")), nil
 }
 
 // checkNegativeSuppression runs every negative case and asserts that

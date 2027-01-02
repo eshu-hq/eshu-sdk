@@ -154,6 +154,13 @@ func TestSchemaPinsGoEnumsAndCaps(t *testing.T) {
 	if got := schemaNode(t, root, "#/$defs/pagination/properties/start_page")["minimum"]; got != float64(1) {
 		t.Errorf("pagination.start_page minimum = %v, want 1 (0 normalizes to 1)", got)
 	}
+	ratio := schemaNode(t, root, "#/$defs/fanout/properties/deadline_ratio")
+	if _, inclusive := ratio["minimum"]; inclusive || ratio["exclusiveMinimum"] != float64(0) {
+		t.Errorf("fanout.deadline_ratio = %v, want exclusiveMinimum 0 and no minimum (Validate rejects 0)", ratio)
+	}
+	if ratio["maximum"] != float64(collectorpack.MaxDeadlineRatio) {
+		t.Errorf("fanout.deadline_ratio maximum = %v, want %v", ratio["maximum"], collectorpack.MaxDeadlineRatio)
+	}
 }
 
 func TestSchemaPinsLimitsRequiredAndMinimums(t *testing.T) {

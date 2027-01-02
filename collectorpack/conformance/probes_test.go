@@ -5,6 +5,8 @@ package conformance
 
 import (
 	"context"
+	"maps"
+	"slices"
 	"strings"
 	"testing"
 
@@ -83,5 +85,38 @@ func TestInjectedValuesBasicAuth(t *testing.T) {
 	}
 	if err := assertSecretSafe(pack, map[string]string{"PROBE_USER": canary("PROBE_USER"), "PROBE_PASS": canary("PROBE_PASS")}, out); err != nil {
 		t.Fatalf("basic-auth canary run: %v", err)
+	}
+}
+
+// TestInjectedValuesBasicAuthWithTenantHeader proves basic auth still requires
+// an env-sourced tenant header on every request alongside the credentials.
+func TestInjectedValuesBasicAuthWithTenantHeader(t *testing.T) {
+	pack := probePack(func(p *collectorpack.Pack) {
+		p.Auth = collectorpack.Auth{
+			Type: collectorpack.AuthBasic, UsernameEnv: "PROBE_USER", PasswordEnv: "PROBE_PASS",
+			TenantHeader: &collectorpack.TenantHeader{HeaderName: "X-Org", Env: "PROBE_ORG", Required: true},
+		}
+	})
+	got := injectedValues(pack, map[string]string{"PROBE_USER": "u", "PROBE_PASS": "p", "PROBE_ORG": "org-1"})
+	if want := []string{"dTpw", "org-1"}; !slices.Equal(got, want) {
+		t.Fatalf("injectedValues = %v, want %v", got, want)
+	}
+	env := map[string]string{}
+	for _, name := range authEnvNames(pack) {
+		env[name] = canary(name)
+	}
+	c := probeCassette(ex("", "/items", "", itemsBody("a")))
+	c.Env = nil
+	out, err := executeCase(context.Background(), pack, c, runVariant{env: env})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := assertSecretSafe(pack, env, out); err != nil {
+		t.Fatalf("basic-auth tenant canary run: %v", err)
+	}
+	wrongTenant := maps.Clone(env)
+	wrongTenant["PROBE_ORG"] = canary("OTHER")
+	if err := assertSecretSafe(pack, wrongTenant, out); err == nil || !strings.Contains(err.Error(), "missing an injected credential") {
+		t.Fatalf("missing tenant header err = %v", err)
 	}
 }

@@ -11,8 +11,12 @@ connection.
    Each invalid pack must fail decode.
 2. `positive-emission`: each positive case emits exactly the expected count
    per fact kind. Payloads are re-validated against the SDK share-safe key
-   rules and `factschema`, and every mapping of every valid pack must emit in
-   at least one case.
+   rules and `factschema`. Every mapping of every valid pack must emit in at
+   least one positive case that runs that same pack: counts are tracked per
+   resolved pack path and fact kind, so one pack cannot satisfy another pack
+   that declares the same kind. Two mappings within the same pack that share
+   one fact kind cannot be distinguished from `Envelope` alone, so either
+   mapping emitting satisfies both.
 3. `negative-suppression`: each negative case must assert suppression through
    a zero count, a suppressed minimum, a forbidden key, or an expected
    warning, and then satisfy it.

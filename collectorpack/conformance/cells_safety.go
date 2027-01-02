@@ -96,10 +96,15 @@ func assertSecretSafe(pack collectorpack.Pack, env map[string]string, out caseRu
 }
 
 // injectedValues lists the header substrings each request must carry to prove
-// credentials were injected from EnvLookup.
+// credentials were injected from EnvLookup. Basic auth folds both credentials
+// into one base64 value, but an env-sourced tenant header still travels alone.
 func injectedValues(pack collectorpack.Pack, env map[string]string) []string {
 	if pack.Auth.Type == collectorpack.AuthBasic {
-		return []string{base64.StdEncoding.EncodeToString([]byte(env[pack.Auth.UsernameEnv] + ":" + env[pack.Auth.PasswordEnv]))}
+		out := []string{base64.StdEncoding.EncodeToString([]byte(env[pack.Auth.UsernameEnv] + ":" + env[pack.Auth.PasswordEnv]))}
+		if th := pack.Auth.TenantHeader; th != nil && th.Env != "" {
+			out = append(out, env[th.Env])
+		}
+		return out
 	}
 	var out []string
 	for _, name := range authEnvNames(pack) {

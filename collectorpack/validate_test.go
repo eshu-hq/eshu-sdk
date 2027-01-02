@@ -112,6 +112,7 @@ func TestValidateAuthModes(t *testing.T) {
 		{Type: collectorpack.AuthHeader, HeaderName: "X-Key", SecretEnv: "API_KEY"},
 		{Type: collectorpack.AuthHeaders, Headers: map[string]string{"DD-API-KEY": "DD_API_KEY", "DD-APPLICATION-KEY": "DD_APP_KEY"}},
 		{Type: collectorpack.AuthBearer, SecretEnv: "API_TOKEN", TenantHeader: &collectorpack.TenantHeader{HeaderName: "X-Org", Env: "ORG_ID", Required: true}},
+		{Type: collectorpack.AuthHeader, HeaderName: "X-Key", SecretEnv: "API_KEY", TenantHeader: &collectorpack.TenantHeader{HeaderName: "X-Org", Env: "ORG_ID"}},
 	}
 	for i, auth := range valid {
 		p := decodeFull(t)
@@ -151,6 +152,18 @@ func TestValidateAuthModes(t *testing.T) {
 		{"tenant bad env", func(p *collectorpack.Pack) {
 			p.Auth.TenantHeader = &collectorpack.TenantHeader{HeaderName: "X-Org", Env: "org"}
 		}, "tenant_header.env"},
+		{"tenant collides with auth header_name", func(p *collectorpack.Pack) {
+			p.Auth = collectorpack.Auth{
+				Type: collectorpack.AuthHeader, HeaderName: "X-Org", SecretEnv: "API_KEY",
+				TenantHeader: &collectorpack.TenantHeader{HeaderName: "x-org", Env: "ORG_ID"},
+			}
+		}, "collides with an auth header"},
+		{"tenant collides with auth headers key", func(p *collectorpack.Pack) {
+			p.Auth = collectorpack.Auth{
+				Type: collectorpack.AuthHeaders, Headers: map[string]string{"DD-API-KEY": "DD_API_KEY", "X-Org": "DD_ORG"},
+				TenantHeader: &collectorpack.TenantHeader{HeaderName: "X-ORG", Env: "ORG_ID"},
+			}
+		}, "collides with an auth header"},
 	})
 }
 
