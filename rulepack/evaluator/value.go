@@ -196,35 +196,45 @@ func asList(v any) ([]any, bool) {
 
 // evalExpr evaluates an expression to a string. An empty ref or missing result
 // is not ok: the evaluator never invents a value. A proven empty literal, and
-// coalesce/concat built from those literals, stays ok so Option D port tokens
-// can render as "".
+// coalesce/concat whose taken branch or parts are built from those literals,
+// stays ok so Option D port tokens can render as "".
 func evalExpr(x rulepack.Expr, e env, rc regexCache) (string, bool) {
+	value, ok, _ := evalExprDetailed(x, e, rc)
+	return value, ok
+}
+
+func evalExprDetailed(x rulepack.Expr, e env, rc regexCache) (string, bool, bool) {
 	var (
-		value string
-		ok    bool
+		value       string
+		ok          bool
+		provenEmpty bool
 	)
 	switch {
 	case x.Ref != "":
 		raw, found := resolve(e, x.Ref)
 		if !found {
-			return "", false
+			return "", false, false
 		}
 		value, ok = scalar(raw)
 	case x.Literal != nil:
-		value, ok = *x.Literal, true
+		value, ok, provenEmpty = *x.Literal, true, *x.Literal == ""
 	case len(x.Coalesce) > 0:
 		for _, branch := range x.Coalesce {
-			if value, ok = evalExpr(branch, e, rc); ok {
+			if value, ok, provenEmpty = evalExprDetailed(branch, e, rc); ok {
 				break
 			}
 		}
 	case len(x.Concat) > 0:
 		var b strings.Builder
 		ok = true
+		provenEmpty = true
 		for _, part := range x.Concat {
-			s, found := evalExpr(part, e, rc)
+			s, found, partEmpty := evalExprDetailed(part, e, rc)
 			if !found {
-				return "", false
+				return "", false, false
+			}
+			if !partEmpty {
+				provenEmpty = false
 			}
 			b.WriteString(s)
 		}
@@ -239,7 +249,7 @@ func evalExpr(x rulepack.Expr, e env, rc regexCache) (string, bool) {
 			for _, name := range slices.Sorted(maps.Keys(x.StableID.Fields)) {
 				s, found := evalExpr(x.StableID.Fields[name], e, rc)
 				if !found {
-					return "", false
+					return "", false, false
 				}
 				fields[name] = s
 			}
@@ -249,7 +259,7 @@ func evalExpr(x rulepack.Expr, e env, rc regexCache) (string, bool) {
 			for _, part := range x.StableID.Parts {
 				s, found := evalExpr(part, e, rc)
 				if !found {
-					return "", false
+					return "", false, false
 				}
 				parts = append(parts, s)
 			}
@@ -257,17 +267,17 @@ func evalExpr(x rulepack.Expr, e env, rc regexCache) (string, bool) {
 		}
 	}
 	if !ok {
-		return "", false
+		return "", false, false
 	}
 	for _, n := range x.Normalize {
 		if value, ok = applyNormalizer(n, value, rc); !ok {
-			return "", false
+			return "", false, false
 		}
 	}
 	if value != "" {
-		return value, true
+		return value, true, false
 	}
-	return "", provenEmptyExpr(x)
+	return "", provenEmpty, provenEmpty
 }
 
 // evalPresence is evalExpr with three outcomes for exists. triTrue carries the

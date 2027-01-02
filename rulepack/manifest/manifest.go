@@ -10,6 +10,7 @@ import (
 	"io"
 	"io/fs"
 	"regexp"
+	"slices"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -169,7 +170,7 @@ func (b EdgeBinding) TargetIdentityKeys() []string {
 
 func identityKeys(single string, composite []string) []string {
 	if len(composite) > 0 {
-		return composite
+		return slices.Clone(composite)
 	}
 	if single != "" {
 		return []string{single}

@@ -199,3 +199,56 @@ func TestPropertyTypeValid(t *testing.T) {
 		t.Error(`PropertyType("float").Valid() = true, want false`)
 	}
 }
+
+func TestDecodeManifestPublishAndRetractNodes(t *testing.T) {
+	t.Parallel()
+
+	const raw = `
+api_version: rule-pack-manifest/v1
+packs:
+  - file: aws/cidr_blocks.yaml
+    digest: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+    domain: aws_cidr_block
+    worker_lane: cloud_resource_relationship
+    publish_keyspace: aws
+    publish_phase: canonical_nodes_committed
+    retract_nodes: false
+    grants:
+      node_labels: [CidrBlock]
+`
+	m, err := manifest.DecodeManifest([]byte(raw))
+	if err != nil {
+		t.Fatalf("DecodeManifest() error = %v", err)
+	}
+	if err := m.Validate(); err != nil {
+		t.Fatalf("Validate() error = %v", err)
+	}
+	e := m.Packs[0]
+	if e.PublishKeyspace != "aws" || e.PublishPhase != "canonical_nodes_committed" {
+		t.Fatalf("publish = (%q, %q), want (aws, canonical_nodes_committed)", e.PublishKeyspace, e.PublishPhase)
+	}
+	if e.RetractNodes == nil || *e.RetractNodes {
+		t.Fatalf("RetractNodes = %v, want pointer to false", e.RetractNodes)
+	}
+}
+
+func TestEdgeBindingIdentityKeysClone(t *testing.T) {
+	t.Parallel()
+
+	b := manifest.EdgeBinding{
+		SourceLabel: "File",
+		SourceKeys:  []string{"repo_id", "relative_path"},
+		TargetLabel: "CloudResource",
+		TargetKeys:  []string{"account_id", "uid"},
+	}
+	gotSrc := b.SourceIdentityKeys()
+	gotDst := b.TargetIdentityKeys()
+	gotSrc[0] = "MUTATED"
+	gotDst[0] = "MUTATED"
+	if b.SourceKeys[0] != "repo_id" {
+		t.Fatalf("SourceKeys mutated through SourceIdentityKeys(): %v", b.SourceKeys)
+	}
+	if b.TargetKeys[0] != "account_id" {
+		t.Fatalf("TargetKeys mutated through TargetIdentityKeys(): %v", b.TargetKeys)
+	}
+}

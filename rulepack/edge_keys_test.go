@@ -5,8 +5,10 @@ package rulepack_test
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/eshu-hq/eshu-sdk/rulepack"
@@ -113,14 +115,23 @@ func TestEdgeCompositeKeysAndEdgeIdentityKeysValidation(t *testing.T) {
 		"too many edge_identity_keys": clone(func(p *rulepack.Pack) {
 			keys := make([]string, rulepack.HardMaxFanIn+1)
 			for i := range keys {
-				keys[i] = "pattern"
+				keys[i] = fmt.Sprintf("k%d", i)
 			}
 			p.Outputs[0].EdgeIdentityKeys = keys
 		}),
 	}
+	wantSub := map[string]string{
+		"duplicate edge_identity_key": "duplicate",
+		"too many edge_identity_keys": "more than",
+	}
 	for name, p := range bad {
-		if err := p.Validate(); !errors.Is(err, rulepack.ErrInvalid) {
+		err := p.Validate()
+		if !errors.Is(err, rulepack.ErrInvalid) {
 			t.Errorf("%s: Validate() = %v, want ErrInvalid", name, err)
+			continue
+		}
+		if sub, ok := wantSub[name]; ok && !strings.Contains(err.Error(), sub) {
+			t.Errorf("%s: Validate() = %v, want substring %q", name, err, sub)
 		}
 	}
 }

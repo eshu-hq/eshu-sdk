@@ -69,6 +69,7 @@ func TestCollapseDuplicatePoliciesAndListProperties(t *testing.T) {
 		{"max_source_order_key prefers higher key", rulepack.DuplicateMaxSourceOrderKey, a, b, "f2", true},
 		{"max_source_order_key tiebreaks by LeftFactID", rulepack.DuplicateMaxSourceOrderKey, Intent{Kind: IntentNode, ID: "n1", LeftFactID: "f1", SourceOrderKey: "002"}, b, "f2", true},
 		{"max_source_order_key keeps higher prev", rulepack.DuplicateMaxSourceOrderKey, b, a, "f2", true},
+		{"mismatched labels reject collapse", rulepack.DuplicateFirstWriterWins, Intent{Kind: IntentNode, ID: "n1", Label: "ResourceA", LeftFactID: "f1"}, Intent{Kind: IntentNode, ID: "n1", Label: "ResourceB", LeftFactID: "f2"}, "", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -106,7 +107,31 @@ func TestCollapseDuplicatePoliciesAndListProperties(t *testing.T) {
 		t.Fatalf("ListProperties[tags] = %v, want [env=prod]", in.ListProperties["tags"])
 	}
 
-	// Cover edge cases on evalJoinListItems, evalMapKVItems, evalExprAllowEmpty, and provenEmptyExpr.
+	// Normalized join_list / map_kv must omit ListProperties so it never diverges
+	// from the normalized string written to Properties.
+	normIn, ok := r.render(c, rulepack.Output{
+		Kind:  rulepack.OutputNode,
+		Label: "Resource",
+		ID:    &rulepack.Expr{Ref: "uid"},
+		Properties: map[string]rulepack.Expr{
+			"items": {JoinList: "items", Normalize: []rulepack.Normalizer{{Op: rulepack.NormUpper}}},
+		},
+		OptionalProperties: map[string]rulepack.Expr{
+			"tags": {MapKV: "tags", Normalize: []rulepack.Normalizer{{Op: rulepack.NormUpper}}},
+		},
+	})
+	if !ok {
+		t.Fatal("render() with normalized list expressions failed")
+	}
+	if normIn.Properties["items"] != "A,Z" || normIn.Properties["tags"] != "ENV=PROD" {
+		t.Fatalf("normalized Properties = %v, want items=A,Z tags=ENV=PROD", normIn.Properties)
+	}
+	if len(normIn.ListProperties) != 0 {
+		t.Fatalf("ListProperties = %v, want omitted when Normalize is set", normIn.ListProperties)
+	}
+
+	// Cover edge cases on evalJoinListItems, evalMapKVItems, evalExprAllowEmpty,
+	// evalExpr proven-empty tracking, and normalizePortToken bounds.
 	if _, ok := evalJoinListItems(env{"items": "not-a-list"}, "items"); ok {
 		t.Fatal("non-list join_list must not resolve")
 	}
@@ -131,13 +156,45 @@ func TestCollapseDuplicatePoliciesAndListProperties(t *testing.T) {
 	if _, ok := evalExprAllowEmpty(rulepack.Expr{Concat: []rulepack.Expr{{Ref: "missing"}}}, env{}, regexCache{}); ok {
 		t.Fatal("concat with missing part must fail evalExprAllowEmpty")
 	}
-	if provenEmptyExpr(rulepack.Expr{Concat: []rulepack.Expr{{Literal: lit("x")}, {Literal: lit("")}}}) {
-		t.Fatal("concat with non-empty literal is not provenEmptyExpr")
+	if got, ok := evalExpr(rulepack.Expr{
+		Coalesce:  []rulepack.Expr{{Ref: "v"}, {Literal: lit("")}},
+		Normalize: []rulepack.Normalizer{{Op: rulepack.NormStripPrefix, Arg: "aws:"}},
+	}, env{"v": "aws:"}, regexCache{}); ok {
+		t.Fatalf("coalesce taken ref normalized to empty = (%q, true), want (_, false)", got)
 	}
-	if !provenEmptyExpr(rulepack.Expr{Concat: []rulepack.Expr{{Literal: lit("")}}}) {
-		t.Fatal("concat of empty literals is provenEmptyExpr")
+	if got, ok := evalExpr(rulepack.Expr{
+		Coalesce: []rulepack.Expr{{Ref: "missing"}, {Literal: lit("")}},
+	}, env{}, regexCache{}); !ok || got != "" {
+		t.Fatalf("coalesce taking empty literal = (%q, %v), want (\"\", true)", got, ok)
 	}
-	if provenEmptyExpr(rulepack.Expr{Coalesce: []rulepack.Expr{{Ref: "a"}}}) {
-		t.Fatal("coalesce of refs is not provenEmptyExpr")
+	if got, ok := evalExpr(rulepack.Expr{
+		Concat:    []rulepack.Expr{{Literal: lit("x")}, {Literal: lit("")}},
+		Normalize: []rulepack.Normalizer{{Op: rulepack.NormStripPrefix, Arg: "x"}},
+	}, env{}, regexCache{}); ok {
+		t.Fatalf("concat with non-empty literal normalized to empty = (%q, true), want (_, false)", got)
+	}
+	if got, ok := evalExpr(rulepack.Expr{Concat: []rulepack.Expr{{Literal: lit("")}, {Literal: lit("")}}}, env{}, regexCache{}); !ok || got != "" {
+		t.Fatalf("concat of empty literals = (%q, %v), want (\"\", true)", got, ok)
+	}
+	if _, ok := evalExpr(rulepack.Expr{Coalesce: []rulepack.Expr{{Ref: "a"}}}, env{"a": ""}, regexCache{}); ok {
+		t.Fatal("coalesce of empty ref must fail closed")
+	}
+
+	for _, tc := range []struct {
+		in   string
+		want string
+	}{
+		{"443.0", "443"},
+		{"9223372036854775808", "9223372036854775808"},
+		{"9223372036854775808.0", "9223372036854775808.0"},
+		{"-9223372036854775808", "-9223372036854775808"},
+		{"NaN", "NaN"},
+		{"Inf", "Inf"},
+		{"-Inf", "-Inf"},
+	} {
+		got, ok := normalizePortToken(tc.in)
+		if !ok || got != tc.want {
+			t.Errorf("normalizePortToken(%q) = (%q, %v), want (%q, true)", tc.in, got, ok, tc.want)
+		}
 	}
 }
