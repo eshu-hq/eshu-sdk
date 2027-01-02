@@ -12,6 +12,14 @@ The migration is incremental, family by family (Contract System v1 §7,
 `https://github.com/eshu-hq/eshu/blob/eb62fa3056/docs/internal/design/contract-system-v1.md`). Typed families include:
 
 - **aws / iam / security-group** — `aws/v1` and `iam/v1` (underscore kinds).
+- **cloud** — `cloud/v1`: the canonical provider-neutral multi-cloud kinds
+  (`cloud.resource`, `cloud.relationship`, `cloud.dns_record`,
+  `cloud.tag_observation`, `cloud.warning`). `Resource` and `Relationship` are
+  polymorphic envelopes with `Attributes` pass-through and
+  `WithoutAttributesRemainder()` support; `DNSRecord` requires at least one of
+  `record_name` or `record_name_fingerprint`; `TagObservation` carries keyed
+  `tag_value_fingerprints` (never raw tag values); `Warning` carries structured
+  collection warnings across providers.
 - **incident** — `incident/v1`: the incident-context and incident-routing kinds
   (`incident.record`, `incident.alert`, `incident.lifecycle_event`,
   `change.record`, `incident_routing.applied_pagerduty_resource`,
@@ -21,6 +29,11 @@ The migration is incremental, family by family (Contract System v1 §7,
   `incident_routing.observed_pagerduty_escalation_policy`,
   `incident_routing.observed_pagerduty_schedule`,
   `incident_routing.observed_pagerduty_service_dependency`,
+  `incident_routing.observed_service`,
+  `incident_routing.observed_integration`,
+  `incident_routing.observed_escalation_policy`,
+  `incident_routing.observed_schedule`,
+  `incident_routing.observed_service_dependency`,
   `incident_routing.coverage_warning`). This is the first family with **dotted**
   wire kinds; the `FactKind*` constants and schema filenames match the dots the
   collector already emits (for example `incident.record.v1.schema.json`).

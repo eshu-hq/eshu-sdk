@@ -6,12 +6,12 @@
 // docs/internal/design/contract-system-v1.md), decoded through the parent
 // factschema package's kind-keyed seam (decode.go, decode_incident.go).
 //
-// Twelve fact kinds live here, spanning the incident-context source
-// (PagerDuty incidents, credential-redacted incident alerts, log entries, and
-// related change events) and the incident-routing source (Terraform-state
-// applied PagerDuty resources and alert routes, live PagerDuty service,
-// integration, escalation-policy, schedule, and service-dependency
-// observations, and bounded coverage warnings):
+// Seventeen fact kinds live here, spanning the incident-context source
+// (incidents, credential-redacted incident alerts, log entries, and related
+// change events) and the incident-routing source (Terraform-state applied
+// PagerDuty resources and alert routes, legacy PagerDuty-named and canonical
+// vendor-neutral live service, integration, escalation-policy, schedule, and
+// service-dependency observations, and bounded coverage warnings):
 //
 //   - IncidentRecord (incident.record)
 //   - IncidentAlert (incident.alert)
@@ -24,6 +24,11 @@
 //   - ObservedPagerDutyEscalationPolicy (incident_routing.observed_pagerduty_escalation_policy)
 //   - ObservedPagerDutySchedule (incident_routing.observed_pagerduty_schedule)
 //   - ObservedPagerDutyServiceDependency (incident_routing.observed_pagerduty_service_dependency)
+//   - ObservedService (incident_routing.observed_service)
+//   - ObservedIntegration (incident_routing.observed_integration)
+//   - ObservedEscalationPolicy (incident_routing.observed_escalation_policy)
+//   - ObservedSchedule (incident_routing.observed_schedule)
+//   - ObservedServiceDependency (incident_routing.observed_service_dependency)
 //   - CoverageWarning (incident_routing.coverage_warning)
 //
 // Redaction by schema construction: plaintext structural fields (names,

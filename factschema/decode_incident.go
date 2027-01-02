@@ -228,3 +228,97 @@ func DecodeIncidentAlert(env Envelope) (incidentv1.IncidentAlert, error) {
 func EncodeIncidentAlert(alert incidentv1.IncidentAlert) (map[string]any, error) {
 	return encodeDirectPayload(alert)
 }
+
+// DecodeIncidentRoutingObservedService decodes env.Payload into the latest
+// incidentv1.ObservedService struct for the vendor-neutral
+// "incident_routing.observed_service" fact kind. See DecodeIncidentRecord for
+// the dispatch and error contract.
+func DecodeIncidentRoutingObservedService(env Envelope) (incidentv1.ObservedService, error) {
+	return decodeLatestMajor[incidentv1.ObservedService](FactKindIncidentRoutingObservedService, env)
+}
+
+// EncodeIncidentRoutingObservedService marshals an incidentv1.ObservedService
+// into the map[string]any payload shape an Envelope carries.
+func EncodeIncidentRoutingObservedService(service incidentv1.ObservedService) (map[string]any, error) {
+	return encodeDirectPayload(service)
+}
+
+// DecodeIncidentRoutingObservedIntegration decodes env.Payload into the latest
+// incidentv1.ObservedIntegration struct for the vendor-neutral
+// "incident_routing.observed_integration" fact kind. See DecodeIncidentRecord
+// for the dispatch and error contract.
+func DecodeIncidentRoutingObservedIntegration(env Envelope) (incidentv1.ObservedIntegration, error) {
+	return decodeLatestMajor[incidentv1.ObservedIntegration](FactKindIncidentRoutingObservedIntegration, env)
+}
+
+// EncodeIncidentRoutingObservedIntegration marshals an
+// incidentv1.ObservedIntegration into the map[string]any payload shape an
+// Envelope carries.
+func EncodeIncidentRoutingObservedIntegration(integration incidentv1.ObservedIntegration) (map[string]any, error) {
+	return encodeDirectPayload(integration)
+}
+
+// DecodeIncidentRoutingObservedEscalationPolicy decodes env.Payload into the
+// latest incidentv1.ObservedEscalationPolicy struct for the vendor-neutral
+// "incident_routing.observed_escalation_policy" fact kind. See
+// DecodeIncidentRecord for the dispatch and error contract.
+func DecodeIncidentRoutingObservedEscalationPolicy(env Envelope) (incidentv1.ObservedEscalationPolicy, error) {
+	decoded, err := decodeLatestMajor[incidentv1.ObservedEscalationPolicy](FactKindIncidentRoutingObservedEscalationPolicy, env)
+	if err != nil {
+		return incidentv1.ObservedEscalationPolicy{}, err
+	}
+	if err := validateIncidentRoutingObservedEscalationPolicy(decoded); err != nil {
+		return incidentv1.ObservedEscalationPolicy{}, err
+	}
+	return decoded, nil
+}
+
+// EncodeIncidentRoutingObservedEscalationPolicy marshals an
+// incidentv1.ObservedEscalationPolicy into the map[string]any payload shape an
+// Envelope carries.
+func EncodeIncidentRoutingObservedEscalationPolicy(policy incidentv1.ObservedEscalationPolicy) (map[string]any, error) {
+	return encodeDirectPayload(policy)
+}
+
+// DecodeIncidentRoutingObservedSchedule decodes env.Payload into the latest
+// incidentv1.ObservedSchedule struct for the vendor-neutral
+// "incident_routing.observed_schedule" fact kind. See DecodeIncidentRecord for
+// the dispatch and error contract.
+func DecodeIncidentRoutingObservedSchedule(env Envelope) (incidentv1.ObservedSchedule, error) {
+	decoded, err := decodeLatestMajor[incidentv1.ObservedSchedule](FactKindIncidentRoutingObservedSchedule, env)
+	if err != nil {
+		return incidentv1.ObservedSchedule{}, err
+	}
+	if err := validateIncidentRoutingObservedSchedule(decoded); err != nil {
+		return incidentv1.ObservedSchedule{}, err
+	}
+	return decoded, nil
+}
+
+// EncodeIncidentRoutingObservedSchedule marshals an incidentv1.ObservedSchedule
+// into the map[string]any payload shape an Envelope carries.
+func EncodeIncidentRoutingObservedSchedule(schedule incidentv1.ObservedSchedule) (map[string]any, error) {
+	return encodeDirectPayload(schedule)
+}
+
+// DecodeIncidentRoutingObservedServiceDependency decodes env.Payload into the
+// latest incidentv1.ObservedServiceDependency struct for the vendor-neutral
+// "incident_routing.observed_service_dependency" fact kind. See
+// DecodeIncidentRecord for the dispatch and error contract.
+func DecodeIncidentRoutingObservedServiceDependency(env Envelope) (incidentv1.ObservedServiceDependency, error) {
+	decoded, err := decodeLatestMajor[incidentv1.ObservedServiceDependency](FactKindIncidentRoutingObservedServiceDependency, env)
+	if err != nil {
+		return incidentv1.ObservedServiceDependency{}, err
+	}
+	if err := validateIncidentRoutingObservedServiceDependency(decoded); err != nil {
+		return incidentv1.ObservedServiceDependency{}, err
+	}
+	return decoded, nil
+}
+
+// EncodeIncidentRoutingObservedServiceDependency marshals an
+// incidentv1.ObservedServiceDependency into the map[string]any payload shape
+// an Envelope carries.
+func EncodeIncidentRoutingObservedServiceDependency(dependency incidentv1.ObservedServiceDependency) (map[string]any, error) {
+	return encodeDirectPayload(dependency)
+}

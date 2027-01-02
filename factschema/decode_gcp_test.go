@@ -113,6 +113,11 @@ var intentionalRequiredCollections = map[requiredCollectionKey]struct{}{
 	// azure.NewTagObservationEnvelope rejects an observation with zero
 	// fingerprinted tag values before the envelope is built.
 	{FactKindAzureTagObservation, "tag_value_fingerprints"}: {},
+	// cloud.tag_observation.tag_value_fingerprints: canonical multi-cloud tag
+	// observations carry keyed tag value fingerprints unconditionally; an
+	// absent tag_value_fingerprints map must dead-letter rather than decode
+	// without tag evidence.
+	{FactKindCloudTagObservation, "tag_value_fingerprints"}: {},
 	// file.parsed_file_data: fileFactEnvelope
 	// ParserFileFactEnvelope (go/internal/collector/repo/git/parser_fact_export.go)
 	// unconditionally embeds the parser payload under parsed_file_data on every

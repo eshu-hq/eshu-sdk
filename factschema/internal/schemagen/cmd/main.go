@@ -61,6 +61,11 @@ func run() error {
 		{name: "incident_routing.observed_pagerduty_schedule.v1.schema.json", generate: schemagen.IncidentRoutingObservedPagerDutyScheduleSchema},
 		{name: "incident_routing.observed_pagerduty_service_dependency.v1.schema.json", generate: schemagen.IncidentRoutingObservedPagerDutyServiceDependencySchema},
 		{name: "incident.alert.v1.schema.json", generate: schemagen.IncidentAlertSchema},
+		{name: "incident_routing.observed_service.v1.schema.json", generate: schemagen.IncidentRoutingObservedServiceSchema},
+		{name: "incident_routing.observed_integration.v1.schema.json", generate: schemagen.IncidentRoutingObservedIntegrationSchema},
+		{name: "incident_routing.observed_escalation_policy.v1.schema.json", generate: schemagen.IncidentRoutingObservedEscalationPolicySchema},
+		{name: "incident_routing.observed_schedule.v1.schema.json", generate: schemagen.IncidentRoutingObservedScheduleSchema},
+		{name: "incident_routing.observed_service_dependency.v1.schema.json", generate: schemagen.IncidentRoutingObservedServiceDependencySchema},
 		{name: "gcp_cloud_resource.v1.schema.json", generate: schemagen.GCPCloudResourceSchema},
 		{name: "gcp_cloud_relationship.v1.schema.json", generate: schemagen.GCPCloudRelationshipSchema},
 		{name: "gcp_collection_warning.v1.schema.json", generate: schemagen.GCPCollectionWarningSchema},
@@ -367,6 +372,12 @@ func run() error {
 		{name: "cloud_resource_vulnerability_posture.v1.schema.json", generate: schemagen.CloudResourceVulnerabilityPostureSchema},
 		{name: "cloud_trusted_advisor_check.v1.schema.json", generate: schemagen.CloudTrustedAdvisorCheckSchema},
 		{name: "cloud_trusted_advisor_resource.v1.schema.json", generate: schemagen.CloudTrustedAdvisorResourceSchema},
+		// Canonical provider-neutral multi-cloud schemas.
+		{name: "cloud.resource.v1.schema.json", generate: schemagen.CloudResourceSchema},
+		{name: "cloud.relationship.v1.schema.json", generate: schemagen.CloudRelationshipSchema},
+		{name: "cloud.dns_record.v1.schema.json", generate: schemagen.CloudDNSRecordSchema},
+		{name: "cloud.tag_observation.v1.schema.json", generate: schemagen.CloudTagObservationSchema},
+		{name: "cloud.warning.v1.schema.json", generate: schemagen.CloudWarningSchema},
 	}
 
 	for _, target := range targets {

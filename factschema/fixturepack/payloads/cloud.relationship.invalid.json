@@ -1,0 +1,5 @@
+{
+  "provider": "gcp",
+  "relationship_type": "INSTANCE_TO_DISK",
+  "source_resource_id": "//compute.googleapis.com/projects/demo-proj/zones/us-central1-a/instances/web-1"
+}

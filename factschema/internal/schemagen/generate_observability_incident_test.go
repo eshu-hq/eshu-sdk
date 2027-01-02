@@ -24,6 +24,11 @@ func TestObservabilityAndIncidentNewSchemaGeneratorsAreOpenAndDeterministic(t *t
 		{"incident_routing.observed_pagerduty_schedule", IncidentRoutingObservedPagerDutyScheduleSchemaID, IncidentRoutingObservedPagerDutyScheduleSchema},
 		{"incident_routing.observed_pagerduty_service_dependency", IncidentRoutingObservedPagerDutyServiceDependencySchemaID, IncidentRoutingObservedPagerDutyServiceDependencySchema},
 		{"incident.alert", IncidentAlertSchemaID, IncidentAlertSchema},
+		{"incident_routing.observed_service", IncidentRoutingObservedServiceSchemaID, IncidentRoutingObservedServiceSchema},
+		{"incident_routing.observed_integration", IncidentRoutingObservedIntegrationSchemaID, IncidentRoutingObservedIntegrationSchema},
+		{"incident_routing.observed_escalation_policy", IncidentRoutingObservedEscalationPolicySchemaID, IncidentRoutingObservedEscalationPolicySchema},
+		{"incident_routing.observed_schedule", IncidentRoutingObservedScheduleSchemaID, IncidentRoutingObservedScheduleSchema},
+		{"incident_routing.observed_service_dependency", IncidentRoutingObservedServiceDependencySchemaID, IncidentRoutingObservedServiceDependencySchema},
 	}
 
 	for _, tc := range cases {

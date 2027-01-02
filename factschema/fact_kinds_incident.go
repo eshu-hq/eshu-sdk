@@ -23,4 +23,24 @@ const (
 	// credential-redacted summary of an alert grouped under a PagerDuty
 	// incident.
 	FactKindIncidentAlert = "incident.alert"
+
+	// FactKindIncidentRoutingObservedService is the vendor-neutral
+	// "incident_routing.observed_service" fact kind.
+	FactKindIncidentRoutingObservedService = "incident_routing.observed_service"
+
+	// FactKindIncidentRoutingObservedIntegration is the vendor-neutral
+	// "incident_routing.observed_integration" fact kind.
+	FactKindIncidentRoutingObservedIntegration = "incident_routing.observed_integration"
+
+	// FactKindIncidentRoutingObservedEscalationPolicy is the vendor-neutral
+	// "incident_routing.observed_escalation_policy" fact kind.
+	FactKindIncidentRoutingObservedEscalationPolicy = "incident_routing.observed_escalation_policy"
+
+	// FactKindIncidentRoutingObservedSchedule is the vendor-neutral
+	// "incident_routing.observed_schedule" fact kind.
+	FactKindIncidentRoutingObservedSchedule = "incident_routing.observed_schedule"
+
+	// FactKindIncidentRoutingObservedServiceDependency is the vendor-neutral
+	// "incident_routing.observed_service_dependency" fact kind.
+	FactKindIncidentRoutingObservedServiceDependency = "incident_routing.observed_service_dependency"
 )

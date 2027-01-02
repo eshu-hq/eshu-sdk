@@ -1,0 +1,23 @@
+{
+  "provider": "azure",
+  "resource_id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-prod/providers/Microsoft.Compute/virtualMachines/web-1",
+  "resource_type": "microsoft.compute/virtualmachines",
+  "tag_value_fingerprints": {
+    "env": "fp:tag:env:prod",
+    "owner": "fp:tag:owner:payments"
+  },
+  "account_id": "00000000-0000-0000-0000-000000000001",
+  "region": "eastus",
+  "normalized_resource_id": "/subscriptions/00000000-0000-0000-0000-000000000001/resourcegroups/rg-prod/providers/microsoft.compute/virtualmachines/web-1",
+  "resource_group": "rg-prod",
+  "service_kind": "microsoft.compute",
+  "resource_name": "web-1",
+  "tag_keys": [
+    "env",
+    "owner"
+  ],
+  "tag_count": 2,
+  "tag_truncated": false,
+  "source_kind": "direct",
+  "redaction_policy_version": "1.0.0"
+}

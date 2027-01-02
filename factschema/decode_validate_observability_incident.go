@@ -208,34 +208,63 @@ func validateIncidentRecord(r incidentv1.IncidentRecord) error {
 	return validateNonNegativeInt(FactKindIncidentRecord, "alert_count", r.AlertCount)
 }
 
-func validateIncidentRoutingObservedPagerDutyEscalationPolicy(p incidentv1.ObservedPagerDutyEscalationPolicy) error {
-	const kind = FactKindIncidentRoutingObservedPagerDutyEscalationPolicy
-	if err := validateRequiredNonBlank(kind, "provider", p.Provider); err != nil {
+func validateObservedEscalationPolicyFields(
+	kind, provider, policyID string,
+	numLoops *int,
+	rules []incidentv1.EscalationRule,
+	observedAt *string,
+) error {
+	if err := validateRequiredNonBlank(kind, "provider", provider); err != nil {
 		return err
 	}
-	if err := validateRequiredNonBlank(kind, "policy_id", p.PolicyID); err != nil {
+	if err := validateRequiredNonBlank(kind, "policy_id", policyID); err != nil {
 		return err
 	}
-	if err := validateNonNegativeInt(kind, "num_loops", p.NumLoops); err != nil {
+	if err := validateNonNegativeInt(kind, "num_loops", numLoops); err != nil {
 		return err
 	}
-	for i, rule := range p.Rules {
+	for i, rule := range rules {
 		if err := validateNonNegativeInt(kind, fmt.Sprintf("rules[%d].escalation_delay_in_minutes", i), rule.EscalationDelayInMinutes); err != nil {
 			return err
 		}
 	}
-	return validateOptionalTimestamp(kind, "observed_at", p.ObservedAt, false)
+	return validateOptionalTimestamp(kind, "observed_at", observedAt, false)
 }
 
-func validateIncidentRoutingObservedPagerDutySchedule(s incidentv1.ObservedPagerDutySchedule) error {
-	const kind = FactKindIncidentRoutingObservedPagerDutySchedule
-	if err := validateRequiredNonBlank(kind, "provider", s.Provider); err != nil {
+func validateIncidentRoutingObservedPagerDutyEscalationPolicy(p incidentv1.ObservedPagerDutyEscalationPolicy) error {
+	return validateObservedEscalationPolicyFields(
+		FactKindIncidentRoutingObservedPagerDutyEscalationPolicy,
+		p.Provider,
+		p.PolicyID,
+		p.NumLoops,
+		p.Rules,
+		p.ObservedAt,
+	)
+}
+
+func validateIncidentRoutingObservedEscalationPolicy(p incidentv1.ObservedEscalationPolicy) error {
+	return validateObservedEscalationPolicyFields(
+		FactKindIncidentRoutingObservedEscalationPolicy,
+		p.Provider,
+		p.PolicyID,
+		p.NumLoops,
+		p.Rules,
+		p.ObservedAt,
+	)
+}
+
+func validateObservedScheduleFields(
+	kind, provider, scheduleID string,
+	currentOnCalls []incidentv1.OnCallEntry,
+	observedAt *string,
+) error {
+	if err := validateRequiredNonBlank(kind, "provider", provider); err != nil {
 		return err
 	}
-	if err := validateRequiredNonBlank(kind, "schedule_id", s.ScheduleID); err != nil {
+	if err := validateRequiredNonBlank(kind, "schedule_id", scheduleID); err != nil {
 		return err
 	}
-	for i, entry := range s.CurrentOnCalls {
+	for i, entry := range currentOnCalls {
 		if err := validatePositiveInt(kind, fmt.Sprintf("current_on_calls[%d].escalation_level", i), entry.EscalationLevel); err != nil {
 			return err
 		}
@@ -246,24 +275,68 @@ func validateIncidentRoutingObservedPagerDutySchedule(s incidentv1.ObservedPager
 			return err
 		}
 	}
-	return validateOptionalTimestamp(kind, "observed_at", s.ObservedAt, false)
+	return validateOptionalTimestamp(kind, "observed_at", observedAt, false)
+}
+
+func validateIncidentRoutingObservedPagerDutySchedule(s incidentv1.ObservedPagerDutySchedule) error {
+	return validateObservedScheduleFields(
+		FactKindIncidentRoutingObservedPagerDutySchedule,
+		s.Provider,
+		s.ScheduleID,
+		s.CurrentOnCalls,
+		s.ObservedAt,
+	)
+}
+
+func validateIncidentRoutingObservedSchedule(s incidentv1.ObservedSchedule) error {
+	return validateObservedScheduleFields(
+		FactKindIncidentRoutingObservedSchedule,
+		s.Provider,
+		s.ScheduleID,
+		s.CurrentOnCalls,
+		s.ObservedAt,
+	)
+}
+
+func validateObservedServiceDependencyFields(
+	kind, provider, dependencyID, dependentServiceID, supportingServiceID string,
+	observedAt *string,
+) error {
+	if err := validateRequiredNonBlank(kind, "provider", provider); err != nil {
+		return err
+	}
+	if err := validateRequiredNonBlank(kind, "dependency_id", dependencyID); err != nil {
+		return err
+	}
+	if err := validateRequiredNonBlank(kind, "dependent_service_id", dependentServiceID); err != nil {
+		return err
+	}
+	if err := validateRequiredNonBlank(kind, "supporting_service_id", supportingServiceID); err != nil {
+		return err
+	}
+	return validateOptionalTimestamp(kind, "observed_at", observedAt, false)
 }
 
 func validateIncidentRoutingObservedPagerDutyServiceDependency(d incidentv1.ObservedPagerDutyServiceDependency) error {
-	const kind = FactKindIncidentRoutingObservedPagerDutyServiceDependency
-	if err := validateRequiredNonBlank(kind, "provider", d.Provider); err != nil {
-		return err
-	}
-	if err := validateRequiredNonBlank(kind, "dependency_id", d.DependencyID); err != nil {
-		return err
-	}
-	if err := validateRequiredNonBlank(kind, "dependent_service_id", d.DependentServiceID); err != nil {
-		return err
-	}
-	if err := validateRequiredNonBlank(kind, "supporting_service_id", d.SupportingServiceID); err != nil {
-		return err
-	}
-	return validateOptionalTimestamp(kind, "observed_at", d.ObservedAt, false)
+	return validateObservedServiceDependencyFields(
+		FactKindIncidentRoutingObservedPagerDutyServiceDependency,
+		d.Provider,
+		d.DependencyID,
+		d.DependentServiceID,
+		d.SupportingServiceID,
+		d.ObservedAt,
+	)
+}
+
+func validateIncidentRoutingObservedServiceDependency(d incidentv1.ObservedServiceDependency) error {
+	return validateObservedServiceDependencyFields(
+		FactKindIncidentRoutingObservedServiceDependency,
+		d.Provider,
+		d.DependencyID,
+		d.DependentServiceID,
+		d.SupportingServiceID,
+		d.ObservedAt,
+	)
 }
 
 func validateIncidentAlert(a incidentv1.IncidentAlert) error {

@@ -1,0 +1,4 @@
+{
+  "provider": "cloudflare",
+  "warning_kind": "rate_limited"
+}

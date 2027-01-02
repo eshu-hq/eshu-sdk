@@ -1,0 +1,5 @@
+{
+  "provider": "aws",
+  "record_type": "A",
+  "record_name": "api.example.com."
+}

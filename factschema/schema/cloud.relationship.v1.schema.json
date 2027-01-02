@@ -1,0 +1,81 @@
+{
+  "$id": "https://eshu.dev/schemas/factschema/cloud/v1/relationship.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "account_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "collector_instance_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "provider": {
+      "type": "string"
+    },
+    "region": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "relationship_type": {
+      "type": "string"
+    },
+    "service_kind": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_normalized_resource_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_resource_id": {
+      "type": "string"
+    },
+    "source_resource_type": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "support_state": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "target_normalized_resource_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "target_resource_id": {
+      "type": "string"
+    },
+    "target_resource_type": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "provider",
+    "relationship_type",
+    "source_resource_id",
+    "target_resource_id"
+  ],
+  "title": "Eshu cloud.relationship Payload (schema version 1)",
+  "type": "object"
+}

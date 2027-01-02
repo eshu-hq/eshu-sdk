@@ -1,0 +1,13 @@
+{
+  "provider": "gcp",
+  "relationship_type": "INSTANCE_TO_DISK",
+  "source_resource_id": "//compute.googleapis.com/projects/demo-proj/zones/us-central1-a/instances/web-1",
+  "target_resource_id": "//compute.googleapis.com/projects/demo-proj/zones/us-central1-a/disks/web-1-boot",
+  "account_id": "demo-proj",
+  "region": "us-central1-a",
+  "service_kind": "compute",
+  "source_resource_type": "compute.googleapis.com/Instance",
+  "target_resource_type": "compute.googleapis.com/Disk",
+  "support_state": "supported",
+  "collector_instance_id": "collector-gcp-1"
+}

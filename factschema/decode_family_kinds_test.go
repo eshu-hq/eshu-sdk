@@ -39,6 +39,11 @@ var allDecodedKinds = []string{
 	FactKindIncidentRoutingObservedPagerDutySchedule,
 	FactKindIncidentRoutingObservedPagerDutyServiceDependency,
 	FactKindIncidentAlert,
+	FactKindIncidentRoutingObservedService,
+	FactKindIncidentRoutingObservedIntegration,
+	FactKindIncidentRoutingObservedEscalationPolicy,
+	FactKindIncidentRoutingObservedSchedule,
+	FactKindIncidentRoutingObservedServiceDependency,
 	FactKindGCPCloudResource,
 	FactKindGCPCloudRelationship,
 	FactKindGCPCollectionWarning,
@@ -226,6 +231,11 @@ var allDecodedKinds = []string{
 	FactKindCloudflareAccessApp,
 	FactKindCloudflareLogpushJob,
 	FactKindCloudflareCollectionWarning,
+	FactKindCloudResource,
+	FactKindCloudRelationship,
+	FactKindCloudDNSRecord,
+	FactKindCloudTagObservation,
+	FactKindCloudWarning,
 }
 
 // TestDecodeEachKind_MissingEachRequiredFieldDeadLetters proves, for every
