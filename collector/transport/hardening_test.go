@@ -14,6 +14,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -137,7 +138,7 @@ func TestParseRetryAfterWithMaxClampsAndRejectsInvalid(t *testing.T) {
 	if got, ok := ParseRetryAfterWithMax(far, now, 10*time.Minute); !ok || got != 10*time.Minute {
 		t.Errorf("HTTP-date clamp = (%s, %v), want 10m", got, ok)
 	}
-	for _, raw := range []string{"", "   ", "0", "-5", "not-a-date", now.Add(-time.Second).Format(http.TimeFormat)} {
+	for _, raw := range []string{"", "   ", "0", "-5", "-999999999999999999999999", "not-a-date", now.Add(-time.Second).Format(http.TimeFormat)} {
 		if got, ok := ParseRetryAfterWithMax(raw, now, time.Minute); ok || got != 0 {
 			t.Errorf("ParseRetryAfterWithMax(%q) = (%s, %v), want (0, false)", raw, got, ok)
 		}
@@ -195,6 +196,9 @@ func TestSSRFBlockedFailureIsTerminalAndNonTransient(t *testing.T) {
 	}
 	if IsTransientTransportError(context.Background(), ErrSSRFBlocked) {
 		t.Fatal("IsTransientTransportError(ErrSSRFBlocked) = true, want false")
+	}
+	if IsTransientTransportError(context.Background(), errors.Join(syscall.ECONNRESET, ErrSSRFBlocked)) {
+		t.Fatal("IsTransientTransportError(joined ECONNRESET and ErrSSRFBlocked) = true, want false")
 	}
 }
 
