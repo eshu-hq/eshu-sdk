@@ -27,4 +27,5 @@ Keep it short. Link to code and docs instead of restating them.
 | [ADR-0005](ADR-0005-eight-independent-ga-modules.md) | Eight independent GA Go modules, promoting `workflowv1` | superseded by [ADR-0006](ADR-0006-nine-independent-ga-modules.md) |
 | [ADR-0006](ADR-0006-nine-independent-ga-modules.md) | Nine independent GA Go modules, adding `otel` | superseded by [ADR-0007](ADR-0007-eleven-independent-modules.md) |
 | [ADR-0007](ADR-0007-eleven-independent-modules.md) | Eleven independent Go modules, adding `rulepack` and `registry` | superseded by [ADR-0008](ADR-0008-twelve-independent-modules.md) |
-| [ADR-0008](ADR-0008-twelve-independent-modules.md) | Twelve independent Go modules, adding the alpha `reducer` | accepted |
+| [ADR-0008](ADR-0008-twelve-independent-modules.md) | Twelve independent Go modules, adding the alpha `reducer` | superseded by [ADR-0009](ADR-0009-thirteen-independent-modules.md) |
+| [ADR-0009](ADR-0009-thirteen-independent-modules.md) | Thirteen independent Go modules, adding `collectorpack` | accepted |

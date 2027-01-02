@@ -8,6 +8,7 @@ GO ?= go
 # baseline is 0.0; the floor must rise if statements are ever added.
 COVERAGE_FLOOR_APICONTRACT ?= 0.0
 COVERAGE_FLOOR_COLLECTOR ?= 85.0
+COVERAGE_FLOOR_COLLECTORPACK ?= 90.0
 COVERAGE_FLOOR_FACTSCHEMA ?= 48.3
 COVERAGE_FLOOR_OTEL ?= 90.0
 COVERAGE_FLOOR_PARSERCONTRACT ?= 92.0
@@ -24,6 +25,7 @@ COVERAGE_FLOOR_WORKFLOWV1 ?= 95.0
 build:
 	cd apicontract && GOWORK=off $(GO) build ./...
 	cd collector && GOWORK=off $(GO) build ./...
+	cd collectorpack && GOWORK=off CGO_ENABLED=0 $(GO) build ./...
 	cd factschema && GOWORK=off $(GO) build ./...
 	cd otel && GOWORK=off $(GO) build ./...
 	cd parsercontract && GOWORK=off $(GO) build ./...
@@ -38,6 +40,7 @@ build:
 test:
 	cd apicontract && GOWORK=off $(GO) test ./... -count=1
 	cd collector && GOWORK=off $(GO) test ./... -count=1
+	cd collectorpack && GOWORK=off CGO_ENABLED=0 $(GO) test ./... -count=1
 	cd factschema && GOWORK=off $(GO) test ./... -count=1
 	cd otel && GOWORK=off $(GO) test ./... -count=1
 	cd parsercontract && GOWORK=off $(GO) test ./... -count=1
@@ -52,6 +55,7 @@ test:
 vet:
 	cd apicontract && GOWORK=off $(GO) vet ./...
 	cd collector && GOWORK=off $(GO) vet ./...
+	cd collectorpack && GOWORK=off $(GO) vet ./...
 	cd factschema && GOWORK=off $(GO) vet ./...
 	cd otel && GOWORK=off $(GO) vet ./...
 	cd parsercontract && GOWORK=off $(GO) vet ./...
@@ -66,6 +70,7 @@ vet:
 lint:
 	cd apicontract && GOWORK=off golangci-lint run ./...
 	cd collector && GOWORK=off golangci-lint run ./...
+	cd collectorpack && GOWORK=off golangci-lint run ./...
 	cd factschema && GOWORK=off golangci-lint run ./...
 	cd otel && GOWORK=off golangci-lint run ./...
 	cd parsercontract && GOWORK=off golangci-lint run ./...
@@ -80,6 +85,7 @@ lint:
 tidy-check:
 	bash scripts/ci/tidy-check.sh apicontract
 	bash scripts/ci/tidy-check.sh collector
+	bash scripts/ci/tidy-check.sh collectorpack
 	bash scripts/ci/tidy-check.sh factschema
 	bash scripts/ci/tidy-check.sh otel
 	bash scripts/ci/tidy-check.sh parsercontract
@@ -106,6 +112,8 @@ race:
 	cd apicontract && bash ../scripts/ci/check-coverage.sh coverage.out $(COVERAGE_FLOOR_APICONTRACT)
 	cd collector && GOWORK=off $(GO) test -race ./... -count=1 -coverprofile=coverage.out
 	cd collector && bash ../scripts/ci/check-coverage.sh coverage.out $(COVERAGE_FLOOR_COLLECTOR)
+	cd collectorpack && GOWORK=off $(GO) test -race ./... -count=1 -coverprofile=coverage.out
+	cd collectorpack && bash ../scripts/ci/check-coverage.sh coverage.out $(COVERAGE_FLOOR_COLLECTORPACK)
 	cd factschema && GOWORK=off $(GO) test -race ./... -count=1 -coverprofile=coverage.out
 	cd factschema && bash ../scripts/ci/check-coverage.sh coverage.out $(COVERAGE_FLOOR_FACTSCHEMA)
 	cd otel && GOWORK=off $(GO) test -race ./... -count=1 -coverprofile=coverage.out
@@ -132,6 +140,7 @@ coverage: race
 govulncheck:
 	cd apicontract && GOWORK=off govulncheck ./...
 	cd collector && GOWORK=off govulncheck ./...
+	cd collectorpack && GOWORK=off govulncheck ./...
 	cd factschema && GOWORK=off govulncheck ./...
 	cd otel && GOWORK=off govulncheck ./...
 	cd parsercontract && GOWORK=off govulncheck ./...
@@ -164,6 +173,7 @@ shape:
 	bash scripts/ci/test-reducer-telemetry-parity.sh
 	bash scripts/ci/test-otel-depguard.sh
 	bash scripts/ci/test-parsercontract-depguard.sh
+	bash scripts/ci/test-collectorpack-depguard.sh
 	bash scripts/ci/test-registry-depguard.sh
 	bash scripts/ci/test-rulepack-depguard.sh
 	bash scripts/ci/test-terraformschema-depguard.sh
@@ -181,6 +191,7 @@ actionlint:
 # never fails the local run).
 gosec:
 	cd collector && GOWORK=off gosec -fmt sarif -out ../gosec-collector.sarif ./... || true
+	cd collectorpack && GOWORK=off gosec -fmt sarif -out ../gosec-collectorpack.sarif ./... || true
 	cd factschema && GOWORK=off gosec -fmt sarif -out ../gosec-factschema.sarif ./... || true
 	cd otel && GOWORK=off gosec -fmt sarif -out ../gosec-otel.sarif ./... || true
 	cd parsercontract && GOWORK=off gosec -fmt sarif -out ../gosec-parsercontract.sarif ./... || true

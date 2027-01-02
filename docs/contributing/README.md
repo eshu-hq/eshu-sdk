@@ -16,8 +16,8 @@ contributor guide. This page summarizes the day-to-day commands and module rules
 make pre-push
 ```
 
-That builds, tests, vets, and lints all twelve modules (`apicontract/`,
-`collector/`, `factschema/`, `otel/`, `parsercontract/`, `reducer/`,
+That builds, tests, vets, and lints all thirteen modules (`apicontract/`,
+`collector/`, `collectorpack/`, `factschema/`, `otel/`, `parsercontract/`, `reducer/`,
 `registry/`, `rulepack/`, `runtimecontract/`, `terraformschema/`,
 `wirecontract/`, and `workflowv1/`), and checks tidy state, generation drift, and the 500-line
 file cap — with `GOWORK=off` so each module proves it stands alone. For a
@@ -34,7 +34,7 @@ For full CI parity (race detection, coverage floors, `govulncheck`,
   a failing/passing check.
 - Keep checked-in schemas, fixtures, and goldens aligned with the public wire
   contract.
-- Keep `apicontract/`, `collector/`, `factschema/`, `otel/`, `parsercontract/`, `reducer/`, `registry/`, `rulepack/`, `runtimecontract/`, `terraformschema/`, `wirecontract/`, and `workflowv1/` as
+- Keep `apicontract/`, `collector/`, `collectorpack/`, `factschema/`, `otel/`, `parsercontract/`, `reducer/`, `registry/`, `rulepack/`, `runtimecontract/`, `terraformschema/`, `wirecontract/`, and `workflowv1/` as
   separate modules. Do not add a root module, workspace, `replace` directive,
   or a dependency on Eshu core internals.
 - Regenerate Terraform provider schema bundles only through

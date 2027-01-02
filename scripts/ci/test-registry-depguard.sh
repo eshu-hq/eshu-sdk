@@ -157,6 +157,11 @@ seed_module "github.com/eshu-hq/eshu-sdk/reducer" "." "reducer" \
   "github.com/eshu-hq/eshu-sdk/reducer" "sibling-reducer" \
   "github.com/eshu-hq/eshu-sdk/reducer (unrelated sibling eshu-sdk module)"
 
+# RED 8: unrelated sibling collectorpack module.
+seed_module "github.com/eshu-hq/eshu-sdk/collectorpack" "." "collectorpack" \
+  "github.com/eshu-hq/eshu-sdk/collectorpack" "sibling-collectorpack" \
+  "github.com/eshu-hq/eshu-sdk/collectorpack (unrelated sibling eshu-sdk module)"
+
 set +e
 bash "$SCRIPT" "$WORK/does-not-exist" >/dev/null 2>&1
 code=$?

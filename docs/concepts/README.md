@@ -1,13 +1,13 @@
 # Concepts
 
-This repo is a set of agreements, not a program. Twelve Go modules pin
+This repo is a set of agreements, not a program. Thirteen Go modules pin
 down the shapes, telemetry setup, and pure-Go contracts that collectors,
 `eshu-parser`, `eshu-workflow`, `eshu-cli`, `eshu-registry`, the Eshu core
 reducer, standalone API servers, and thin API clients swap with each other.
 Each side imports the contracts it needs and nobody has to import Eshu core
 to get them.
 
-## The twelve modules
+## The thirteen modules
 
 **`apicontract` freezes the HTTP API envelope media type (`EnvelopeMIMEType`).**
 It is deprecated for new callers in favor of `wirecontract/httpwire.EnvelopeMIME`
@@ -24,6 +24,14 @@ for generating a collector command from a manifest, `health`, `seed`,
 `stdio`, `urlredact`, `marker`, `redact` (HMAC markers, scalar redaction,
 and SHA-256 fingerprints), `paging` (`v1alpha3` paged emission, canonical
 ordering, digests, and versioned cursors), and `conformance`.
+
+**`collectorpack` is the declarative `collector-pack/v1` HTTP collector
+contract** (ADR-0009). It holds the typed pack document, strict YAML/JSON
+decoder, canonical digest, static validator, execution engine, embedded JSON
+Schema, and a Docker-free six-cell conformance suite. A pack describes how
+to read one allowlisted HTTPS API and map records to typed `factschema`
+facts. Its dependency guard allows only `collector` (exact path or
+`collector/` subpackage), `factschema`, and `gopkg.in/yaml.v3`.
 
 **`factschema` is the collector-to-reducer payload contract** (Contract
 System v1). It carries the shared `Envelope`, shared `identity` and

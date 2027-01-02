@@ -1,8 +1,8 @@
 # Getting started with eshu-sdk
 
-There's no root Go module here. Each of the **twelve** modules (nine GA, two candidates, plus the alpha `reducer`) builds, tests,
+There's no root Go module here. Each of the **thirteen** modules (nine GA, three candidates, plus the alpha `reducer`) builds, tests,
 and versions on its own, with its own `go.mod`, changelog, and tags shaped like
-`<module>/vX.Y.Z`. All twelve modules require Go `1.26.12` or newer (check the
+`<module>/vX.Y.Z`. All thirteen modules require Go `1.26.12` or newer (check the
 `go` line in each `go.mod`).
 
 All new collectors, API clients, and standalone services should import
@@ -12,7 +12,7 @@ All new collectors, API clients, and standalone services should import
 ## 1. Pick exact GA versions
 
 Start with the [compatibility policy](../compatibility.md). It lists the
-published GA tags, prepared candidates, and acceptance states for all twelve
+published GA tags, prepared candidates, and acceptance states for all thirteen
 modules. Pin exact versions in `go.mod` and never use `@latest` as release
 evidence.
 
@@ -27,10 +27,12 @@ go get github.com/eshu-hq/eshu-sdk/terraformschema@v0.1.0
 go get github.com/eshu-hq/eshu-sdk/wirecontract@v0.3.1
 ```
 
-You rarely need all twelve:
+You rarely need all thirteen:
 
 - **Out-of-tree collectors:** `collector` + `factschema` (plus `otel` for
   OpenTelemetry, Prometheus, and structured JSON logging bootstrap).
+- **Declarative HTTP collector packs (`collector-pack/v1`):** `collectorpack`
+  (prepared `v0.1.0` candidate; pins `collector/v0.6.3` and `factschema/v0.4.0`).
 - **Eshu services with live telemetry:** `otel`.
 - **Parsers and core reducer/relationships/storage:** `parsercontract`.
 - **Declarative correlation rule packs and offline conformance (`eshu`,
@@ -45,9 +47,9 @@ You rarely need all twelve:
   `wirecontract/httpwire.EnvelopeMIME`; `apicontract` is deprecated).
 - **Standalone API/runtime services:** `runtimecontract` + `wirecontract`.
 - **Out-of-tree reducer plugins (alpha `v0.x`, first tag `reducer/v0.1.0`):** `reducer`;
-  see [ADR-0008](../decisions/ADR-0008-twelve-independent-modules.md).
+  see [ADR-0009](../decisions/ADR-0009-thirteen-independent-modules.md).
 
-See [Reference](../reference/README.md) for the full twelve-module table.
+See [Reference](../reference/README.md) for the full thirteen-module table.
 
 ## 3. Make a first import
 

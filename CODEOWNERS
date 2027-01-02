@@ -4,6 +4,7 @@
 # Independent Go SDK modules
 /apicontract/ @linuxdynasty
 /collector/ @linuxdynasty
+/collectorpack/ @linuxdynasty
 /factschema/ @linuxdynasty
 /otel/ @linuxdynasty
 /parsercontract/ @linuxdynasty

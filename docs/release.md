@@ -8,7 +8,7 @@ access opens Actions, chooses the `release` workflow, and runs it on `main`
 
 | Input | Value |
 | --- | --- |
-| `module` | `apicontract`, `collector`, `factschema`, `otel`, `parsercontract`, `reducer`, `registry`, `rulepack`, `runtimecontract`, `terraformschema`, `wirecontract`, or `workflowv1` |
+| `module` | `apicontract`, `collector`, `collectorpack`, `factschema`, `otel`, `parsercontract`, `reducer`, `registry`, `rulepack`, `runtimecontract`, `terraformschema`, `wirecontract`, or `workflowv1` |
 | `version` | the tag version, such as `v0.1.0-rc.11`; the tag is `<module>/<version>` |
 | `commit` | the full 40-hex SHA of a commit already on `main` |
 | `expect_file`, `expect_sha256` | optional pair: a file inside the module (repo-relative, starting with `<module>/`) and the SHA-256 it must have |
@@ -106,6 +106,11 @@ Key release workflow notes per module:
   tag is `reducer/v0.1.0`; its `## [0.1.0]` changelog entry must already be on
   `main` at the release commit. It carries `reducer-sdk/v1alpha1`, which no core
   host has accepted, so a tag is a published candidate and not acceptance.
+- **`collectorpack`:** A prepared `v0.1.0` candidate in the release allowlist.
+  The first tag is `collectorpack/v0.1.0`; its `## [0.1.0]` changelog entry
+  must already be on `main` at the release commit. It pins published
+  `collector/v0.6.3` and `factschema/v0.4.0`. A tag is a published candidate
+  and not consumer or production acceptance.
 - **`factschema`:** When a release changes multiple schemas, pass the newest
   schema file as `expect_file` and verify any additional schema digests and
   `fixturepack` copies match before dispatching the workflow.

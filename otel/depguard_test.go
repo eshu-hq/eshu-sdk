@@ -92,9 +92,9 @@ func isAllowedSDKModule(path string) bool {
 }
 
 // TestSiblingGuardNamesReducerRulepackRegistry pins the default-deny rule for
-// the siblings that exist today. reducer, rulepack, and registry must be
-// rejected, a module nobody has written yet must be rejected, and only otel,
-// collector, and runtimecontract (with their subpackages) may pass.
+// the siblings that exist today. reducer, rulepack, registry, and collectorpack
+// must be rejected, a module nobody has written yet must be rejected, and only
+// otel, collector, and runtimecontract (with their subpackages) may pass.
 func TestSiblingGuardNamesReducerRulepackRegistry(t *testing.T) {
 	t.Parallel()
 	const sdk = "github.com/eshu-hq/eshu-sdk/"
@@ -113,6 +113,8 @@ func TestSiblingGuardNamesReducerRulepackRegistry(t *testing.T) {
 		{sdk + "registry", false},
 		{sdk + "rulepack", false},
 		{sdk + "rulepack/evaluator", false},
+		{sdk + "collectorpack", false},
+		{sdk + "collectorpack/engine", false},
 		{sdk + "factschema", false},
 		{sdk + "futuremod", false},
 		{sdk + "otelx", false},

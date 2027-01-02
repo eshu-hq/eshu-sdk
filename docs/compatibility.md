@@ -1,11 +1,11 @@
 # SDK module compatibility and release status
 
-The repository contains twelve independent Go module identities
-([ADR-0008](decisions/ADR-0008-twelve-independent-modules.md)). Nine modules
+The repository contains thirteen independent Go module identities
+([ADR-0009](decisions/ADR-0009-thirteen-independent-modules.md)). Nine modules
 have published GA Git tags:
 
 - `apicontract/v0.1.1` **(deprecated: use `wirecontract/httpwire.EnvelopeMIME`)**
-- `collector/v0.6.1`
+- `collector/v0.6.3`
 - `factschema/v0.4.0`
 - `otel/v0.1.0`
 - `parsercontract/v0.1.0`
@@ -14,11 +14,12 @@ have published GA Git tags:
 - `wirecontract/v0.3.1`
 - `workflowv1/v0.1.1`
 
-Two additional modules are prepared candidates in source (unreleased until
+Three additional modules are prepared candidates in source (unreleased until
 tagged via `.github/workflows/release.yml` on `main`):
 
 - `registry` (`github.com/eshu-hq/eshu-sdk/registry` — `v0.1.0` candidate; pins `factschema/v0.4.0` with zero `replace` directives)
 - `rulepack` (`github.com/eshu-hq/eshu-sdk/rulepack` — `v0.1.0` candidate; pins `factschema/v0.4.0` with zero `replace` directives)
+- `collectorpack` (`github.com/eshu-hq/eshu-sdk/collectorpack` — `v0.1.0` candidate; pins `collector/v0.6.3` and `factschema/v0.4.0` with zero `replace` directives)
 
 `otel/v0.1.0` (`github.com/eshu-hq/eshu-sdk/otel`) pins published
 `collector/v0.5.0` and `runtimecontract/v0.5.0` directly in `otel/go.mod` with
@@ -32,7 +33,13 @@ merges; until that tag exists it has no Git tag. It carries the
 core host yet. It pins published `runtimecontract/v0.6.1` with no `replace`
 directives and must not be pinned by production consumers until
 `reducer/v0.1.0` is cut and proxy-proved; the compatibility table below lists it as unreleased
-([ADR-0008](decisions/ADR-0008-twelve-independent-modules.md)).
+([ADR-0009](decisions/ADR-0009-thirteen-independent-modules.md)).
+
+The thirteenth module, `collectorpack` (`github.com/eshu-hq/eshu-sdk/collectorpack`),
+is a prepared `v0.1.0` candidate for the `collector-pack/v1` declarative HTTP
+collector contract. It pins published `collector/v0.6.3` and `factschema/v0.4.0`
+with zero `replace` directives. Until `collectorpack/v0.1.0` is cut through the
+release workflow it has no Git tag.
 
 Earlier release-candidate tags (`-rc`) remain immutable on the repository and
 Go proxy for historical consumers. None of these tags qualifies a deployed
@@ -42,7 +49,8 @@ runtime gates before declaring a deployed pair accepted.
 | Legacy in-core module (if any) | Standalone SDK module identity | Latest published Git tag | Minimum Go version | Earlier tags |
 | --- | --- | --- | --- | --- |
 | n/a (new standalone module for `EnvelopeMIMEType`, separate from legacy in-tree `github.com/eshu-hq/eshu/sdk/go/apicontract`) | `github.com/eshu-hq/eshu-sdk/apicontract` **(deprecated: use `wirecontract/httpwire.EnvelopeMIME`)** | `apicontract/v0.1.1` (deprecation notice + CI parity guard) | `1.26.12` | `apicontract/v0.1.0`, `apicontract/v0.1.0-rc.1` |
-| `github.com/eshu-hq/eshu/sdk/go/collector@v0.2.0` | `github.com/eshu-hq/eshu-sdk/collector` | `collector/v0.6.0` (`scopecursor.LogDecisionContext`, fail-closed `stdio.DecodeReason`, `collector/componentgrant`, plus `TraceContext`/bounded `Telemetry` from `v0.5.0`) | `1.26.12` | `collector/v0.5.0`, `v0.4.1`, `v0.4.0`, `v0.3.0`, `v0.2.0`, `v0.2.0-rc.1`..`rc.5`, `v0.1.0-rc.1`..`rc.5` |
+| `github.com/eshu-hq/eshu/sdk/go/collector@v0.2.0` | `github.com/eshu-hq/eshu-sdk/collector` | `collector/v0.6.3` (opt-in `collector/transport` SSRF HTTPS guard, plus the `v1alpha4` stream schemas from `v0.6.2`, producer-fixture conformance and `ValidateFactPayload` from `v0.6.1`, and `scopecursor.LogDecisionContext`, fail-closed `stdio.DecodeReason`, and `collector/componentgrant` from `v0.6.0`) | `1.26.12` | `collector/v0.6.2`, `v0.6.1`, `v0.6.0`, `v0.5.0`, `v0.4.1`, `v0.4.0`, `v0.3.0`, `v0.2.0`, `v0.2.0-rc.1`..`rc.5`, `v0.1.0-rc.1`..`rc.5` |
+| n/a (new standalone declarative HTTP collector-pack contract module; ADR-0009) | `github.com/eshu-hq/eshu-sdk/collectorpack` | unreleased (`v0.1.0` candidate: `collector-pack/v1` decoder/validator/digest, execution engine, embedded JSON Schema, and Docker-free six-cell conformance suite; pins `collector/v0.6.3` and `factschema/v0.4.0` with zero `replace` directives) | `1.26.12` | none |
 | `github.com/eshu-hq/eshu/sdk/go/factschema@v0.2.0` | `github.com/eshu-hq/eshu-sdk/factschema` | `factschema/v0.4.0` (`factschema/docfacts` documentation payloads, stable IDs, encoders, and collector-neutral envelope; plus `factschema/packageidentity` from `v0.3.0`) | `1.26.12` | `factschema/v0.3.0`, `v0.2.0`, `v0.1.0`, `factschema/v0.1.0-rc.1`..`rc.30` |
 | n/a (new standalone OpenTelemetry/Prometheus/logging bootstrap module; ADR-0006) | `github.com/eshu-hq/eshu-sdk/otel` | `otel/v0.1.0` (`BootstrapService`, `BootstrapCollector`, W3C trace propagation, `otelhttp`, `ManualReader` to `collector.Result.Telemetry`; pins `collector/v0.5.0` + `runtimecontract/v0.5.0` with zero `replace` directives) | `1.26.12` | none |
 | n/a (new standalone pure-Go parser/core shared contract module; ADR-0003) | `github.com/eshu-hq/eshu-sdk/parsercontract` | `parsercontract/v0.1.0` (analysis engines, fingerprint codec/math, TOML bounds, path/line-ending rules, manifest helpers, Packer predicates, Terraform resource classifier) | `1.26.12` | none |
@@ -56,7 +64,7 @@ runtime gates before declaring a deployed pair accepted.
 
 All new collectors, clients, parsers, and standalone services should import
 `github.com/eshu-hq/eshu-sdk/*`. The old and new import paths name different Go
-types and are not drop-in replacements. All twelve modules require Go `1.26.12`
+types and are not drop-in replacements. All thirteen modules require Go `1.26.12`
 or newer.
 
 ## Deferred pre-v1 breaking renames (`DEFER`)
@@ -117,7 +125,7 @@ detail lives in each module's `CHANGELOG.md`):
 
 | State | Evidence required | Current status |
 | --- | --- | --- |
-| Release tag available | Merged compatibility mapping, reviewed source commit, green CI, immutable directory-prefixed tag, and fresh public Go proxy resolution | Nine modules have published GA tags (`apicontract/v0.1.1` deprecated, `collector/v0.6.1`, `factschema/v0.4.0`, `otel/v0.1.0`, `parsercontract/v0.1.0`, `runtimecontract/v0.6.1`, `terraformschema/v0.1.0`, `wirecontract/v0.3.1`, and `workflowv1/v0.1.1`); `registry` and `rulepack` are prepared `v0.1.0` candidates (untagged), and the alpha `reducer` has no tag until `reducer/v0.1.0` is cut |
+| Release tag available | Merged compatibility mapping, reviewed source commit, green CI, immutable directory-prefixed tag, and fresh public Go proxy resolution | Nine modules have published GA tags (`apicontract/v0.1.1` deprecated, `collector/v0.6.3`, `factschema/v0.4.0`, `otel/v0.1.0`, `parsercontract/v0.1.0`, `runtimecontract/v0.6.1`, `terraformschema/v0.1.0`, `wirecontract/v0.3.1`, and `workflowv1/v0.1.1`); `registry`, `rulepack`, and `collectorpack` are prepared `v0.1.0` candidates (untagged), and the alpha `reducer` has no tag until `reducer/v0.1.0` is cut |
 | Qualified consumer/core pair | Exact module pin plus contract and runtime gates for that consumer and core version | Tracked per consumer repository (`eshu-cli`, `eshu-api`, `eshu-mcp`, `eshu-parser`, and extracted collectors pin exact GA versions in `go.mod` and prove compatibility through their own CI gates) |
 | Deployed accepted pair | Matching deployment, reducer, graph, API/MCP, retry, operator, and rollback evidence | `NOT_CHECKED` — deployed acceptance requires per-release deployment, reducer, graph, API/MCP, retry, operator, and rollback evidence outside this repository |
 

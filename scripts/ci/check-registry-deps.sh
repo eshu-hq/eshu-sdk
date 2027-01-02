@@ -64,7 +64,7 @@ while IFS= read -r path; do
       printf 'FAIL: %s (Eshu core module)\n' "$path" >&2; failures=$((failures + 1)); continue ;;
     github.com/eshu-hq/eshu-api*|github.com/eshu-hq/eshu-mcp*|github.com/eshu-hq/eshu-workflow*|github.com/eshu-hq/eshu-cli*|github.com/eshu-hq/eshu-parser*|github.com/eshu-hq/eshu-webhook*|github.com/eshu-hq/eshu-extension-host*|github.com/eshu-hq/eshu-scanner-worker*)
       printf 'FAIL: %s (companion service module)\n' "$path" >&2; failures=$((failures + 1)); continue ;;
-    github.com/eshu-hq/eshu-sdk/apicontract*|github.com/eshu-hq/eshu-sdk/collector*|github.com/eshu-hq/eshu-sdk/otel*|github.com/eshu-hq/eshu-sdk/parsercontract*|github.com/eshu-hq/eshu-sdk/reducer*|github.com/eshu-hq/eshu-sdk/rulepack*|github.com/eshu-hq/eshu-sdk/runtimecontract*|github.com/eshu-hq/eshu-sdk/terraformschema*|github.com/eshu-hq/eshu-sdk/wirecontract*|github.com/eshu-hq/eshu-sdk/workflowv1*)
+    github.com/eshu-hq/eshu-sdk/apicontract*|github.com/eshu-hq/eshu-sdk/collector|github.com/eshu-hq/eshu-sdk/collector/*|github.com/eshu-hq/eshu-sdk/collectorpack|github.com/eshu-hq/eshu-sdk/collectorpack/*|github.com/eshu-hq/eshu-sdk/otel*|github.com/eshu-hq/eshu-sdk/parsercontract*|github.com/eshu-hq/eshu-sdk/reducer*|github.com/eshu-hq/eshu-sdk/rulepack*|github.com/eshu-hq/eshu-sdk/runtimecontract*|github.com/eshu-hq/eshu-sdk/terraformschema*|github.com/eshu-hq/eshu-sdk/wirecontract*|github.com/eshu-hq/eshu-sdk/workflowv1*)
       printf 'FAIL: %s (unrelated sibling eshu-sdk module)\n' "$path" >&2; failures=$((failures + 1)); continue ;;
     *tree-sitter*)
       printf 'FAIL: %s (tree-sitter parser)\n' "$path" >&2; failures=$((failures + 1)); continue ;;

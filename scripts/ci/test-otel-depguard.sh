@@ -166,6 +166,10 @@ seed_module "github.com/eshu-hq/eshu-sdk/futuremod" "." "futuremod" \
   "github.com/eshu-hq/eshu-sdk/futuremod" "sibling-future" \
   "github.com/eshu-hq/eshu-sdk/futuremod (unrelated sibling eshu-sdk module)"
 
+seed_module "github.com/eshu-hq/eshu-sdk/collectorpack" "." "collectorpack" \
+  "github.com/eshu-hq/eshu-sdk/collectorpack" "sibling-collectorpack" \
+  "github.com/eshu-hq/eshu-sdk/collectorpack (unrelated sibling eshu-sdk module)"
+
 # --- RED 5: jackc/pgx/v5 storage client library via a local stub. ---
 seed_module "github.com/jackc/pgx/v5" "." "pgx" \
   "github.com/jackc/pgx/v5" "pgx" \

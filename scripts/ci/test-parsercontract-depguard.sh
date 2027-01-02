@@ -9,6 +9,7 @@
 #   RED 2  a seeded import of a stub tree-sitter package fails, named
 #   RED 3  a seeded import of a stub hashicorp/hcl/v2 package fails, named
 #   RED 4  a seeded import of an unlisted third-party package fails, named
+#   RED 5  a seeded import of the sibling collectorpack module fails, named
 #   USAGE  a missing module dir exits 2
 #
 # Stubs are local replace targets, so the seeds need no network.
@@ -167,6 +168,11 @@ seed_module "github.com/hashicorp/hcl/v2" "." "hcl" \
 seed_module "example.com/unlisted" "pkg" "pkg" \
   "example.com/unlisted/pkg" "unlisted" \
   "example.com/unlisted/pkg (not on the dependency allowlist)"
+
+# --- RED 5: sibling collectorpack eshu-sdk module via a local stub. ---
+seed_module "github.com/eshu-hq/eshu-sdk/collectorpack" "." "collectorpack" \
+  "github.com/eshu-hq/eshu-sdk/collectorpack" "sibling-collectorpack" \
+  "github.com/eshu-hq/eshu-sdk/collectorpack (sibling eshu-sdk module)"
 
 # --- USAGE: missing dir exits 2. ---
 set +e

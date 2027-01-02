@@ -178,3 +178,12 @@ dependencies.
 | `go/internal/reducer/rulepack/manifest.go` | `rulepack/manifest/` | Package renamed `rulepack` to `manifest`; added `PropertyType.Valid()` and `Manifest.Validate()` structural helpers and JSON tags alongside YAML tags |
 | `go/tools/internal/conformance/runner/correlation_dsl*.go` (excluding `correlation_dsl_writers.go`, `correlation_dsl_first_party.go`, `correlation_dsl_bundled_aws.go`) | `rulepack/conformance/` | Extracted pure six-cell Docker-free suite with exported `Options`, `Shard`, `Corpus`, `Report`, `CellResult`, `Cells`, `Run`, `ReadCorpus`, and optional `RetractionHook` so core keeps Cypher-writer verification layered on top |
 | `go/internal/collector/discovery/component/{verify,rule_pack,publication}.go` + `go/internal/workflow/component/rule_pack.go` (`PublisherNamespaceGranted`) | `registry/` | Package renamed `component` to `registry`; parameterized core-owned fact-kind reservation via `Options.ReservedFactKinds`; switched `facts.ValidateSourceConfidence` to `factschema/docfacts.ValidSourceConfidence`; exported strict `DecodeIndex` and `ValidatePublisherNamespace` |
+
+## Collectorpack module (`eshu-hq/eshu#13849`)
+
+`collectorpack/` is a new standalone module for the `collector-pack/v1`
+declarative HTTP collector contract. It is not a relocation of an existing
+`eshu-sdk` directory. The module pins published `collector/v0.6.3` and
+`factschema/v0.4.0`, ships its own dependency guard, and joins the thirteen
+independent modules recorded in
+[ADR-0009](decisions/ADR-0009-thirteen-independent-modules.md).
