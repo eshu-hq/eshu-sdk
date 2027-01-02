@@ -215,18 +215,116 @@ func isForbiddenCloudSchemaKey(name string) bool {
 	return false
 }
 
-// TestCloudSchemasCarryNoForbiddenFields guards all five canonical cloud/v1
-// JSON Schemas and Go structs against credential, token, secret, or raw-tag
-// keys (including a seeded red case proving the guard catches violations).
+func forbiddenCloudSchemaProperties(node map[string]any, path string) []string {
+	var found []string
+	if props, ok := node["properties"].(map[string]any); ok {
+		for name, rawProp := range props {
+			if isForbiddenCloudSchemaKey(name) {
+				found = append(found, path+name)
+			}
+			if propMap, ok := rawProp.(map[string]any); ok {
+				found = append(found, forbiddenCloudSchemaProperties(propMap, path+name+".")...)
+			}
+		}
+	}
+	if items, ok := node["items"].(map[string]any); ok {
+		found = append(found, forbiddenCloudSchemaProperties(items, path+"[].")...)
+	}
+	if defs, ok := node["$defs"].(map[string]any); ok {
+		for name, rawDef := range defs {
+			if defMap, ok := rawDef.(map[string]any); ok {
+				found = append(found, forbiddenCloudSchemaProperties(defMap, path+"$defs."+name+".")...)
+			}
+		}
+	}
+	sort.Strings(found)
+	return found
+}
+
+func forbiddenCloudStructFields(typ reflect.Type, path string) []string {
+	for typ.Kind() == reflect.Pointer || typ.Kind() == reflect.Slice || typ.Kind() == reflect.Array || typ.Kind() == reflect.Map {
+		typ = typ.Elem()
+	}
+	if typ.Kind() != reflect.Struct {
+		return nil
+	}
+	var found []string
+	for i := 0; i < typ.NumField(); i++ {
+		field := typ.Field(i)
+		if field.PkgPath != "" {
+			continue
+		}
+		jsonName, _, skip := parseJSONTag(field.Tag.Get("json"), field.Name)
+		if skip {
+			continue
+		}
+		if isForbiddenCloudSchemaKey(jsonName) || isForbiddenCloudSchemaKey(field.Name) {
+			found = append(found, path+jsonName)
+		}
+		found = append(found, forbiddenCloudStructFields(field.Type, path+jsonName+".")...)
+	}
+	sort.Strings(found)
+	return found
+}
+
+// TestCloudSchemasCarryNoForbiddenFields recursively guards all five canonical
+// cloud/v1 JSON Schemas (including nested properties, items, and $defs) and
+// Go structs (including untagged exported and nested struct fields) against
+// credential, token, secret, or raw-tag keys.
 func TestCloudSchemasCarryNoForbiddenFields(t *testing.T) {
 	t.Parallel()
 
-	// Seeded red case: proves the forbidden-key predicate fires on bad names.
-	for _, bad := range []string{"raw_tag_values", "session_token", "api_key", "secret_access_key", "authorization"} {
-		if !isForbiddenCloudSchemaKey(bad) {
-			t.Fatalf("isForbiddenCloudSchemaKey(%q) = false, want true", bad)
+	t.Run("seeded_red_schema", func(t *testing.T) {
+		t.Parallel()
+		seeded := map[string]any{
+			"properties": map[string]any{
+				"raw_tag_values": map[string]any{"type": "object"},
+				"nested": map[string]any{
+					"properties": map[string]any{
+						"session_token": map[string]any{"type": "string"},
+					},
+					"items": map[string]any{
+						"properties": map[string]any{
+							"secret_access_key": map[string]any{"type": "string"},
+						},
+					},
+				},
+			},
+			"$defs": map[string]any{
+				"Inner": map[string]any{
+					"properties": map[string]any{
+						"authorization": map[string]any{"type": "string"},
+					},
+				},
+			},
 		}
-	}
+		got := forbiddenCloudSchemaProperties(seeded, "")
+		want := []string{
+			"$defs.Inner.authorization",
+			"nested.[].secret_access_key",
+			"nested.session_token",
+			"raw_tag_values",
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("seeded forbidden cloud schema properties = %v, want %v", got, want)
+		}
+	})
+
+	t.Run("seeded_red_struct", func(t *testing.T) {
+		t.Parallel()
+		type nestedBad struct {
+			APIKey string `json:"api_key"`
+		}
+		type sampleBad struct {
+			SessionToken string     // untagged exported field
+			Nested       *nestedBad `json:"nested"`
+		}
+		got := forbiddenCloudStructFields(reflect.TypeOf(sampleBad{}), "")
+		want := []string{"SessionToken", "nested.api_key"}
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("seeded forbidden cloud struct fields = %v, want %v", got, want)
+		}
+	})
 
 	for _, tc := range cloudSchemaCases {
 		t.Run("schema/"+tc.file, func(t *testing.T) {
@@ -239,11 +337,8 @@ func TestCloudSchemasCarryNoForbiddenFields(t *testing.T) {
 			if err := json.Unmarshal(raw, &schema); err != nil {
 				t.Fatalf("unmarshal schema/%s error = %v", tc.file, err)
 			}
-			props, _ := schema["properties"].(map[string]any)
-			for key := range props {
-				if isForbiddenCloudSchemaKey(key) {
-					t.Fatalf("schema/%s declares forbidden sensitive property %q", tc.file, key)
-				}
+			if found := forbiddenCloudSchemaProperties(schema, ""); len(found) > 0 {
+				t.Fatalf("schema/%s declares forbidden sensitive properties %v", tc.file, found)
 			}
 		})
 	}
@@ -257,14 +352,8 @@ func TestCloudSchemasCarryNoForbiddenFields(t *testing.T) {
 	} {
 		t.Run("struct/"+structType.Name(), func(t *testing.T) {
 			t.Parallel()
-			for i := 0; i < structType.NumField(); i++ {
-				tag := strings.Split(structType.Field(i).Tag.Get("json"), ",")[0]
-				if tag == "" || tag == "-" {
-					continue
-				}
-				if isForbiddenCloudSchemaKey(tag) {
-					t.Fatalf("cloudv1.%s declares forbidden sensitive json tag %q", structType.Name(), tag)
-				}
+			if found := forbiddenCloudStructFields(structType, ""); len(found) > 0 {
+				t.Fatalf("cloudv1.%s declares forbidden sensitive fields %v", structType.Name(), found)
 			}
 		})
 	}
