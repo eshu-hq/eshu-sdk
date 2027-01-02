@@ -78,12 +78,17 @@ func sameContent(a, b Intent) bool {
 }
 
 // collapseDuplicate resolves two intents for the same node or node_properties
-// identity under Pack.DuplicatePolicy. When two decisions originate from the
-// same LeftFactID (for example via for_each) and tie on SourceOrderKey, prev
-// is kept, which deterministically selects the earliest candidate in sorted
-// decision-ID order.
+// identity under Pack.DuplicatePolicy. Intents carrying different labels never
+// collapse so label conflicts still surface ErrIntentCollision. When two
+// decisions share the same LeftFactID (for example via for_each, or across
+// different scopes or fact kinds) and tie on SourceOrderKey, prev is kept,
+// deterministically selecting the earliest candidate in sorted decision-ID
+// order.
 func (r *run) collapseDuplicate(prev, next Intent) (Intent, bool) {
 	if prev.Kind != IntentNode && prev.Kind != IntentNodeProperties {
+		return Intent{}, false
+	}
+	if prev.Label != next.Label {
 		return Intent{}, false
 	}
 	switch r.p.DuplicatePolicy {
@@ -302,6 +307,9 @@ func (r *run) renderEdgeEnds(in *Intent, c *candidate, o rulepack.Output) bool {
 }
 
 func listItems(e rulepack.Expr, scope env, _ regexCache) ([]string, bool) {
+	if len(e.Normalize) > 0 {
+		return nil, false
+	}
 	switch {
 	case e.JoinList != "":
 		return evalJoinListItems(scope, e.JoinList)

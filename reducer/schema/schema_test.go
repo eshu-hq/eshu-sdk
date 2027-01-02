@@ -183,6 +183,7 @@ func TestGoTypesMatchSchemaProperties(t *testing.T) {
 		{"sdk", "#/$defs/status", reflect.TypeFor[reducer.Status]()},
 		{"sdk", "#/$defs/claim", reflect.TypeFor[reducer.Claim]()},
 		{"sdk", "#/$defs/terminal", reflect.TypeFor[stream.Terminal]()},
+		{"sdk", "#/$defs/terminal/properties/generation", reflect.TypeFor[reducer.Generation]()},
 		{"sdk", "#/$defs/telemetry", reflect.TypeFor[reducer.Telemetry]()},
 		{"sdk", "#/$defs/counter", reflect.TypeFor[reducer.CounterDelta]()},
 		{"sdk", "#/$defs/histogram", reflect.TypeFor[reducer.HistogramDelta]()},

@@ -4,6 +4,7 @@
 package evaluator
 
 import (
+	"math"
 	"net/netip"
 	"slices"
 	"strconv"
@@ -11,31 +12,6 @@ import (
 
 	"github.com/eshu-hq/eshu-sdk/rulepack"
 )
-
-// provenEmptyExpr reports whether an empty evalExpr result is a proven empty
-// literal rather than an empty or missing ref.
-func provenEmptyExpr(x rulepack.Expr) bool {
-	switch {
-	case x.Literal != nil && x.Ref == "" && len(x.Coalesce) == 0 && len(x.Concat) == 0 && x.JoinList == "" && x.MapKV == "" && x.StableID == nil:
-		return *x.Literal == ""
-	case len(x.Coalesce) > 0:
-		for _, branch := range x.Coalesce {
-			if provenEmptyExpr(branch) {
-				return true
-			}
-		}
-		return false
-	case len(x.Concat) > 0:
-		for _, part := range x.Concat {
-			if !provenEmptyExpr(part) {
-				return false
-			}
-		}
-		return true
-	default:
-		return false
-	}
-}
 
 // evalExprAllowEmpty is evalExpr that keeps an empty string value, used
 // strictly for optional_properties rendering.
@@ -97,7 +73,10 @@ func normalizePortToken(value string) (string, bool) {
 	if n, err := strconv.ParseInt(value, 10, 64); err == nil {
 		return strconv.FormatInt(n, 10), true
 	}
-	if f, err := strconv.ParseFloat(value, 64); err == nil && f == float64(int64(f)) {
+	if f, err := strconv.ParseFloat(value, 64); err == nil &&
+		!math.IsNaN(f) && !math.IsInf(f, 0) &&
+		f >= -9223372036854775808.0 && f < 9223372036854775808.0 &&
+		f == float64(int64(f)) {
 		return strconv.FormatInt(int64(f), 10), true
 	}
 	return value, true
