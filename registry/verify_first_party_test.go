@@ -107,16 +107,27 @@ func TestValidateRejectsFirstPartyAbuseAndCommunityCollisions(t *testing.T) {
 		})
 		comm := validEntry()
 		comm.EmittedFacts[0].Kind = "community.shared.fact"
-		report := ValidateWithOptions(Index{
-			APIVersion: IndexAPIVersion,
-			Kind:       IndexKind,
-			Entries:    []Entry{fp, comm},
-		}, opts)
-		if report.Valid {
-			t.Fatal("ValidateWithOptions() valid = true, want duplicate fact kind against community entry")
-		}
-		if !hasIssue(report.Issues, IssueDuplicateFactKind) {
-			t.Fatalf("issues = %+v, want %q", report.Issues, IssueDuplicateFactKind)
+		for _, order := range []struct {
+			name    string
+			entries []Entry
+		}{
+			{"first-party then community", []Entry{fp, comm}},
+			{"community then first-party", []Entry{comm, fp}},
+		} {
+			t.Run(order.name, func(t *testing.T) {
+				t.Parallel()
+				report := ValidateWithOptions(Index{
+					APIVersion: IndexAPIVersion,
+					Kind:       IndexKind,
+					Entries:    order.entries,
+				}, opts)
+				if report.Valid {
+					t.Fatal("ValidateWithOptions() valid = true, want duplicate fact kind against community entry")
+				}
+				if !hasIssue(report.Issues, IssueDuplicateFactKind) {
+					t.Fatalf("issues = %+v, want %q", report.Issues, IssueDuplicateFactKind)
+				}
+			})
 		}
 	})
 }
