@@ -123,11 +123,17 @@ func (v *validator) connection() error {
 	if len(c.DefaultHeaders) > HardMaxHeaders {
 		return fmt.Errorf("connection.default_headers exceeds %d entries", HardMaxHeaders)
 	}
+	seen := make(map[string]struct{}, len(c.DefaultHeaders))
 	for _, name := range slices.Sorted(maps.Keys(c.DefaultHeaders)) {
 		value := c.DefaultHeaders[name]
 		if err := checkHeaderName("connection.default_headers", name); err != nil {
 			return err
 		}
+		canonical := textproto.CanonicalMIMEHeaderKey(name)
+		if _, dup := seen[canonical]; dup {
+			return fmt.Errorf("connection.default_headers %q duplicates another header name", name)
+		}
+		seen[canonical] = struct{}{}
 		if collector.IsSensitiveKeyName(name) || isReservedHeader(name) || v.isAuthHeader(name) {
 			return fmt.Errorf("connection.default_headers %q is a credential or reserved header", name)
 		}
@@ -243,11 +249,17 @@ func (v *validator) authHeaders() error {
 	if len(a.Headers) > HardMaxHeaders {
 		return fmt.Errorf("auth.headers exceeds %d entries", HardMaxHeaders)
 	}
+	seen := make(map[string]struct{}, len(a.Headers))
 	for _, name := range slices.Sorted(maps.Keys(a.Headers)) {
 		env := a.Headers[name]
 		if err := checkHeaderName("auth.headers", name); err != nil {
 			return err
 		}
+		canonical := textproto.CanonicalMIMEHeaderKey(name)
+		if _, dup := seen[canonical]; dup {
+			return fmt.Errorf("auth.headers %q duplicates another header name", name)
+		}
+		seen[canonical] = struct{}{}
 		if err := checkEnvName("auth.headers["+name+"]", env); err != nil {
 			return err
 		}

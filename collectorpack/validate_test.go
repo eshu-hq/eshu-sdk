@@ -81,6 +81,9 @@ func TestValidateRejectsMetadataLimitsAndConnection(t *testing.T) {
 				p.Connection.DefaultHeaders["X-"+string(c)] = "v"
 			}
 		}, "default_headers exceeds"},
+		{"duplicate default headers case", func(p *collectorpack.Pack) {
+			p.Connection.DefaultHeaders = map[string]string{"Accept": "application/json", "accept": "text/plain"}
+		}, "duplicate"},
 	})
 }
 
@@ -145,6 +148,11 @@ func TestValidateAuthModes(t *testing.T) {
 			}
 			p.Auth = collectorpack.Auth{Type: collectorpack.AuthHeaders, Headers: h}
 		}, "auth.headers exceeds"},
+		{"duplicate auth headers case", func(p *collectorpack.Pack) {
+			p.Auth = collectorpack.Auth{Type: collectorpack.AuthHeaders, Headers: map[string]string{
+				"DD-API-KEY": "DD_API_KEY", "dd-api-key": "DD_APP_KEY",
+			}}
+		}, "duplicate"},
 		{"tenant both sources", func(p *collectorpack.Pack) { p.Auth.TenantHeader.Env = "ORG_ID" }, "exactly one of config_key or env"},
 		{"tenant reserved", func(p *collectorpack.Pack) { p.Auth.TenantHeader.HeaderName = "Cookie" }, "credential or reserved"},
 		{"tenant bad name", func(p *collectorpack.Pack) { p.Auth.TenantHeader.HeaderName = "" }, "valid HTTP token"},
