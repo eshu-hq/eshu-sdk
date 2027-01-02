@@ -10,8 +10,10 @@ import (
 	"path/filepath"
 	"reflect"
 	"sort"
+	"strings"
 	"testing"
 
+	cloudv1 "github.com/eshu-hq/eshu-sdk/factschema/cloud/v1"
 	"github.com/eshu-hq/eshu-sdk/factschema/fixturepack"
 	"github.com/eshu-hq/eshu-sdk/factschema/internal/schemagen"
 )
@@ -165,6 +167,104 @@ func TestCloudSchemaBytesMatchFixturePackAndCanonical(t *testing.T) {
 			}
 			if !bytes.Equal(got, canonical) {
 				t.Fatalf("SchemaBytes(%q) differs from canonical schema/%s", tc.kind, tc.file)
+			}
+		})
+	}
+}
+
+func isForbiddenCloudSchemaKey(name string) bool {
+	lower := strings.ToLower(name)
+	for _, exact := range []string{
+		"raw_tag_values",
+		"tag_values",
+		"raw_tags",
+		"password",
+		"token",
+		"secret",
+		"access_key",
+		"secret_key",
+		"session_token",
+		"private_key",
+		"authorization",
+		"auth_header",
+		"credential",
+		"credentials",
+		"api_key",
+		"cookie",
+	} {
+		if lower == exact {
+			return true
+		}
+	}
+	for _, sub := range []string{
+		"password",
+		"secret",
+		"token",
+		"credential",
+		"api_key",
+		"private_key",
+		"access_key",
+		"authorization",
+		"auth_header",
+		"raw_tag",
+	} {
+		if strings.Contains(lower, sub) {
+			return true
+		}
+	}
+	return false
+}
+
+// TestCloudSchemasCarryNoForbiddenFields guards all five canonical cloud/v1
+// JSON Schemas and Go structs against credential, token, secret, or raw-tag
+// keys (including a seeded red case proving the guard catches violations).
+func TestCloudSchemasCarryNoForbiddenFields(t *testing.T) {
+	t.Parallel()
+
+	// Seeded red case: proves the forbidden-key predicate fires on bad names.
+	for _, bad := range []string{"raw_tag_values", "session_token", "api_key", "secret_access_key", "authorization"} {
+		if !isForbiddenCloudSchemaKey(bad) {
+			t.Fatalf("isForbiddenCloudSchemaKey(%q) = false, want true", bad)
+		}
+	}
+
+	for _, tc := range cloudSchemaCases {
+		t.Run("schema/"+tc.file, func(t *testing.T) {
+			t.Parallel()
+			raw, err := os.ReadFile(filepath.Join("schema", tc.file))
+			if err != nil {
+				t.Fatalf("os.ReadFile(schema/%s) error = %v", tc.file, err)
+			}
+			var schema map[string]any
+			if err := json.Unmarshal(raw, &schema); err != nil {
+				t.Fatalf("unmarshal schema/%s error = %v", tc.file, err)
+			}
+			props, _ := schema["properties"].(map[string]any)
+			for key := range props {
+				if isForbiddenCloudSchemaKey(key) {
+					t.Fatalf("schema/%s declares forbidden sensitive property %q", tc.file, key)
+				}
+			}
+		})
+	}
+
+	for _, structType := range []reflect.Type{
+		reflect.TypeOf(cloudv1.Resource{}),
+		reflect.TypeOf(cloudv1.Relationship{}),
+		reflect.TypeOf(cloudv1.DNSRecord{}),
+		reflect.TypeOf(cloudv1.TagObservation{}),
+		reflect.TypeOf(cloudv1.Warning{}),
+	} {
+		t.Run("struct/"+structType.Name(), func(t *testing.T) {
+			t.Parallel()
+			for i := 0; i < structType.NumField(); i++ {
+				tag := strings.Split(structType.Field(i).Tag.Get("json"), ",")[0]
+				if tag == "" || tag == "-" {
+					continue
+				}
+				if isForbiddenCloudSchemaKey(tag) {
+					t.Fatalf("cloudv1.%s declares forbidden sensitive json tag %q", structType.Name(), tag)
+				}
 			}
 		})
 	}
