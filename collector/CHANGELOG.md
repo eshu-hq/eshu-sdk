@@ -27,6 +27,28 @@ Tags for the new module use the Go subdirectory-module format after separate rel
 
 ## [Unreleased]
 
+## [0.6.3] - 2027-01-02
+
+### Added
+
+- `collector/transport`: add an opt-in SSRF HTTPS guard (`SSRFPolicy`,
+  `NewSSRFPolicy`, `ParseSafeBaseURL`, `NewSafeHTTPClient`, `IsBlockedIP`,
+  `ValidateDialAddr`, `SafeDialControl`) that requires HTTPS, an exact DNS
+  `AllowedHosts` allowlist, no URL userinfo, no ambient proxy, refused
+  redirects, and post-DNS blocking of loopback, RFC1918, link-local, CGNAT,
+  multicast, unspecified, and reserved destinations. Runtime rejections wrap
+  `ErrSSRFBlocked`; `ClassifyProviderFailure` treats that sentinel as terminal
+  and `IsTransientTransportError` reports it as non-transient.
+- `collector/transport`: add `JSONRequest.MaxRetryAfter`,
+  `ParseRetryAfterWithMax`, and `ParseRetryAfterHeaderWithMax` so a caller can
+  lower the Retry-After clamp below the existing 24h `MaxRetryAfter` ceiling.
+  Values `<= 0` keep the 24h default.
+
+### Fixed
+
+- `collector/transport`: `ParseRetryAfter` clamps huge delta-seconds values
+  that overflow integer parsing instead of wrapping to a short delay.
+
 ## [0.6.2] - 2027-01-01
 
 ### Added

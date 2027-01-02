@@ -6,6 +6,7 @@ package transport
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"math"
 	"net/http"
@@ -13,6 +14,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -110,6 +112,93 @@ func TestParseRetryAfterIsClamped(t *testing.T) {
 	}
 	if got := ParseRetryAfter("90", now); got != 90*time.Second {
 		t.Errorf("small value = %s, want 90s unchanged", got)
+	}
+}
+
+func TestParseRetryAfterWithMaxClampsAndRejectsInvalid(t *testing.T) {
+	t.Parallel()
+
+	now := time.Date(2026, 6, 12, 12, 0, 0, 0, time.UTC)
+	if got, ok := ParseRetryAfterWithMax("90", now, 30*time.Second); !ok || got != 30*time.Second {
+		t.Errorf("clamp below 24h = (%s, %v), want 30s", got, ok)
+	}
+	if got, ok := ParseRetryAfterWithMax("90000", now, 48*time.Hour); !ok || got != MaxRetryAfter {
+		t.Errorf("clamp above 24h = (%s, %v), want %s", got, ok, MaxRetryAfter)
+	}
+	if got, ok := ParseRetryAfterWithMax("90", now, 0); !ok || got != 90*time.Second {
+		t.Errorf("maxDelay <= 0 = (%s, %v), want 90s under the 24h default", got, ok)
+	}
+	if got, ok := ParseRetryAfterWithMax(strconv.FormatInt(math.MaxInt64, 10), now, 0); !ok || got != MaxRetryAfter {
+		t.Errorf("MaxInt64 seconds = (%s, %v), want clamp %s", got, ok, MaxRetryAfter)
+	}
+	if got, ok := ParseRetryAfterWithMax("999999999999999999999999", now, time.Minute); !ok || got != time.Minute {
+		t.Errorf("huge decimal overflow = (%s, %v), want 1m clamp", got, ok)
+	}
+	far := now.Add(2 * time.Hour).Format(http.TimeFormat)
+	if got, ok := ParseRetryAfterWithMax(far, now, 10*time.Minute); !ok || got != 10*time.Minute {
+		t.Errorf("HTTP-date clamp = (%s, %v), want 10m", got, ok)
+	}
+	for _, raw := range []string{"", "   ", "0", "-5", "-999999999999999999999999", "not-a-date", now.Add(-time.Second).Format(http.TimeFormat)} {
+		if got, ok := ParseRetryAfterWithMax(raw, now, time.Minute); ok || got != 0 {
+			t.Errorf("ParseRetryAfterWithMax(%q) = (%s, %v), want (0, false)", raw, got, ok)
+		}
+	}
+	if got, ok := ParseRetryAfterHeaderWithMax(nil, now, time.Minute); ok || got != 0 {
+		t.Errorf("nil header = (%s, %v), want (0, false)", got, ok)
+	}
+	header := make(http.Header)
+	header.Set("Retry-After", "120")
+	if got, ok := ParseRetryAfterHeaderWithMax(header, now, 45*time.Second); !ok || got != 45*time.Second {
+		t.Errorf("header clamp = (%s, %v), want 45s", got, ok)
+	}
+}
+
+func TestDoJSONHonorsJSONRequestMaxRetryAfter(t *testing.T) {
+	t.Parallel()
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Retry-After", "120")
+		w.WriteHeader(http.StatusTooManyRequests)
+	}))
+	defer server.Close()
+	base, _ := url.Parse(server.URL)
+
+	err := DoJSON(context.Background(), JSONRequest{
+		Provider: "test", BaseURL: base, Endpoint: "/limited", Client: server.Client(),
+		MaxRetryAfter: 15 * time.Second,
+	})
+	var httpErr HTTPError
+	if !errors.As(err, &httpErr) || httpErr.RetryAfter != 15*time.Second {
+		t.Fatalf("DoJSON() RetryAfter = %v (%v), want 15s clamp", httpErr.RetryAfter, err)
+	}
+
+	legacy := DoJSON(context.Background(), JSONRequest{
+		Provider: "test", BaseURL: base, Endpoint: "/limited", Client: server.Client(),
+	})
+	if !errors.As(legacy, &httpErr) || httpErr.RetryAfter != 120*time.Second {
+		t.Fatalf("DoJSON() legacy RetryAfter = %v (%v), want 120s under the 24h default", httpErr.RetryAfter, legacy)
+	}
+}
+
+func TestSSRFBlockedFailureIsTerminalAndNonTransient(t *testing.T) {
+	t.Parallel()
+
+	cause := HTTPError{
+		Provider: "test", Message: "request failed",
+		Cause: fmt.Errorf("%w: %w", ErrSSRFBlocked, ErrBlockedIP),
+	}
+	failure := ClassifyProviderFailure("test", cause, StatusPolicy{}, FailureRetryable)
+	if !failure.TerminalFailure() || failure.FailureClass() != string(FailureTerminal) {
+		t.Fatalf("classified = %+v, want terminal SSRF failure", failure)
+	}
+	if IsTransientTransportError(context.Background(), cause) {
+		t.Fatal("IsTransientTransportError(SSRF) = true, want false")
+	}
+	if IsTransientTransportError(context.Background(), ErrSSRFBlocked) {
+		t.Fatal("IsTransientTransportError(ErrSSRFBlocked) = true, want false")
+	}
+	if IsTransientTransportError(context.Background(), errors.Join(syscall.ECONNRESET, ErrSSRFBlocked)) {
+		t.Fatal("IsTransientTransportError(joined ECONNRESET and ErrSSRFBlocked) = true, want false")
 	}
 }
 

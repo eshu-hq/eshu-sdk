@@ -110,6 +110,10 @@ type JSONRequest struct {
 	// cannot make the process allocate without bound. A body past the cap fails
 	// the request with ErrResponseTooLarge.
 	MaxResponseBytes int64
+	// MaxRetryAfter optionally lowers the Retry-After clamp below MaxRetryAfter
+	// (24h). Values <= 0 keep MaxRetryAfter; values > MaxRetryAfter are clamped
+	// to MaxRetryAfter.
+	MaxRetryAfter time.Duration
 }
 
 // ErrInvalidBaseURL marks a base URL that net/url could not parse. It is the
@@ -161,35 +165,73 @@ func NoRedirectHTTPClient(timeout time.Duration) *http.Client {
 // ParseRetryAfter parses a Retry-After seconds or HTTP-date header value. The
 // result never exceeds MaxRetryAfter.
 func ParseRetryAfter(raw string, now time.Time) time.Duration {
+	delay, _ := ParseRetryAfterWithMax(raw, now, 0)
+	return delay
+}
+
+// ParseRetryAfterWithMax parses a Retry-After delta-seconds or HTTP-date value.
+// A valid positive delay is clamped to MaxRetryAfter, or to maxDelay when
+// maxDelay is > 0 and smaller than MaxRetryAfter. Blank, unparseable, <= 0,
+// and past values return (0, false). Positive integer overflow is treated as
+// the effective maximum.
+func ParseRetryAfterWithMax(raw string, now time.Time, maxDelay time.Duration) (time.Duration, bool) {
+	effectiveMax := retryAfterCeiling(maxDelay)
 	trimmed := strings.TrimSpace(raw)
 	if trimmed == "" {
-		return 0
+		return 0, false
 	}
-	if seconds, err := strconv.Atoi(trimmed); err == nil && seconds > 0 {
-		return clampRetryAfter(time.Duration(seconds) * time.Second)
+	seconds, err := strconv.ParseInt(trimmed, 10, 64)
+	if err == nil {
+		if seconds <= 0 {
+			return 0, false
+		}
+		maxSeconds := int64(effectiveMax / time.Second)
+		if seconds > maxSeconds {
+			return effectiveMax, true
+		}
+		return time.Duration(seconds) * time.Second, true
+	}
+	if errors.Is(err, strconv.ErrRange) {
+		if strings.HasPrefix(trimmed, "-") {
+			return 0, false
+		}
+		return effectiveMax, true
 	}
 	if now.IsZero() {
 		now = time.Now()
 	}
-	if value, err := http.ParseTime(trimmed); err == nil {
+	if value, parseErr := http.ParseTime(trimmed); parseErr == nil {
 		delay := value.Sub(now)
-		if delay > 0 {
-			return clampRetryAfter(delay)
+		if delay <= 0 {
+			return 0, false
 		}
+		if delay > effectiveMax {
+			return effectiveMax, true
+		}
+		return delay, true
 	}
-	return 0
+	return 0, false
 }
 
-func clampRetryAfter(delay time.Duration) time.Duration {
-	if delay > MaxRetryAfter || delay < 0 {
+func retryAfterCeiling(maxDelay time.Duration) time.Duration {
+	if maxDelay <= 0 || maxDelay > MaxRetryAfter {
 		return MaxRetryAfter
 	}
-	return delay
+	return maxDelay
 }
 
 // ParseRetryAfterHeader parses a Retry-After header against the current time.
 func ParseRetryAfterHeader(raw string) time.Duration {
 	return ParseRetryAfter(raw, time.Now())
+}
+
+// ParseRetryAfterHeaderWithMax reads Retry-After from h and delegates to
+// ParseRetryAfterWithMax. A nil header returns (0, false).
+func ParseRetryAfterHeaderWithMax(h http.Header, now time.Time, maxDelay time.Duration) (time.Duration, bool) {
+	if h == nil {
+		return 0, false
+	}
+	return ParseRetryAfterWithMax(h.Get("Retry-After"), now, maxDelay)
 }
 
 // ShouldRetryStatus reports whether a provider HTTP status is retryable.
@@ -290,7 +332,7 @@ func statusError(request JSONRequest, response *http.Response) error {
 		Provider:        request.Provider,
 		StatusCode:      response.StatusCode,
 		Message:         http.StatusText(response.StatusCode),
-		RetryAfter:      ParseRetryAfterHeader(response.Header.Get("Retry-After")),
+		RetryAfter:      retryAfterFromResponse(response, request.MaxRetryAfter),
 		RateLimitReason: strings.TrimSpace(response.Header.Get("RateLimit-Reason")),
 		Operation:       request.Operation,
 	}
@@ -342,6 +384,11 @@ func decodeBody(request JSONRequest, body io.Reader) error {
 		return HTTPError{Provider: request.Provider, Message: "decode response", Operation: request.Operation, Cause: err}
 	}
 	return nil
+}
+
+func retryAfterFromResponse(response *http.Response, maxDelay time.Duration) time.Duration {
+	delay, _ := ParseRetryAfterHeaderWithMax(response.Header, time.Now(), maxDelay)
+	return delay
 }
 
 func closeBody(body io.Closer) {

@@ -238,6 +238,12 @@ func ClassifyProviderFailure(provider string, err error, policy StatusPolicy, fa
 	if errors.Is(err, ErrResponseTooLarge) {
 		return withCarriedOperation(NewProviderFailure(provider, FailureTerminal, true, err), err)
 	}
+	// An SSRF policy rejection is a property of the destination, not a
+	// transient transport fault. Check it before HTTPError: DoJSON wraps
+	// client.Do failures with StatusCode 0, which would otherwise look retryable.
+	if errors.Is(err, ErrSSRFBlocked) {
+		return withCarriedOperation(NewProviderFailure(provider, FailureTerminal, true, err), err)
+	}
 	var httpErr HTTPError
 	if errors.As(err, &httpErr) {
 		classified := policy.ClassifyStatus(httpErr.StatusCode)

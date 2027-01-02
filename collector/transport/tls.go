@@ -88,6 +88,25 @@ func HTTPClientWithTLS(timeout time.Duration, options TLSOptions) (*http.Client,
 		return &http.Client{Timeout: timeout}, TLSModeSystem, nil
 	}
 
+	tlsConfig, mode, err := buildTLSConfig(options)
+	if err != nil {
+		return nil, "", err
+	}
+
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	transport.TLSClientConfig = tlsConfig
+	return &http.Client{Timeout: timeout, Transport: transport}, mode, nil
+}
+
+// buildTLSConfig resolves TLSOptions into a tls.Config shared by
+// HTTPClientWithTLS and NewSafeHTTPClient. Unconfigured options return a nil
+// config and TLSModeSystem. A custom CA combined with InsecureSkipVerify is
+// rejected.
+func buildTLSConfig(options TLSOptions) (*tls.Config, TLSMode, error) {
+	if !options.configured() {
+		return nil, TLSModeSystem, nil
+	}
+
 	hasCA := strings.TrimSpace(options.CACertPath) != "" || len(options.CACertPEM) > 0
 	if hasCA && options.InsecureSkipVerify {
 		return nil, "", fmt.Errorf("tls options: insecure_skip_verify must not be combined with a custom CA; choose one trust mode")
@@ -113,10 +132,7 @@ func HTTPClientWithTLS(timeout time.Duration, options TLSOptions) (*http.Client,
 		tlsConfig.InsecureSkipVerify = true
 		mode = TLSModeInsecureSkipVerify
 	}
-
-	transport := http.DefaultTransport.(*http.Transport).Clone()
-	transport.TLSClientConfig = tlsConfig
-	return &http.Client{Timeout: timeout, Transport: transport}, mode, nil
+	return tlsConfig, mode, nil
 }
 
 // systemCertPool returns a copy of the system root pool, falling back to an
