@@ -3,7 +3,7 @@ module github.com/eshu-hq/eshu-sdk/otel
 go 1.26.12
 
 require (
-	github.com/eshu-hq/eshu-sdk/collector v0.5.0
+	github.com/eshu-hq/eshu-sdk/collector v0.6.0
 	github.com/eshu-hq/eshu-sdk/runtimecontract v0.5.0
 	github.com/prometheus/client_golang v1.25.0
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.73.0
