@@ -7,11 +7,12 @@ consumer support are separate states.
 
 ## [Unreleased]
 
-- Allow `eshu-hq` entries on the `first-party` lifecycle channel to declare and
-  share core-owned canonical fact kinds during offline index verification while
-  reserving `lifecycleChannel: first-party` to `publisher: eshu-hq` and keeping
-  all non-first-party entries fail-closed against core-owned namespaces,
-  undotted kinds, and cross-entry fact-kind collisions.
+- Reserve `lifecycleChannel: first-party` to `publisher: eshu-hq` and exempt
+  those entries from `Options.ReservedFactKinds`, dotted-namespace, and
+  cross-first-party uniqueness checks for canonical fact kinds during offline
+  index verification (still rejecting intra-entry duplicates), while keeping all
+  non-first-party entries fail-closed against reserved kinds, undotted kinds,
+  and cross-entry fact-kind collisions.
 
 ## [0.1.0] - 2027-01-01
 
