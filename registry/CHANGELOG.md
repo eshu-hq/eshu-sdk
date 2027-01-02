@@ -7,6 +7,12 @@ consumer support are separate states.
 
 ## [Unreleased]
 
+- Allow `eshu-hq` entries on the `first-party` lifecycle channel to declare and
+  share core-owned canonical fact kinds during offline index verification while
+  reserving `lifecycleChannel: first-party` to `publisher: eshu-hq` and keeping
+  all non-first-party entries fail-closed against core-owned namespaces,
+  undotted kinds, and cross-entry fact-kind collisions.
+
 ## [0.1.0] - 2027-01-01
 
 Initial standalone `eshu.dev/community-extension-index/v1alpha1` extension

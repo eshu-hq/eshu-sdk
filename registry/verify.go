@@ -31,7 +31,7 @@ func ValidateWithOptions(index Index, opts Options) Report {
 	verifier := indexVerifier{
 		opts:         opts,
 		componentIDs: make(map[string]struct{}),
-		factKinds:    make(map[string]string),
+		factKinds:    make(map[string]factClaimOwner),
 	}
 	verifier.validate(index)
 	return Report{
@@ -40,11 +40,21 @@ func ValidateWithOptions(index Index, opts Options) Report {
 	}
 }
 
+type factClaimOwner struct {
+	componentID string
+	firstParty  bool
+}
+
 type indexVerifier struct {
 	opts         Options
 	issues       []Issue
 	componentIDs map[string]struct{}
-	factKinds    map[string]string
+	factKinds    map[string]factClaimOwner
+}
+
+func isFirstParty(entry Entry) bool {
+	return strings.TrimSpace(entry.Publisher) == "eshu-hq" &&
+		strings.TrimSpace(entry.LifecycleChannel) == ChannelFirstParty
 }
 
 func (v *indexVerifier) validate(index Index) {
@@ -81,13 +91,13 @@ func (v *indexVerifier) validateEntry(index int, entry Entry) {
 	}
 	v.validateRequiredEntryShape(prefix, componentID, entry)
 	v.validateComponentType(prefix, componentID, entry)
-	v.validateChannel(prefix, componentID, entry.LifecycleChannel)
+	v.validateChannel(prefix, componentID, entry)
 	v.validateDigest(prefix+".manifestDigest", componentID, entry.ManifestDigest)
 	v.validateArtifacts(prefix, componentID, entry.Artifacts)
 	if strings.TrimSpace(entry.ComponentType) == ComponentTypeRulePack {
 		v.validateRulePack(prefix, componentID, entry)
 	} else if strings.TrimSpace(entry.ComponentType) == ComponentTypeCollector || strings.TrimSpace(entry.ComponentType) == "" {
-		v.validateFacts(prefix, componentID, entry.EmittedFacts)
+		v.validateFacts(prefix, componentID, entry)
 		v.validateConsumerContracts(prefix, componentID, entry.ConsumerContracts)
 	}
 	v.validateConformance(prefix, componentID, entry.Conformance)
@@ -124,12 +134,17 @@ func (v *indexVerifier) validateRequiredEntryShape(prefix, componentID string, e
 	}
 }
 
-func (v *indexVerifier) validateChannel(prefix, componentID, channel string) {
-	switch strings.TrimSpace(channel) {
-	case ChannelExperimental, ChannelCommunityMaintained, ChannelVerified, ChannelFirstParty:
+func (v *indexVerifier) validateChannel(prefix, componentID string, entry Entry) {
+	switch strings.TrimSpace(entry.LifecycleChannel) {
+	case ChannelExperimental, ChannelCommunityMaintained, ChannelVerified:
+		return
+	case ChannelFirstParty:
+		if strings.TrimSpace(entry.Publisher) != "eshu-hq" {
+			v.add(IssueUnsupportedChannel, prefix+".lifecycleChannel", componentID, "lifecycleChannel \"first-party\" is reserved for publisher \"eshu-hq\"")
+		}
 		return
 	default:
-		v.add(IssueUnsupportedChannel, prefix+".lifecycleChannel", componentID, fmt.Sprintf("unsupported lifecycle channel %q", channel))
+		v.add(IssueUnsupportedChannel, prefix+".lifecycleChannel", componentID, fmt.Sprintf("unsupported lifecycle channel %q", entry.LifecycleChannel))
 	}
 }
 
@@ -166,11 +181,14 @@ func (v *indexVerifier) validateArtifacts(prefix, componentID string, artifacts 
 	}
 }
 
-func (v *indexVerifier) validateFacts(prefix, componentID string, factClaims []FactClaim) {
+func (v *indexVerifier) validateFacts(prefix, componentID string, entry Entry) {
+	factClaims := entry.EmittedFacts
 	if len(factClaims) == 0 {
 		v.add(IssueMissingMetadata, prefix+".emittedFacts", componentID, "at least one emitted fact kind is required")
 		return
 	}
+	firstParty := isFirstParty(entry)
+	seenInEntry := make(map[string]struct{}, len(factClaims))
 	for i, fact := range factClaims {
 		field := fmt.Sprintf("%s.emittedFacts[%d].kind", prefix, i)
 		kind := strings.TrimSpace(fact.Kind)
@@ -186,13 +204,15 @@ func (v *indexVerifier) validateFacts(prefix, componentID string, factClaims []F
 			v.add(IssueUnsupportedFactKind, field, componentID, "fact kind must use lowercase letters, numbers, dots, underscores, or hyphens")
 			continue
 		}
-		if v.opts.ReservedFactKinds != nil && v.opts.ReservedFactKinds(kind) {
-			v.add(IssueUnsupportedFactKind, field, componentID, "core-owned fact kinds cannot be claimed by community extensions")
-			continue
-		}
-		if !strings.Contains(kind, ".") {
-			v.add(IssueUnsupportedFactKind, field, componentID, "fact kind must be namespaced with a collision-resistant prefix")
-			continue
+		if !firstParty {
+			if v.opts.ReservedFactKinds != nil && v.opts.ReservedFactKinds(kind) {
+				v.add(IssueUnsupportedFactKind, field, componentID, "core-owned fact kinds cannot be claimed by community extensions")
+				continue
+			}
+			if !strings.Contains(kind, ".") {
+				v.add(IssueUnsupportedFactKind, field, componentID, "fact kind must be namespaced with a collision-resistant prefix")
+				continue
+			}
 		}
 		if len(fact.SchemaVersions) == 0 {
 			v.add(IssueMissingMetadata, fmt.Sprintf("%s.emittedFacts[%d].schemaVersions", prefix, i), componentID, "at least one schema version is required")
@@ -202,11 +222,19 @@ func (v *indexVerifier) validateFacts(prefix, componentID string, factClaims []F
 			v.add(IssueMissingMetadata, fmt.Sprintf("%s.emittedFacts[%d].sourceConfidence", prefix, i), componentID, "at least one source confidence value is required")
 		}
 		v.validateSourceConfidence(prefix, componentID, i, fact.SourceConfidence)
-		if owner, exists := v.factKinds[kind]; exists {
-			v.add(IssueDuplicateFactKind, field, componentID, fmt.Sprintf("fact kind is already claimed by %q", owner))
+		if _, dup := seenInEntry[kind]; dup {
+			v.add(IssueDuplicateFactKind, field, componentID, fmt.Sprintf("fact kind is already claimed by %q", componentID))
 			continue
 		}
-		v.factKinds[kind] = componentID
+		seenInEntry[kind] = struct{}{}
+		if owner, exists := v.factKinds[kind]; exists {
+			if !owner.firstParty || !firstParty {
+				v.add(IssueDuplicateFactKind, field, componentID, fmt.Sprintf("fact kind is already claimed by %q", owner.componentID))
+				continue
+			}
+		} else {
+			v.factKinds[kind] = factClaimOwner{componentID: componentID, firstParty: firstParty}
+		}
 	}
 }
 

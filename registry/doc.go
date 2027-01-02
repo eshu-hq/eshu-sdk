@@ -9,5 +9,7 @@
 // installation, or activation; those policy decisions stay in Eshu core.
 // Callers that want to forbid core-owned fact kinds from being claimed by
 // community extensions pass Options{ReservedFactKinds: ...} to
-// ValidateWithOptions.
+// ValidateWithOptions. Entries published by "eshu-hq" on the "first-party"
+// lifecycle channel may declare and share core-owned fact kinds; all other
+// entries remain strictly bound to collision-resistant vendor namespaces.
 package registry
