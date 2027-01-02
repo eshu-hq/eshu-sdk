@@ -66,14 +66,16 @@ const (
 	// IssueDuplicateComponentID reports two index entries claim the same
 	// component ID.
 	IssueDuplicateComponentID IssueCode = "duplicate_component_id"
-	// IssueDuplicateFactKind reports two entries claim the same emitted fact
-	// kind.
+	// IssueDuplicateFactKind reports an entry repeats an emitted fact kind or
+	// collides with another entry's emitted fact kind (distinct eshu-hq
+	// first-party entries may share canonical fact kinds).
 	IssueDuplicateFactKind IssueCode = "duplicate_fact_kind"
 	// IssueMalformedDigest reports a digest field is present but malformed.
 	IssueMalformedDigest IssueCode = "malformed_digest"
 	// IssueMutableArtifactTag reports an artifact reference lacks a digest pin.
 	IssueMutableArtifactTag IssueCode = "mutable_artifact_tag"
-	// IssueUnsupportedChannel reports a lifecycle channel outside the v1 set.
+	// IssueUnsupportedChannel reports a lifecycle channel outside the v1 set
+	// or a first-party channel claimed by a publisher other than eshu-hq.
 	IssueUnsupportedChannel IssueCode = "unsupported_channel"
 	// IssueMissingReviewLink reports an index entry without a maintainer review
 	// link.
@@ -257,7 +259,9 @@ type Report struct {
 // Options configures ValidateWithOptions.
 type Options struct {
 	// ReservedFactKinds, when non-nil, reports whether a fact kind is
-	// core-owned/reserved and therefore cannot be claimed by community
-	// extensions.
+	// core-owned/reserved and therefore cannot be claimed by non-first-party
+	// entries. Entries published by "eshu-hq" on the "first-party" channel
+	// bypass ReservedFactKinds, dotted-namespace, and cross-first-party
+	// uniqueness checks for canonical fact kinds.
 	ReservedFactKinds func(string) bool
 }

@@ -7,6 +7,13 @@ consumer support are separate states.
 
 ## [Unreleased]
 
+- Reserve `lifecycleChannel: first-party` to `publisher: eshu-hq` and exempt
+  those entries from `Options.ReservedFactKinds`, dotted-namespace, and
+  cross-first-party uniqueness checks for canonical fact kinds during offline
+  index verification (still rejecting intra-entry duplicates), while keeping all
+  non-first-party entries fail-closed against reserved kinds, undotted kinds,
+  and cross-entry fact-kind collisions.
+
 ## [0.1.0] - 2027-01-01
 
 Initial standalone `eshu.dev/community-extension-index/v1alpha1` extension
