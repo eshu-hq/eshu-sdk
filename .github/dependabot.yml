@@ -10,6 +10,11 @@ updates:
       interval: "weekly"
       day: "monday"
   - package-ecosystem: "gomod"
+    directory: "/collectorpack"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+  - package-ecosystem: "gomod"
     directory: "/factschema"
     schedule:
       interval: "weekly"

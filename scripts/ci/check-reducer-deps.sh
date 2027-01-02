@@ -4,8 +4,8 @@
 # Fails when the module's dependency closure contains Eshu core, a
 # tree-sitter or HCL parser, a storage or runtime client library, a
 # sibling eshu-sdk module other than runtimecontract/truth (default-deny, so
-# rulepack, registry, and any future module are rejected without being
-# named here), or any non-stdlib package outside the positive allowlist: the
+# rulepack, registry, collectorpack, and any future module are rejected without
+# being named here), or any non-stdlib package outside the positive allowlist: the
 # module itself and github.com/eshu-hq/eshu-sdk/runtimecontract/truth. The
 # reducer module deliberately does not import collector; its Telemetry is a
 # copy kept in step by test-reducer-telemetry-parity.sh. Tests use the

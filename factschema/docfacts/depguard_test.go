@@ -16,6 +16,7 @@ import (
 
 var forbiddenDepPrefixes = []string{
 	"github.com/eshu-hq/eshu-sdk/collector",
+	"github.com/eshu-hq/eshu-sdk/collectorpack",
 	"github.com/eshu-hq/eshu-sdk/otel",
 	"github.com/eshu-hq/eshu/",
 }
@@ -83,11 +84,12 @@ func TestForbiddenDepsDetection(t *testing.T) {
 		"github.com/eshu-hq/eshu-sdk/factschema/docfacts",
 		"github.com/eshu-hq/eshu-sdk/collector",
 		"github.com/eshu-hq/eshu-sdk/collector/scopecursor",
+		"github.com/eshu-hq/eshu-sdk/collectorpack",
 		"github.com/eshu-hq/eshu/go/internal/facts",
 	}
 	found := forbiddenDeps(planted)
-	if len(found) != 3 {
-		t.Fatalf("forbiddenDeps(planted) = %v, want the three forbidden paths", found)
+	if len(found) != 4 {
+		t.Fatalf("forbiddenDeps(planted) = %v, want the four forbidden paths", found)
 	}
 	clean := []string{
 		"fmt",

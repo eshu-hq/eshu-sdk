@@ -153,6 +153,10 @@ seed_module "github.com/eshu-hq/eshu-sdk/runtimecontract" "." "runtimecontract" 
   "github.com/eshu-hq/eshu-sdk/runtimecontract" "sibling-sdk" \
   "github.com/eshu-hq/eshu-sdk/runtimecontract (sibling eshu-sdk module)"
 
+seed_module "github.com/eshu-hq/eshu-sdk/collectorpack" "." "collectorpack" \
+  "github.com/eshu-hq/eshu-sdk/collectorpack" "sibling-collectorpack" \
+  "github.com/eshu-hq/eshu-sdk/collectorpack (sibling eshu-sdk module)"
+
 # --- RED 7: jackc/pgx/v5 storage client library via a local stub. ---
 seed_module "github.com/jackc/pgx/v5" "." "pgx" \
   "github.com/jackc/pgx/v5" "pgx" \

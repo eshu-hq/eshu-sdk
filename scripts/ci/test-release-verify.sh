@@ -34,8 +34,8 @@ git init -q --bare "$tmp/origin.git"
 git clone -q "$tmp/origin.git" "$tmp/work" 2>/dev/null
 cd "$tmp/work" || exit 1
 git checkout -q -b main
-mkdir factschema collector otel parsercontract reducer registry rulepack runtimecontract terraformschema wirecontract workflowv1 badpath
-for m in factschema collector otel parsercontract reducer registry rulepack runtimecontract terraformschema wirecontract workflowv1; do
+mkdir factschema collector collectorpack otel parsercontract reducer registry rulepack runtimecontract terraformschema wirecontract workflowv1 badpath
+for m in factschema collector collectorpack otel parsercontract reducer registry rulepack runtimecontract terraformschema wirecontract workflowv1; do
   printf 'module github.com/eshu-hq/eshu-sdk/%s\n\ngo 1.26.10\n' "$m" >"$m/go.mod"
 done
 printf 'module github.com/eshu-hq/eshu-sdk/other\n\ngo 1.26.10\n' >badpath/go.mod
@@ -45,6 +45,7 @@ printf 'module example.com/nested\n' >factschema/nested/go.mod
 printf 'nested bytes\n' >factschema/nested/n.json
 printf '# Changelog\n\n## [Unreleased]\n\n## [0.1.0-rc.11] - Prepared (unpublished)\n\n## [0.1.0-rc.1] - 2026-10-01\n\n## [0.3.0]junk\n' >factschema/CHANGELOG.md
 printf '# Changelog\n\n## [0.1.0-rc.1] - 2026-10-01\n' >collector/CHANGELOG.md
+printf '# Changelog\n\n## [0.1.0] - 2027-01-02\n' >collectorpack/CHANGELOG.md
 printf '# Changelog\n\n## [0.1.0-rc.1] - 2026-10-01\n' >parsercontract/CHANGELOG.md
 printf '# Changelog\n\n## [0.1.0-rc.1] - 2026-10-01\n' >runtimecontract/CHANGELOG.md
 printf '# Changelog\n\n## [0.1.0] - 2026-12-27\n' >terraformschema/CHANGELOG.md
@@ -117,6 +118,7 @@ run pass "otel is a releaseable module" "" verify otel v0.1.0 "$main_sha"
 run pass "reducer is a releaseable alpha module" "" verify reducer v0.1.0 "$main_sha"
 run pass "rulepack is a releaseable module" "" verify rulepack v0.1.0 "$main_sha"
 run pass "registry is a releaseable module" "" verify registry v0.1.0 "$main_sha"
+run pass "collectorpack is a releaseable module" "" verify collectorpack v0.1.0 "$main_sha"
 
 sha256_text() { if command -v sha256sum >/dev/null 2>&1; then sha256sum | cut -d' ' -f1; else shasum -a 256 | cut -d' ' -f1; fi; }
 good="$(printf 'golden bytes\n' | sha256_text)"

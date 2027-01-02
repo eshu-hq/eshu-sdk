@@ -1,0 +1,305 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.eshu.dev/collector-pack/v1/collector-pack.v1.schema.json",
+  "title": "collector-pack/v1",
+  "description": "Declarative, bounded HTTP collector pack. The Go validator (collectorpack.Pack.Validate) is the authority for cross-field rules; this schema pins the document shape.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["api_version", "metadata", "connection", "limits", "endpoints", "mappings"],
+  "properties": {
+    "api_version": {"const": "collector-pack/v1"},
+    "metadata": {"$ref": "#/$defs/metadata"},
+    "connection": {"$ref": "#/$defs/connection"},
+    "auth": {"$ref": "#/$defs/auth"},
+    "limits": {"$ref": "#/$defs/limits"},
+    "endpoints": {"type": "array", "minItems": 1, "maxItems": 32, "items": {"$ref": "#/$defs/endpoint"}},
+    "mappings": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"$ref": "#/$defs/mapping"}}
+  },
+  "$defs": {
+    "ident": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$"},
+    "name": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$"},
+    "env_name": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,63}$"},
+    "header_name": {"type": "string", "pattern": "^[A-Za-z0-9!#$%&'*+.^_|~-]{1,64}$"},
+    "field_path": {"type": "string", "minLength": 1, "maxLength": 512},
+    "namespace": {"type": "string", "pattern": "^[a-z][a-z0-9_.:-]{0,127}$"},
+    "text": {"type": "string", "maxLength": 512},
+    "scalar": {"type": ["string", "number", "boolean"]},
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "source_system", "collector_kind"],
+      "properties": {
+        "name": {"$ref": "#/$defs/name"},
+        "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+        "source_system": {"$ref": "#/$defs/name"},
+        "collector_kind": {"$ref": "#/$defs/name"},
+        "description": {"$ref": "#/$defs/text"},
+        "owner": {"$ref": "#/$defs/text"}
+      }
+    },
+    "connection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allowed_hosts"],
+      "properties": {
+        "allowed_hosts": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1, "maxLength": 253}},
+        "path_prefix": {"type": "string", "maxLength": 512},
+        "default_headers": {
+          "type": "object",
+          "maxProperties": 8,
+          "propertyNames": {"$ref": "#/$defs/header_name"},
+          "additionalProperties": {"$ref": "#/$defs/text"}
+        }
+      }
+    },
+    "auth": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {"enum": ["none", "bearer", "basic", "header", "headers"]},
+        "secret_env": {"$ref": "#/$defs/env_name"},
+        "username_env": {"$ref": "#/$defs/env_name"},
+        "password_env": {"$ref": "#/$defs/env_name"},
+        "header_name": {"$ref": "#/$defs/header_name"},
+        "prefix": {"type": "string", "maxLength": 64},
+        "headers": {
+          "type": "object",
+          "maxProperties": 8,
+          "propertyNames": {"$ref": "#/$defs/header_name"},
+          "additionalProperties": {"$ref": "#/$defs/env_name"}
+        },
+        "tenant_header": {"$ref": "#/$defs/tenant_header"}
+      }
+    },
+    "tenant_header": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["header_name"],
+      "properties": {
+        "header_name": {"$ref": "#/$defs/header_name"},
+        "config_key": {"$ref": "#/$defs/ident"},
+        "env": {"$ref": "#/$defs/env_name"},
+        "required": {"type": "boolean"}
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_pages", "max_facts", "max_response_bytes", "max_retry_after_seconds", "max_fanout_concurrency", "max_endpoints"],
+      "properties": {
+        "max_pages": {"type": "integer", "minimum": 1, "maximum": 1000},
+        "max_facts": {"type": "integer", "minimum": 1, "maximum": 100000},
+        "max_response_bytes": {"type": "integer", "minimum": 1024, "maximum": 33554432},
+        "max_retry_after_seconds": {"type": "integer", "minimum": 1, "maximum": 300},
+        "max_fanout_concurrency": {"type": "integer", "minimum": 1, "maximum": 16},
+        "max_endpoints": {"type": "integer", "minimum": 1, "maximum": 32}
+      }
+    },
+    "endpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "path"],
+      "properties": {
+        "id": {"$ref": "#/$defs/ident"},
+        "method": {"enum": ["GET", "POST"]},
+        "path": {"type": "string", "pattern": "^/[A-Za-z0-9._~:@/{}-]*$", "maxLength": 512},
+        "format": {"enum": ["json", "yaml"]},
+        "envelope": {"$ref": "#/$defs/envelope"},
+        "query": {"type": "array", "maxItems": 32, "items": {"$ref": "#/$defs/query_param"}},
+        "body": {"type": "object"},
+        "pagination": {"$ref": "#/$defs/pagination"},
+        "items_path": {"$ref": "#/$defs/field_path"},
+        "items_mode": {"enum": ["array", "map_entries", "single"]},
+        "unwind": {"type": "array", "maxItems": 2, "items": {"$ref": "#/$defs/unwind_step"}},
+        "scope_cursor": {"$ref": "#/$defs/scope_cursor"},
+        "lookup_cache": {"$ref": "#/$defs/lookup_cache"},
+        "fanout": {"$ref": "#/$defs/fanout"},
+        "degrade": {"type": "array", "maxItems": 16, "items": {"$ref": "#/$defs/degrade_rule"}},
+        "max_retries": {"type": "integer", "minimum": 0, "maximum": 5}
+      }
+    },
+    "query_param": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[A-Za-z0-9_.\\[\\]-]{1,64}$"},
+        "value": {"$ref": "#/$defs/text"},
+        "values": {"type": "array", "maxItems": 32, "items": {"$ref": "#/$defs/text"}}
+      }
+    },
+    "envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status_field": {"$ref": "#/$defs/field_path"},
+        "success_value": {"$ref": "#/$defs/text"},
+        "error_field": {"$ref": "#/$defs/field_path"}
+      }
+    },
+    "pagination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode"],
+      "properties": {
+        "mode": {"enum": ["none", "page", "offset", "cursor", "next_link"]},
+        "page_param": {"type": "string", "maxLength": 64},
+        "start_page": {"type": "integer", "minimum": 1},
+        "per_page_param": {"type": "string", "maxLength": 64},
+        "page_size": {"type": "integer", "minimum": 0, "maximum": 10000},
+        "offset_param": {"type": "string", "maxLength": 64},
+        "limit_param": {"type": "string", "maxLength": 64},
+        "more_path": {"$ref": "#/$defs/field_path"},
+        "total_path": {"$ref": "#/$defs/field_path"},
+        "cursor_param": {"type": "string", "maxLength": 64},
+        "cursor_body_path": {"$ref": "#/$defs/field_path"},
+        "next_cursor_path": {"$ref": "#/$defs/field_path"},
+        "has_more_path": {"$ref": "#/$defs/field_path"},
+        "require_results_true": {"type": "boolean"}
+      }
+    },
+    "unwind_step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path"],
+      "properties": {
+        "path": {"$ref": "#/$defs/field_path"},
+        "carry_keys": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/ident"},
+          "additionalProperties": {"$ref": "#/$defs/field_path"}
+        }
+      }
+    },
+    "scope_cursor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "strategy"],
+      "properties": {
+        "field": {"$ref": "#/$defs/field_path"},
+        "strategy": {"enum": ["max_rfc3339", "max_lex", "last_value"]}
+      }
+    },
+    "lookup_cache": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "key_path", "value_path"],
+      "properties": {
+        "name": {"$ref": "#/$defs/ident"},
+        "key_path": {"$ref": "#/$defs/field_path"},
+        "value_path": {"$ref": "#/$defs/field_path"}
+      }
+    },
+    "fanout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["param"],
+      "properties": {
+        "from_endpoint": {"$ref": "#/$defs/ident"},
+        "item_path": {"$ref": "#/$defs/field_path"},
+        "from_config": {"$ref": "#/$defs/ident"},
+        "param": {"$ref": "#/$defs/ident"},
+        "concurrency": {"type": "integer", "minimum": 0, "maximum": 16},
+        "deadline_ratio": {"type": "number", "minimum": 0, "maximum": 0.95}
+      }
+    },
+    "degrade_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "warning"],
+      "properties": {
+        "status": {"type": "integer", "minimum": 400, "maximum": 599},
+        "warning": {"enum": ["permission_hidden", "unsupported", "not_found", "partial_coverage", "rate_limited"]}
+      }
+    },
+    "mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "endpoint", "kind", "identity", "fields"],
+      "properties": {
+        "id": {"$ref": "#/$defs/ident"},
+        "endpoint": {"$ref": "#/$defs/ident"},
+        "kind": {"type": "string", "minLength": 1, "maxLength": 128},
+        "schema_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+        "source_confidence": {"enum": ["observed", "reported", "inferred", "derived"]},
+        "when": {"$ref": "#/$defs/predicate"},
+        "identity": {"$ref": "#/$defs/identity"},
+        "source_ref_uri": {"$ref": "#/$defs/field"},
+        "fields": {"$ref": "#/$defs/field_map"}
+      }
+    },
+    "field_map": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 64,
+      "propertyNames": {"$ref": "#/$defs/ident"},
+      "additionalProperties": {"$ref": "#/$defs/field"}
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode"],
+      "properties": {
+        "mode": {"enum": ["stable_id", "sha256", "template"]},
+        "namespace": {"$ref": "#/$defs/namespace"},
+        "fields": {"$ref": "#/$defs/field_map"},
+        "parts": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"$ref": "#/$defs/field"}},
+        "separator": {"type": "string", "maxLength": 8}
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {"$ref": "#/$defs/field_path"},
+        "literal": {"$ref": "#/$defs/scalar"},
+        "config": {"$ref": "#/$defs/ident"},
+        "coalesce": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"$ref": "#/$defs/field"}},
+        "concat": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"$ref": "#/$defs/field"}},
+        "stable_id": {"$ref": "#/$defs/stable_id_ref"},
+        "default": {"$ref": "#/$defs/scalar"},
+        "omit_empty": {"type": "boolean"},
+        "transforms": {"type": "array", "maxItems": 16, "items": {"$ref": "#/$defs/transform"}}
+      }
+    },
+    "stable_id_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["namespace", "fields"],
+      "properties": {
+        "namespace": {"$ref": "#/$defs/namespace"},
+        "fields": {"$ref": "#/$defs/field_map"}
+      }
+    },
+    "transform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op"],
+      "properties": {
+        "op": {
+          "enum": [
+            "lower", "upper", "trim", "trim_prefix", "trim_suffix", "strip_scheme", "strip_port", "slug",
+            "split_first", "stable_id", "sha256", "sorted_keys", "sanitize_url", "strip_url_query", "scrub_pii",
+            "drop_keys", "lookup", "to_string", "count"
+          ]
+        },
+        "arg": {"type": "string", "maxLength": 64},
+        "namespace": {"$ref": "#/$defs/namespace"},
+        "keys": {"type": "array", "maxItems": 64, "items": {"type": "string", "minLength": 1, "maxLength": 64}},
+        "cache": {"$ref": "#/$defs/ident"}
+      }
+    },
+    "predicate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op"],
+      "properties": {
+        "op": {"enum": ["equals", "not_equals", "in", "exists", "not_exists", "is_true", "is_false", "all_of", "any_of", "not"]},
+        "left": {"$ref": "#/$defs/field"},
+        "right": {"$ref": "#/$defs/field"},
+        "values": {"type": "array", "maxItems": 64, "items": {"type": "string"}},
+        "of": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/predicate"}}
+      }
+    }
+  }
+}

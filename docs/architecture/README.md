@@ -3,8 +3,9 @@
 ## Who imports what
 
 A collector builds its result with `collector` and fills fact payloads
-from `factschema`. Core reads the same two modules on its side of the
-wire. `eshu-parser` and Eshu core (reducer, relationships, storage, replay)
+from `factschema`. A declarative HTTP collector pack uses `collectorpack`
+for the `collector-pack/v1` document, engine, and offline conformance
+suite. Core reads the same modules on its side of the wire. `eshu-parser` and Eshu core (reducer, relationships, storage, replay)
 share pure-Go analysis engines, fingerprint codecs, TOML bounds, manifest
 helpers, path/line-ending rules, Packer detection predicates, and Terraform
 resource classification through `parsercontract` without pulling
@@ -40,7 +41,7 @@ See [Diagrams: How a call moves](../diagrams/README.md#how-a-call-moves).
 - **No core import.** Nothing here imports Eshu core at build time.
   That separation is the whole point of the repo, and
   [AGENTS.md](../../AGENTS.md) states it as a rule.
-- **Twelve independent modules (nine GA, two candidates, one alpha).** No root module, no workspace, no
+- **Thirteen independent modules (nine GA, three candidates, one alpha).** No root module, no workspace, no
   `replace` directives. Each module proves it stands alone with
   `GOWORK=off` (see [Contributing](../contributing/README.md)).
 - **Core keeps the authority.** Admission, grants, graph writes,

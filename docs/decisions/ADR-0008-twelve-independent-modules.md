@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted. Supersedes
+Superseded by
+[ADR-0009](ADR-0009-thirteen-independent-modules.md). Previously superseded
 [ADR-0007](ADR-0007-eleven-independent-modules.md). Recorded in
 [AGENTS.md](../../AGENTS.md) and [compatibility policy](../compatibility.md).
 

@@ -12,8 +12,8 @@ import (
 // Dependency guard, mirrored by scripts/ci/check-reducer-deps.sh and seeded
 // RED/GREEN by scripts/ci/test-reducer-depguard.sh. The reducer module may
 // import only the standard library, itself, and runtimecontract/truth. Every
-// other eshu-sdk module (including rulepack and registry) is rejected by
-// default.
+// other eshu-sdk module (including rulepack, registry, and collectorpack) is
+// rejected by default.
 
 const (
 	modulePath = "github.com/eshu-hq/eshu-sdk/reducer"

@@ -17,7 +17,7 @@ flowchart LR
     C["Collector programs<br/>(separate repos)"] -->|"facts, using<br/>collector + factschema"| R["Eshu core reducer"]
     R --> G["Graph and API<br/>(runtimecontract + apicontract)"]
     G -->|"answers, decoded with<br/>wirecontract + apicontract"| CLI["Thin command-line clients"]
-    SDK["eshu-sdk (this repo):<br/>apicontract · collector · factschema · otel · parsercontract · reducer (alpha) · registry · rulepack · runtimecontract · terraformschema · wirecontract · workflowv1"] -.->|"shared types only"| C
+    SDK["eshu-sdk (this repo):<br/>apicontract · collector · collectorpack · factschema · otel · parsercontract · reducer (alpha) · registry · rulepack · runtimecontract · terraformschema · wirecontract · workflowv1"] -.->|"shared types only"| C
     SDK -.-> R
     SDK -.-> G
     SDK -.-> CLI
@@ -43,6 +43,7 @@ flowchart TB
     end
     subgraph sdk["eshu-sdk"]
         C["collector<br/>protocol, validators, paging, stream, scopecursor, command"]
+        CP["collectorpack<br/>collector-pack/v1 decoder, engine, conformance"]
         F["factschema<br/>Envelope, family/v1 payloads, identity, fixturepack"]
         O["otel<br/>OTel, Prometheus, W3C trace, JSON logging bootstrap"]
         P["parsercontract<br/>analysis, fingerprint, toml/bounds, manifests, classifiers"]
@@ -63,6 +64,7 @@ flowchart TB
     CLI["Thin client or CLI"]
     CH --> C
     CH --> F
+    CH -.-> CP
     CH -.-> O
     HOST --> C
     HOST --> RD
@@ -83,7 +85,8 @@ flowchart TB
 
 Text version: Collector handler code imports `collector` (including its
 `command`, `transport`, `entrypoints`, `marker`, `paging`, `scopecursor`,
-`stream`, and `conformance` subpackages), `factschema`, and optionally `otel`
+`stream`, and `conformance` subpackages), `factschema`, optionally
+`collectorpack` for declarative HTTP packs, and optionally `otel`
 for telemetry bootstrap. In core, the extension host imports `collector`,
 `reducer` (alpha), `registry`, and `workflowv1` (shared with `eshu-workflow`),
 and the reducer imports `factschema`, `parsercontract`, `rulepack`, and

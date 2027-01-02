@@ -148,6 +148,10 @@ seed_module "github.com/eshu-hq/eshu-sdk/parsercontract" "." "parsercontract" \
   "github.com/eshu-hq/eshu-sdk/parsercontract" "sibling-sdk" \
   "github.com/eshu-hq/eshu-sdk/parsercontract (sibling eshu-sdk module)"
 
+seed_module "github.com/eshu-hq/eshu-sdk/collectorpack" "." "collectorpack" \
+  "github.com/eshu-hq/eshu-sdk/collectorpack" "sibling-collectorpack" \
+  "github.com/eshu-hq/eshu-sdk/collectorpack (sibling eshu-sdk module)"
+
 # --- RED 6: go-toml is allowed in parsercontract but not here. ---
 seed_module "github.com/pelletier/go-toml/v2" "." "toml" \
   "github.com/pelletier/go-toml/v2" "go-toml" \

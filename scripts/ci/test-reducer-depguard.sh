@@ -159,6 +159,9 @@ seed_module "github.com/eshu-hq/eshu-sdk/rulepack" "." "rulepack" \
 seed_module "github.com/eshu-hq/eshu-sdk/registry" "." "registry" \
   "github.com/eshu-hq/eshu-sdk/registry" "sibling-registry"
 
+seed_module "github.com/eshu-hq/eshu-sdk/collectorpack" "." "collectorpack" \
+  "github.com/eshu-hq/eshu-sdk/collectorpack" "sibling-collectorpack"
+
 seed_module "github.com/eshu-hq/eshu-sdk/futuremod" "." "futuremod" \
   "github.com/eshu-hq/eshu-sdk/futuremod" "sibling-future"
 
