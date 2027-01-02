@@ -7,4 +7,11 @@
 // The helpers execute requests and classify provider failures. Callers own
 // source-specific endpoint traversal, redaction, fact emission, workflow
 // decisions, and telemetry. This package does not import Eshu core internals.
+//
+// NewSafeHTTPClient is the opt-in HTTPS client for operator-supplied
+// destinations: AllowedHosts is an exact DNS allowlist, redirects are refused,
+// ambient proxies are ignored, and SafeDialControl blocks private or reserved
+// addresses after DNS resolution. ErrSSRFBlocked is a terminal, non-transient
+// failure. ParseRetryAfter remains clamped to MaxRetryAfter; JSONRequest
+// MaxRetryAfter can lower that clamp for one call.
 package transport

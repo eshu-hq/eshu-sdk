@@ -55,6 +55,9 @@ func IsTransientTransportError(ctx context.Context, err error) bool {
 	if errors.Is(err, context.Canceled) {
 		return false
 	}
+	if errors.Is(err, ErrSSRFBlocked) {
+		return false
+	}
 	if errors.Is(err, io.ErrUnexpectedEOF) {
 		return true
 	}

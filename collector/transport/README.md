@@ -21,6 +21,10 @@ releasing the claim (they leave `MaxRetries` at zero):
   body fails with `ErrResponseTooLarge`, which `ClassifyProviderFailure` treats as
   terminal. Zero keeps the unbounded legacy read.
 - `ParseRetryAfter` never returns more than `MaxRetryAfter` (24h).
+  `JSONRequest.MaxRetryAfter` and `ParseRetryAfterWithMax` can lower that clamp.
+- `NewSafeHTTPClient` is the opt-in HTTPS client for operator-supplied hosts:
+  exact DNS `AllowedHosts`, no redirects, no ambient proxy, and post-DNS
+  blocking of private or reserved addresses. `ErrSSRFBlocked` is terminal.
 - `ParseBaseURL` accepts only `http` and `https` and never quotes the input in an
   error, because a base URL may carry a credential.
 - `NoRedirectHTTPClient` refuses redirects; set `StatusPolicy.TerminalRedirects`
